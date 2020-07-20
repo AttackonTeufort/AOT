@@ -1,42 +1,41 @@
-# name: Package
+name: Package
 
-# on:
-#   push:
-#     branches: dev/**
+on:
+  push:
+    branches: package/**
     
-# jobs:
-#   build:
-#     name: Build Plugin
-#     runs-on: ubuntu-latest
+jobs:
+  build:
+    name: Build Plugin
+    runs-on: ubuntu-latest
     
-#     steps:
-#       - name: Checkout
-#         uses: actions/checkout@v1
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v1
         
-#       - name: Environments
-#         run: |
-#           echo ::set-env name=SM_VERSION::1.10
+      - name: Environments
+        run: |
+          echo ::set-env name=SM_VERSION::1.10
           
-#       - name: Install
-#         run: |
-#           bash scripts/install.sh
+      - name: Install
+        run: |
+          bash scripts/install.sh
           
-#       - name: Set Version
-#         run: |
-#           bash scripts/version.sh
+      - name: Set Version
+        run: |
+          bash scripts/version.sh
           
-#       - name: Compile
-#         run: |
-#           cd build/addons/sourcemod/scripting
-#           ./spcomp aot.titan -o ../plugins/aot.smx
+      - name: Compile
+        run: |
+          cd build/addons/sourcemod/scripting
+          ./spcomp aot.titan -o ../plugins/aot.smx
           
-#       - name: Package
-#         run: |
-#           bash scripts/package.sh
+      - name: Package
+        run: |
+          bash scripts/package.sh
           
-#       - name: Upload Artifacts
-#         if: startsWith(github.event.head_commit.message, '>')
-#         uses: actions/upload-artifact@master
-#         with:
-#           name: Titan ${{env.PLUGIN_VERSION}}.${{env.PLUGIN_BUILD}}
-#           path: build/package
+      - name: Upload Artifacts
+        uses: actions/upload-artifact@master
+        with:
+          name: Titan ${{env.PLUGIN_VERSION}}.${{env.PLUGIN_BUILD}}
+          path: build/package
