@@ -1,0 +1,375 @@
+/**
+ *		
+ *		Attack on Teufort
+ *		Copyright (C) 2020 Titan.TF [https://titan.tf]
+ *		
+ *		This file is part of the Attack on Teufort Plugin.
+ *		
+**/
+
+#define MAJOR "0"
+#define MINOR "1"
+#define REVISION "0"
+#define BUILD "0"
+
+#define LOG_TAG		"[AOT]"
+#define CHAT_TAG	"{aqua}AoT |{white}"
+
+#include <sdktools>
+#include <sdkhooks>
+#include <morecolors>
+#include <tf2>
+#include <tf2_stocks>
+#include <tf2attributes>
+#include <tf2items>
+#include <morecolors>
+#include "mvm_helper.sp"
+#include "aot/variable.sp"
+
+char
+	g_sVersion[10];
+	
+public void OnPluginStart()
+{
+	if (StringToInt(BUILD) > 0)
+		Format(g_sVersion, sizeof(g_sVersion), "%s.%s.%s.%s", MAJOR, MINOR, REVISION, BUILD);
+		
+	else
+		Format(g_sVersion, sizeof(g_sVersion), "%s.%s.%s", MAJOR, MINOR, REVISION);
+		
+	RegAdminCmd("sm_reloadbosses", 								Command_ReloadBosses,		ADMFLAG_GENERIC);
+	RegAdminCmd("sm_reloadpoints", 								Command_ReloadPoints,		ADMFLAG_GENERIC);
+	RegAdminCmd("sm_reloadspawns", 								Command_ReloadSpawns,		ADMFLAG_GENERIC);
+	RegAdminCmd("sm_reloadstuck", 								Command_ReloadStuck,		ADMFLAG_GENERIC);
+	RegAdminCmd("sm_aotboss", 									Command_SpawnBoss,			ADMFLAG_GENERIC);
+	RegAdminCmd("sm_aotsupply", 								Command_SupplyDrop,			ADMFLAG_GENERIC);
+	
+	HookEvent("mvm_begin_wave", 								Event_WaveStart,			EventHookMode_Pre);
+	HookEvent("mvm_wave_complete", 								Event_WaveEnd);
+	HookEvent("teamplay_round_win", 							Event_RoundEnd,				EventHookMode_Pre);
+	HookEvent("teamplay_round_start", 							Event_RoundStart,			EventHookMode_Pre);
+	
+	HookEvent("teamplay_flag_event", 							Event_Flag);
+	HookEvent("restart_timer_time",								Event_RestartTimer);
+	
+	HookEvent("player_spawn", 									Event_PlayerSpawnPre,		EventHookMode_Pre);
+	HookEvent("player_spawn", 									Event_PlayerSpawnPost,		EventHookMode_Post);
+	HookEvent("player_death", 									Event_PlayerDeath,			EventHookMode_Post);
+	HookEvent("player_changeclass", 							Event_PlayerClass,			EventHookMode_Pre);
+	HookEvent("mvm_bomb_carrier_killed", 						Event_CarrierKilled);
+	
+	HookEvent("teamplay_point_startcapture", 					Event_PointStartCapture);
+	HookEvent("teamplay_capture_broken", 						Event_PointCaptureBroken);
+	HookEvent("teamplay_capture_blocked", 						Event_PointCaptureBlocked);
+	HookEvent("teamplay_point_captured", 						Event_PointCaptured);
+	HookEvent("ctf_flag_captured", 								Event_FlagCaptured);
+	HookEvent("mvm_mission_complete", 							Event_MissionComplete);
+	
+	HookEvent("eyeball_boss_summoned",							Event_BossSpawned);
+	HookEvent("merasmus_summoned",								Event_BossSpawned);
+	
+	HookEvent("eyeball_boss_killed",							Event_BossKilled);
+	HookEvent("eyeball_boss_escaped",							Event_BossKilled);
+	HookEvent("merasmus_killed",								Event_BossKilled);
+	HookEvent("merasmus_escaped",								Event_BossKilled);
+	
+	HookEvent("player_changeclass", 							Skin_ChangeClass);
+	HookEvent("post_inventory_application", 					Skin_PIA);
+	
+	// HookEntityOutput("trigger_capture_area", "OnStartCap",		Hook_StartCap);
+	// HookEntityOutput("trigger_capture_area", "OnEndCap",		Hook_EndCap);
+	AddNormalSoundHook(Hook_OverrideSounds);
+	AddCommandListener(Hook_VoiceMenu, "voicemenu");
+	// HookEntityOutput("func_door", "OnClose", AOT_DoorClosing);
+	
+	g_hKOTHRedHud											= CreateHudSynchronizer();
+	g_hKOTHBlueHud											= CreateHudSynchronizer();
+	
+	Handle hConfig = LoadGameConfigFile("tf2.titan");
+	if (hConfig == INVALID_HANDLE)
+	{
+		SetFailState("Could not find tf2.titan gamedata.");
+		return;
+	}
+	
+	StartPrepSDKCall(SDKCall_Player);
+	PrepSDKCall_SetFromConf(hConfig, SDKConf_Virtual, "CTFPlayer::EquipWearable");
+	PrepSDKCall_AddParameter(SDKType_CBaseEntity, SDKPass_Pointer);
+	
+	g_hSDKEquipWearable = EndPrepSDKCall();
+	if (!g_hSDKEquipWearable)
+	{
+		Handle hTF2ItemsConfig = LoadGameConfigFile("tf2items.randomizer");
+		if (hTF2ItemsConfig != INVALID_HANDLE)
+		{
+			StartPrepSDKCall(SDKCall_Player);
+			PrepSDKCall_SetFromConf(hTF2ItemsConfig, SDKConf_Virtual, "CTFPlayer::EquipWearable");
+			PrepSDKCall_AddParameter(SDKType_CBaseEntity, SDKPass_Pointer);
+			g_hSDKEquipWearable = EndPrepSDKCall();
+			
+			if (g_hSDKEquipWearable == INVALID_HANDLE)
+			{
+				StartPrepSDKCall(SDKCall_Player);
+				PrepSDKCall_SetFromConf(hTF2ItemsConfig, SDKConf_Virtual, "EquipWearable");
+				PrepSDKCall_AddParameter(SDKType_CBaseEntity, SDKPass_Pointer);
+				g_hSDKEquipWearable = EndPrepSDKCall();
+				
+				if (g_hSDKEquipWearable == INVALID_HANDLE)
+				{
+					PrintToServer("Failed to retrieve CTFPlayer::EquipWearable offset from Titan gamedata.");
+				}
+			}
+		}
+	}
+	
+	hConfig = LoadGameConfigFile("tf2.aot");
+	if (hConfig == INVALID_HANDLE)
+	{
+		SetFailState("Could not find tf2.aot gamedata.");
+		return;
+	}
+	
+	StartPrepSDKCall(SDKCall_Entity);
+	PrepSDKCall_SetFromConf(hConfig, SDKConf_Signature, "CPopulationManager::Initialize");
+	g_hSDKInitialize = EndPrepSDKCall();
+	if (g_hSDKInitialize == INVALID_HANDLE)
+	{
+		SetFailState("Unable to prepare an SDKCall for CPopulationManager::Initialize.");
+		return;
+	}
+	
+	StartPrepSDKCall(SDKCall_Entity);
+	PrepSDKCall_SetFromConf(hConfig, SDKConf_Signature, "CPopulationManager::ResetMap");
+	g_hSDKResetMap = EndPrepSDKCall();
+	if (g_hSDKResetMap == INVALID_HANDLE)
+	{
+		SetFailState("Unable to prepare an SDKCall for CPopulationManager::ResetMap.");
+		return;
+	}
+	
+	StartPrepSDKCall(SDKCall_Entity);
+	PrepSDKCall_SetFromConf(hConfig, SDKConf_Signature, "CPopulationManager::WaveEnd");
+	PrepSDKCall_AddParameter(SDKType_Bool, SDKPass_ByValue);
+	g_hSDKWaveEnd = EndPrepSDKCall();
+	if (g_hSDKWaveEnd == INVALID_HANDLE)
+	{
+		SetFailState("Unable to prepare an SDKCall for CPopulationManager::WaveEnd.");
+		return;
+	}
+	
+	StartPrepSDKCall(SDKCall_Entity);
+	PrepSDKCall_SetFromConf(hConfig, SDKConf_Signature, "CMannVsMachineStats::RoundEvent_WaveEnd");
+	PrepSDKCall_AddParameter(SDKType_Bool, SDKPass_ByValue);
+	g_hSDKRoundEventWaveEnd = EndPrepSDKCall();
+	if (g_hSDKRoundEventWaveEnd == INVALID_HANDLE)
+	{
+		SetFailState("Unable to prepare an SDKCall for CMannVsMachineStats::RoundEvent_WaveEnd.");
+		return;
+	}
+	
+	StartPrepSDKCall(SDKCall_Entity);
+	PrepSDKCall_SetFromConf(hConfig, SDKConf_Signature, "CPopulationManager::SetCheckpoint");
+	PrepSDKCall_AddParameter(SDKType_PlainOldData, SDKPass_Plain);
+	// PrepSDKCall_SetReturnInfo(SDKType_PlainOldData, SDKPass_Plain);
+	g_hSDKSetCheckpoint = EndPrepSDKCall();
+	if (g_hSDKSetCheckpoint == INVALID_HANDLE)
+	{
+		SetFailState("Unable to prepare an SDKCall for CPopulationManager::SetCheckpoint.");
+		return;
+	}
+	
+	StartPrepSDKCall(SDKCall_Entity);
+	PrepSDKCall_SetFromConf(hConfig, SDKConf_Signature, "CPopulationManager::RestoreCheckpoint");
+	g_hSDKRestoreCheckpoint = EndPrepSDKCall();
+	if (g_hSDKRestoreCheckpoint == INVALID_HANDLE)
+	{
+		SetFailState("Unable to prepare an SDKCall for CPopulationManager::RestoreCheckpoint.");
+		return;
+	}
+	
+	StartPrepSDKCall(SDKCall_Entity);
+	PrepSDKCall_SetFromConf(hConfig, SDKConf_Signature, "CPopulationManager::SetPopulationFilename");
+	PrepSDKCall_AddParameter(SDKType_String, SDKPass_Pointer);
+	g_hSDKSetPopulationFilename = EndPrepSDKCall();
+	if (g_hSDKSetPopulationFilename == INVALID_HANDLE)
+	{
+		SetFailState("Unable to prepare an SDKCall for CPopulationManager::SetPopulationFilename.");
+		return;
+	}
+	
+	StartPrepSDKCall(SDKCall_Entity);
+	PrepSDKCall_SetFromConf(hConfig, SDKConf_Virtual, "CBaseEntity::MyNextBotPointer");
+	PrepSDKCall_AddParameter(SDKType_PlainOldData, SDKPass_Plain);
+	g_hSDKGetMyNextBotPointer = EndPrepSDKCall();
+	if (g_hSDKGetMyNextBotPointer == INVALID_HANDLE)
+	{
+		SetFailState("Unable to prepare an SDKCall for CBaseEntity::MyNextBotPointer.");
+		return;
+	}
+	
+	delete hConfig;
+	
+	AOT_License();
+	AOT_ResetRoundVars(true);
+	
+	MvM_GenerateMapData();
+}
+
+public void OnConfigsExecuted()
+{
+	char sMap[256];
+	GetCurrentMap(sMap, sizeof(sMap));
+	
+	if (StrContains(sMap, "cp_") != -1)
+	{
+		int
+			iCP = -1,
+			iCount = 0;
+			
+		while ((iCP = FindEntityByClassname(iCP, "team_control_point")) != -1)
+		{
+			int iTeam = GetEntProp(iCP, Prop_Data, "m_iTeamNum");
+			if (iTeam != TEAM_HUMANS)
+			{
+				g_bAD = false;
+				iCount++;
+			}
+		}
+		
+		if (iCount == 0)
+			g_bAD = true;
+	}
+	
+	else
+		g_bAD = false;
+		
+	// SetConVarInt(FindConVar("tf_grapplinghook_enable"), 1, true, false);
+	SetConVarInt(FindConVar("tf_mvm_victory_reset_time"), 600, true, false);
+	SetConVarInt(FindConVar("tf_flag_caps_per_round"), 3, true, false);
+	SetConVarInt(FindConVar("tf_preround_push_from_damage_enable"), 1, true, false);
+}
+
+public void OnMapStart()
+{
+	g_bMapStarted = true;
+	
+	char sMapName[128];
+	GetCurrentMap(sMapName, sizeof(sMapName));
+	
+	if (StrEqual(sMapName, "cp_mercenarypark"))
+		Format(g_sCurrentSkin, PLATFORM_MAX_PATH, "models/player/items/taunts/yeti/yeti.mdl");
+	else
+		Format(g_sCurrentSkin, PLATFORM_MAX_PATH, "");
+		
+	CreateTimer(60.0, 							AOT_ShowTips, 			_, 		TIMER_REPEAT|TIMER_FLAG_NO_MAPCHANGE);
+	CreateTimer(65.0, 							AOT_UpgradeMusic,		_,		TIMER_REPEAT|TIMER_FLAG_NO_MAPCHANGE);
+	CreateTimer(GetRandomFloat(75.0, 150.0), 	AOT_RandomVoiceline,	_,		TIMER_REPEAT|TIMER_FLAG_NO_MAPCHANGE);
+	
+	if (g_bIsKOTH())
+	{
+		CreateTimer(0.3, 						AOT_KothHud, 			_,		TIMER_REPEAT|TIMER_FLAG_NO_MAPCHANGE);
+		CreateTimer(1.0, 						AOT_KothLogic, 			_,		TIMER_REPEAT|TIMER_FLAG_NO_MAPCHANGE);
+	}
+	
+	else if (g_bIs5CP())
+	{
+		CreateTimer(0.3, 						AOT_5CPHud, 			_,		TIMER_REPEAT|TIMER_FLAG_NO_MAPCHANGE);
+	}
+	
+	else if (g_bIsArena())
+	{
+		CreateTimer(0.3, 						AOT_ArenaHud, 			_,		TIMER_REPEAT|TIMER_FLAG_NO_MAPCHANGE);
+		CreateTimer(1.0, 						AOT_ArenaLogic, 		_,		TIMER_REPEAT|TIMER_FLAG_NO_MAPCHANGE);
+	}
+	
+	else if (g_bIsCTF())
+	{
+		CreateTimer(10.0, 						AOT_CTFBombWarning,		_,		TIMER_REPEAT|TIMER_FLAG_NO_MAPCHANGE);
+		CreateTimer(1.0, 						AOT_CTFLogic, 			_,		TIMER_REPEAT|TIMER_FLAG_NO_MAPCHANGE);
+	}
+	
+	else if (g_bIsAD())
+	{
+		CreateTimer(3.0, 						AOT_ADCapWarning,		_,		TIMER_REPEAT|TIMER_FLAG_NO_MAPCHANGE);
+	}
+	
+	if (AOT_GetBossConfig())
+	{
+		if (g_bBoss.flSpawnIntervalMin > -1.0 && g_bBoss.flSpawnIntervalMax > -1.0)
+			CreateTimer(GetRandomFloat(g_bBoss.flSpawnIntervalMin * 60.0, g_bBoss.flSpawnIntervalMax * 60.0), Timer_SpawnBoss, _, TIMER_REPEAT|TIMER_FLAG_NO_MAPCHANGE);
+	}
+	
+	if (AOT_GetStuckConfig())
+	{
+		CreateTimer(1.0, Timer_CheckRobotInSpawn, _, TIMER_REPEAT|TIMER_FLAG_NO_MAPCHANGE);
+	}
+	
+	// int iPopulator = CreateEntityByName("info_populator");
+	int iGameRules = CreateEntityByName("tf_gamerules");
+	int iLogic = CreateEntityByName("tf_logic_mann_vs_machine");
+	
+	if (IsValidEdict(iGameRules))
+	{
+		DispatchKeyValue(iGameRules, "HudType", "0");
+		DispatchSpawn(iGameRules);
+		
+		ActivateEntity(iGameRules);
+		AcceptEntityInput(iGameRules, "Enable");
+		
+		SetEntProp(iGameRules, Prop_Send, "m_bPlayingMannVsMachine", 1, 1);
+		SetEntProp(iGameRules, Prop_Send, "m_nGameType", 5); // TF_GAMETYPE_MVM
+	}
+		
+	else
+		LogError("Could not create tf_gamerules.");
+		
+	if (IsValidEdict(iLogic))
+	{
+		DispatchSpawn(iLogic);
+		ActivateEntity(iLogic);
+	}
+	
+	else
+		LogError("Could not create tf_logic_mann_vs_machine.");
+		
+	AOT_PrecacheServer();
+	AOT_ResetVars();
+}
+
+public void OnMapEnd()
+{
+	g_bMapStarted = false;
+	AOT_AvoidCrash();
+}
+
+public void OnClientPostAdminCheck(int iClient)
+{
+	g_bJustConnected[iClient] = true;
+}
+
+public void OnClientDisconnect(int iClient)
+{
+	if (IsValidClient(iClient))
+		AOT_ResetPlayer(iClient);
+}
+
+#include "aot/gamemode/5cp.sp"
+#include "aot/gamemode/ad.sp"
+#include "aot/gamemode/arena.sp"
+#include "aot/gamemode/ctf.sp"
+#include "aot/gamemode/koth.sp"
+#include "aot/gamemode/payload.sp"
+
+#include "aot/bosses.sp"
+#include "aot/command.sp"
+#include "aot/event.sp"
+#include "aot/function.sp"
+#include "aot/hook.sp"
+#include "aot/license.sp"
+#include "aot/point.sp"
+#include "aot/skin.sp"
+#include "aot/spawn.sp"
+#include "aot/stock.sp"
+#include "aot/stuck.sp"
+#include "aot/supply.sp"
+#include "aot/tip.sp"

@@ -1,0 +1,47 @@
+name: Test
+
+on:
+  push:
+    branches: dev/**
+    
+jobs:
+  test:
+    name: Test Build
+    runs-on: ubuntu-latest
+    
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v1
+        
+      - name: Environments
+        run: |
+          echo ::set-env name=SM_VERSION::1.10
+          
+      - name: Set Version
+        run: |
+          bash scripts/version.sh
+          
+      - name: Install
+        run: |
+          bash scripts/install.sh
+          
+      - name: Compile
+        run: |
+          cd build/addons/sourcemod/scripting
+          ./spcomp aot.titan -o ../plugins/aot.smx
+          
+      - name: Package
+        run: |
+          bash scripts/package.sh
+          
+      - name: Deploy to Test Server (s57.titan.tf)
+        uses: appleboy/scp-action@master
+        with:
+          host: "45.32.121.114"
+          username: "tf2server"
+          port: 22
+          key: ${{ secrets.SSH_PRIVATE_KEY }}
+          passphrase : ${{ secrets.SSH_PASSPHRASE }}
+          source: "build/package/addons/sourcemod"
+          target: "/home/tf2server/serverfiles/tf/addons/sourcemod"
+          strip_components: 4

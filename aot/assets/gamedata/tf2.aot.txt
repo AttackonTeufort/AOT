@@ -1,0 +1,81 @@
+"Games"
+{
+	/* Team Fortress 2 */
+	"tf"
+	{
+		"Offsets"
+		{
+			"CBaseEntity::MyNextBotPointer"
+			{
+				"linux"		"73"
+				"windows"	"72"
+			}
+		}
+		
+		"Signatures"
+		{
+			"CPopulationManager::Initialize"
+            {
+                "library"            "server"
+                "linux"              "@_ZN18CPopulationManager10InitializeEv"
+                "mac"                "@_ZN18CPopulationManager10InitializeEv"
+            }
+			
+			"CPopulationManager::ResetMap"
+            {
+                "library"            "server"
+                "linux"              "@_ZN18CPopulationManager8ResetMapEv"
+                "mac"                "@_ZN18CPopulationManager8ResetMapEv"
+            }
+			
+			"CPopulationManager::WaveEnd"
+			{
+				"library"			"server"
+				"linux"				"@_ZN18CPopulationManager7WaveEndEb"
+				"mac"				"@_ZN18CPopulationManager7WaveEndEb"
+			}
+			
+			"CMannVsMachineStats::RoundEvent_WaveEnd"
+			{
+				"library"			"server"
+				"linux"				"@_ZN19CMannVsMachineStats18RoundEvent_WaveEndEb"
+				"mac"				"@_ZN19CMannVsMachineStats18RoundEvent_WaveEndEb"
+			}
+			
+			"CPopulationManager::SetCheckpoint"
+			{
+				"library"			"server"
+				"linux"				"@_ZN18CPopulationManager13SetCheckpointEi"
+				"mac"				"@_ZN18CPopulationManager13SetCheckpointEi"
+			}
+			
+			"CPopulationManager::RestoreCheckpoint"
+			{
+				"library"			"server"
+				"linux"				"@_ZN18CPopulationManager17RestoreCheckpointEv"
+				"mac"				"@_ZN18CPopulationManager17RestoreCheckpointEv"
+			}
+			
+			"CPopulationManager::SetPopulationFilename"
+			{
+				"library"			"server"
+				"linux"				"@_ZN18CPopulationManager21SetPopulationFilenameEPKc"
+				"mac"				"@_ZN18CPopulationManager21SetPopulationFilenameEPKc"
+			}
+			
+			"CTFGameRules::SetNextMvMPopfile"
+			{
+				"library"			"server"
+				"linux"				"@_ZN12CTFGameRules17SetNextMvMPopfileEPKc"
+				"mac"				"@_ZN12CTFGameRules17SetNextMvMPopfileEPKc"
+			}
+			
+			"CTFGameRules::GetNextMvMPopfile"
+			{
+				"library"			"server"
+				"linux"				"@_ZN12CTFGameRules17GetNextMvMPopfileEv"
+				"mac"				"@_ZN12CTFGameRules17GetNextMvMPopfileEv"
+			}
+		}
+	}
+}
