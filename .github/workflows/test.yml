@@ -2,7 +2,9 @@ name: Test
 
 on:
   push:
-    branches: dev/**
+    branches:
+      - dev
+      - dev/**
     
 jobs:
   test:

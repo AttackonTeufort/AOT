@@ -2,7 +2,9 @@ name: Preview
 
 on:
   push:
-    branches: preview/**
+    branches:
+      - preview
+      - preview/**
     
 jobs:
   preview:

@@ -2,7 +2,9 @@ name: Package
 
 on:
   push:
-    branches: package/**
+    branches:
+      - package
+      - package/**
     
 jobs:
   build:
