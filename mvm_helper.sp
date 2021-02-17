@@ -10,7 +10,7 @@ enum struct Map
 }
 
 Map
-	g_iMaps[255];
+	g_iMaps[512];
 	
 int
 	g_iMapCounter = 0;
