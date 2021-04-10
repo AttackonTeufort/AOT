@@ -13,7 +13,7 @@ public void Hook_TankSpawned(int iTank)
 	g_iBotsTanksSpawned++;
 }
 
-public Action OnTakeDamage(int iVictim, int &iAttacker, int &iInflictor, float &flDamage, int &iDamageType, int &iWeapon, float flDamageForce[3], float flDamagePosition[3], int iDamageCustom)
+public Action Hook_TankDamaged(int iVictim, int &iAttacker, int &iInflictor, float &flDamage, int &iDamageType, int &iWeapon, float flDamageForce[3], float flDamagePosition[3], int iDamageCustom)
 {
 	if (!IsValidClient(iAttacker) || IsFakeClient(iAttacker) || GetClientTeam(iAttacker) != TEAM_HUMANS)
 	{
