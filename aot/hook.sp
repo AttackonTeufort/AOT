@@ -366,7 +366,7 @@ public void OnGameFrame()
 		if (iTank == -1 || !IsValidEntity(iTank))
 		{
 			SetVariantFloat(0.0);
-			AcceptEntityInput(iCart, "SetSpeedDir");
+			AcceptEntityInput(iParent, "SetSpeedDir");
 		}
 	}
 	
