@@ -392,6 +392,7 @@ public void OnClientDisconnect(int iClient)
 #include "aot/hook.sp"
 #include "aot/license.sp"
 #include "aot/point.sp"
+#include "aot/popfile.sp"
 #include "aot/skin.sp"
 #include "aot/spawn.sp"
 #include "aot/stuck.sp"
