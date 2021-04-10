@@ -363,6 +363,7 @@ public void OnClientDisconnect(int iClient)
 		AOT_ResetPlayer(iClient);
 }
 
+#include "aot/event/entity.sp"
 #include "aot/event/objective.sp"
 #include "aot/event/other.sp"
 #include "aot/event/player.sp"
