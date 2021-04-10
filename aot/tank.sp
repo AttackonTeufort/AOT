@@ -26,12 +26,15 @@ public Action Hook_TankDamaged(int iVictim, int &iAttacker, int &iInflictor, flo
 
 public Action Event_TankDestroyed(Handle hEvent, const char[] sEventName, bool bDontBroadcast)
 {
-	int iTankCount = 0;
+	int
+		iTank = -1,
+		iTankCount = 0;
+		
 	while ((iTank = FindEntityByClassname(iTank, "tank_boss")) != -1)
 	{
 		iTankCount++;
 	}
-		
+	
 	if (iTankCount == 0)
 	{
 		int iCart = -1;
