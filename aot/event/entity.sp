@@ -7,8 +7,3 @@
  *		CONFIDENTIAL PROPERTY OF TITAN.TF — DO NOT DISTRIBUTE.
  *		
 **/
-
-public void Hook_TankSpawned(int iTank)
-{
-	g_iBotsTanksSpawned++;
-}

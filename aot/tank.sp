@@ -8,15 +8,16 @@
  *		
 **/
 
-public Action Event_TankHurt(Handle hEvent, const char[] sEventName, bool bDontBroadcast)
+public void Hook_TankSpawned(int iTank)
 {
-	// int iTank = GetEventInt(hEvent, "entindex");
-	int iAttacker = GetClientOfUserId(GetEventInt(hEvent, "attacker_player"));
-	int iDamage = GetEventInt(hEvent, "damageamount");
-	
+	g_iBotsTanksSpawned++;
+}
+
+public Action OnTakeDamage(int iVictim, int &iAttacker, int &iInflictor, float &flDamage, int &iDamageType, int &iWeapon, float flDamageForce[3], float flDamagePosition[3], int iDamageCustom)
+{
 	if (!IsValidClient(iAttacker) || IsFakeClient(iAttacker) || GetClientTeam(iAttacker) != TEAM_HUMANS)
 	{
-		iDamage *= 0;
+		flDamage *= 0.0;
 		return Plugin_Changed;
 	}
 	

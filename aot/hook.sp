@@ -255,6 +255,7 @@ public void OnEntityCreated(int iEntity, const char[] sClassname)
 	else if (StrEqual(sClassname, "tank_boss"))
 	{
 		SDKHook(iEntity, SDKHook_SpawnPost, Hook_TankSpawned);
+		SDKHook(iEntity, SDKHook_OnTakeDamage, Hook_TankDamaged);
 	}
 }
 
