@@ -364,9 +364,11 @@ public void OnGameFrame()
 				
 				PrintToServer("%s Set the payload cart (%i) speed to %.1f", LOG_TAG, iCart, flMaxSpeedTank);
 			}
+			
+			iTankCount++;
 		}
 		
-		if (iTank == -1 || !IsValidEntity(iTank))
+		if (iTankCount == 0)
 		{
 			SetVariantFloat(0.0);
 			AcceptEntityInput(iParent, "SetSpeedDir");
