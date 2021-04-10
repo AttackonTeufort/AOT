@@ -4331,7 +4331,7 @@ public void AOT_ResetVars()
 
 void AOT_ResetRoundVars(bool bForce = false)
 {
-	g_iBotsSpawned = 0;
+	g_iBotsTanksSpawned = 0;
 	if (g_bIsCTF())
 	{
 		g_bCTFDroppedBomb = false;

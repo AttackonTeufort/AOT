@@ -23,7 +23,7 @@ public Action Event_PlayerSpawnPre(Handle hEvent, const char[] sEventName, bool 
 		
 		else
 		{
-			g_iBotsSpawned++;
+			g_iBotsTanksSpawned++;
 		}
 	}
 }

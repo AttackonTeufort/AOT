@@ -251,6 +251,11 @@ public void OnEntityCreated(int iEntity, const char[] sClassname)
 	{
 		SDKHook(iEntity, SDKHook_Spawn, Hook_GameRoundWinSpawn);
 	}
+	
+	else if (StrEqual(sClassname, "tank_boss"))
+	{
+		SDKHook(iEntity, SDKHook_SpawnPost, Hook_TankSpawned);
+	}
 }
 
 public void OnEntityRemoved(int iEntity, const char[] sClassname)

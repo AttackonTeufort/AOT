@@ -53,7 +53,7 @@ bool
 	
 int
 	g_iCurrentTip								= 0,
-	g_iBotsSpawned								= 0,
+	g_iBotsTanksSpawned							= 0,
 	
 	g_iZone,
 	g_iFlag,

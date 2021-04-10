@@ -104,7 +104,7 @@ public Action Timer_UnpauseBotSpawns(Handle hTimer)
 
 public Action Timer_StripperFailCheck(Handle hTimer)
 {
-	if (g_iBotsSpawned == 0)
+	if (g_iBotsTanksSpawned == 0)
 	{
 		CPrintToChatAll("{red}Oh no! Bots have failed to spawn due to an error. The map will reload in 5 seconds..");
 		CreateTimer(5.0, Timer_RestartMap, _, TIMER_FLAG_NO_MAPCHANGE);
