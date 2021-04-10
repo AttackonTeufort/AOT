@@ -357,9 +357,11 @@ public void OnGameFrame()
 				DispatchKeyValueVector(iTank, "origin", flPos);
 				TeleportEntity(iTank, flPos, NULL_VECTOR, NULL_VECTOR);
 				
-				float flSpeedTank = GetEntPropFloat(iTank, Prop_Data, "m_flSpeed");
-				SetVariantFloat(flSpeedTank);
+				float flMaxSpeedTank = GetEntPropFloat(iTank, Prop_Data, "m_maxSpeed");
+				SetVariantFloat(flMaxSpeedTank);
 				AcceptEntityInput(iCart, "SetSpeedDir");
+				
+				PrintToConsole("%s Set the payload cart (%i) speed to %.1f", LOG_TAG, iCart, flMaxSpeedTank)
 			}
 		}
 		
@@ -367,6 +369,7 @@ public void OnGameFrame()
 		{
 			SetVariantFloat(0.0);
 			AcceptEntityInput(iParent, "SetSpeedDir");
+			PrintToConsole("%s Reset payload cart (%i) speed to 0.0", LOG_TAG, iParent)
 		}
 	}
 	
