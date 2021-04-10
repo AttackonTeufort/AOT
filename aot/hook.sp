@@ -305,8 +305,15 @@ public void OnEntityRemoved(int iEntity, const char[] sClassname)
 	{
 		SDKUnhook(iEntity, SDKHook_Spawn, Hook_GameRoundWinSpawn);
 	}
+}
+
+public void OnEntityDestroyed(int iEntity)
+{
+	char sClassname[32];
+	Entity_GetClassName(iEntity, sClassname, sizeof(sClassname));
 	
-	else if (StrEqual(sClassname, "tank_boss"))
+	PrintToConsole("%s Entity %s (%i) has been destroyed.", LOG_TAG, sClassname, iEntity);
+	if (StrEqual(sClassname, "tank_boss"))
 	{
 		AOT_CheckTanks();
 	}
