@@ -24,7 +24,16 @@
 #include <tf2items>
 #include <morecolors>
 #include "mvm_helper.sp"
-#include "aot/variable.sp"
+
+#include "aot/variable/5cp.sp"
+#include "aot/variable/ad.sp"
+#include "aot/variable/arena.sp"
+#include "aot/variable/core.sp"
+#include "aot/variable/ctf.sp"
+#include "aot/variable/gamemode.sp"
+#include "aot/variable/koth.sp"
+#include "aot/variable/pl.sp"
+#include "aot/variable/player.sp"
 
 char
 	g_sVersion[10];
@@ -353,6 +362,22 @@ public void OnClientDisconnect(int iClient)
 		AOT_ResetPlayer(iClient);
 }
 
+#include "aot/event/objective.sp"
+#include "aot/event/other.sp"
+#include "aot/event/player.sp"
+#include "aot/event/round.sp"
+
+#include "aot/function/entity.sp"
+#include "aot/function/gamemode.sp"
+#include "aot/function/mvm.sp"
+#include "aot/function/server.sp"
+
+#include "aot/stock/entity.sp"
+#include "aot/stock/gamemode.sp"
+#include "aot/stock/mvm.sp"
+#include "aot/stock/player.sp"
+#include "aot/stock/tf2.sp"
+
 #include "aot/gamemode/5cp.sp"
 #include "aot/gamemode/ad.sp"
 #include "aot/gamemode/arena.sp"
@@ -362,14 +387,11 @@ public void OnClientDisconnect(int iClient)
 
 #include "aot/bosses.sp"
 #include "aot/command.sp"
-#include "aot/event.sp"
-#include "aot/function.sp"
 #include "aot/hook.sp"
 #include "aot/license.sp"
 #include "aot/point.sp"
 #include "aot/skin.sp"
 #include "aot/spawn.sp"
-#include "aot/stock.sp"
 #include "aot/stuck.sp"
 #include "aot/supply.sp"
 #include "aot/tip.sp"
