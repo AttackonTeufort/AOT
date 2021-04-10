@@ -361,7 +361,7 @@ public void OnGameFrame()
 				SetVariantFloat(flMaxSpeedTank);
 				AcceptEntityInput(iCart, "SetSpeedDir");
 				
-				PrintToConsole("%s Set the payload cart (%i) speed to %.1f", LOG_TAG, iCart, flMaxSpeedTank);
+				PrintToServer("%s Set the payload cart (%i) speed to %.1f", LOG_TAG, iCart, flMaxSpeedTank);
 			}
 		}
 		
@@ -369,7 +369,8 @@ public void OnGameFrame()
 		{
 			SetVariantFloat(0.0);
 			AcceptEntityInput(iParent, "SetSpeedDir");
-			PrintToConsole("%s Reset payload cart (%i) speed to 0.0", LOG_TAG, iParent);
+			
+			PrintToServer("%s Reset payload cart (%i) speed to 0.0", LOG_TAG, iParent);
 		}
 	}
 	
