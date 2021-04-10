@@ -24,7 +24,7 @@ public Action Hook_TankDamaged(int iVictim, int &iAttacker, int &iInflictor, flo
 	return Plugin_Continue;
 }
 
-public void AOT_CheckTanks()
+public Action Timer_CheckTanks(Handle hTimer)
 {
 	int
 		iTank = -1,

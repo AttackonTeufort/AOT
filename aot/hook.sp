@@ -312,10 +312,10 @@ public void OnEntityDestroyed(int iEntity)
 	char sClassname[32];
 	Entity_GetClassName(iEntity, sClassname, sizeof(sClassname));
 	
-	PrintToServer("%s Entity %s (%i) has been destroyed.", LOG_TAG, sClassname, iEntity);
 	if (StrEqual(sClassname, "tank_boss"))
 	{
-		AOT_CheckTanks();
+		PrintToServer("%s Tank %s (%i) has been destroyed.", LOG_TAG, sClassname, iEntity);
+		CreateTimer(1.0, Timer_CheckTanks, _, TIMER_FLAG_NO_MAPCHANGE);
 	}
 }
 
