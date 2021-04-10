@@ -24,7 +24,7 @@ public Action Hook_TankDamaged(int iVictim, int &iAttacker, int &iInflictor, flo
 	return Plugin_Continue;
 }
 
-public Action Event_TankDestroyed(Handle hEvent, const char[] sEventName, bool bDontBroadcast)
+public void AOT_CheckTanks()
 {
 	int
 		iTank = -1,
@@ -35,6 +35,7 @@ public Action Event_TankDestroyed(Handle hEvent, const char[] sEventName, bool b
 		iTankCount++;
 	}
 	
+	PrintToServer("%s Current tank count: %i", LOG_TAG, iTankCount);
 	if (iTankCount == 0)
 	{
 		int iCart = -1;

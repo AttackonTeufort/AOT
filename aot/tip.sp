@@ -20,7 +20,7 @@ char g_sTips[][] =
 	"%TAG% Watch out! Robots will be teleported outside their spawn if they don't leave spawn after a period of time.",
 	"%TAG% Control points take longer to cap than normal games.",
 	"%TAG% The bomb resets on every wave on CTF maps.",
-	"%TAG% The contorl point resets to neutral on every wave in KOTH maps.",
+	"%TAG% The control point resets to neutral on every wave in KOTH maps.",
 	// "%TAG% The robot timer increases by 1 second for every robot killed if the point is owned by robots in KOTH.",
 	// "%TAG% The human timer increases by 10 seconds for every death if the point is owned by humans in KOTH.",
 	// "%TAG% The payload rolls back to the previous checkpoint on every wave.",

@@ -305,6 +305,11 @@ public void OnEntityRemoved(int iEntity, const char[] sClassname)
 	{
 		SDKUnhook(iEntity, SDKHook_Spawn, Hook_GameRoundWinSpawn);
 	}
+	
+	else if (StrEqual(sClassname, "tank_boss"))
+	{
+		AOT_CheckTanks();
+	}
 }
 
 public void OnGameFrame()
@@ -360,9 +365,9 @@ public void OnGameFrame()
 				DispatchKeyValueVector(iTank, "origin", flPos);
 				TeleportEntity(iTank, flPos, NULL_VECTOR, NULL_VECTOR);
 				
-				// float flMaxSpeedTank = GetEntPropFloat(iTank, Prop_Data, "m_flMaxSpeed");
-				float flMaxSpeedTank = 75.0
-				SetVariantFloat(flMaxSpeedTank);
+				float flSpeedTank = GetEntPropFloat(iTank, Prop_Data, "m_speed");
+				// float flSpeedTank = 75.0
+				SetVariantFloat(flSpeedTank);
 				AcceptEntityInput(iCart, "SetSpeedDir");
 				
 				PrintToServer("%s Set the payload cart (%i) speed to %.1f", LOG_TAG, iCart, flMaxSpeedTank);
