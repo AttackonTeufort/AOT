@@ -357,7 +357,8 @@ public void OnGameFrame()
 				DispatchKeyValueVector(iTank, "origin", flPos);
 				TeleportEntity(iTank, flPos, NULL_VECTOR, NULL_VECTOR);
 				
-				float flMaxSpeedTank = GetEntPropFloat(iTank, Prop_Data, "m_flMaxSpeed");
+				// float flMaxSpeedTank = GetEntPropFloat(iTank, Prop_Data, "m_flMaxSpeed");
+				float flMaxSpeedTank = 75.0
 				SetVariantFloat(flMaxSpeedTank);
 				AcceptEntityInput(iCart, "SetSpeedDir");
 				
