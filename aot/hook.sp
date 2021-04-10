@@ -344,7 +344,7 @@ public void OnGameFrame()
 			}
 			
 			int iTank = -1;
-			while ((iTank = FindEntityByClassname(iCart, "tank_boss")) != -1)
+			while ((iTank = FindEntityByClassname(iTank, "tank_boss")) != -1)
 			{
 				float flPos[3];
 				GetEntPropVector(iParent, Prop_Send, "m_vecOrigin", flPos);

@@ -92,7 +92,6 @@ public void OnPluginStart()
 	AddNormalSoundHook(Hook_OverrideSounds);
 	AddCommandListener(Hook_VoiceMenu, "voicemenu");
 	// HookEntityOutput("func_door", "OnClose", AOT_DoorClosing);
-	HookEntityOutput("path_track", "OnPass", Tank_Passing);
 	
 	g_hKOTHRedHud											= CreateHudSynchronizer();
 	g_hKOTHBlueHud											= CreateHudSynchronizer();
