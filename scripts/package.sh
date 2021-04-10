@@ -10,4 +10,4 @@ mkdir -p package/addons/sourcemod/gamedata
 # Copy all required stuffs to package
 cp -r addons/sourcemod/plugins/aot.smx package/addons/sourcemod/plugins
 # cp -r addons/sourcemod/scripting/aot.titan package/addons/sourcemod/scripting
-cp -r ../aot/assets/gamedata/tf2.aot.txt package/addons/sourcemod/gamedata
+cp -r ../aot/assets/sourcemod/gamedata/tf2.aot.txt package/addons/sourcemod/gamedata
