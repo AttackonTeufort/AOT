@@ -356,7 +356,17 @@ public void OnGameFrame()
 				
 				DispatchKeyValueVector(iTank, "origin", flPos);
 				TeleportEntity(iTank, flPos, NULL_VECTOR, NULL_VECTOR);
+				
+				float flSpeedTank = GetEntPropFloat(iTank, Prop_Data, "m_flSpeed");
+				SetVariantFloat(flSpeedTank);
+				AcceptEntityInput(iCart, "SetSpeedDir");
 			}
+		}
+		
+		if (iTank == -1 || !IsValidEntity(iTank))
+		{
+			SetVariantFloat(0.0);
+			AcceptEntityInput(iCart, "SetSpeedDir");
 		}
 	}
 	
