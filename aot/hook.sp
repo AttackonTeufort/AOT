@@ -346,8 +346,8 @@ public void OnGameFrame()
 		}
 		
 		int
-			iTank = -1,
-			iTankCount = 0;
+			iTank = -1;
+			// iTankCount = 0;
 			
 		while ((iTank = FindEntityByClassname(iTank, "tank_boss")) != -1)
 		{
@@ -356,6 +356,9 @@ public void OnGameFrame()
 			{
 				float flPos[3];
 				GetEntPropVector(iCart, Prop_Send, "m_vecOrigin", flPos);
+				
+				SetEntProp(iCart, Prop_Send, "m_nSolidType", 0);
+				SetEntProp(iCart, Prop_Data, "m_CollisionGroup", 1);
 				
 				DispatchKeyValueVector(iTank, "origin", flPos);
 				TeleportEntity(iTank, flPos, NULL_VECTOR, NULL_VECTOR);
@@ -368,16 +371,16 @@ public void OnGameFrame()
 				PrintToServer("%s Set the payload cart (%i) speed to %.1f", LOG_TAG, iCart, flMaxSpeedTank);
 			}
 			
-			iTankCount++;
+			// iTankCount++;
 		}
 		
-		if (iTankCount == 0)
-		{
-			SetVariantFloat(0.0);
-			AcceptEntityInput(iParent, "SetSpeedDir");
+		// if (iTankCount == 0)
+		// {
+		// 	SetVariantFloat(0.0);
+		// 	AcceptEntityInput(iParent, "SetSpeedDir");
 			
-			PrintToServer("%s Reset payload cart (%i) speed to 0.0", LOG_TAG, iParent);
-		}
+		// 	PrintToServer("%s Reset payload cart (%i) speed to 0.0", LOG_TAG, iParent);
+		// }
 	}
 	
 	else if (g_bIsKOTH() || g_bIsArena())
