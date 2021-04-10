@@ -23,3 +23,26 @@ public Action Hook_TankDamaged(int iVictim, int &iAttacker, int &iInflictor, flo
 	
 	return Plugin_Continue;
 }
+
+public Action Event_TankDestroyed(Handle hEvent, const char[] sEventName, bool bDontBroadcast)
+{
+	int iTankCount = 0;
+	while ((iTank = FindEntityByClassname(iTank, "tank_boss")) != -1)
+	{
+		iTankCount++;
+	}
+		
+	if (iTankCount == 0)
+	{
+		int iCart = -1;
+		while ((iCart = FindEntityByClassname(iCart, "func_tracktrain")) != -1)
+		{
+			SetEntProp(iCart, Prop_Send, "m_nSolidType", 1);
+			
+			SetVariantFloat(0.0);
+			AcceptEntityInput(iCart, "SetSpeedDir");
+			
+			PrintToServer("%s Reset payload cart (%i) speed to 0.0", LOG_TAG, iCart);
+		}
+	}
+}

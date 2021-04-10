@@ -74,6 +74,7 @@ public void OnPluginStart()
 	HookEvent("teamplay_point_captured", 						Event_PointCaptured);
 	HookEvent("ctf_flag_captured", 								Event_FlagCaptured);
 	HookEvent("mvm_mission_complete", 							Event_MissionComplete);
+	HookEvent("mvm_tank_destroyed_by_players", 					Event_TankDestroyed);
 	
 	HookEvent("eyeball_boss_summoned",							Event_BossSpawned);
 	HookEvent("merasmus_summoned",								Event_BossSpawned);

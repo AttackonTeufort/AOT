@@ -46,6 +46,7 @@ stock void AOT_PLRollBack()
 		while ((iCart = FindEntityByClassname(iCart, "func_tracktrain")) != -1)
 		{
 			AcceptEntityInput(iCart, "Reverse");
+			// AcceptEntityInput(iCart, "StartBackward");
 			SetVariantFloat(-50000.0);
 			AcceptEntityInput(iCart, "SetSpeedDir");
 			SetVariantFloat(-50000.0);
