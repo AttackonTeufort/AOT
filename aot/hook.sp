@@ -342,12 +342,16 @@ public void OnGameFrame()
 			{
 				break;
 			}
-			
-			int iTank = -1;
-			while ((iTank = FindEntityByClassname(iTank, "tank_boss")) != -1)
+		}
+		
+		int iTank = -1;
+		while ((iTank = FindEntityByClassname(iTank, "tank_boss")) != -1)
+		{
+			int iCart = -1;
+			while ((iCart = FindEntityByClassname(iCart, "func_tracktrain")) != -1)
 			{
 				float flPos[3];
-				GetEntPropVector(iParent, Prop_Send, "m_vecOrigin", flPos);
+				GetEntPropVector(iCart, Prop_Send, "m_vecOrigin", flPos);
 				
 				DispatchKeyValueVector(iTank, "origin", flPos);
 				TeleportEntity(iTank, flPos, NULL_VECTOR, NULL_VECTOR);
