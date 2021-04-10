@@ -11,12 +11,4 @@
 public void Hook_TankSpawned(int iTank)
 {
 	g_iBotsTanksSpawned++;
-	
-	int iCart = -1;
-	while ((iCart = FindEntityByClassname(iCart, "func_tracktrain")) != -1)
-	{
-		SetVariantString("!activator");
-		AcceptEntityInput(iTank, "SetParent", iCart);
-		PrintToServer("%s Parented tank (%i) to payload cart (%i).", LOG_TAG, iTank, iCart);
-	}
 }

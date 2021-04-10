@@ -79,3 +79,48 @@ stock bool TraceFilterSelf(int iEntity, int iContentsMask, any iSelf)
 		
 	return true;
 }
+
+stock Entity_GetName(int iEntity, char[] sBuffer, int iSize)
+{
+	return GetEntPropString(iEntity, Prop_Data, "m_iName", sBuffer, iSize);
+}
+
+stock Entity_GetClassName(int iEntity, char[] sBuffer, int iSize)
+{
+	return GetEntPropString(iEntity, Prop_Data, "m_iClassname", sBuffer, iSize);
+}
+
+stock Entity_FindByName(const char[] sName, const char[] sClassName="")
+{
+	if (sClassName[0] == '\0')
+	{
+		int iRealMaxEntities = GetMaxEntities() * 2;
+		for (int iEntity = 0; iEntity < iRealMaxEntities; iEntity++)
+		{
+			if (!IsValidEntity(iEntity))
+				continue;
+				
+			if (Entity_NameMatches(iEntity, sName))
+				return iEntity;
+		}
+	}
+	
+	else
+	{
+		int iEntity = INVALID_ENT_REFERENCE;
+		while ((iEntity = FindEntityByClassname(iEntity, sClassName)) != INVALID_ENT_REFERENCE)
+		{
+			if (Entity_NameMatches(iEntity, sName))
+				return iEntity;
+		}
+	}
+	
+	return INVALID_ENT_REFERENCE;
+}
+
+stock bool Entity_NameMatches(int iEntity, const char[] sName)
+{
+	char sEntityName[128];
+	Entity_GetName(iEntity, sEntityName, sizeof(sEntityName));
+	return StrEqual(sName, sEntityName);
+}

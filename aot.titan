@@ -74,6 +74,7 @@ public void OnPluginStart()
 	HookEvent("teamplay_point_captured", 						Event_PointCaptured);
 	HookEvent("ctf_flag_captured", 								Event_FlagCaptured);
 	HookEvent("mvm_mission_complete", 							Event_MissionComplete);
+	HookEvent("npc_hurt", 										Event_TankHurt);
 	
 	HookEvent("eyeball_boss_summoned",							Event_BossSpawned);
 	HookEvent("merasmus_summoned",								Event_BossSpawned);
@@ -91,6 +92,7 @@ public void OnPluginStart()
 	AddNormalSoundHook(Hook_OverrideSounds);
 	AddCommandListener(Hook_VoiceMenu, "voicemenu");
 	// HookEntityOutput("func_door", "OnClose", AOT_DoorClosing);
+	HookEntityOutput("path_track", "OnPass", Tank_Passing);
 	
 	g_hKOTHRedHud											= CreateHudSynchronizer();
 	g_hKOTHBlueHud											= CreateHudSynchronizer();
@@ -397,4 +399,5 @@ public void OnClientDisconnect(int iClient)
 #include "aot/spawn.sp"
 #include "aot/stuck.sp"
 #include "aot/supply.sp"
+#include "aot/tank.sp"
 #include "aot/tip.sp"
