@@ -4301,13 +4301,13 @@ public Action AOT_ShowConnectMessage(Handle hTimer, int iClient)
 	{
 		if (!g_bIsArena())
 		{
-			PrintCenterText(iClient, "Welcome! You can upgrade at the nearest resupply locker.");
+			PrintCenterText(iClient, "You can upgrade at the nearest resupply locker.");
 			CPrintToChat(iClient, "%s Welcome! You can upgrade at the nearest resupply locker.", CHAT_TAG);
 		}
 		
 		else
 		{
-			PrintCenterText(iClient, "Welcome! You can upgrade by calling for medic.");
+			PrintCenterText(iClient, "You can upgrade by calling for medic.");
 			CPrintToChat(iClient, "%s Welcome! You can upgrade by calling for medic.", CHAT_TAG);
 		}
 	}
@@ -4338,6 +4338,7 @@ public void AOT_ResetVars()
 
 void AOT_ResetRoundVars(bool bForce = false)
 {
+	g_iBotsSpawned = 0;
 	if (g_bIsCTF())
 	{
 		g_bCTFDroppedBomb = false;
@@ -4691,6 +4692,24 @@ public Action Timer_UnpauseBotSpawns(Handle hTimer)
 		AcceptEntityInput(iPop, "UnpauseBotSpawning");
 	}
 }
+
+public Action Timer_StripperFailCheck(Handle hTimer)
+{
+	if (g_iBotsSpawned == 0)
+	{
+		CPrintToChatAll("{red}Oh no! Bots have failed to spawn due to an error. The map will reload in 5 seconds..");
+		CreateTimer(5.0, Timer_RestartMap, _, TIMER_FLAG_NO_MAPCHANGE);
+	}
+}
+
+public Action Timer_RestartMap(Handle hTimer)
+{
+	char sMap[256];
+	GetCurrentMap(sMap, sizeof(sMap));
+	
+	ForceChangeLevel(sMap, "");
+}
+
 public void AOT_StartWaveMusic()
 {
 	char sRandom[PLATFORM_MAX_PATH];
