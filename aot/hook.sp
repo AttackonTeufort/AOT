@@ -345,7 +345,10 @@ public void OnGameFrame()
 			}
 		}
 		
-		int iTank = -1;
+		int
+			iTank = -1,
+			iTankCount = 0;
+			
 		while ((iTank = FindEntityByClassname(iTank, "tank_boss")) != -1)
 		{
 			int iCart = -1;
