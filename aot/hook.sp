@@ -312,7 +312,7 @@ public void OnEntityDestroyed(int iEntity)
 	char sClassname[32];
 	Entity_GetClassName(iEntity, sClassname, sizeof(sClassname));
 	
-	PrintToConsole("%s Entity %s (%i) has been destroyed.", LOG_TAG, sClassname, iEntity);
+	PrintToServer("%s Entity %s (%i) has been destroyed.", LOG_TAG, sClassname, iEntity);
 	if (StrEqual(sClassname, "tank_boss"))
 	{
 		AOT_CheckTanks();
