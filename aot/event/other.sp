@@ -1,9 +1,10 @@
 /**
  *		
  *		Attack on Teufort
- *		Copyright (C) 2020 Titan.TF [https://titan.tf]
+ *		Copyright (C) 2021 Titan.TF [https://titan.tf]
  *		
  *		This file is part of the Attack on Teufort Plugin.
+ *		CONFIDENTIAL PROPERTY OF TITAN.TF — DO NOT DISTRIBUTE.
  *		
 **/
 
@@ -44,7 +45,7 @@ public int TF2Items_OnGiveNamedItem_Post(int iClient, char[] sClassname, int iIn
 		if (StrContains(sName, "Super") != -1 && TF2_GetPlayerClass(iClient) == TFClass_Scout)
 		{
 			PrintToServer("%s %s was given 5X cap rate.", LOG_TAG, sName);
-			TF2Attrib_SetByName(iClient, "increase player capture value", 5.0);
+			TF2Attrib_SetByName(iClient, "increase player capture value", 3.0);
 		}
 	}
 }

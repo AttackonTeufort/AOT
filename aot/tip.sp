@@ -1,9 +1,10 @@
 /**
  *		
  *		Attack on Teufort
- *		Copyright (C) 2020 Titan.TF [https://titan.tf]
+ *		Copyright (C) 2021 Titan.TF [https://titan.tf]
  *		
  *		This file is part of the Attack on Teufort Plugin.
+ *		CONFIDENTIAL PROPERTY OF TITAN.TF — DO NOT DISTRIBUTE.
  *		
 **/
 	
@@ -18,12 +19,12 @@ char g_sTips[][] =
 	"%TAG% You can remotely use the upgrades station by calling for medic near a dispenser between waves.",
 	"%TAG% Watch out! Robots will be teleported outside their spawn if they don't leave spawn after a period of time.",
 	"%TAG% Control points take longer to cap than normal games.",
-	"%TAG% The bomb resets on every wave in CTF.",
-	"%TAG% The point resets to neutral on every wave in KOTH.",
+	"%TAG% The bomb resets on every wave on CTF maps.",
+	"%TAG% The contorl point resets to neutral on every wave in KOTH maps.",
 	// "%TAG% The robot timer increases by 1 second for every robot killed if the point is owned by robots in KOTH.",
 	// "%TAG% The human timer increases by 10 seconds for every death if the point is owned by humans in KOTH.",
 	// "%TAG% The payload rolls back to the previous checkpoint on every wave.",
-	"%TAG% All points on 5CP reset on every wave.",
+	"%TAG% All control points on 5CP maps reset on every wave.",
 	"%TAG% Robots will be stunned for a few seconds after successfully capturing a point on attack/defend maps.",
 	"%TAG% There is a small chance that a supply drop will spawn on a robot death.",
 }

@@ -1,9 +1,10 @@
 /**
  *		
  *		Attack on Teufort
- *		Copyright (C) 2020 Titan.TF [https://titan.tf]
+ *		Copyright (C) 2021 Titan.TF [https://titan.tf]
  *		
  *		This file is part of the Attack on Teufort Plugin.
+ *		CONFIDENTIAL PROPERTY OF TITAN.TF — DO NOT DISTRIBUTE.
  *		
 **/
 
@@ -21,7 +22,7 @@ public void AOT_License()
 	PrintToServer("=====================================================================");
 	PrintToServer("	");
 	PrintToServer("	Attack on Teufort (%s) by myst", g_sVersion);
-	PrintToServer("	Copyright (C) 2020 Titan.TF [https://titan.tf]");
+	PrintToServer("	Copyright (C) 2021 Titan.TF [https://titan.tf]");
 	PrintToServer("	");
 	PrintToServer("	This is a private plugin and you are not allowed");
 	PrintToServer("	to distribute it.");
