@@ -18,7 +18,7 @@ char g_sTips[][] =
 	"%TAG% Upgrade your weapons and armor at the resupply locker.",
 	"%TAG% You can remotely use the upgrades station by calling for medic near a dispenser between waves.",
 	"%TAG% Watch out! Robots will be teleported outside their spawn if they don't leave spawn after a period of time.",
-	"%TAG% Control points take longer to cap than normal games.",
+	"%TAG% Control points take longer to cap than in normal games.",
 	"%TAG% The bomb resets on every wave on CTF maps.",
 	"%TAG% The control point resets to neutral on every wave in KOTH maps.",
 	// "%TAG% The robot timer increases by 1 second for every robot killed if the point is owned by robots in KOTH.",

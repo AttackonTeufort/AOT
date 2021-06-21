@@ -38,10 +38,34 @@ jobs:
         run: |
           bash scripts/package.sh
           
-      - name: Deploy to Live Servers
+      - name: Deploy to Live Servers (s18.titan.tf / MvM Uberupgrades)
         uses: appleboy/scp-action@master
         with:
-          host: "162.55.52.48"
+          host: "209.58.177.103"
+          username: "root"
+          port: 22
+          key: ${{ secrets.SSH_PRIVATE_KEY_ROOT }}
+          passphrase : ${{ secrets.SSH_PASSPHRASE_ROOT }}
+          source: "build/package/addons/sourcemod"
+          target: "/home/steam/steamcmd/tf2/tf/addons/sourcemod_mvmubup"
+          strip_components: 4
+          
+      - name: Deploy to Live Servers (v1)
+        uses: appleboy/scp-action@master
+        with:
+          host: "209.58.160.42"
+          username: "root"
+          port: 22
+          key: ${{ secrets.SSH_PRIVATE_KEY_ROOT }}
+          passphrase : ${{ secrets.SSH_PASSPHRASE_ROOT }}
+          source: "build/package/addons/sourcemod"
+          target: "/home/steam/steamcmd/tf2/tf/addons/sourcemod"
+          strip_components: 4
+          
+      - name: Deploy to Live Servers (v2)
+        uses: appleboy/scp-action@master
+        with:
+          host: "51.68.46.127"
           username: "tf2server"
           port: 22
           key: ${{ secrets.SSH_PRIVATE_KEY }}

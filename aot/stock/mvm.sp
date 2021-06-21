@@ -141,6 +141,7 @@ stock void MvM_SetCheckpoint(int iWave)
 	if (iManager != INVALID_ENT_REFERENCE)
 	{
 		SDKCall(g_hSDKSetCheckpoint, iManager, iWave);
+		PrintToServer("%s Setting Checkpoint to Wave %i..", LOG_TAG, iWave);
 	}
 }
 
@@ -150,6 +151,7 @@ stock void MvM_RestoreCheckpoint()
 	if (iManager != INVALID_ENT_REFERENCE)
 	{
 		SDKCall(g_hSDKRestoreCheckpoint, iManager);
+		PrintToServer("%s Restoring Checkpoint..", LOG_TAG);
 	}
 }
 
