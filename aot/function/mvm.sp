@@ -32,8 +32,16 @@ public void Client_SetUpgrading(int iClient, bool bStart)
 {
 	if (bStart)
 	{
-		GetClientEyeAngles(iClient, g_flUpgradingAngle[iClient]);
-		SetEntProp(iClient, Prop_Send, "m_bInUpgradeZone", 1);
+		if (FindConVar("uberupgrades_version") != INVALID_HANDLE)
+		{
+			FakeClientCommand(iClient, "sm_buy");
+		}
+		
+		else
+		{
+			GetClientEyeAngles(iClient, g_flUpgradingAngle[iClient]);
+			SetEntProp(iClient, Prop_Send, "m_bInUpgradeZone", 1);
+		}
 	}
 	
 	else
