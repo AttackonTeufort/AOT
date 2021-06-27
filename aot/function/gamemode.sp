@@ -113,10 +113,11 @@ public Action Timer_StripperFailCheck(Handle hTimer)
 
 public Action Timer_RestartMap(Handle hTimer)
 {
-	char sMap[256];
-	GetCurrentMap(sMap, sizeof(sMap));
+	// char sMap[256];
+	// GetCurrentMap(sMap, sizeof(sMap));
 	
-	ForceChangeLevel(sMap, "");
+	// ForceChangeLevel(sMap, "");
+	ServerCommand("mp_restartgame 1");
 }
 
 public void AOT_StartWaveMusic()

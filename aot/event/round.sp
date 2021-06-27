@@ -378,7 +378,7 @@ public Action Event_WaveStart(Handle hEvent, const char[] sEventName, bool bDont
 	// if (MvM_GetCurrentWave() == 1)
 	// {
 	AOT_ResetRoundVars();
-	CreateTimer(5.0, Timer_StripperFailCheck, _, TIMER_FLAG_NO_MAPCHANGE);
+	CreateTimer(15.0, Timer_StripperFailCheck, _, TIMER_FLAG_NO_MAPCHANGE);
 	// }
 	
 	int iObjectiveResource = TF2_GetObjectiveResource();
