@@ -59,7 +59,7 @@ jobs:
           key: ${{ secrets.SSH_PRIVATE_KEY_ROOT }}
           passphrase : ${{ secrets.SSH_PASSPHRASE_ROOT }}
           source: "build/package/addons/stripper/maps"
-          target: "/home/steam/steamcmd/tf2/tf/addons/stripper/maps"
+          target: "/home/steam/steamcmd/tf2/tf/addons/stripper"
           strip_components: 4
           
       - name: Deploy to Live Servers (v1)
@@ -83,7 +83,7 @@ jobs:
           key: ${{ secrets.SSH_PRIVATE_KEY_ROOT }}
           passphrase : ${{ secrets.SSH_PASSPHRASE_ROOT }}
           source: "build/package/addons/stripper/maps"
-          target: "/home/steam/steamcmd/tf2/tf/addons/stripper/maps"
+          target: "/home/steam/steamcmd/tf2/tf/addons/stripper"
           strip_components: 4
           
       - name: Deploy to Live Servers (v2)
@@ -107,5 +107,5 @@ jobs:
           key: ${{ secrets.SSH_PRIVATE_KEY }}
           passphrase : ${{ secrets.SSH_PASSPHRASE }}
           source: "build/package/addons/stripper/maps"
-          target: "/home/tf2server/serverfiles/tf/addons/stripper/maps"
+          target: "/home/tf2server/serverfiles/tf/addons/stripper"
           strip_components: 4
