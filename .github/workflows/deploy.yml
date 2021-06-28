@@ -58,7 +58,7 @@ jobs:
           port: 22
           key: ${{ secrets.SSH_PRIVATE_KEY_ROOT }}
           passphrase : ${{ secrets.SSH_PASSPHRASE_ROOT }}
-          source: "build/package/addons/stripper/maps"
+          source: "build/package/addons/stripper"
           target: "/home/steam/steamcmd/tf2/tf/addons/stripper"
           strip_components: 4
           
@@ -82,7 +82,7 @@ jobs:
           port: 22
           key: ${{ secrets.SSH_PRIVATE_KEY_ROOT }}
           passphrase : ${{ secrets.SSH_PASSPHRASE_ROOT }}
-          source: "build/package/addons/stripper/maps"
+          source: "build/package/addons/stripper"
           target: "/home/steam/steamcmd/tf2/tf/addons/stripper"
           strip_components: 4
           
@@ -106,7 +106,7 @@ jobs:
           port: 22
           key: ${{ secrets.SSH_PRIVATE_KEY }}
           passphrase : ${{ secrets.SSH_PASSPHRASE }}
-          source: "build/package/addons/stripper/maps"
+          source: "build/package/addons/stripper"
           target: "/home/tf2server/serverfiles/tf/addons/stripper"
           strip_components: 4
           
@@ -130,6 +130,6 @@ jobs:
           port: 22
           key: ${{ secrets.SSH_PRIVATE_KEY_AOT }}
           passphrase : ${{ secrets.SSH_PASSPHRASE_AOT}}
-          source: "build/package/addons/stripper/maps"
+          source: "build/package/addons/stripper"
           target: "/home/tf2server/serverfiles/tf/addons/stripper"
           strip_components: 4
