@@ -14,7 +14,7 @@
 #define BUILD "0"
 
 #define LOG_TAG		"[AOT]"
-#define CHAT_TAG	"{titanblue}Attack on Teufort »{white}"
+#define CHAT_TAG	"{titangrey}Attack on Teufort »{white}"
 
 #include <sdktools>
 #include <sdkhooks>
@@ -254,7 +254,7 @@ public void OnConfigsExecuted()
 		g_bAD = false;
 		
 	// SetConVarInt(FindConVar("tf_grapplinghook_enable"), 1, true, false);
-	SetConVarInt(FindConVar("tf_mvm_victory_reset_time"), 600, true, false);
+	SetConVarInt(FindConVar("tf_mvm_victory_reset_time"), 10, true, false);
 	SetConVarInt(FindConVar("tf_flag_caps_per_round"), 3, true, false);
 	SetConVarInt(FindConVar("tf_preround_push_from_damage_enable"), 1, true, false);
 }
@@ -271,7 +271,7 @@ public void OnMapStart()
 	else
 		Format(g_sCurrentSkin, PLATFORM_MAX_PATH, "");
 		
-	CreateTimer(60.0, 							AOT_ShowTips, 			_, 		TIMER_REPEAT|TIMER_FLAG_NO_MAPCHANGE);
+	CreateTimer(120.0, 							AOT_ShowTips, 			_, 		TIMER_REPEAT|TIMER_FLAG_NO_MAPCHANGE);
 	CreateTimer(65.0, 							AOT_UpgradeMusic,		_,		TIMER_REPEAT|TIMER_FLAG_NO_MAPCHANGE);
 	CreateTimer(GetRandomFloat(75.0, 150.0), 	AOT_RandomVoiceline,	_,		TIMER_REPEAT|TIMER_FLAG_NO_MAPCHANGE);
 	

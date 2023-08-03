@@ -4294,14 +4294,14 @@ public Action AOT_ShowConnectMessage(Handle hTimer, int iClient)
 	{
 		if (!g_bIsArena())
 		{
-			PrintCenterText(iClient, "You can upgrade at the nearest resupply locker.");
-			CPrintToChat(iClient, "%s Welcome! You can upgrade at the nearest resupply locker.", CHAT_TAG);
+			PrintCenterText(iClient, "Upgrade your loadout at the nearest resupply locker.");
+			CPrintToChat(iClient, "%s Welcome! Upgrade your loadout at the nearest resupply locker.", CHAT_TAG);
 		}
 		
 		else
 		{
-			PrintCenterText(iClient, "You can upgrade by calling for medic.");
-			CPrintToChat(iClient, "%s Welcome! You can upgrade by calling for medic.", CHAT_TAG);
+			PrintCenterText(iClient, "Upgrade your loadout by calling for medic.");
+			CPrintToChat(iClient, "%s Welcome! Upgrade your loadout by calling for medic.", CHAT_TAG);
 		}
 	}
 }
