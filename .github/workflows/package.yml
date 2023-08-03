@@ -32,10 +32,6 @@ jobs:
         run: |
           bash scripts/install.sh
 
-      - name: Set Version
-        run: |
-          bash scripts/version.sh
-
       - name: Compile
         run: |
           cd build/addons/sourcemod/scripting
