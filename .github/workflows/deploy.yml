@@ -51,17 +51,3 @@ jobs:
           source: "build/package/addons/sourcemod"
           target: "/home/tf2server/serverfiles/tf/addons/sourcemod_aot"
           strip_components: 4
-
-      - name: Deploy Stripper to Live Servers (v2 - s800.titan / SG AOT)
-        uses: appleboy/scp-action@master
-        if: always()
-
-        with:
-          host: "139.99.124.46"
-          username: "tf2server"
-          port: 22
-          key: ${{ secrets.SSH_PRIVATE_KEY }}
-          passphrase: ${{ secrets.SSH_PASSPHRASE }}
-          source: "build/package/addons/stripper"
-          target: "/home/tf2server/serverfiles/tf/addons/sourcemod_aot/configs/stripper"
-          strip_components: 4
