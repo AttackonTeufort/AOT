@@ -33,7 +33,7 @@ public Action AOT_ShowTips(Handle hTimer)
 {
 	char sText[256];
 	Format(sText, sizeof(sText), "%s %s", CHAT_TAG, g_sTips[g_iCurrentTip]);
-	CPrintToChatAll(iClient, sText);
+	CPrintToChatAll(sText);
 	
 	g_iCurrentTip++;
 	if (g_iCurrentTip >= sizeof(g_sTips))
