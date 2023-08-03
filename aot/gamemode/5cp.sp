@@ -93,7 +93,7 @@ public Action Timer_5CPUnlockPoints(Handle hTimer)
 	}
 }
 
-public Action AOT_5CPHud(Handle hTimer)
+public void AOT_5CPHud(int iClient)
 {
 	int iTimeleft = FIVECP_CP_UNLOCK_TIME - RoundFloat(GetEngineTime() - g_fl5CPRoundStartTime) + 1;
 	if (g_bIs5CP() && !MvM_IsBetweenWaves() && iTimeleft > 0)
@@ -103,19 +103,12 @@ public Action AOT_5CPHud(Handle hTimer)
 		{
 			if (GameRules_GetRoundState() == RoundState_RoundRunning && !MvM_IsBetweenWaves())
 			{
-				for (int i = 1; i <= MaxClients; i++)
+				if (IsValidClient(iClient) && !IsFakeClient(iClient) && Client_NotInScore(iClient))
 				{
-					if (IsValidClient(i) && !IsFakeClient(i) && Client_NotInScore(i))
-					{
-						SetHudTextParams(-1.0, 0.16, 1.1, 255, 255, 255, 255);
-						ShowSyncHudText(i, g_hKOTHRedHud, "%02d:%02d", iTimeleft / 60, iTimeleft % 60);
-					}
+					SetHudTextParams(-1.0, 0.16, 1.1, 255, 255, 255, 255);
+					ShowSyncHudText(iClient, g_hKOTHRedHud, "%02d:%02d", iTimeleft / 60, iTimeleft % 60);
 				}
 			}
 		}
-		
-		return Plugin_Continue;
 	}
-	
-	return Plugin_Handled;
 }

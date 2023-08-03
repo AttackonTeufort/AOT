@@ -23,40 +23,32 @@ stock void AOT_ArenaLockPoints()
 	}
 }
 
-public Action AOT_ArenaHud(Handle hTimer)
+public void AOT_ArenaHud(int iClient)
 {
 	if (g_bIsArena())
 	{
 		if (GameRules_GetRoundState() == RoundState_RoundRunning && !MvM_IsBetweenWaves())
 		{
-			for (int i = 1; i <= MaxClients; i++)
+			if (IsValidClient(iClient) && !IsFakeClient(iClient) && Client_NotInScore(iClient))
 			{
-				if (IsValidClient(i) && !IsFakeClient(i) && Client_NotInScore(i))
-				{
-					if (g_iArenaRespawnsLeft > 0)
-						SetHudTextParams(1.0, -1.0, 1.1, 255, 255, 255, 255);
-					else
-						SetHudTextParams(1.0, -1.0, 1.1, 255, 75, 75, 255);
-						
-					ShowSyncHudText(i, g_hKOTHRedHud, "Lives Remaining:\n♥ x%i", g_iArenaRespawnsLeft);
-				}
+				if (g_iArenaRespawnsLeft > 0)
+					SetHudTextParams(1.0, -1.0, 1.1, 255, 255, 255, 255);
+				else
+					SetHudTextParams(1.0, -1.0, 1.1, 255, 75, 75, 255);
+					
+				ShowSyncHudText(iClient, g_hKOTHRedHud, "Lives Remaining:\n♥ x%i", g_iArenaRespawnsLeft);
 			}
 		}
 		
-		for (int i = 1; i <= MaxClients; i++)
+		if (IsValidClient(iClient) && !IsFakeClient(iClient) && IsPlayerAlive(iClient) && Client_NotInScore(iClient))
 		{
-			if (IsValidClient(i) && !IsFakeClient(i) && IsPlayerAlive(i) && Client_NotInScore(i))
+			SetHudTextParams(-1.0, 0.88, 1.1, 255, 255, 0, 255);
+			if (MvM_IsBetweenWaves())
 			{
-				SetHudTextParams(-1.0, 0.88, 1.1, 255, 255, 0, 255);
-				if (MvM_IsBetweenWaves())
-				{
-					ShowSyncHudText(i, g_hKOTHBlueHud, "Call for MEDIC [E] to Upgrade");
-				}
+				ShowSyncHudText(iClient, g_hKOTHBlueHud, "Call for MEDIC [E] to Upgrade");
 			}
 		}
 	}
-	
-	return Plugin_Continue;
 }
 
 public Action AOT_ArenaLogic(Handle hTimer)

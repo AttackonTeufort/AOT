@@ -112,7 +112,7 @@ public void AOT_RestoreKOTHTimer()
 	}
 }
 
-public Action AOT_KothHud(Handle hTimer)
+public void AOT_KothHud(int iClient)
 {
 	if (g_bIsKOTH() && GameRules_GetRoundState() == RoundState_RoundRunning && !MvM_IsBetweenWaves())
 	{
@@ -122,55 +122,49 @@ public Action AOT_KothHud(Handle hTimer)
 			int iObjectiveResource = TF2_GetObjectiveResource();
 			if (iObjectiveResource > MaxClients)
 			{
-				for (int i = 1; i <= MaxClients; i++)
+				if (IsValidClient(iClient) && !IsFakeClient(iClient) && Client_NotInScore(iClient))
 				{
-					if (IsValidClient(i) && !IsFakeClient(i) && Client_NotInScore(i))
-					{
-						SetHudTextParams(-1.0, 0.16, 1.1, 255, 255, 255, 255);
-						ShowSyncHudText(i, g_hKOTHRedHud, "%02d:%02d", iTimeleft / 60, iTimeleft % 60);
-					}
+					SetHudTextParams(-1.0, 0.16, 1.1, 255, 255, 255, 255);
+					ShowSyncHudText(iClient, g_hKOTHRedHud, "%02d:%02d", iTimeleft / 60, iTimeleft % 60);
 				}
 			}
 			
-			return Plugin_Continue;
+			return;
 		}
 		
 		int iObjectiveResource = TF2_GetObjectiveResource();
 		if (iObjectiveResource > MaxClients)
 		{
-			for (int i = 1; i <= MaxClients; i++)
+			if (IsValidClient(iClient) && !IsFakeClient(iClient) && Client_NotInScore(iClient))
 			{
-				if (IsValidClient(i) && !IsFakeClient(i) && Client_NotInScore(i))
+				if (g_iKOTHBluTimeleft <= 0)
 				{
-					if (g_iKOTHBluTimeleft <= 0)
-					{
-						SetHudTextParams(0.41, 0.16, 1.1, 75, 75, 255, 255);
-						ShowSyncHudText(i, g_hKOTHBlueHud, "OVERTIME");
-					}
-					
-					else
-					{
-						SetHudTextParams(0.45, 0.16, 1.1, 75, 75, 255, 255);
-						ShowSyncHudText(i, g_hKOTHBlueHud, "%02d:%02d", g_iKOTHBluTimeleft / 60, g_iKOTHBluTimeleft % 60);
-					}
-					
-					if (g_iKOTHRedTimeleft <= 0)
-					{
-						SetHudTextParams(0.50, 0.16, 1.1, 255, 75, 75, 255);
-						ShowSyncHudText(i, g_hKOTHRedHud, "OVERTIME");
-					}
-					
-					else
-					{
-						SetHudTextParams(0.51, 0.16, 1.1, 255, 75, 75, 255);
-						ShowSyncHudText(i, g_hKOTHRedHud, "%02d:%02d", g_iKOTHRedTimeleft / 60, g_iKOTHRedTimeleft % 60);
-					}
+					SetHudTextParams(0.41, 0.16, 1.1, 75, 75, 255, 255);
+					ShowSyncHudText(iClient, g_hKOTHBlueHud, "OVERTIME");
+				}
+				
+				else
+				{
+					SetHudTextParams(0.45, 0.16, 1.1, 75, 75, 255, 255);
+					ShowSyncHudText(iClient, g_hKOTHBlueHud, "%02d:%02d", g_iKOTHBluTimeleft / 60, g_iKOTHBluTimeleft % 60);
+				}
+				
+				if (g_iKOTHRedTimeleft <= 0)
+				{
+					SetHudTextParams(0.50, 0.16, 1.1, 255, 75, 75, 255);
+					ShowSyncHudText(iClient, g_hKOTHRedHud, "OVERTIME");
+				}
+				
+				else
+				{
+					SetHudTextParams(0.51, 0.16, 1.1, 255, 75, 75, 255);
+					ShowSyncHudText(iClient, g_hKOTHRedHud, "%02d:%02d", g_iKOTHRedTimeleft / 60, g_iKOTHRedTimeleft % 60);
 				}
 			}
 		}
 	}
 	
-	return Plugin_Continue;
+	return;
 }
 
 public Action AOT_KothLogic(Handle hTimer)

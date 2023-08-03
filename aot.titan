@@ -14,7 +14,7 @@
 #define BUILD "0"
 
 #define LOG_TAG		"[AOT]"
-#define CHAT_TAG	"{strange}[AoT]{white}"
+#define CHAT_TAG	"{titanblue}Attack on Teufort »{white}"
 
 #include <sdktools>
 #include <sdkhooks>
@@ -277,18 +277,18 @@ public void OnMapStart()
 	
 	if (g_bIsKOTH())
 	{
-		CreateTimer(0.3, 						AOT_KothHud, 			_,		TIMER_REPEAT|TIMER_FLAG_NO_MAPCHANGE);
+		// CreateTimer(0.3, 						AOT_KothHud, 			_,		TIMER_REPEAT|TIMER_FLAG_NO_MAPCHANGE);
 		CreateTimer(1.0, 						AOT_KothLogic, 			_,		TIMER_REPEAT|TIMER_FLAG_NO_MAPCHANGE);
 	}
 	
 	else if (g_bIs5CP())
 	{
-		CreateTimer(0.3, 						AOT_5CPHud, 			_,		TIMER_REPEAT|TIMER_FLAG_NO_MAPCHANGE);
+		// CreateTimer(0.3, 						AOT_5CPHud, 			_,		TIMER_REPEAT|TIMER_FLAG_NO_MAPCHANGE);
 	}
 	
 	else if (g_bIsArena())
 	{
-		CreateTimer(0.3, 						AOT_ArenaHud, 			_,		TIMER_REPEAT|TIMER_FLAG_NO_MAPCHANGE);
+		// CreateTimer(0.3, 						AOT_ArenaHud, 			_,		TIMER_REPEAT|TIMER_FLAG_NO_MAPCHANGE);
 		CreateTimer(1.0, 						AOT_ArenaLogic, 		_,		TIMER_REPEAT|TIMER_FLAG_NO_MAPCHANGE);
 	}
 	
@@ -311,7 +311,7 @@ public void OnMapStart()
 	
 	if (AOT_GetStuckConfig())
 	{
-		CreateTimer(1.0, Timer_CheckRobotInSpawn, _, TIMER_REPEAT|TIMER_FLAG_NO_MAPCHANGE);
+		CreateTimer(5.0, Timer_CheckRobotInSpawn, _, TIMER_REPEAT|TIMER_FLAG_NO_MAPCHANGE);
 	}
 	
 	// int iPopulator = CreateEntityByName("info_populator");
@@ -349,18 +349,29 @@ public void OnMapStart()
 public void OnMapEnd()
 {
 	g_bMapStarted = false;
-	AOT_AvoidCrash();
+	// AOT_AvoidCrash();
 }
 
 public void OnClientPostAdminCheck(int iClient)
 {
-	g_bJustConnected[iClient] = true;
+	if (IsValidClient(iClient))
+	{
+		g_bJustConnected[iClient] = true;
+		
+		SDKHook(iClient, SDKHook_PostThink, AOT_5CPHud);
+		SDKHook(iClient, SDKHook_PostThink, AOT_ArenaHud);
+		SDKHook(iClient, SDKHook_PostThink, AOT_KothHud);
+	}
 }
 
 public void OnClientDisconnect(int iClient)
 {
 	if (IsValidClient(iClient))
+	{
 		AOT_ResetPlayer(iClient);
+		if (IsFakeClient(iClient))
+			g_bResized[iClient] = false;
+	}
 }
 
 #include "aot/event/entity.sp"

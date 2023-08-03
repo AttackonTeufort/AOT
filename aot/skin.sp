@@ -11,7 +11,7 @@
 public Action Skin_PIA(Event hEvent, const char[] sEventName, bool bDontBroadcast)
 {
 	int iClient = GetClientOfUserId(GetEventInt(hEvent, "userid"));
-	if (!StrEqual(g_sCurrentSkin, "") && IsFakeClient(iClient) && g_bSkinApplied[iClient])
+	if (!StrEqual(g_sCurrentSkin, "") && IsFakeClient(iClient) && g_bSkinApplied[iClient] && TF2_GetPlayerClass(iClient) != TFClass_Spy)
 	{
 		// int iEntity = -1;
 		// while ((iEntity = FindEntityByClassname(iEntity, "tf_wearable")) != -1)

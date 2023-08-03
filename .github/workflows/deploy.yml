@@ -3,133 +3,65 @@ name: Deploy
 on:
   push:
     branches: master
-    
+
 jobs:
   deploy:
     name: Deploy Build
     runs-on: ubuntu-latest
-    
+
     steps:
       - name: Checkout
         uses: actions/checkout@v1
-        
+
       - name: Environments
         env:
-          ACTIONS_ALLOW_UNSECURE_COMMANDS: 'true'
+          ACTIONS_ALLOW_UNSECURE_COMMANDS: "true"
         run: |
           echo ::set-env name=SM_VERSION::1.10
-          
+
       - name: Set Version
         env:
-          ACTIONS_ALLOW_UNSECURE_COMMANDS: 'true'
+          ACTIONS_ALLOW_UNSECURE_COMMANDS: "true"
         run: |
           bash scripts/version.sh
-          
+
       - name: Install
         run: |
           bash scripts/install.sh
-          
+
       - name: Compile
         run: |
           cd build/addons/sourcemod/scripting
           ./spcomp aot.titan -o ../plugins/aot.smx
-          
+
       - name: Package
         run: |
           bash scripts/package.sh
-          
-      - name: Deploy to Live Servers (s18.titan.tf / MvM Uberupgrades)
+
+      - name: Deploy to Live Servers (v2 - s800.titan / SG AOT)
         uses: appleboy/scp-action@master
+        if: always()
+
         with:
-          host: "209.58.177.103"
-          username: "root"
-          port: 22
-          key: ${{ secrets.SSH_PRIVATE_KEY_ROOT }}
-          passphrase : ${{ secrets.SSH_PASSPHRASE_ROOT }}
-          source: "build/package/addons/sourcemod"
-          target: "/home/steam/steamcmd/tf2/tf/addons/sourcemod_mvmubup"
-          strip_components: 4
-          
-      - name: Deploy Stripper to Live Servers (s18.titan.tf / MvM Uberupgrades)
-        uses: appleboy/scp-action@master
-        with:
-          host: "209.58.177.103"
-          username: "root"
-          port: 22
-          key: ${{ secrets.SSH_PRIVATE_KEY_ROOT }}
-          passphrase : ${{ secrets.SSH_PASSPHRASE_ROOT }}
-          source: "build/package/addons/stripper"
-          target: "/home/steam/steamcmd/tf2/tf/addons/stripper"
-          strip_components: 4
-          
-      - name: Deploy to Live Servers (v1)
-        uses: appleboy/scp-action@master
-        with:
-          host: "209.58.160.42"
-          username: "root"
-          port: 22
-          key: ${{ secrets.SSH_PRIVATE_KEY_ROOT }}
-          passphrase : ${{ secrets.SSH_PASSPHRASE_ROOT }}
-          source: "build/package/addons/sourcemod"
-          target: "/home/steam/steamcmd/tf2/tf/addons/sourcemod"
-          strip_components: 4
-          
-      - name: Deploy Stripper to Live Servers (v1)
-        uses: appleboy/scp-action@master
-        with:
-          host: "209.58.160.42"
-          username: "root"
-          port: 22
-          key: ${{ secrets.SSH_PRIVATE_KEY_ROOT }}
-          passphrase : ${{ secrets.SSH_PASSPHRASE_ROOT }}
-          source: "build/package/addons/stripper"
-          target: "/home/steam/steamcmd/tf2/tf/addons/stripper"
-          strip_components: 4
-          
-      - name: Deploy to Live Servers (v2)
-        uses: appleboy/scp-action@master
-        with:
-          host: "51.68.46.127"
+          host: "139.99.124.46"
           username: "tf2server"
           port: 22
           key: ${{ secrets.SSH_PRIVATE_KEY }}
-          passphrase : ${{ secrets.SSH_PASSPHRASE }}
+          passphrase: ${{ secrets.SSH_PASSPHRASE }}
           source: "build/package/addons/sourcemod"
-          target: "/home/tf2server/serverfiles/tf/addons/sourcemod"
+          target: "/home/tf2server/serverfiles/tf/addons/sourcemod_aot"
           strip_components: 4
-          
-      - name: Deploy Stripper to Live Servers (v2)
+
+      - name: Deploy to Live Servers (v2 - s800.titan / SG Dev)
         uses: appleboy/scp-action@master
+        if: always()
+
         with:
-          host: "51.68.46.127"
+          host: "139.99.124.46"
           username: "tf2server"
           port: 22
           key: ${{ secrets.SSH_PRIVATE_KEY }}
-          passphrase : ${{ secrets.SSH_PASSPHRASE }}
-          source: "build/package/addons/stripper"
-          target: "/home/tf2server/serverfiles/tf/addons/stripper"
-          strip_components: 4
-          
-      - name: Deploy to Live Servers (AOT)
-        uses: appleboy/scp-action@master
-        with:
-          host: "162.55.52.48"
-          username: "tf2server"
-          port: 22
-          key: ${{ secrets.SSH_PRIVATE_KEY_AOT }}
-          passphrase : ${{ secrets.SSH_PASSPHRASE_AOT }}
+          passphrase: ${{ secrets.SSH_PASSPHRASE }}
           source: "build/package/addons/sourcemod"
-          target: "/home/tf2server/serverfiles/tf/addons/sourcemod"
-          strip_components: 4
-          
-      - name: Deploy Stripper to Live Servers (AOT)
-        uses: appleboy/scp-action@master
-        with:
-          host: "162.55.52.48"
-          username: "tf2server"
-          port: 22
-          key: ${{ secrets.SSH_PRIVATE_KEY_AOT }}
-          passphrase : ${{ secrets.SSH_PASSPHRASE_AOT}}
-          source: "build/package/addons/stripper"
-          target: "/home/tf2server/serverfiles/tf/addons/stripper"
+          target: "/home/tf2server/serverfiles/tf/addons/sourcemod_dev"
           strip_components: 4

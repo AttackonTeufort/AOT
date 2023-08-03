@@ -119,43 +119,43 @@ public bool AOT_GetSpawnConfig()
 
 public Action OnLevelInit(const char[] mapName, char mapEntities[2097152])
 {
-	// AOT_CreateDecoySpawns();
+	AOT_CreateDecoySpawns();
 }
 
-// public void AOT_CreateDecoySpawns()
-// {
-// 	int iSpawn = -1;
-// 	while ((iSpawn = FindEntityByClassname(iSpawn, "info_player_teamspawn")) != -1)
-// 	{
-// 		char sName[256];
-// 		GetEntPropString(iSpawn, Prop_Data, "m_iName", sName, sizeof(sName));
+public void AOT_CreateDecoySpawns()
+{
+	int iSpawn = -1;
+	while ((iSpawn = FindEntityByClassname(iSpawn, "info_player_teamspawn")) != -1)
+	{
+		char sName[256];
+		GetEntPropString(iSpawn, Prop_Data, "m_iName", sName, sizeof(sName));
 		
-// 		if (!StrEqual(sName, "spawnbot"))
-// 		{
-// 			PrintToServer("Renamed %s (%i) to spawnbot", sName, iSpawn);
-// 			SetEntPropString(iSpawn, Prop_Data, "m_iName", "spawnbot");
+		if (!StrEqual(sName, "spawnbot"))
+		{
+			PrintToServer("Renamed %s (%i) to spawnbot", sName, iSpawn);
+			SetEntPropString(iSpawn, Prop_Data, "m_iName", "spawnbot");
 			
-// 			int iNewSpawn = CreateEntityByName("info_player_teamspawn");
-// 			if (IsValidEntity(iNewSpawn))
-// 			{
-// 				DispatchKeyValue(iNewSpawn, "targetname", "spawnbot");
-// 				DispatchKeyValue(iNewSpawn, "teamnum", "3");
-// 				// SetEntityModel(iNewSpawn, MDL_ROBOTHOLOGRAM);
+			int iNewSpawn = CreateEntityByName("info_player_teamspawn");
+			if (IsValidEntity(iNewSpawn))
+			{
+				DispatchKeyValue(iNewSpawn, "targetname", "spawnbot");
+				DispatchKeyValue(iNewSpawn, "teamnum", "3");
+				// SetEntityModel(iNewSpawn, MDL_ROBOTHOLOGRAM);
 				
-// 				DispatchSpawn(iNewSpawn);
-// 				ActivateEntity(iNewSpawn);
+				DispatchSpawn(iNewSpawn);
+				ActivateEntity(iNewSpawn);
 				
-// 				AcceptEntityInput(iNewSpawn, "Enable");
+				AcceptEntityInput(iNewSpawn, "Enable");
 				
-// 				float flPos[3];
-// 				GetEntPropVector(iSpawn, Prop_Send, "m_vecOrigin", flPos);
+				float flPos[3];
+				GetEntPropVector(iSpawn, Prop_Send, "m_vecOrigin", flPos);
 				
-// 				TeleportEntity(iNewSpawn, flPos, NULL_VECTOR, NULL_VECTOR);
-// 				PrintToServer("Created decoy spawn (%i): spawnbot", iNewSpawn);
-// 			}
+				TeleportEntity(iNewSpawn, flPos, NULL_VECTOR, NULL_VECTOR);
+				PrintToServer("Created decoy spawn (%i): spawnbot", iNewSpawn);
+			}
 			
-// 			else
-// 				LogError("Could not create info_player_teamspawn.");
-// 		}
-// 	}
-// }
+			else
+				LogError("Could not create info_player_teamspawn.");
+		}
+	}
+}

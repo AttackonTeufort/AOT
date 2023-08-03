@@ -83,8 +83,8 @@ public Action Hook_EnterSpawn(int iSpawn, int iEntity)
 		if (!g_bInSpawn[iEntity])
 			g_bInSpawn[iEntity] = true;
 			
-		if (IsFakeClient(iEntity))
-			g_flSpawnTime[iEntity] = GetEngineTime();
+		// if (IsFakeClient(iEntity))
+		// 	g_flSpawnTime[iEntity] = GetEngineTime();
 	}
 }
 
@@ -115,6 +115,8 @@ public Action Timer_CheckRobotInSpawn(Handle hTimer)
 					
 					PrintToServer("%s Bot %i is stuck in spawn for too long. Teleporting him outside..", LOG_TAG, i);
 					TeleportEntity(i, g_flStuck, NULL_VECTOR, NULL_VECTOR);
+					
+					g_flSpawnTime[i] = -1.0;
 				}
 			}
 		}
@@ -202,7 +204,15 @@ public Action Hook_GameRoundWinSpawn(int iEntity)
 
 public void OnEntityCreated(int iEntity, const char[] sClassname)
 {
-	if (StrEqual(sClassname, "tf_logic_player_destruction", false))
+	if (StrEqual(sClassname, "info_player_teamspawn", false))
+	{
+		if (GetEntProp(iEntity, Prop_Send, "m_iTeamNum") == TEAM_ROBOTS)
+		{
+			SetEntPropString(iEntity, Prop_Data, "m_iName", "spawnbot");
+		}
+	}
+	
+	else if (StrEqual(sClassname, "tf_logic_player_destruction", false))
 	{
 		AcceptEntityInput(iEntity, "Kill");
 	}

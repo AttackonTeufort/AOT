@@ -703,9 +703,9 @@ public Action Event_MissionComplete(Handle hEvent, const char[] sEventName, bool
 	EmitSoundToAll(SND_VICTORY);
 	
 	g_bMissionComplete = true;
-	CreateTimer(20.0, Timer_MissionComplete, _, TIMER_FLAG_NO_MAPCHANGE);
+	// CreateTimer(20.0, Timer_MissionComplete, _, TIMER_FLAG_NO_MAPCHANGE);
 	
-	PrintCenterTextAll("The map will change in 20 seconds");
+	// PrintCenterTextAll("The map will change in 20 seconds");
 }
 
 public Action Timer_MissionComplete(Handle hTimer)

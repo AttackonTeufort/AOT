@@ -2,10 +2,11 @@
 
 #define POPULATION_PATH		"scripts/population/"
 #define MAP_PATH			"maps/"
+#define MAP_REGEX			"^mvm_.*"
 
 enum struct Map
 {
-	char sMapName[255];
+	char sMapName[512];
 	Handle hPopfiles;
 }
 
@@ -22,12 +23,16 @@ public void MvM_GenerateMapData()
 		
 	int iReturn = 0;
 	Handle hMapList = ReadMapList(INVALID_HANDLE, iReturn, "MvM", MAPLIST_FLAG_MAPSFOLDER|MAPLIST_FLAG_NO_DEFAULT);
+	Handle hMvMRegex = CompileRegex(MAP_REGEX);
 	
 	for (int i = 0; i < GetArraySize(hMapList); i++)
 	{
-		GetArrayString(hMapList, i, g_iMaps[g_iMapCounter].sMapName, 255);
-		g_iMaps[g_iMapCounter].hPopfiles = CreateArray(255);
-		g_iMapCounter++;
+		GetArrayString(hMapList, i, g_iMaps[g_iMapCounter].sMapName, 512);
+		if (MatchRegex(hMvMRegex,g_iMaps[g_iMapCounter].sMapName) > 0)
+		{
+			g_iMaps[g_iMapCounter].hPopfiles = CreateArray(512);
+			g_iMapCounter++;
+		}
 	}
 	
 	LoadPopfiles();
@@ -74,13 +79,14 @@ public void LoadPopfiles()
 	}
 	
 	Handle hPopfileDirectory = OpenDirectory(POPULATION_PATH);
+	Handle hMvMRegex = CompileRegex(MAP_REGEX);
 	
 	char sFile[255];
 	FileType ftFile;
 	
-	while (ReadDirEntry(hPopfileDirectory, sFile, sizeof(sFile), ftFile))
+	while (ReadDirEntry(hPopfileDirectory, sFile,sizeof(sFile), ftFile))
 	{
-		if (ftFile == FileType_File)
+		if (ftFile == FileType_File && MatchRegex(hMvMRegex, sFile) > 0)
 		{
 			sFile[strlen(sFile)-4] = 0;
 			AddPopfileToMap(sFile);
