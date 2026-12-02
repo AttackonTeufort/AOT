@@ -1,0 +1,13 @@
+{
+  "name": "attack-on-teufort",
+  "private": true,
+  "description": "Mann vs. Machine on normal TF2 maps: a standalone SourceMod plugin.",
+  "license": "GPL-3.0-or-later",
+  "type": "module",
+  "scripts": {
+    "build": "bun tools/ci.ts",
+    "package": "bun tools/package.ts",
+    "check:lines": "bun tools/check-lines.ts",
+    "generate:popfiles": "bun tools/generate-popfiles.ts"
+  }
+}

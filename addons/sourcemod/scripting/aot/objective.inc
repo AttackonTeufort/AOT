@@ -1,0 +1,293 @@
+#if defined _AOT_OBJECTIVE_INCLUDED
+    #endinput
+#endif
+#define _AOT_OBJECTIVE_INCLUDED
+
+// AOT: what the robots walk to. On a CTF map that is RED's intel, which they
+// carry home like a bomb. A control point, King of the Hill or Payload map has
+// no flag at all, and TF2's robots stand still in their spawn room when there
+// is nothing to carry (the self-test found every robot waiting there, where it
+// cannot be hurt). There AOT puts an invisible marker on the map's objective
+// for the robots to walk to (robot_goal.inc): the payload cart, the hill, or
+// the next control point BLU may capture, followed every second. A map with
+// none of these gets the marker on a living RED player instead, moved to
+// another one every aot_marker_interval seconds. A plugin that leads the
+// robots its own way turns it off with AOT_OnRobotMarker.
+// Included from aot.sp.
+
+#define AOT_MARKER_NAME "aot_robot_marker"
+#define AOT_MARKER_SOUND "mvm/mvm_used_powerup.wav"
+// item_teamflag m_nFlagStatus: dropped.
+#define AOT_FLAG_DROPPED 2
+
+// An entity reference: TF2 removes the marker on a round reset and hands its
+// index to the next entity.
+int g_AotMarker = INVALID_ENT_REFERENCE;
+float g_NextAotMarkerCheckAt;
+float g_NextAotMarkerMoveAt;
+// The objective the marker is on ("cart", "hill", "point"; "" on a player),
+// its point index, and where the marker was put for it.
+char g_AotMarkerGoal[8];
+int g_AotMarkerGoalIndex = -1;
+float g_AotMarkerGoalAt[3];
+// The marker follows a moving cart once it is this far from it.
+#define AOT_MARKER_FOLLOW 32.0
+
+// ---- The map's own flags ------------------------------------------------------
+
+// RED's intel on a CTF map (CTF flag type, RED's team).
+bool IsAotRedIntel(int flag)
+{
+    return GetEntProp(flag, Prop_Send, "m_nType") == 0 && GetEntProp(flag, Prop_Send, "m_iTeamNum") == view_as<int>(TFTeam_Red);
+}
+
+// A flag the robots go for by themselves: RED's intel, or a bomb that is not
+// RED's. Switched-off flags and AOT's own marker do not count.
+bool IsAotRobotGoalFlag(int flag)
+{
+    if (flag == GetAotMarker() || GetEntProp(flag, Prop_Send, "m_bDisabled"))
+    {
+        return false;
+    }
+    int type = GetEntProp(flag, Prop_Send, "m_nType");
+    return IsAotRedIntel(flag) || (type >= 1 && type <= 3 && GetEntProp(flag, Prop_Send, "m_iTeamNum") != view_as<int>(TFTeam_Red));
+}
+
+bool HasAotRobotGoalFlag()
+{
+    int flag = -1;
+    while ((flag = FindEntityByClassname(flag, "item_teamflag")) != -1)
+    {
+        if (IsAotRobotGoalFlag(flag))
+        {
+            return true;
+        }
+    }
+    return false;
+}
+
+// ---- The marker ----------------------------------------------------------------
+
+int GetAotMarker()
+{
+    int entity = EntRefToEntIndex(g_AotMarker);
+    if (entity == INVALID_ENT_REFERENCE || !IsValidEntity(entity))
+    {
+        g_AotMarker = INVALID_ENT_REFERENCE;
+        return -1;
+    }
+    return entity;
+}
+
+// Only during a wave on an AOT map with no flag, and not when a plugin leads
+// the robots itself.
+bool IsAotMarkerWanted()
+{
+    if (!g_AotRuntime || GameRules_GetRoundState() != RoundState_RoundRunning || HasAotRobotGoalFlag())
+    {
+        return false;
+    }
+    Action result = Plugin_Continue;
+    Call_StartForward(g_AotMarkerForward);
+    Call_Finish(result);
+    return result < Plugin_Handled;
+}
+
+// The marker is a neutral flag of the bomb's type, so robots come for it. Two
+// things keep it from becoming a bomb: nobody can touch it, and it is kept
+// "dropped" (TF2 hands a flag that is "home" straight to a robot that just
+// spawned, without a touch).
+void HoldAotMarkerDropped()
+{
+    int flag = GetAotMarker();
+    if (flag == -1)
+    {
+        return;
+    }
+    int owner = GetEntPropEnt(flag, Prop_Send, "m_hOwnerEntity");
+    if (owner >= 1 && owner <= MaxClients)
+    {
+        // A robot got it in the moment it was home: take it back and put it
+        // on a player again.
+        AcceptEntityInput(flag, "ForceDrop");
+        g_NextAotMarkerMoveAt = 0.0;
+    }
+    SetEntProp(flag, Prop_Send, "m_nFlagStatus", AOT_FLAG_DROPPED);
+    // A dropped flag goes home when this runs out.
+    SetEntPropFloat(flag, Prop_Send, "m_flResetTime", GetGameTime() + 600.0);
+}
+
+int CreateAotMarker()
+{
+    int entity = GetAotMarker();
+    if (entity != -1)
+    {
+        return entity;
+    }
+    entity = CreateEntityByName("item_teamflag");
+    if (entity == -1)
+    {
+        return -1;
+    }
+    DispatchKeyValue(entity, "targetname", AOT_MARKER_NAME);
+    DispatchKeyValue(entity, "StartDisabled", "0");
+    // Type 1 is the bomb's own type.
+    DispatchKeyValue(entity, "GameType", "1");
+    DispatchKeyValue(entity, "TeamNum", "0");
+    if (!DispatchSpawn(entity))
+    {
+        AcceptEntityInput(entity, "Kill");
+        LogError("AOT could not create the robot marker on %s", g_AotMap);
+        return -1;
+    }
+    SetEntityRenderMode(entity, RENDER_NONE);
+    SDKHook(entity, SDKHook_StartTouch, OnAotMarkerTouch);
+    SDKHook(entity, SDKHook_Touch, OnAotMarkerTouch);
+    g_AotMarker = EntIndexToEntRef(entity);
+    return entity;
+}
+
+public Action OnAotMarkerTouch(int entity, int other)
+{
+    // Nobody takes it: not a robot, which would carry it home, and not a player.
+    return Plugin_Handled;
+}
+
+void RemoveAotMarker()
+{
+    int flag = GetAotMarker();
+    if (flag != -1)
+    {
+        // Back to an ordinary flag at home first, then gone at once, not at
+        // the end of the frame: a round restart may follow in this frame.
+        SetEntProp(flag, Prop_Send, "m_nFlagStatus", 0);
+        SetEntPropFloat(flag, Prop_Send, "m_flResetTime", 0.0);
+        RemoveEntity(flag);
+    }
+    g_AotMarker = INVALID_ENT_REFERENCE;
+    g_AotMarkerGoal[0] = '\0';
+    g_AotMarkerGoalIndex = -1;
+}
+
+// A living RED player for the robots to walk to: a human when there is one.
+int FindAotMarkerTarget()
+{
+    int players[MAXPLAYERS + 1];
+    int bots[MAXPLAYERS + 1];
+    int playerCount;
+    int botCount;
+    for (int client = 1; client <= MaxClients; client++)
+    {
+        if (!IsClientInGame(client) || GetClientTeam(client) != view_as<int>(TFTeam_Red) || !IsPlayerAlive(client))
+        {
+            continue;
+        }
+        if (IsFakeClient(client))
+        {
+            bots[botCount++] = client;
+        }
+        else
+        {
+            players[playerCount++] = client;
+        }
+    }
+    if (playerCount > 0)
+    {
+        return players[GetRandomInt(0, playerCount - 1)];
+    }
+    return botCount > 0 ? bots[GetRandomInt(0, botCount - 1)] : -1;
+}
+
+void MoveAotMarker()
+{
+    int target = FindAotMarkerTarget();
+    if (target == -1)
+    {
+        return;
+    }
+    float origin[3];
+    GetClientAbsOrigin(target, origin);
+    origin[2] += 36.0;
+    if (!PlaceAotMarker(origin))
+    {
+        return;
+    }
+    g_AotMarkerGoal[0] = '\0';
+    g_AotMarkerGoalIndex = -1;
+    EmitSoundToAll(AOT_MARKER_SOUND, GetAotMarker());
+    PrintHintText(target, "The robots are coming for you");
+    AotTrace("robot_marker", "client=%d", target);
+}
+
+// The marker at origin, made when there is none. False when it cannot be made.
+bool PlaceAotMarker(const float origin[3])
+{
+    int flag = CreateAotMarker();
+    if (flag == -1)
+    {
+        return false;
+    }
+    AcceptEntityInput(flag, "ForceDrop");
+    TeleportEntity(flag, origin, NULL_VECTOR, NULL_VECTOR);
+    SetEntityRenderMode(flag, RENDER_NONE);
+    HoldAotMarkerDropped();
+    return true;
+}
+
+// The marker on the map's objective. False when the map has none now.
+bool MoveAotMarkerToGoal()
+{
+    float origin[3];
+    char kind[8];
+    int index;
+    if (!FindAotRobotGoal(origin, kind, sizeof(kind), index))
+    {
+        return false;
+    }
+    bool changed = !StrEqual(kind, g_AotMarkerGoal) || index != g_AotMarkerGoalIndex;
+    if (!changed && GetAotMarker() != -1 && GetVectorDistance(origin, g_AotMarkerGoalAt) < AOT_MARKER_FOLLOW)
+    {
+        return true;
+    }
+    if (!PlaceAotMarker(origin))
+    {
+        return false;
+    }
+    g_AotMarkerGoalAt = origin;
+    if (changed)
+    {
+        strcopy(g_AotMarkerGoal, sizeof(g_AotMarkerGoal), kind);
+        g_AotMarkerGoalIndex = index;
+        LogMessage("AOT: the robots on %s go for the %s (point index %d) at %.0f %.0f %.0f", g_AotMap, kind, index, origin[0], origin[1], origin[2]);
+        AotTrace("robot_goal", "kind=%s index=%d x=%.0f y=%.0f z=%.0f", kind, index, origin[0], origin[1], origin[2]);
+    }
+    return true;
+}
+
+void TickAotMarker()
+{
+    if (!AotDue(g_NextAotMarkerCheckAt, 1.0))
+    {
+        return;
+    }
+    if (!IsAotMarkerWanted())
+    {
+        RemoveAotMarker();
+        return;
+    }
+    HoldAotMarkerDropped();
+    if (MoveAotMarkerToGoal())
+    {
+        return;
+    }
+    // No objective: a player. At once when the marker was on an objective.
+    float interval = g_CvarAotMarkerInterval.FloatValue;
+    if (g_AotMarkerGoal[0] != '\0')
+    {
+        g_NextAotMarkerMoveAt = 0.0;
+    }
+    if (AotDue(g_NextAotMarkerMoveAt, interval < 5.0 ? 5.0 : interval))
+    {
+        MoveAotMarker();
+    }
+}

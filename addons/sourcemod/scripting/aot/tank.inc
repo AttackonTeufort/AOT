@@ -1,0 +1,156 @@
+#if defined _AOT_TANK_INCLUDED
+    #endinput
+#endif
+#define _AOT_TANK_INCLUDED
+
+// AOT: Tanks on normal maps. State, setup and round events.
+// Included from aot.sp.
+
+// Tanks on AOT maps (Mann vs. Machine on normal maps).
+//
+// A Tank from a mission follows a chain of path_track entities: it starts at
+// the node the mission names (StartingPathTrackNode), walks each node's
+// "next" and plays its deploy animation at the end, which fires the
+// mission's OnBombDroppedOutput. A normal map has no such chain, so AOT
+// makes one, of its own nodes, before a Tank can spawn:
+//   - Payload: the cart's own track, from the team_train_watcher's start
+//     node to its goal node, the branch that reaches the goal. The track is
+//     copied, not used: the Tank fires every node's OnPass (CTFTankBoss
+//     calls InputPass on each node it reaches), and on the cart's own nodes
+//     that would run the map's cart logic. Disabled nodes and switched
+//     branches of the map never stop a copy.
+//   - Every other map: a route over the map's navigation mesh (the .nav file
+//     the game ships, read here) from the robots' spawn to the objective:
+//     RED's intel on a CTF map, else the control point nearest RED's spawn.
+// Every StartingPathTrackNode name the mission uses becomes a node at the
+// start of that chain. A map with no route keeps its Tanks out: each one is
+// removed as it spawns, with one log line, and the wave goes on without it.
+//
+// The relays a mission names for its Tanks (OnBombDroppedOutput,
+// OnKilledOutput, usually boss_deploy_relay and boss_dead_relay) are MvM map
+// entities. AOT makes the missing ones. A Tank that deploys its bomb wins
+// the round for BLU, which MvM turns into a lost wave, as a robot carrying
+// the intel home or capturing the last point does on AOT.
+//
+// The payload cart while a Tank is out: the Tank is the payload. The cart is
+// hidden, made non-solid and cannot be pushed until the last Tank is gone.
+// Both start on the same track, so the Tank would spawn inside the cart, and
+// a func_tracktrain that a Tank blocks crushes the Tank at once. Stop that
+// Tank (github.com/akowald/StopThatTank) faces the same and also makes the
+// cart's props non-solid and stops the crush damage. AOT does not drive
+// the cart along with the Tank as that plugin does: on AOT the wave, not the
+// cart, decides the round.
+
+#define AOT_TANK_NODE "aot_tank_path_"
+#define AOT_TANK_MAX_NODES 200
+#define AOT_TANK_MAX_TRACK 1024
+// The Tank counts a node as reached within 20 units; nodes closer than this
+// to the one before add nothing.
+#define AOT_TANK_NODE_SPACING 48.0
+// Highest step a Tank route may take between two nav areas.
+#define AOT_TANK_MAX_RISE 45.0
+// A route must end this close to the objective (2D) to be used.
+#define AOT_TANK_GOAL_REACH 400.0
+// Seconds without progress before a Tank is moved on to its next node.
+#define AOT_TANK_STUCK_AFTER 20.0
+// Seconds a Tank may sit at the end of its route before BLU is given the
+// round anyway (its deploy animation takes about 8 seconds).
+#define AOT_TANK_DEPLOY_GRACE 20.0
+
+char g_AotTankMap[PLATFORM_MAX_PATH];
+char g_AotTankPopfile[AOT_MAX_MISSION];
+StringMap g_AotTankStartNames;
+StringMap g_AotTankBombTargets;
+StringMap g_AotTankKilledTargets;
+// The route of this map: float[3] points, start to end. A payload route is
+// planned again each round, since a stage map moves on to another track.
+ArrayList g_AotTankRoute;
+bool g_AotTankRoutePlanned;
+bool g_AotTankRoutePayload;
+char g_AotTankRouteKind[32];
+int g_AotTankChainHead = INVALID_ENT_REFERENCE;
+bool g_AotTankSkipLogged;
+// Tanks alive: [reference, best node index, last progress time, time at the end]
+ArrayList g_AotTanks;
+bool g_AotTankDeployHandled;
+// The hidden cart and what was changed on it: [reference, solid type, render mode, was disabled]
+ArrayList g_AotTankCartParts;
+
+void InitAotTank()
+{
+    g_AotTankStartNames = new StringMap();
+    g_AotTankBombTargets = new StringMap();
+    g_AotTankKilledTargets = new StringMap();
+    g_AotTankRoute = new ArrayList(3);
+    g_AotTanks = new ArrayList(4);
+    g_AotTankCartParts = new ArrayList(4);
+    HookEventEx("teamplay_round_start", Event_AotTankRoundStart, EventHookMode_PostNoCopy);
+    HookEventEx("mvm_begin_wave", Event_AotTankWaveBegin, EventHookMode_PostNoCopy);
+    RegAdminCmd("sm_aot_tank_route", CommandAotTankRoute, ADMFLAG_GENERIC, "Show the AOT Tank route of this map");
+}
+
+bool IsAotTankWanted()
+{
+    return g_AotRuntime && !IsAotMvmMap();
+}
+
+// The cached names and route belong to one map and one mission.
+void SyncAotTankMap()
+{
+    if (StrEqual(g_AotTankMap, g_AotMap) && StrEqual(g_AotTankPopfile, g_AotPopfile))
+    {
+        return;
+    }
+    strcopy(g_AotTankMap, sizeof(g_AotTankMap), g_AotMap);
+    strcopy(g_AotTankPopfile, sizeof(g_AotTankPopfile), g_AotPopfile);
+    g_AotTankStartNames.Clear();
+    g_AotTankBombTargets.Clear();
+    g_AotTankKilledTargets.Clear();
+    g_AotTankRoute.Clear();
+    g_AotTankRoutePlanned = false;
+    g_AotTankRoutePayload = false;
+    g_AotTankRouteKind[0] = '\0';
+    g_AotTankChainHead = INVALID_ENT_REFERENCE;
+    g_AotTanks.Clear();
+    g_AotTankCartParts.Clear();
+    if (g_AotPopfile[0] != '\0')
+    {
+        char loadName[AOT_MAX_MISSION];
+        AOT_GetPopfileLoadName(g_AotMap, g_AotPopfile, loadName, sizeof(loadName));
+        ReadAotTankNames(loadName);
+    }
+}
+
+// ---- Events ------------------------------------------------------------------------
+
+public void Event_AotTankRoundStart(Event event, const char[] name, bool dontBroadcast)
+{
+    // TF2 deleted every entity AOT made; the chain is made again once the
+    // round's entities are in place.
+    g_AotTankChainHead = INVALID_ENT_REFERENCE;
+    g_AotTankDeployHandled = false;
+    g_AotTankSkipLogged = false;
+    if (g_AotTanks != null)
+    {
+        g_AotTanks.Clear();
+        g_AotTankCartParts.Clear();
+    }
+    if (g_AotTankRoutePayload)
+    {
+        g_AotTankRoutePlanned = false;
+    }
+    CreateTimer(1.0, Timer_AotTankEnsure, _, TIMER_FLAG_NO_MAPCHANGE);
+}
+
+public void Event_AotTankWaveBegin(Event event, const char[] name, bool dontBroadcast)
+{
+    g_AotTankDeployHandled = false;
+    g_AotTankSkipLogged = false;
+    EnsureAotTankWorld();
+}
+
+public Action Timer_AotTankEnsure(Handle timer)
+{
+    EnsureAotTankWorld();
+    return Plugin_Stop;
+}

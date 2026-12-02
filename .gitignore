@@ -1,0 +1,4 @@
+dist/
+tools/.sourcemod-ci/
+node_modules/
+*.smx

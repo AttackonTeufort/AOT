@@ -1,0 +1,278 @@
+#if defined _AOT_HUMANS_INCLUDED
+    #endinput
+#endif
+#define _AOT_HUMANS_INCLUDED
+
+// AOT: the play mode (who the humans play for) and the helpers every module
+// with humans on BLU uses. Mann vs. Machine was made for humans on RED only:
+// TF2 keeps humans off BLU, and many of its rules look at the team, not at
+// "is a bot" (infinite ammo, no health or ammo packs, robot voices; see
+// Valve's source, tf_player.cpp RemoveAmmo and tf_powerup.cpp ValidTouch).
+// The modules that make BLU playable all start from these helpers.
+// Included from aot.sp.
+
+// What the humans play (aot_mode):
+//   defend   Mann vs. Machine as TF2 made it: humans defend on RED.
+//   mixed    each human picks RED or BLU; BLU humans attack with the robots.
+// The values match AOT_Mode in include/aot.inc.
+#define AOT_MODE_DEFEND 0
+#define AOT_MODE_MIXED 1
+
+ConVar g_CvarAotMode;
+// The mode in play. A change to aot_mode waits for the end of a wave: a
+// running wave keeps the teams it started with.
+int g_AotMode = AOT_MODE_MIXED;
+int g_AotPendingMode = -1;
+
+// A bot that an automated test drives as a stand-in for a human
+// (aot_test_human): AOT treats it as a human and TF2 does too, because its
+// FL_FAKECLIENT flag (CBasePlayer::IsBot) is cleared.
+bool g_AotTestHuman[MAXPLAYERS + 1];
+
+void InitAotHumans()
+{
+    g_CvarAotMode = CreateConVar("aot_mode", "mixed", "Who the humans play: defend (RED only, as TF2 made it), mixed (each human picks RED or BLU)");
+    g_CvarAotMode.AddChangeHook(OnAotModeCvarChanged);
+    RegAdminCmd("aot_test_human", Command_AotTestHuman, ADMFLAG_ROOT, "aot_test_human <#userid> <0|1>: an automated test drives this bot as a human");
+}
+
+// ---- The mode -------------------------------------------------------------------
+
+int ParseAotMode(const char[] value)
+{
+    if (StrEqual(value, "defend", false) || StrEqual(value, "0"))
+    {
+        return AOT_MODE_DEFEND;
+    }
+    if (!StrEqual(value, "mixed", false) && !StrEqual(value, "1"))
+    {
+        LogError("AOT: aot_mode \"%s\" is not defend or mixed; playing mixed", value);
+    }
+    return AOT_MODE_MIXED;
+}
+
+void GetAotModeName(int mode, char[] name, int maxlen)
+{
+    switch (mode)
+    {
+        case AOT_MODE_DEFEND: strcopy(name, maxlen, "defend");
+        default: strcopy(name, maxlen, "mixed");
+    }
+}
+
+int GetAotMode()
+{
+    return g_AotMode;
+}
+
+// Humans may be on BLU in this mode.
+bool AotModeAllowsBluHumans()
+{
+    return g_AotMode != AOT_MODE_DEFEND;
+}
+
+// Once the server configs have run: aot.cfg and server.cfg may set aot_mode.
+void LoadAotModeFromCvar()
+{
+    char value[16];
+    g_CvarAotMode.GetString(value, sizeof(value));
+    RequestAotMode(ParseAotMode(value));
+}
+
+public void OnAotModeCvarChanged(ConVar convar, const char[] oldValue, const char[] newValue)
+{
+    RequestAotMode(ParseAotMode(newValue));
+}
+
+// Switches now between waves, or at the end of the running wave.
+void RequestAotMode(int mode)
+{
+    if (mode == g_AotMode)
+    {
+        g_AotPendingMode = -1;
+        return;
+    }
+    if (IsAotWaveRunning())
+    {
+        g_AotPendingMode = mode;
+        return;
+    }
+    SetAotMode(mode);
+}
+
+// Called when a wave ends (won or lost) and at every map start.
+void ApplyAotPendingMode()
+{
+    if (g_AotPendingMode != -1)
+    {
+        int mode = g_AotPendingMode;
+        g_AotPendingMode = -1;
+        SetAotMode(mode);
+    }
+}
+
+void SetAotMode(int mode)
+{
+    int old = g_AotMode;
+    g_AotMode = mode;
+    g_AotPendingMode = -1;
+    if (old == mode)
+    {
+        return;
+    }
+    char name[16];
+    GetAotModeName(mode, name, sizeof(name));
+    LogMessage("AOT: mode %s", name);
+    AotTrace("mode", "%s", name);
+    OnAotModeChanged(old, mode);
+}
+
+// ---- Who is who -------------------------------------------------------------------
+
+bool IsAotClient(int client)
+{
+    return client >= 1 && client <= MaxClients && IsClientInGame(client);
+}
+
+// A person playing (or a test's stand-in for one), not a bot.
+bool IsAotHuman(int client)
+{
+    return IsAotClient(client) && (!IsFakeClient(client) || g_AotTestHuman[client]) && !IsClientSourceTV(client) && !IsClientReplay(client);
+}
+
+bool IsAotBluHuman(int client)
+{
+    return IsAotHuman(client) && GetClientTeam(client) == view_as<int>(TFTeam_Blue);
+}
+
+// A bot the mission spawned (a robot). Some missions move robots to RED
+// (reprogrammed robots), so either team counts.
+bool IsAotMissionBot(int client)
+{
+    return IsAotClient(client) && IsFakeClient(client) && !g_AotTestHuman[client] && GetClientTeam(client) >= view_as<int>(TFTeam_Red);
+}
+
+int CountAotHumans(int team, bool aliveOnly = false)
+{
+    int count;
+    for (int client = 1; client <= MaxClients; client++)
+    {
+        if (IsAotHuman(client) && GetClientTeam(client) == team && (!aliveOnly || IsPlayerAlive(client)))
+        {
+            count++;
+        }
+    }
+    return count;
+}
+
+// ---- The game ----------------------------------------------------------------------
+
+// The game runs Mann vs. Machine: an AOT map or an mvm_ map. Humans on BLU
+// work on both.
+bool IsAotMvmGame()
+{
+    return GameRules_GetProp("m_bPlayingMannVsMachine") != 0;
+}
+
+int GetAotObjectiveResource()
+{
+    return FindEntityByClassname(-1, "tf_objective_resource");
+}
+
+// A wave is being played (not the setup time between waves).
+bool IsAotWaveRunning()
+{
+    if (!IsAotMvmGame() || GameRules_GetRoundState() != RoundState_RoundRunning)
+    {
+        return false;
+    }
+    int objective = GetAotObjectiveResource();
+    return objective != -1 && GetEntProp(objective, Prop_Send, "m_bMannVsMachineBetweenWaves") == 0;
+}
+
+// Moves a client to a team. In Mann vs. Machine TF2 sends a human who asks
+// for BLU to RED; with the MvM flag off for this one call the change goes
+// through as asked (PopExtensions' ChangePlayerTeamMvM does the same). The
+// flag is back before anything else runs in the frame.
+void SetAotClientTeam(int client, int team)
+{
+    bool mvm = IsAotMvmGame();
+    if (mvm)
+    {
+        GameRules_SetProp("m_bPlayingMannVsMachine", 0);
+    }
+    ChangeClientTeam(client, team);
+    if (mvm)
+    {
+        GameRules_SetProp("m_bPlayingMannVsMachine", 1);
+    }
+}
+
+// ---- VScript --------------------------------------------------------------------
+
+// Runs VScript on an entity (as self). TF2's VScript reaches what SourceMod
+// alone cannot without gamedata: AddCustomAttribute, AddCurrency, models with
+// class animations. It works on 32 and 64 bit servers alike.
+void RunAotScript(int entity, const char[] format, any ...)
+{
+    char code[512];
+    VFormat(code, sizeof(code), format, 3);
+    SetVariantString(code);
+    AcceptEntityInput(entity, "RunScriptCode");
+}
+
+// An attribute on a player; duration -1 keeps it until it is removed or the
+// player respawns.
+void AddAotPlayerAttribute(int client, const char[] name, float value, float duration = -1.0)
+{
+    RunAotScript(client, "self.AddCustomAttribute(\"%s\", %f, %f)", name, value, duration);
+}
+
+void RemoveAotPlayerAttribute(int client, const char[] name)
+{
+    RunAotScript(client, "self.RemoveCustomAttribute(\"%s\")", name);
+}
+
+// ---- Test stand-ins -------------------------------------------------------------
+
+public Action Command_AotTestHuman(int client, int args)
+{
+    if (args < 2)
+    {
+        ReplyToCommand(client, "Usage: aot_test_human <#userid> <0|1>");
+        return Plugin_Handled;
+    }
+    char arg[32];
+    GetCmdArg(1, arg, sizeof(arg));
+    if (arg[0] == '#')
+    {
+        strcopy(arg, sizeof(arg), arg[1]);
+    }
+    int target = GetClientOfUserId(StringToInt(arg));
+    if (!IsAotClient(target) || !IsFakeClient(target))
+    {
+        ReplyToCommand(client, "AOT: no bot with userid %s", arg);
+        return Plugin_Handled;
+    }
+    bool on = GetCmdArgInt(2) != 0;
+    g_AotTestHuman[target] = on;
+    int flags = GetEntityFlags(target);
+    SetEntityFlags(target, on ? (flags & ~FL_FAKECLIENT) : (flags | FL_FAKECLIENT));
+    AotTrace("test_human", "%N %d", target, on);
+    ReplyToCommand(client, "AOT: %N plays as a human: %d", target, on);
+    return Plugin_Handled;
+}
+
+// TF2 may set FL_FAKECLIENT again when the stand-in spawns.
+void RefreshAotTestHuman(int client)
+{
+    if (IsAotClient(client) && g_AotTestHuman[client])
+    {
+        SetEntityFlags(client, GetEntityFlags(client) & ~FL_FAKECLIENT);
+    }
+}
+
+void ForgetAotTestHuman(int client)
+{
+    g_AotTestHuman[client] = false;
+}

@@ -1,0 +1,122 @@
+#if defined _AOT_STUCK_INCLUDED
+    #endinput
+#endif
+#define _AOT_STUCK_INCLUDED
+
+// AOT: robots that cannot leave their spawn room, the last resort.
+// Included from aot.sp.
+//
+// A robot in its spawn room cannot be hurt, and a wave ends only when every
+// robot is gone. The causes found on AOT maps are fixed where they are: a
+// goal the robots could not reach (objective.inc, robot_goal.inc) and giants
+// too big for a door (fit.inc). A robot that still stands in its spawn room
+// for AOT_STUCK_AFTER seconds without getting anywhere is put outside it
+// (stuck_exits.inc); after AOT_STUCK_MOVES moves that did not help, or when
+// there is no place to put it, it is removed so the wave can end. Each use
+// writes a trace line, so a test sees it.
+
+#define AOT_STUCK_CHECK 1.0
+#define AOT_STUCK_AFTER 30.0
+// Not stuck while it gets somewhere: it moved this far in AOT_STUCK_STILL s.
+#define AOT_STUCK_RADIUS 96.0
+#define AOT_STUCK_STILL 10.0
+#define AOT_STUCK_MOVES 2
+
+float g_NextAotStuckAt;
+int g_AotStuckUser[MAXPLAYERS + 1];
+float g_AotInSpawnSince[MAXPLAYERS + 1];
+float g_AotStuckAnchor[MAXPLAYERS + 1][3];
+float g_AotStuckAnchorAt[MAXPLAYERS + 1];
+int g_AotStuckMoves[MAXPLAYERS + 1];
+bool g_AotStuckWasInSpawn[MAXPLAYERS + 1];
+
+void ResetAotStuck(int client, int userid)
+{
+    g_AotStuckUser[client] = userid;
+    g_AotInSpawnSince[client] = 0.0;
+    g_AotStuckAnchorAt[client] = 0.0;
+    g_AotStuckMoves[client] = 0;
+    g_AotStuckWasInSpawn[client] = false;
+}
+
+void TickAotStuckRobots()
+{
+    if (!AotDue(g_NextAotStuckAt, AOT_STUCK_CHECK))
+    {
+        return;
+    }
+    float now = GetGameTime();
+    bool watch = g_AotRuntime && GameRules_GetRoundState() == RoundState_RoundRunning;
+    for (int client = 1; client <= MaxClients; client++)
+    {
+        if (!watch || !IsAotRobot(client))
+        {
+            g_AotStuckUser[client] = 0;
+            continue;
+        }
+        int userid = GetClientUserId(client);
+        if (g_AotStuckUser[client] != userid)
+        {
+            ResetAotStuck(client, userid);
+        }
+        float origin[3];
+        GetClientAbsOrigin(client, origin);
+        if (!TF2_IsPlayerInCondition(client, TFCond_UberchargedHidden))
+        {
+            if (g_AotStuckWasInSpawn[client])
+            {
+                RememberAotSpawnExit(client);
+            }
+            g_AotStuckWasInSpawn[client] = false;
+            g_AotInSpawnSince[client] = 0.0;
+            continue;
+        }
+        g_AotStuckWasInSpawn[client] = true;
+        // Game time starts again with every map.
+        if (g_AotInSpawnSince[client] <= 0.0 || g_AotInSpawnSince[client] > now)
+        {
+            g_AotInSpawnSince[client] = now;
+            g_AotStuckAnchor[client] = origin;
+            g_AotStuckAnchorAt[client] = now;
+            continue;
+        }
+        if (GetVectorDistance(origin, g_AotStuckAnchor[client]) > AOT_STUCK_RADIUS)
+        {
+            g_AotStuckAnchor[client] = origin;
+            g_AotStuckAnchorAt[client] = now;
+        }
+        if (now - g_AotInSpawnSince[client] >= AOT_STUCK_AFTER && now - g_AotStuckAnchorAt[client] >= AOT_STUCK_STILL)
+        {
+            g_AotInSpawnSince[client] = now;
+            g_AotStuckAnchorAt[client] = now;
+            FreeAotStuckRobot(client);
+        }
+    }
+}
+
+// Out of the spawn room, or gone.
+void FreeAotStuckRobot(int client)
+{
+    float from[3];
+    GetClientAbsOrigin(client, from);
+    while (g_AotStuckMoves[client] < AOT_STUCK_MOVES)
+    {
+        int attempt = ++g_AotStuckMoves[client];
+        float to[3];
+        char via[8];
+        if (!FindAotStuckExit(client, attempt - 1, to, via, sizeof(via)))
+        {
+            continue;
+        }
+        float still[3];
+        TeleportEntity(client, to, NULL_VECTOR, still);
+        // Hurtable at once, as a robot that walked out is.
+        TF2_RemoveCondition(client, TFCond_UberchargedHidden);
+        LogMessage("AOT: %N stood in its spawn room on %s; moved from %.0f %.0f %.0f to %.0f %.0f %.0f (%s, try %d)", client, g_AotMap, from[0], from[1], from[2], to[0], to[1], to[2], via, attempt);
+        AotTrace("robot_unstuck", "client=%d try=%d via=%s from=%.0f,%.0f,%.0f to=%.0f,%.0f,%.0f", client, attempt, via, from[0], from[1], from[2], to[0], to[1], to[2]);
+        return;
+    }
+    LogMessage("AOT: %N stood in its spawn room on %s after %d moves and was removed so the wave can end", client, g_AotMap, AOT_STUCK_MOVES);
+    AotTrace("robot_stuck", "client=%d moves=%d x=%.0f y=%.0f z=%.0f", client, AOT_STUCK_MOVES, from[0], from[1], from[2]);
+    ForcePlayerSuicide(client);
+}

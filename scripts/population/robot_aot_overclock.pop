@@ -1,0 +1,189 @@
+// AOT robot templates for Overclock (ctf_2fort_adv_overclock.pop).
+//
+// The mission was written against a community template file,
+// robot_remilia_addicted_madness.pop, that was never part of this repo. Without
+// it TF2 itself crashes while it parses the mission on round start
+// (CTFBotSpawner::Parse reads a template list that does not exist), on Windows
+// and Linux alike. These are AOT's own versions of the ten robots the
+// mission takes from that file, built from stock items and attributes in the
+// style of robot_standard.pop and robot_giant.pop.
+
+#base robot_standard.pop
+#base robot_giant.pop
+
+WaveSchedule
+{
+	Templates
+	{
+		T_TFBot_Addicted_Scout
+		{
+			Class Scout
+			Name "Addicted Scout"
+			ClassIcon scout
+			Skill Hard
+			Item "Crit-a-Cola"
+			WeaponRestrictions PrimaryOnly
+			CharacterAttributes
+			{
+				"move speed bonus"	1.15
+				"fire rate bonus"	0.8
+			}
+		}
+
+		T_TFBot_Addicted_Soldier
+		{
+			Class Soldier
+			Name "Addicted Soldier"
+			ClassIcon soldier
+			Skill Hard
+			WeaponRestrictions PrimaryOnly
+			ItemAttributes
+			{
+				ItemName "TF_WEAPON_ROCKETLAUNCHER"
+				"fire rate bonus"	0.8
+				"faster reload rate"	0.6
+			}
+		}
+
+		T_TFBot_Addicted_HeavyWeapons
+		{
+			Class Heavyweapons
+			Name "Addicted Heavy"
+			ClassIcon heavy
+			Skill Hard
+			WeaponRestrictions PrimaryOnly
+			ItemAttributes
+			{
+				ItemName "TF_WEAPON_MINIGUN"
+				"fire rate bonus"	0.8
+			}
+		}
+
+		T_TFBot_scout_soda_cola
+		{
+			Class Scout
+			Name "Soda Popper Scout"
+			ClassIcon scout
+			Skill Normal
+			Item "The Soda Popper"
+			Item "Crit-a-Cola"
+			WeaponRestrictions PrimaryOnly
+		}
+
+		T_TFBot_heavy_heal_on_kill_tanker
+		{
+			Class Heavyweapons
+			Name "Heal-on-Kill Heavy"
+			ClassIcon heavy_healonkill
+			Skill Hard
+			Health 600
+			WeaponRestrictions PrimaryOnly
+			ItemAttributes
+			{
+				ItemName "TF_WEAPON_MINIGUN"
+				"heal on kill"	150
+			}
+			CharacterAttributes
+			{
+				"damage force reduction"	0.7
+			}
+		}
+
+		T_TFBot_Pyro_Fire_Spreader
+		{
+			Class Pyro
+			Name "Fire Spreader Pyro"
+			ClassIcon pyro
+			Skill Hard
+			Health 250
+			WeaponRestrictions PrimaryOnly
+			ItemAttributes
+			{
+				ItemName "TF_WEAPON_FLAMETHROWER"
+				"weapon burn dmg increased"	2
+				"weapon burn time increased"	2
+			}
+		}
+
+		T_TFBot_Giant_Pyro_Fire_Spreader
+		{
+			Class Pyro
+			Name "Giant Fire Spreader Pyro"
+			ClassIcon pyro_giant
+			Skill Expert
+			Health 3000
+			WeaponRestrictions PrimaryOnly
+			Attributes MiniBoss
+			ItemAttributes
+			{
+				ItemName "TF_WEAPON_FLAMETHROWER"
+				"weapon burn dmg increased"	2
+				"weapon burn time increased"	2
+			}
+			CharacterAttributes
+			{
+				"move speed bonus"	0.5
+				"damage force reduction"	0.6
+				"airblast vulnerability multiplier"	0.6
+				"override footstep sound set"	6
+			}
+		}
+
+		T_TFBot_heal_on_hit_dragon
+		{
+			Class Pyro
+			Name "Dragon's Fury Pyro"
+			ClassIcon pyro
+			Skill Hard
+			Item "The Dragon's Fury"
+			WeaponRestrictions PrimaryOnly
+			ItemAttributes
+			{
+				ItemName "The Dragon's Fury"
+				"heal on hit for rapidfire"	15
+			}
+		}
+
+		T_TFBot_bleed_on_hit_bow_rapid
+		{
+			Class Sniper
+			Name "Rapid Bleed Bowman"
+			ClassIcon sniper_bow
+			Skill Hard
+			Item "The Huntsman"
+			WeaponRestrictions PrimaryOnly
+			ItemAttributes
+			{
+				ItemName "The Huntsman"
+				"damage bonus"	0.5
+				"bleeding duration"	3
+				"fire rate bonus"	0.6
+			}
+		}
+
+		T_TFBot_Giant_inf_krit
+		{
+			Class Medic
+			Name "Giant Kritzkrieg Medic"
+			ClassIcon medic_giant
+			Skill Expert
+			Health 4500
+			Attributes SpawnWithFullCharge
+			Attributes MiniBoss
+			Item "The Kritzkrieg"
+			WeaponRestrictions SecondaryOnly
+			ItemAttributes
+			{
+				ItemName "The Kritzkrieg"
+				"uber duration bonus"	1000
+			}
+			CharacterAttributes
+			{
+				"move speed bonus"	0.5
+				"damage force reduction"	0.6
+				"airblast vulnerability multiplier"	0.6
+				"override footstep sound set"	4
+			}
+		}
+	}
+}
