@@ -19,9 +19,10 @@ export type DocsPage = InferPageType<typeof source>;
 /** Where the docs are served: next.config's basePath. */
 export const DOCS_BASE = "/docs";
 
-/** The page's absolute address, for share links and llms.txt. */
+/** The page's absolute address, for share links and llms.txt (with next.config's trailing slash). */
 export function pageAddress(page: DocsPage): string {
-	return `${SITE_URL}${DOCS_BASE}${page.url}`;
+	const url = page.url.endsWith("/") ? page.url : `${page.url}/`;
+	return `${SITE_URL}${DOCS_BASE}${url}`;
 }
 
 /**
