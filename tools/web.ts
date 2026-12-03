@@ -8,9 +8,10 @@
 //    folders as they are.
 // 2. Copies site/out to <out> and docs/out to <out>/docs, so the landing
 //    page's "/docs/..." links and the docs' own links all resolve on one host.
-// 3. Checks the result: both index pages are there, the docs pages the
-//    landing page links to exist, and the landing page has no docs/ folder of
-//    its own that the docs would overwrite.
+// 3. Copies the docs' llms.txt and llms-full.txt to <out> as well.
+// 4. Checks the result: both index pages are there, the docs pages the
+//    landing page links to exist, and the landing page has no docs/ folder or
+//    llms files of its own that the docs would overwrite.
 
 import { spawnSync } from "node:child_process";
 import { existsSync } from "node:fs";
@@ -23,6 +24,8 @@ const SITE = join(repoRoot, "site");
 const DOCS = join(repoRoot, "docs");
 /** Docs pages the landing page links to (site/src: docsUrl). */
 const LINKED_DOCS = ["install", "maps", "missions", "plugin-api"];
+/** The docs' llms.txt files, also copied to the site root. */
+const LLMS_FILES = ["llms.txt", "llms-full.txt"];
 
 function readArgs(argv: readonly string[]) {
 	const options = { build: true, out: join(repoRoot, "dist", "web") };
@@ -74,6 +77,16 @@ async function main() {
 	for (const page of LINKED_DOCS) {
 		need(join(options.out, "docs", page, "index.html"), `the docs page /docs/${page}/ the landing page links to`);
 	}
+	// AI tools look for llms.txt at the root of a host, so the docs' copies
+	// (docs/src/app/llms*.txt) go there too. Their links are absolute.
+	for (const name of LLMS_FILES) {
+		need(join(docsOut, name), `the docs' ${name}`);
+		if (existsSync(join(siteOut, name))) {
+			throw new Error(`site/out has a ${name} of its own; the docs' copy would overwrite it`);
+		}
+		await cp(join(docsOut, name), join(options.out, name));
+	}
+	need(join(options.out, "docs", "llms.mdx", "install.md"), "the Markdown copy of /docs/install/");
 	console.log(`web: ${options.out} (landing page at /, docs at /docs/)`);
 }
 

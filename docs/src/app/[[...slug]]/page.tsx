@@ -1,12 +1,14 @@
-import { DocsBody, DocsPage } from "fumadocs-ui/layouts/docs/page";
+import { DocsBody, DocsPage, PageLastUpdate } from "fumadocs-ui/layouts/docs/page";
 import { createRelativeLink } from "fumadocs-ui/mdx";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 
+import PageActions from "@/components/page-actions";
 import PageFooter from "@/components/page-footer";
 import PageHead from "@/components/page-head";
 import { getMDXComponents } from "@/mdx-components";
-import { source } from "@/lib/source";
+import { REPO_URL, SITE_URL } from "@/lib/site";
+import { markdownPath, ogImagePath, pageAddress, source } from "@/lib/source";
 import { listStops } from "@/lib/stops";
 
 type Props = { params: Promise<{ slug?: string[] }> };
@@ -37,9 +39,15 @@ export default async function Page(props: Props) {
 			<div aria-hidden className="aot-page-top" />
 			<DocsPage footer={{ enabled: false }} toc={page.data.toc}>
 				<PageHead home={page.url === "/"} stop={stop} />
+				<PageActions
+					githubUrl={`${REPO_URL}/blob/master/docs/content/docs/${page.path}`}
+					markdownUrl={markdownPath(page)}
+					pageUrl={pageAddress(page)}
+				/>
 				<DocsBody data-home={page.url === "/" ? "" : undefined}>
 					<MDX components={getMDXComponents({ a: createRelativeLink(source, page) })} />
 				</DocsBody>
+				{page.data.lastModified ? <PageLastUpdate date={page.data.lastModified} /> : null}
 				<PageFooter next={stops[at + 1]} previous={at > 0 ? stops[at - 1] : undefined} />
 			</DocsPage>
 		</>
@@ -56,5 +64,19 @@ export async function generateMetadata(props: Props): Promise<Metadata> {
 	if (!page) {
 		notFound();
 	}
-	return { description: page.data.description, title: page.data.title };
+	const image = { height: 630, url: `${SITE_URL}${ogImagePath(page)}`, width: 1200 };
+	return {
+		alternates: { types: { "text/markdown": `${SITE_URL}${markdownPath(page)}` } },
+		description: page.data.description,
+		openGraph: {
+			description: page.data.description,
+			images: [image],
+			modifiedTime: page.data.lastModified?.toISOString(),
+			title: page.data.title,
+			type: "article",
+			url: pageAddress(page),
+		},
+		title: page.data.title,
+		twitter: { card: "summary_large_image", images: [image.url] },
+	};
 }

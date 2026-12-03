@@ -174,3 +174,26 @@
 .aot-head[data-home] h1 {
 	font-size: clamp(1.7rem, 3.6vw, 2.3rem);
 }
+
+/* ---------- Under the head: Copy Markdown and the Open menu ----------
+ * Small and quiet, flush right, so the title stays the first thing read. */
+
+.aot-page-actions {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 0.5rem;
+	justify-content: flex-end;
+	margin: -0.25rem 0 0.75rem;
+}
+
+.aot-page-actions button {
+	font-family: var(--aot-label);
+}
+
+/* A ```mermaid diagram (components/mermaid.tsx), centred in the column. */
+.aot-mermaid {
+	display: flex;
+	justify-content: center;
+	margin: 1.5rem 0;
+	overflow-x: auto;
+}
