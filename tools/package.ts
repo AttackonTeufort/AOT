@@ -10,8 +10,9 @@
 //
 // Layout, as on the server under tf/ (the file list is tools/aot-files.ts):
 //   addons/sourcemod/plugins/aot.smx
-//   addons/sourcemod/configs/aot/popfiles.cfg, map_entities.cfg
+//   addons/sourcemod/configs/aot/maps/<map>.ini
 //   addons/sourcemod/scripting/aot.sp, aot/*.inc, include/aot.inc, include/aot_popfiles.inc
+//   addons/sourcemod/scripting/examples/*.sp
 //   cfg/sourcemod/aot.cfg
 //   scripts/population/<the missions and their #base files>
 //   README.md, LICENSE
@@ -24,6 +25,7 @@ import { copyFile, mkdir, rm } from "node:fs/promises";
 import { dirname, join, resolve } from "node:path";
 
 import { aotDocs, aotRuntimeFiles, aotScripting, aotSourceFiles, repoRoot } from "./aot-files";
+import { windowsTar } from "./sourcemod";
 
 function readArgs(argv: readonly string[]) {
 	const options = { out: join(repoRoot, "dist/aot"), smx: "", spcomp: process.env.SPCOMP ?? "", zip: false };
@@ -65,11 +67,7 @@ function zip(folder: string) {
 	// in PATH, as in Git Bash, cannot). Elsewhere the zip tool does it.
 	const result =
 		process.platform === "win32"
-			? spawnSync(
-					join(process.env.SystemRoot ?? "C:\\Windows", "System32", "tar.exe"),
-					["-a", "-c", "-f", target, "-C", folder, "."],
-					{ encoding: "utf8" }
-				)
+			? spawnSync(windowsTar, ["-a", "-c", "-f", target, "-C", folder, "."], { encoding: "utf8" })
 			: spawnSync("zip", ["-r", "-q", target, "."], { cwd: folder, encoding: "utf8" });
 	if (result.status !== 0) {
 		throw new Error(`zip failed: ${result.stderr}`);

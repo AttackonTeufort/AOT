@@ -8,6 +8,9 @@
     "build": "bun tools/ci.ts",
     "package": "bun tools/package.ts",
     "check:lines": "bun tools/check-lines.ts",
+    "check:maps": "bun tools/check-maps.ts",
+    "check:host": "bun tools/host-check.ts",
+    "build:web": "bun tools/web.ts",
     "generate:popfiles": "bun tools/generate-popfiles.ts"
   }
 }

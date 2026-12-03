@@ -7,6 +7,8 @@
 import { readdir, readFile } from "node:fs/promises";
 import { join, resolve } from "node:path";
 
+import { MAP_FILE_DIR } from "./map-files";
+
 export const repoRoot = resolve(import.meta.dir, "..");
 const sourcemod = join(repoRoot, "addons/sourcemod");
 const scripting = join(sourcemod, "scripting");
@@ -18,7 +20,7 @@ export type AotFile = { from: string; to: string };
 const file = (to: string): AotFile => ({ from: join(repoRoot, to), to });
 
 /** The #base files a population file names. */
-async function popfileBases(path: string): Promise<string[]> {
+export async function popfileBases(path: string): Promise<string[]> {
 	const text = await readFile(path, "utf8");
 	return [...text.matchAll(/^\s*#base\s+"?([^"\r\n/]+?)"?\s*(?:\/\/.*)?$/gim)].map((match) => (match[1] ?? "").trim());
 }
@@ -56,19 +58,20 @@ export async function aotPopfiles(): Promise<string[]> {
 }
 
 /** The robot templates TF2 ships in its VPKs (tf/scripts/population). */
-const STOCK_TEMPLATES = new Set([
+export const STOCK_TEMPLATES = new Set([
 	"robot_standard.pop",
 	"robot_giant.pop",
 	"robot_gatebot.pop",
 ]);
 
-/** What the server runs: the configs, the autoexec config and the missions. */
+/** What the server runs: the map files, the autoexec config and the missions. */
 export async function aotRuntimeFiles(): Promise<AotFile[]> {
-	const files = [
-		file("addons/sourcemod/configs/aot/popfiles.cfg"),
-		file("addons/sourcemod/configs/aot/map_entities.cfg"),
-		file("cfg/sourcemod/aot.cfg"),
-	];
+	const files = [file("cfg/sourcemod/aot.cfg")];
+	for (const name of (await readdir(join(repoRoot, MAP_FILE_DIR))).sort()) {
+		if (name.endsWith(".ini")) {
+			files.push(file(`${MAP_FILE_DIR}/${name}`));
+		}
+	}
 	for (const name of await aotPopfiles()) {
 		files.push(file(`scripts/population/${name}`));
 	}
@@ -88,9 +91,27 @@ export async function aotSourceFiles(): Promise<AotFile[]> {
 			files.push(file(`addons/sourcemod/scripting/aot/${name}`));
 		}
 	}
-	return files;
+	return [...files, ...aotExamplePlugins];
 }
 
+/**
+ * Example plugins built on AOT's API: shipped as source with the release and
+ * built by tools/ci.ts, so they keep compiling against include/aot.inc.
+ */
+export const aotExamplePlugins: AotFile[] = [file("addons/sourcemod/scripting/examples/aot_missions_menu.sp")];
+
+/**
+ * The example map pack: a folder laid out like tf/ that adds a map and a
+ * mission to an AOT server. Not part of the release; tools/ci.ts checks it
+ * and tools/host-check.ts --pack runs it.
+ */
+export const aotExamplePack = join(repoRoot, "examples/map-pack");
+
+/**
+ * The test plugins: built by tools/ci.ts, run by tools/host-check.ts, never
+ * part of the release.
+ */
+export const aotTestFiles: AotFile[] = [file("addons/sourcemod/scripting/tests/aot_host_check.sp")];
 /** The release's own files: the README (install, settings, the API) and the license. */
 export const aotDocs: AotFile[] = [file("README.md"), file("LICENSE")];
 

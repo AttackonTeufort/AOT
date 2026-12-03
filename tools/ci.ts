@@ -4,40 +4,36 @@
 //
 //   bun tools/ci.ts [--tag v1.2.3] [--out dist]
 //
-// 1. Downloads the pinned SourceMod compilers once (cached in
-//    tools/.sourcemod-ci/<version>): the oldest SourceMod AOT supports and
-//    the newest one the test servers run.
-// 2. Compiles aot.sp with each, warnings as errors.
-// 3. Checks every AOT source file stays under the line limit.
+// 1. Downloads the pinned SourceMod compilers once (tools/sourcemod.ts): the
+//    oldest SourceMod AOT supports and the newest one the test servers run.
+// 2. Compiles aot.sp with each, warnings as errors, and the plugins written
+//    against the public API (the examples and the in-game check plugin), so
+//    the API keeps building for the people who use it.
+// 3. Checks every source file (plugin, tools, site, docs) stays under the
+//    line limit, and every map
+//    file and the missions it lists (tools/check-maps.ts), for the shipped
+//    maps and the example map pack, and runs the reader's tests (bun test tools).
 // 4. With --tag: checks the tag names the version in aot.sp (AOT_VERSION).
 // 5. Packages the release (tools/package.ts) with the aot.smx of the
 //    oldest compiler, as <out>/aot-<version>.zip with a .sha256 next to it.
 //    A plugin built by an older compiler loads on every newer SourceMod.
+//
+// What a build cannot show, a wave running on a real server, is the in-game
+// check: bun tools/host-check.ts --server <srcds folder>.
 
-import { spawnSync } from "node:child_process";
 import { createHash } from "node:crypto";
-import { existsSync } from "node:fs";
 import { mkdir, readFile, rm, writeFile } from "node:fs/promises";
 import { join, relative, resolve } from "node:path";
 
-import { aotScripting, aotSourceFiles, repoRoot } from "./aot-files";
+import { aotExamplePack, aotExamplePlugins, aotScripting, aotSourceFiles, aotTestFiles, repoRoot } from "./aot-files";
+import { COMPILERS, type Compiler, compilePlugin, run } from "./sourcemod";
 
-/** The compilers AOT is built with; the first one builds the release. */
-const COMPILERS = [
-	{ version: "1.12.0.7264", file: "1.12.0-git7264" },
-	{ version: "1.13.0.7498", file: "1.13.0-git7498" },
-] as const;
-
-const cache = join(repoRoot, "tools/.sourcemod-ci");
-
-function run(command: string, args: string[], cwd = repoRoot) {
-	const result = spawnSync(command, args, { cwd, encoding: "utf8" });
-	if (result.status !== 0) {
-		// A command that could not start has no output, so name the cause.
-		const output = `${result.stdout ?? ""}${result.stderr ?? ""}` || (result.error?.message ?? "no output");
-		throw new Error(`${command} ${args.join(" ")} failed:\n${output}`);
-	}
-	return result.stdout ?? "";
+/** The hand-written code of the tools, the site and the docs, which keeps the same line limit. */
+function webAndToolFiles(): string[] {
+	const glob = new Bun.Glob("{tools,site/src,site/scripts,docs/src,docs/scripts}/**/*.{ts,tsx,css,mjs}");
+	return [...glob.scanSync({ cwd: repoRoot })]
+		.map((path) => path.replaceAll("\\", "/"))
+		.filter((path) => !path.includes("/node_modules/") && !path.includes("/.sourcemod-ci/"));
 }
 
 function readArgs(argv: readonly string[]) {
@@ -55,54 +51,21 @@ function readArgs(argv: readonly string[]) {
 	return options;
 }
 
-/** The scripting folder of a SourceMod release, downloaded the first time. */
-async function compilerFolder(compiler: (typeof COMPILERS)[number]): Promise<string> {
-	const folder = join(cache, compiler.version);
-	const scripting = join(folder, "addons/sourcemod/scripting");
-	if (existsSync(join(scripting, "include/sourcemod.inc"))) {
-		return scripting;
-	}
-	const windows = process.platform === "win32";
-	const asset = `sourcemod-${compiler.file}-${windows ? "windows.zip" : "linux.tar.gz"}`;
-	const url = `https://github.com/alliedmodders/sourcemod/releases/download/${compiler.version}/${asset}`;
-	const response = await fetch(url);
-	if (!response.ok) {
-		throw new Error(`download failed (${response.status}): ${url}`);
-	}
-	await rm(folder, { force: true, recursive: true });
-	await mkdir(folder, { recursive: true });
-	const archive = join(folder, asset);
-	await writeFile(archive, new Uint8Array(await response.arrayBuffer()));
-	// Windows' own tar (bsdtar) reads zip files; a GNU tar first in PATH
-	// (Git Bash) cannot, so it is named in full.
-	const tar = windows ? join(process.env.SystemRoot ?? "C:\\Windows", "System32", "tar.exe") : "tar";
-	run(tar, ["-x", "-f", archive, "-C", folder, "addons/sourcemod/scripting"]);
-	await rm(archive);
-	if (!windows) {
-		run("chmod", ["+x", join(scripting, "spcomp"), join(scripting, "spcomp64")]);
-	}
-	return scripting;
-}
-
-function spcompIn(scripting: string): string {
-	const names = process.platform === "win32" ? ["spcomp64.exe", "spcomp.exe"] : ["spcomp64", "spcomp"];
-	const found = names.map((name) => join(scripting, name)).find((path) => existsSync(path));
-	if (!found) {
-		throw new Error(`no spcomp in ${scripting}`);
-	}
-	return found;
-}
-
-async function compile(compiler: (typeof COMPILERS)[number], output: string) {
-	const scripting = await compilerFolder(compiler);
-	// -E: a warning fails the build, so none reach a release.
-	const log = run(
-		spcompIn(scripting),
-		["aot.sp", "-E", "-i", "include", "-i", join(scripting, "include"), "-o", output],
-		aotScripting
-	);
+async function compile(compiler: Compiler, output: string) {
+	const log = await compilePlugin(compiler, "aot.sp", output);
 	const size = /Code size:\s+(\d+)/.exec(log)?.[1] ?? "?";
 	console.log(`aot.sp compiles with SourceMod ${compiler.version} (code ${size} bytes)`);
+}
+
+/** The examples and the test plugins only have to build; their .smx is not kept. */
+async function compileTests(compiler: Compiler, out: string) {
+	for (const test of [...aotExamplePlugins, ...aotTestFiles]) {
+		const source = relative(aotScripting, test.from).replaceAll("\\", "/");
+		const output = join(out, "test-build.smx");
+		await compilePlugin(compiler, source, output);
+		await rm(output, { force: true });
+		console.log(`${source} compiles with SourceMod ${compiler.version}`);
+	}
 }
 
 async function aotVersion(): Promise<string> {
@@ -126,12 +89,19 @@ async function main() {
 	for (const compiler of COMPILERS) {
 		const output = join(options.out, `aot-${compiler.version}.smx`);
 		await compile(compiler, output);
+		await compileTests(compiler, options.out);
 		smx.push(output);
 	}
 
-	const sources = (await aotSourceFiles()).map((entry) => relative(repoRoot, entry.from).replaceAll("\\", "/"));
+	const sources = [
+		...[...(await aotSourceFiles()), ...aotTestFiles].map((entry) => relative(repoRoot, entry.from).replaceAll("\\", "/")),
+		...webAndToolFiles(),
+	];
 	run(process.execPath, ["tools/check-lines.ts", "--paths", ...sources]);
-	console.log(`${sources.length} AOT source files are under the line limit`);
+	console.log(`${sources.length} source files (plugin, tools, site and docs) are under the line limit`);
+	process.stdout.write(run(process.execPath, ["tools/check-maps.ts", repoRoot, aotExamplePack]));
+	run(process.execPath, ["test", "tools"]);
+	console.log("the map file reader's tests pass (tools/map-files.test.ts)");
 
 	const release = join(options.out, `aot-${version}`);
 	run(process.execPath, ["tools/package.ts", "--smx", smx[0] as string, "--out", release, "--zip"]);

@@ -16,13 +16,12 @@ Copy the release folder into your server's `tf/` folder:
 
 ```
 tf/addons/sourcemod/plugins/aot.smx
-tf/addons/sourcemod/configs/aot/popfiles.cfg
-tf/addons/sourcemod/configs/aot/map_entities.cfg
+tf/addons/sourcemod/configs/aot/maps/*.ini
 tf/cfg/sourcemod/aot.cfg
 tf/scripts/population/*.pop
 ```
 
-Then change to a map listed in `popfiles.cfg`, for example `changelevel ctf_2fort`. The server log says:
+Then change to a map whose map file lists a mission. AOT ships missions for `ctf_2fort`, `cp_badlands`, `cp_foundry`, `koth_viaduct` and `pl_upward`; [Extend AOT](#extend-aot) adds more. For example `changelevel ctf_2fort`. The server log says:
 
 ```
 AOT: ctf_2fort loads as Mann vs. Machine for mission ctf_2fort_adv_overclock
@@ -35,11 +34,11 @@ Remove Stripper:Source configs that rename BLU spawn points on normal maps; AOT 
 
 | Cvar | Default | What it does |
 | --- | --- | --- |
-| `aot_enabled` | `1` | Run the maps in `popfiles.cfg` as MvM. Read while a map loads, so a change takes effect on the next map. |
-| `aot_popfile` | `auto` | One mission for every AOT map; `auto` reads `popfiles.cfg`. |
+| `aot_enabled` | `1` | Run the maps whose map file lists a mission as MvM. Read while a map loads, so a change takes effect on the next map. |
+| `aot_popfile` | `auto` | One mission for every map, also maps with no map file; `auto` runs each map's own. |
 | `aot_marker_interval` | `25` | On maps with no flag (control points, King of the Hill, Payload) the robots walk to an invisible marker on a RED player; seconds before it moves to another player. |
 
-Admin command: `sm_aot_tank_route` shows the route a Tank takes on the current map.
+Admin commands: `sm_aot_tank_route` shows the route a Tank takes on the current map; the commands for adding maps and missions are under [Extend AOT](#extend-aot).
 
 TF2's own MvM settings still apply. The one most servers change: a wave starts only once `tf_mvm_min_players_to_start` players (3 by default) are on RED and ready. Set it in `server.cfg`, for example `tf_mvm_min_players_to_start 1` to let a single player start a wave.
 
@@ -103,20 +102,73 @@ AOT adds no cvar for this; it reads TF2's own MvM cvars, so a server tunes human
 | `tf_deploying_bomb_delay_time` | `0` | Seconds standing in the zone before the deploy animation. |
 | `tf_deploying_bomb_time` | `1.9` | Seconds of the deploy animation before the capture. |
 
-## Add a map
+## Extend AOT
 
-1. Add a line to `configs/aot/popfiles.cfg`: `"cp_gorge" "cp_gorge_adv_wormhole_wreck"`. A mission named `<map>_<template>` loads `scripts/population/<map>_<template>.pop` when that file exists, otherwise the shared template `scripts/population/<template>.pop`, so one template serves every map.
-2. Change to the map. AOT puts the robots in BLU's first spawn room. If that does not work for the map, add hand-placed spawns in `configs/aot/map_entities.cfg`:
+AOT is extended without changing it. A map is one file, a mission is one file, and other plugins use the API. All three survive an AOT update, and a set of them can be shared as a map pack.
 
+| To add | You write | Where |
+| --- | --- | --- |
+| a map | a map file, `<map>.ini` | `addons/sourcemod/configs/aot/maps/` |
+| a mission | a population file, `<name>.pop` (TF2's own MvM format) | `scripts/population/` |
+| rules, votes, rotations, rewards | a SourceMod plugin on `aot.inc` | [the API](#for-plugin-authors-the-api) |
+
+### A map file
+
+`addons/sourcemod/configs/aot/maps/<map>.ini`, named after the map (a Workshop map without `workshop/` and its `.ugc<id>` ending). AOT ships 76 of them. A map with no file, or a file that lists no mission, stays a normal map; `mvm_` maps are never changed.
+
+```ini
+; cp_gorge.ini
+[missions]
+mission = cp_gorge_norm_first_contact     ; the first one: what the map starts with
+mission = cp_gorge_adv_wormhole_wreck     ; more lines: missions the map can switch to
+
+[spawns]                                  ; optional: robot spawn points placed by hand
+spawnbot = -1227.54 2196.81 -350.97       ; <spawn name> = x y z
+spawnbot_giant = -1100 2196 -350 90       ; or x y z yaw
+
+[remove]                                  ; optional: entities taken off the map as it loads
+name = door_lightblock                    ; by targetname
+class = func_respawnroomvisualizer        ; by class
 ```
-"cp_gorge"
-{
-    "spawnbot" "x y z"      // a robot spawn point (one line per point)
-    "remove"   "door_name"  // removes the map's entities with this name
-}
-```
+
+- `[missions]`: the first mission is loaded with the map. The others can be switched to while the map runs (`sm_aot_mission`, or a plugin's `AOT_LoadMission`), and their robot spawn names come with the map, so they keep working through round restarts. A mission named `<map>_<template>` loads `scripts/population/<map>_<template>.pop` when that file exists, otherwise the shared template `scripts/population/<template>.pop`, so one template serves every map.
+- `[spawns]`: without it the robots come out of BLU's first spawn room, which suits most maps. The key is the spawn name a mission's `Where` uses. `spawnbot` points replace BLU's spawn room as the place robots come from (not on a map that has `spawnbot` points of its own). A point with another name (`spawnbot_giant`, `spawnbot_mission_sniper`, `flankers`, ...) puts the robots a mission sends to that name there; names nobody places get a copy of the `spawnbot` points.
+- `[remove]`: a door that blocks the robots, a visualizer, a trigger. Only maps that load as AOT are changed.
+- `;` starts a comment (also `//`, and `#` on a line of its own). A line AOT cannot read is named in SourceMod's error log when the map loads, and by `sm_aot_check`.
 
 A mission file (and each `#base` file it names) must exist, or AOT leaves the map as a normal map: TF2 would crash on the next round start.
+
+### A mission
+
+A mission is a TF2 population file, the format of Valve's own MvM missions, in `scripts/population/`. Any MvM mission can be listed: AOT reads the spawn names its `Where` lines use and puts them on the map. `examples/map-pack/scripts/population/norm_first_contact.pop` is a short one to copy: two waves of TF2's stock robots.
+
+Tanks follow the payload track on Payload maps and the navigation mesh to the objective elsewhere. TF2's own robot templates (`robot_standard.pop`, `robot_giant.pop`, `robot_gatebot.pop`) are in the game and need no copy; any other `#base` file goes in `scripts/population/` too.
+
+### Admin commands for map and mission makers
+
+The answers go to your console (the server console or rcon for the server).
+
+| Command | Flag | What it does |
+| --- | --- | --- |
+| `sm_aot_maps` | generic | Every map file on the server and its missions. |
+| `sm_aot_check [map]` | generic | What AOT reads from a map's file (this map's without a name) and every problem in it: unreadable lines, missions with missing files, a missing navigation mesh. |
+| `sm_aot_missions` | generic | The missions this map can run, the file each loads, and which one runs. |
+| `sm_aot_mission <name>` | changemap | Switch this map to a mission now, to try its waves. |
+| `sm_aot_spawn [name] [x y z [yaw]]` | config | Save a robot spawn point to this map's file: where you stand and look, or the place you give. The name is `spawnbot` unless you give one. Used from the next time the map loads. |
+
+Making a new map work is: add its file with one mission, change to the map, watch a wave, and if the robots need another way out, walk to a better place and run `sm_aot_spawn`.
+
+### Map packs
+
+A map pack is a folder laid out like `tf/`: map files, mission files, and the maps themselves if they are custom. It is installed by copying it over `tf/`. `examples/map-pack` is one: it adds `cp_gorge` with the example mission.
+
+Check a pack before it goes on a server:
+
+```
+bun tools/check-maps.ts <pack folder>
+```
+
+It reads the pack's map files by the plugin's own rules and reports every line the plugin would refuse and every mission whose file, or one of its `#base` files, is missing (missions AOT ships count as present). `bun tools/check-maps.ts` alone checks AOT's own map files; the build runs both. To see a pack run, see [Check it on a server](#check-it-on-a-server).
 
 What AOT does on an AOT map:
 
@@ -159,19 +211,29 @@ Each wave starts from the map's own layout:
 #include <aot>
 ```
 
+`scripting/examples/aot_missions_menu.sp` is a small plugin on this API: a menu of the missions the current map lists, and an admin switches to one.
+
 Natives:
 
 - `bool AOT_IsActive()`: the current map runs as AOT.
 - `bool AOT_IsAotMap(const char[] map)`: a map would run as AOT with the current settings.
+- `int AOT_GetMapMissionCount(const char[] map)` and `bool AOT_GetMapMission(const char[] map, int index, char[] buffer, int maxlen)`: the missions a map's file lists, the start mission first. The map does not have to be the current one, so a vote or a rotation can be built before it loads.
 - `bool AOT_GetMission(char[] buffer, int maxlen)`: the current map's mission.
 - `bool AOT_LoadMission(const char[] popfile)`: switch the current AOT map to another mission (files checked, spawn points added first).
+- `AOT_Mode AOT_GetMode()` and `void AOT_SetMode(AOT_Mode mode)`: who the humans play, `AOT_Mode_Defend` or `AOT_Mode_Mixed` (cvar `aot_mode`). A change asked for during a wave is applied when the wave ends.
+- `bool AOT_IsBluHuman(int client)`: a human playing on BLU, attacking with the robots.
+- `bool AOT_IsMissionBot(int client)`: a bot the mission spawned (a robot), on either team.
 
 Forwards:
 
-- `Action AOT_OnPlanMission(const char[] map, char[] popfile, int maxlen)`: while a map loads, name a mission you will switch it to later, so its spawn points come with the map.
+- `Action AOT_OnPlanMission(const char[] map, char[] popfile, int maxlen)`: while a map loads, name a mission you will switch it to later, so its spawn points come with the map. A map with no mission of its own runs the one you name, so a plugin can also turn maps into AOT maps by itself.
+- `void AOT_OnMapEdit(const char[] map)`: while an AOT map loads, after the removals of its map file and before the robot spawns are placed. The map's entity list is open: edit it with SourceMod's `EntityLump`, or place robot spawn points with the stock `AOT_AddSpawnPoint(const char[] name, const float origin[3], float yaw = 0.0)`.
 - `void AOT_OnMissionLoaded(const char[] map, const char[] popfile)`: after AOT loaded a mission.
 - `Action AOT_OnRobotMarker()`: return `Plugin_Handled` to lead the robots your own way.
 - `void AOT_OnTrace(const char[] kind, const char[] detail)`: one line per moment an automated test checks.
+- `void AOT_OnModeChanged(AOT_Mode oldMode, AOT_Mode newMode)`: the mode in play changed.
+
+Waves are TF2's own: hook its game events (`mvm_begin_wave`, `mvm_wave_complete`, `mvm_wave_failed`, `mvm_mission_complete`) as on an `mvm_` map.
 
 `aot_popfiles.inc` (included by `aot.inc`) has the mission file checks as stocks: `AOT_IsSafePopfile`, `AOT_FormatPopfilePath`, `AOT_GetPopfileLoadName`, `AOT_ReadPopfileBase`, `AOT_ArePopfileBasesPresent`, `AOT_CollectSpawnNames`, and `AOT_POPFILE_BASE_DEPTH`.
 
@@ -184,7 +246,7 @@ cd addons/sourcemod/scripting
 spcomp aot.sp -i include -i <sourcemod>/scripting/include -o aot.smx
 ```
 
-With [Bun](https://bun.sh), one command downloads the SourceMod compilers AOT supports (1.12 and 1.13), builds with each (warnings fail the build), checks the line limit and writes the release zip to `dist/`:
+With [Bun](https://bun.sh), one command downloads the SourceMod compilers AOT supports (1.12 and 1.13), builds AOT, the example plugin and the test plugin with each (warnings fail the build), checks the line limit and every map file, and writes the release zip to `dist/`:
 
 ```
 bun tools/ci.ts
@@ -194,9 +256,43 @@ The repo is laid out like a server's `tf/` folder, so a checkout can also be cop
 
 Releases are made by pushing a tag `v<AOT_VERSION>` (the version in `aot.sp`); `.github/workflows/release.yml` builds and publishes the zip.
 
+## Check it on a server
+
+A build shows that AOT compiles. That a wave really runs is shown in the game, on a TF2 dedicated server with Metamod:Source and SourceMod (a test server, stopped, not a live one):
+
+```
+bun tools/host-check.ts --server <srcds folder>
+```
+
+It builds this checkout (or takes `--release <zip or folder>`), moves the server's own plugins aside so AOT runs alone, starts the server and goes through every map whose map file lists a mission (or `--maps ctf_2fort,pl_upward`). `--pack <folder>` installs a map pack on top and checks its maps too, for example `--pack examples/map-pack`. On each map a small test plugin, written against the public API only (`scripting/tests/aot_host_check.sp`), puts one stand-in player on RED, readies up and watches wave 1:
+
+```
+pass  ctf_2fort: mission ctf_2fort_adv_overclock, wave 1 started, 6 of 6 robots left their spawn (farthest 2964 units)
+pass  ctf_2fort, map file and API: 1 listed, sm_aot_check ok, a plugin's spawn point kept, sm_aot_spawn saved
+```
+
+The second line is the same plugin using what [Extend AOT](#extend-aot) describes: it reads the map's missions through the API, adds a spawn point in `AOT_OnMapEdit` and looks for it on the map after the wave started, runs the admin commands, and on a map that lists a second mission switches to it and reads from TF2 which file runs.
+
+A map fails when its mission did not load, wave 1 did not start, no robot left its spawn, one of those extension points did not work, the server stopped, or AOT wrote to SourceMod's error log. Afterwards the server's files are back as they were; `--restore` does that for a check that was cut off. `--with-plugins` keeps the server's plugins loaded, to check AOT next to them. A map takes about 90 seconds.
+
+The check starts the server with `sv_lan 1` and without hibernation. Tried on Windows (64-bit, SourceMod 1.13); on Linux it starts `srcds_run_64` or `srcds_run`.
+
+## The website
+
+The landing page and the docs live in this repo too, so the site always matches the plugin it describes:
+
+- `site/`: the landing page (a static Next.js app). `bun run dev` in `site/` serves it on port 3310. Its mission numbers are read from this repo's own map files and missions at build time.
+- `docs/`: the docs (Fumadocs), served under `/docs`.
+
+One command builds both into `dist/web`, ready for any static host, with the landing page at `/` and the docs at `/docs/`:
+
+```
+bun tools/web.ts
+```
+
 ## Built on AOT
 
-Renown runs AOT as its Missions and Expedition game mode. It uses this repo as is, through the API above, and adds its matchmaking, progression and contracts on top. AOT never depends on Renown.
+Renown runs AOT as its Missions and Expedition game mode. It uses this repo as is, through the API above, and adds its matchmaking, progression and contracts on top.
 
 ## License
 
