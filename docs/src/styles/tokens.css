@@ -1,0 +1,120 @@
+/* AOT docs styles, part 1 of 10 (see app/global.css for the house rules).
+ * Fonts and tokens: TF2's typefaces and the day and night palettes. */
+
+@font-face {
+	font-family: "TF2 Build";
+	font-display: swap;
+	src: url("/docs/assets/tf2/tf2-build.ttf") format("truetype");
+}
+
+@font-face {
+	font-family: "TF2 Secondary";
+	font-display: swap;
+	src: url("/docs/assets/tf2/tf2-secondary.ttf") format("truetype");
+}
+
+@theme {
+	--font-sans: Verdana, "DejaVu Sans", Geneva, sans-serif;
+	--font-mono: Verdana, "DejaVu Sans", Geneva, sans-serif;
+}
+
+/* ---------- Tokens: day ---------- */
+
+:root {
+	--aot-bg: #ead9b3;
+	--aot-bg-2: #e0caa0;
+	--aot-glow: #f4e6c4;
+	--aot-panel: #26404f;
+	--aot-panel-2: #2f4d5f;
+	--aot-ink: #2a2421;
+	--aot-ink-soft: #6b5a45;
+	--aot-paper: #f6ecd2;
+	--aot-paper-2: #efe0bc;
+	--aot-paper-ink: #2a2421;
+	--aot-red: #c4433f;
+	--aot-blu: #5b8fb0;
+	--aot-blu-dark: #36607b;
+	--aot-orange: #e8853d;
+	--aot-orange-ink: #a8501f;
+	--aot-cyan: #7fdbe4;
+	--aot-gold: #e7b53b;
+	--aot-green: #7fa645;
+	--aot-link: #2f5f80;
+	--aot-hard: 0 5px 0 rgba(70, 45, 20, 0.3);
+	--aot-hard-sm: 0 3px 0 rgba(70, 45, 20, 0.28);
+	--aot-display: "TF2 Build", "Arial Narrow", sans-serif;
+	--aot-label: "TF2 Secondary", "TF2 Build", sans-serif;
+	--aot-text: Verdana, "DejaVu Sans", Geneva, sans-serif;
+	--aot-grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 .09 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+
+	--color-fd-background: var(--aot-bg);
+	--color-fd-foreground: var(--aot-ink);
+	--color-fd-muted: var(--aot-bg-2);
+	--color-fd-muted-foreground: var(--aot-ink-soft);
+	--color-fd-popover: var(--aot-paper);
+	--color-fd-popover-foreground: var(--aot-ink);
+	--color-fd-card: var(--aot-paper);
+	--color-fd-card-foreground: var(--aot-ink);
+	--color-fd-border: transparent;
+	--color-fd-primary: var(--aot-orange-ink);
+	--color-fd-primary-foreground: #fff3e2;
+	--color-fd-secondary: var(--aot-paper-2);
+	--color-fd-secondary-foreground: var(--aot-ink);
+	--color-fd-accent: rgba(168, 80, 31, 0.14);
+	--color-fd-accent-foreground: var(--aot-ink);
+	--color-fd-ring: var(--aot-orange);
+	--color-fd-overlay: rgba(42, 36, 33, 0.55);
+	--color-fd-info: var(--aot-blu);
+	--color-fd-warning: var(--aot-gold);
+	--color-fd-error: var(--aot-red);
+	--color-fd-success: var(--aot-green);
+	--color-fd-idea: var(--aot-orange);
+
+	/* The sidebar and table of contents sit on a slightly deeper sand. */
+	--aot-side: #e3cfa6;
+	--aot-code: var(--aot-panel);
+	--aot-code-ink: #f1e6cc;
+	--aot-row: rgba(255, 249, 232, 0.55);
+	--aot-row-2: rgba(255, 249, 232, 0.28);
+	--aot-chip: rgba(42, 36, 33, 0.09);
+}
+
+/* ---------- Tokens: night ---------- */
+
+.dark {
+	--aot-bg: #16212a;
+	--aot-bg-2: #1d2b36;
+	--aot-glow: #22323f;
+	--aot-panel: #223947;
+	--aot-panel-2: #2b4656;
+	--aot-ink: #f1e6cc;
+	--aot-ink-soft: #b9b09b;
+	--aot-paper: #eadcbb;
+	--aot-paper-2: #dfcda4;
+	--aot-link: #8fc0de;
+	--aot-hard: 0 5px 0 rgba(0, 0, 0, 0.45);
+	--aot-hard-sm: 0 3px 0 rgba(0, 0, 0, 0.4);
+
+	--color-fd-background: var(--aot-bg);
+	--color-fd-foreground: var(--aot-ink);
+	--color-fd-muted: var(--aot-bg-2);
+	--color-fd-muted-foreground: var(--aot-ink-soft);
+	--color-fd-popover: #1d2b36;
+	--color-fd-popover-foreground: var(--aot-ink);
+	--color-fd-card: var(--aot-panel);
+	--color-fd-card-foreground: var(--aot-ink);
+	--color-fd-primary: var(--aot-orange);
+	--color-fd-primary-foreground: #1b1310;
+	--color-fd-secondary: var(--aot-panel);
+	--color-fd-secondary-foreground: var(--aot-ink);
+	--color-fd-accent: rgba(232, 133, 61, 0.16);
+	--color-fd-accent-foreground: var(--aot-ink);
+	--color-fd-overlay: rgba(8, 12, 16, 0.7);
+
+	--aot-side: #121b23;
+	--aot-code: #0f171e;
+	--aot-code-ink: #f1e6cc;
+	--aot-row: rgba(34, 57, 71, 0.75);
+	--aot-row-2: rgba(34, 57, 71, 0.4);
+	--aot-chip: rgba(241, 230, 204, 0.1);
+}

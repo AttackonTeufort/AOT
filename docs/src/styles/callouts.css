@@ -1,0 +1,77 @@
+/* AOT docs styles, part 9 of 10 (see app/global.css for the house rules).
+ * Notes and callouts: dark panels with a sticker. */
+
+/* ---------- Notes: a dark panel with a sticker, as "watch out for" ---------- */
+
+.aot-notice {
+	--tag: var(--aot-cyan);
+	--tag-ink: #12222b;
+	--tag-dark: #3d8f99;
+
+	position: relative;
+	display: grid;
+	gap: 0.3rem;
+	padding: 1.5rem 1.3rem 1.1rem;
+	margin: 2rem 0 1.4rem;
+	color: #f1e6cc;
+	background: var(--aot-panel);
+	border-radius: 12px;
+	box-shadow: var(--aot-hard);
+}
+
+.aot-notice[data-kind="warn"] {
+	--tag: var(--aot-red);
+	--tag-ink: #f6ecd2;
+	--tag-dark: #852a28;
+}
+
+.aot-notice__tag {
+	position: absolute;
+	top: 0;
+	left: 1rem;
+	padding: 0.2rem 0.6rem 0.06rem;
+	font-family: var(--aot-display);
+	font-size: 0.95rem;
+	line-height: 1.1;
+	color: var(--tag-ink);
+	text-transform: uppercase;
+	background: var(--tag);
+	border-radius: 5px;
+	box-shadow: 0 3px 0 var(--tag-dark);
+	rotate: -3deg;
+	translate: 0 -45%;
+}
+
+.prose .aot-notice__title {
+	margin: 0;
+	font-family: var(--aot-label);
+	font-size: 1.3rem;
+	line-height: 1.15;
+	color: var(--aot-cyan);
+}
+
+.prose .aot-notice[data-kind="warn"] .aot-notice__title {
+	color: var(--aot-gold);
+}
+
+.aot-notice__body {
+	font-size: 0.93rem;
+	color: #cfc6b0;
+}
+
+.aot-notice__body > :first-child {
+	margin-top: 0;
+}
+
+.aot-notice__body > :last-child {
+	margin-bottom: 0;
+}
+
+.prose .aot-notice :not(pre) > code {
+	color: #f1e6cc;
+	background: rgba(241, 230, 204, 0.12);
+}
+
+.prose .aot-notice a {
+	color: var(--aot-cyan);
+}

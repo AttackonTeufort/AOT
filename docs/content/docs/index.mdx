@@ -1,0 +1,27 @@
+---
+title: Welcome to Teufort
+description: Attack on Teufort runs Mann vs. Machine on normal TF2 maps. These docs cover hosting it, adding maps and missions, and building on it.
+---
+
+Attack on Teufort (AOT) turns a normal TF2 map into a Mann vs. Machine mission. Robots come out of BLU's spawn, RED defends, and players buy upgrades at RED's resupply cabinets. 2Fort, Badlands, Foundry, Viaduct and Upward ship ready to play, and any other map can join with one small file.
+
+AOT is one SourceMod plugin, `aot.smx`, plus one small file per map and the mission files.
+
+## Where to start
+
+<Cards>
+  <Card title="Install" href="/install" description="Put AOT on a TF2 server and check it loads." />
+  <Card title="Settings" href="/settings" description="The cvars, and the TF2 settings most servers change." />
+  <Card title="Add a map" href="/maps" description="One small file per map: its missions, and hand-placed spawns when it needs them." />
+  <Card title="Missions" href="/missions" description="How AOT finds a mission file, and how one template serves every map." />
+  <Card title="Plugin API" href="/plugin-api" description="aot.inc: natives and forwards for plugins built on top of AOT." />
+  <Card title="Build from source" href="/build" description="Compile aot.smx and make a release." />
+</Cards>
+
+## The three ways to extend AOT
+
+| You want to | Use | Page |
+| --- | --- | --- |
+| Run AOT on another map | A map file, `configs/aot/maps/<map>.ini` | [Add a map](/maps) |
+| Give a map a new mission | A `.pop` file in `scripts/population`, listed in the map's file | [Missions](/missions) |
+| Change how AOT behaves from your own plugin | `scripting/include/aot.inc` | [Plugin API](/plugin-api) |

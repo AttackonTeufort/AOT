@@ -1,0 +1,31 @@
+{
+  "name": "aot-docs",
+  "private": true,
+  "description": "The Attack on Teufort docs: how to host AOT, add maps and missions, and build on its API. Built as static files under /docs.",
+  "license": "GPL-3.0-or-later",
+  "type": "module",
+  "scripts": {
+    "dev": "next dev --port 3320",
+    "build": "next build && bun scripts/flatten-segments.ts",
+    "typecheck": "next typegen && tsc --noEmit",
+    "preview": "bunx serve out -l 3321"
+  },
+  "dependencies": {
+    "fumadocs-core": "16.15.1",
+    "fumadocs-mdx": "15.3.1",
+    "fumadocs-ui": "16.15.1",
+    "next": "16.4.6",
+    "react": "^19.2.8",
+    "react-dom": "^19.2.8"
+  },
+  "devDependencies": {
+    "@tailwindcss/postcss": "^4.3.3",
+    "@types/mdx": "^2.0.14",
+    "@types/node": "^24.10.1",
+    "@types/react": "^19.2.17",
+    "@types/react-dom": "^19.2.3",
+    "postcss": "^8.5.26",
+    "tailwindcss": "^4.3.3",
+    "typescript": "^6.0.3"
+  }
+}

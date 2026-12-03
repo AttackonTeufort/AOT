@@ -1,0 +1,85 @@
+/* AOT docs styles, part 6 of 10 (see app/global.css for the house rules).
+ * Cards: the tilted postcards that link to other pages. */
+
+/* ---------- Cards: postcards, slightly tilted, that straighten on hover ---------- */
+
+.prose div > [data-card] {
+	color: var(--aot-paper-ink);
+	background: var(--aot-paper);
+	border: 0;
+	border-radius: 10px;
+	box-shadow: var(--aot-hard);
+	transition:
+		rotate 0.18s ease,
+		translate 0.18s ease;
+}
+
+.prose div > [data-card]:nth-child(odd) {
+	rotate: -0.8deg;
+}
+
+.prose div > [data-card]:nth-child(even) {
+	rotate: 0.8deg;
+}
+
+.prose div > [data-card]:hover {
+	background: var(--aot-paper);
+	rotate: 0deg;
+	translate: 0 -3px;
+}
+
+.prose div > [data-card] h3 {
+	font-family: var(--aot-display);
+	font-size: 1.35rem;
+	font-weight: 400;
+	color: var(--aot-paper-ink);
+}
+
+.prose div > [data-card] p {
+	color: #6b5a45;
+}
+
+@media (prefers-reduced-motion: reduce) {
+	.prose div > [data-card] {
+		transition: none;
+	}
+}
+
+/* The cards on the docs home are numbered, as the tour's postcards. */
+.prose div:has(> [data-card]) {
+	counter-reset: card;
+}
+
+.prose div > [data-card] {
+	position: relative;
+	counter-increment: card;
+}
+
+.prose div > [data-card]::before {
+	position: absolute;
+	top: 0;
+	left: 0;
+	display: grid;
+	place-items: center;
+	width: 1.9rem;
+	aspect-ratio: 1;
+	font-family: var(--aot-display);
+	font-size: 1.1rem;
+	line-height: 1;
+	color: #12222b;
+	content: counter(card);
+	background: var(--aot-cyan);
+	border-radius: 50%;
+	box-shadow: 0 3px 0 rgba(0, 0, 0, 0.4);
+	translate: -30% -30%;
+}
+
+/* The marker Next scrolls to when a page opens (see the page component). */
+.aot-page-top {
+	position: absolute;
+	top: 0;
+	left: 0;
+	width: 1px;
+	height: 1px;
+	pointer-events: none;
+}

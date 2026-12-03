@@ -1,0 +1,39 @@
+/* AOT docs styles, part 8 of 10 (see app/global.css for the house rules).
+ * Sections: each one a numbered stop. */
+
+/* ---------- Sections: each one is a numbered stop, as the tour's postcards ---------- */
+
+.prose {
+	counter-reset: stop;
+}
+
+.prose > h2 {
+	gap: 0.6rem;
+	font-size: clamp(1.6rem, 3.4vw, 2rem);
+	counter-increment: stop;
+}
+
+/* The docs home numbers its cards, not its sections. */
+.prose[data-home] > h2::before {
+	content: none;
+}
+
+/* A link in a table's last column stays on one line. */
+.prose td:last-child > a:only-child {
+	white-space: nowrap;
+}
+
+.prose > h2::before {
+	display: grid;
+	flex: none;
+	place-items: center;
+	width: 2.1rem;
+	aspect-ratio: 1;
+	font-size: 1.25rem;
+	line-height: 1;
+	color: #12222b;
+	content: counter(stop);
+	background: var(--aot-cyan);
+	border-radius: 50%;
+	box-shadow: var(--aot-hard-sm);
+}

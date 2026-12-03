@@ -1,0 +1,116 @@
+/* AOT docs styles, part 10 of 10 (see app/global.css for the house rules).
+ * The way on (foot of a page) and the way back (sidebar). */
+
+/* ---------- The way on: two postcards at the foot of a page ---------- */
+
+.aot-foot {
+	display: grid;
+	grid-template-columns: 1fr 1fr;
+	gap: 1rem;
+	margin-top: 2.5rem;
+}
+
+.aot-foot__card {
+	display: grid;
+	gap: 0.15rem;
+	padding: 0.9rem 1.1rem 0.8rem;
+	color: var(--aot-paper-ink);
+	background: var(--aot-paper);
+	border-radius: 10px;
+	box-shadow: var(--aot-hard);
+	rotate: -0.8deg;
+	transition:
+		rotate 0.18s ease,
+		translate 0.18s ease;
+}
+
+.aot-foot__card[data-way="on"] {
+	grid-column: 2;
+	text-align: end;
+	rotate: 0.8deg;
+}
+
+.aot-foot__card:hover {
+	rotate: 0deg;
+	translate: 0 -3px;
+}
+
+.aot-foot__way {
+	font-family: var(--aot-label);
+	font-size: 1rem;
+	color: var(--aot-orange-ink);
+}
+
+.aot-foot__name {
+	font-family: var(--aot-display);
+	font-size: clamp(1.15rem, 2.6vw, 1.5rem);
+	line-height: 1.05;
+}
+
+@media (max-width: 520px) {
+	.aot-foot {
+		grid-template-columns: 1fr;
+	}
+
+	.aot-foot__card[data-way="on"] {
+		grid-column: 1;
+	}
+}
+
+/* ---------- The way back to the landing page: a postcard in the sidebar ---------- */
+
+.aot-tour-card {
+	display: grid;
+	grid-template-columns: 64px 1fr;
+	gap: 0.6rem;
+	align-items: center;
+	padding: 0.4rem;
+	margin: 0.3rem 0 0.5rem;
+	color: var(--aot-paper-ink);
+	background: var(--aot-paper);
+	box-shadow: var(--aot-hard-sm);
+	rotate: -1.2deg;
+	transition:
+		rotate 0.18s ease,
+		translate 0.18s ease;
+}
+
+#nd-sidebar a.aot-tour-card,
+#nd-sidebar-mobile a.aot-tour-card {
+	border-radius: 8px;
+}
+
+.aot-tour-card:hover {
+	rotate: 0deg;
+	translate: 0 -2px;
+}
+
+.aot-tour-card img {
+	width: 64px;
+	height: 44px;
+	object-fit: cover;
+	border-radius: 5px;
+}
+
+.aot-tour-card span {
+	display: grid;
+	line-height: 1.15;
+}
+
+.aot-tour-card small {
+	font-size: 0.68rem;
+	color: #6b5a45;
+}
+
+.aot-tour-card b {
+	font-family: var(--aot-display);
+	font-size: 1.02rem;
+	font-weight: 400;
+}
+
+@media (prefers-reduced-motion: reduce) {
+	.aot-foot__card,
+	.aot-tour-card {
+		transition: none;
+	}
+}

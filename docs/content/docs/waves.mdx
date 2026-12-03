@@ -1,0 +1,34 @@
+---
+title: Winning and losing waves
+description: How a wave ends on each kind of map, and how AOT resets the map between waves.
+---
+
+RED wins a wave as in Mann vs. Machine, by destroying every robot in it. Winning the last wave ends the mission.
+
+RED loses a wave when the attackers complete the map's objective. Robots and BLU humans are both attackers. Every way of completing it ends the wave the same way: BLU wins the round, TF2 restarts it and the wave starts over, as when a robot deploys the bomb.
+
+| Map kind | The attackers' objective |
+| --- | --- |
+| Capture the Flag (2Fort) | Carry RED's intelligence into BLU's capture zone. A robot deploys it as it deploys a bomb, and so does a BLU human. |
+| Control points (Badlands, Foundry) | Capture RED's last point, at RED's end of the chain. The points before it are steps on the way. |
+| King of the Hill (Viaduct) | Own the hill until BLU's clock runs out (the map's own length, 180 seconds on Viaduct). While anybody is capturing, the clock waits at zero, as in overtime. RED taking the hill back stops it. |
+| Payload (Upward) | Push the cart to the end of its track. |
+| A Tank, on any AOT map | Reach the end of its route and deploy its bomb. |
+| `mvm_` maps | Deploy the bomb in the hatch. These maps keep all their own rules. |
+
+## The map's own win rules are off
+
+On an AOT map the objective above is the only way to end a round:
+
+- no team wins by owning every point;
+- the map's round timers stop once their setup time is over;
+- RED's King of the Hill clock is off;
+- the map's `game_round_win` entities are removed;
+- flag captures never reach `tf_flag_caps_per_round`: they go back to zero after each capture and at each wave start.
+
+## Each wave starts from the map's own layout
+
+- Control points go back to the owners the map gives them at every wave start and end. RED cannot capture the points BLU owns when the round starts (BLU's half of Badlands).
+- The hill belongs to nobody at a wave start, is locked for the map's unlock time (30 seconds on Viaduct), and both clocks are full and paused.
+- A payload cart stays where it is after a won wave. After a lost wave the round restart makes the cart, its track and its checkpoints again, so the next try starts at the beginning of the track.
+- Completing the objective between waves, or a second time in a wave already lost, changes nothing.

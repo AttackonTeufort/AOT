@@ -1,0 +1,32 @@
+@import "tailwindcss";
+@import "fumadocs-ui/css/neutral.css";
+@import "fumadocs-ui/css/preset.css";
+
+/* ==========================================================================
+ * The AOT docs wear the landing page (../site, styles/aot-site): night is
+ * Teufort after hours, slate blue with cream lettering; day is sun-baked sand
+ * with ink. TF2 Build for headings, TF2 Secondary for labels, Verdana for
+ * reading. TF2 orange marks what is selected, BLU is for links, cyan for
+ * names on the dark panels.
+ *
+ * House rules, as on the landing page:
+ *   - Hard offset shadows. No blur glows, no glass, no backdrop blur.
+ *   - No borders between parts: fills and colour make the hierarchy.
+ *   - No monospace anywhere, code included.
+ *
+ * Fumadocs ships its styles in Tailwind layers, so the plain rules here win
+ * over its utility classes without !important.
+ *
+ * The rules are split by part in ../styles, imported here in cascade order.
+ * ========================================================================== */
+
+@import "../styles/tokens.css";
+@import "../styles/layout.css";
+@import "../styles/sidebar.css";
+@import "../styles/article.css";
+@import "../styles/code-and-tables.css";
+@import "../styles/cards.css";
+@import "../styles/page-head.css";
+@import "../styles/sections.css";
+@import "../styles/callouts.css";
+@import "../styles/postcards.css";

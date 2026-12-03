@@ -1,0 +1,176 @@
+/* AOT docs styles, part 7 of 10 (see app/global.css for the house rules).
+ * The page head: the photo, the group sticker and the title. */
+
+/* ---------- The page head ----------
+ * A photo from the tour under a slate wash, the group as a sticker, then the
+ * title. Always dark, in day and night, like the landing page's hero. */
+
+.aot-head {
+	--tag: var(--aot-orange);
+	--tag-ink: #1b1310;
+	--tag-dark: #8f4520;
+
+	position: relative;
+	isolation: isolate;
+	display: grid;
+	gap: 0.55rem;
+	justify-items: start;
+	padding: clamp(1.5rem, 4vw, 2.6rem) clamp(1.2rem, 3.5vw, 2.4rem) clamp(1.3rem, 3vw, 2rem);
+	margin-bottom: 1rem;
+	overflow: hidden;
+	color: #f1e6cc;
+	background: #17232d;
+	border-radius: 16px;
+	box-shadow: var(--aot-hard);
+}
+
+/* The photo fills the right of the band and fades out toward the words. */
+.aot-head::after {
+	position: absolute;
+	inset: 0 0 0 auto;
+	z-index: -2;
+	width: 74%;
+	content: "";
+	background: var(--img) center 40% / cover no-repeat;
+	mask-image: linear-gradient(90deg, transparent 0%, #000 45%);
+}
+
+.aot-head::before {
+	position: absolute;
+	inset: 0;
+	z-index: -1;
+	content: "";
+	background:
+		var(--aot-grain),
+		linear-gradient(
+			96deg,
+			rgba(16, 24, 31, 0.92) 0%,
+			rgba(16, 24, 31, 0.8) 48%,
+			rgba(16, 24, 31, 0.32) 76%,
+			rgba(16, 24, 31, 0.08) 100%
+		);
+}
+
+/* On a phone the words sit over the whole photo, so it shows at the top and
+ * fades out downward. */
+@media (max-width: 640px) {
+	.aot-head::after {
+		width: 100%;
+		background-position: center top;
+		mask-image: linear-gradient(180deg, #000 0%, rgba(0, 0, 0, 0.25) 70%, transparent 100%);
+	}
+
+	.aot-head::before {
+		background:
+			var(--aot-grain),
+			linear-gradient(
+				180deg,
+				rgba(16, 24, 31, 0.45) 0%,
+				rgba(16, 24, 31, 0.85) 50%,
+				rgba(16, 24, 31, 0.95) 100%
+			);
+	}
+}
+
+.aot-head[data-group="1"] {
+	--tag: var(--aot-cyan);
+	--tag-ink: #12222b;
+	--tag-dark: #3d8f99;
+}
+
+.aot-head[data-group="2"] {
+	--tag: var(--aot-red);
+	--tag-ink: #f6ecd2;
+	--tag-dark: #852a28;
+}
+
+.aot-head[data-group="3"] {
+	--tag: var(--aot-gold);
+	--tag-ink: #1b1310;
+	--tag-dark: #96700f;
+}
+
+/* The group, as the landing page's red "Attack on" sticker. */
+.aot-head__tag {
+	padding: 0.24rem 0.7rem 0.1rem;
+	margin-bottom: 0.35rem;
+	font-family: var(--aot-display);
+	font-size: clamp(0.95rem, 1.7vw, 1.15rem);
+	line-height: 1.1;
+	color: var(--tag-ink);
+	text-transform: uppercase;
+	background: var(--tag);
+	border-radius: 6px;
+	box-shadow: 0 4px 0 var(--tag-dark);
+	rotate: -3deg;
+}
+
+.aot-head h1 {
+	font-family: var(--aot-display);
+	font-size: clamp(2.3rem, 5.4vw, 3.7rem);
+	font-weight: 400;
+	line-height: 0.98;
+	color: #f6ecd2;
+	text-shadow: 0 4px 0 rgba(8, 10, 14, 0.7);
+	letter-spacing: 0.005em;
+}
+
+.aot-head__dek {
+	max-width: 31rem;
+	font-size: 1.02rem;
+	line-height: 1.55;
+	color: #d6ccb4;
+}
+
+/* The docs home: the logo in place of the sticker. */
+.aot-head[data-home] {
+	padding-block: clamp(1.8rem, 5vw, 3.2rem) clamp(1.5rem, 4vw, 2.4rem);
+}
+
+/* Bare on the band, as on the landing page's hero: no box behind it. */
+.aot-head__pre {
+	font-family: var(--aot-label);
+	font-size: clamp(1rem, 1.7vw, 1.2rem);
+	color: #f6ecd2;
+	text-shadow: 0 2px 0 rgba(8, 10, 14, 0.8);
+}
+
+/* renown.tf is a link, in the line's own colour; orange when pointed at. */
+.aot-head__pre a {
+	color: inherit;
+	text-decoration: none;
+}
+
+.aot-head__pre a:hover {
+	color: var(--aot-orange);
+}
+
+.aot-head__brand {
+	display: grid;
+	justify-items: end;
+	width: min(100%, 430px);
+	margin-bottom: 0.9rem;
+}
+
+.aot-head__brand img {
+	width: 100%;
+	height: auto;
+}
+
+.aot-head__sticker {
+	padding: 0.22rem 0.8rem 0.08rem;
+	margin: 0.35rem -0.6rem 0 0;
+	font-family: var(--aot-display);
+	font-size: clamp(1.1rem, 2.4vw, 1.5rem);
+	line-height: 1.1;
+	color: #1b1310;
+	text-transform: uppercase;
+	background: var(--aot-orange);
+	border-radius: 6px;
+	box-shadow: 0 5px 0 #8f4520;
+	rotate: -8deg;
+}
+
+.aot-head[data-home] h1 {
+	font-size: clamp(1.7rem, 3.6vw, 2.3rem);
+}

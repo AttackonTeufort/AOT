@@ -1,0 +1,91 @@
+/* AOT docs styles, part 5 of 10 (see app/global.css for the house rules).
+ * Code blocks and tables. */
+
+/* ---------- Code blocks: a dark panel, like the "watch out" panels ---------- */
+
+.prose figure.shiki,
+.prose figure:has(> div > pre) {
+	color: var(--aot-code-ink);
+	background: var(--aot-code);
+	border: 0;
+	border-radius: 12px;
+	box-shadow: var(--aot-hard);
+}
+
+.prose figure.shiki pre,
+.prose figure.shiki code {
+	font-family: var(--aot-text);
+	font-size: 0.86rem;
+}
+
+/* The file name over a block: a TF2 Secondary tab. */
+.prose figure.shiki > div:first-child:has(figcaption) {
+	background: rgba(255, 255, 255, 0.05);
+	border: 0;
+}
+
+.prose figure.shiki figcaption {
+	font-family: var(--aot-label);
+	font-size: 0.95rem;
+	color: var(--aot-cyan);
+}
+
+/* Shiki's light theme would put dark text on the dark panel: blocks always
+ * use the night colours. */
+.prose figure.shiki,
+.prose figure.shiki span {
+	color: var(--shiki-dark, var(--aot-code-ink));
+}
+
+/* ---------- Tables: rows of fills, no rules ---------- */
+
+.prose table {
+	overflow: hidden;
+	background: transparent;
+	border-spacing: 0 4px;
+	border-collapse: separate;
+	border: 0;
+	border-radius: 10px;
+}
+
+.prose thead th {
+	padding: 0.55rem 0.8rem;
+	font-family: var(--aot-label);
+	font-size: 0.95rem;
+	font-weight: 400;
+	color: var(--aot-cyan);
+	text-align: left;
+	background: var(--aot-panel);
+	border: 0;
+}
+
+.prose thead th:first-child {
+	border-radius: 8px 0 0 8px;
+}
+
+.prose thead th:last-child {
+	border-radius: 0 8px 8px 0;
+}
+
+.prose tbody td {
+	padding: 0.55rem 0.8rem;
+	vertical-align: top;
+	background: var(--aot-row);
+	border: 0;
+}
+
+.prose tbody tr:nth-child(even) td {
+	background: var(--aot-row-2);
+}
+
+.prose tbody td:first-child {
+	border-radius: 8px 0 0 8px;
+}
+
+.prose tbody td:last-child {
+	border-radius: 0 8px 8px 0;
+}
+
+.prose :where(table) :where(thead, tbody, tr, th, td) {
+	border-color: transparent;
+}

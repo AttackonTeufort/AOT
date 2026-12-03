@@ -1,0 +1,98 @@
+/* AOT docs styles, part 3 of 10 (see app/global.css for the house rules).
+ * The header and the sidebar. */
+
+/* ---------- Header and sidebar ---------- */
+
+/* No backdrop blur anywhere: what sits behind a drawer or a dialog is dimmed
+ * with a flat tint. */
+[class*="backdrop-blur"] {
+	backdrop-filter: none;
+}
+
+[data-state="open"][class*="backdrop-blur"][class*="inset-0"] {
+	background: var(--color-fd-overlay);
+}
+
+.aot-nav-title {
+	display: inline-flex;
+	gap: 0.55rem;
+	align-items: center;
+}
+
+.aot-nav-mark {
+	flex: none;
+	width: 30px;
+	height: 30px;
+	background: #000;
+	mask: url("/docs/assets/logo/aot-mark.svg") center / contain no-repeat;
+}
+
+.dark .aot-nav-mark {
+	background: #fff;
+}
+
+.aot-nav-title > span {
+	display: inline-flex;
+	gap: 0.45rem;
+	align-items: center;
+}
+
+.aot-nav-title b {
+	font-family: var(--aot-display);
+	font-size: 1.15rem;
+	font-weight: 400;
+	line-height: 1;
+	letter-spacing: 0.01em;
+}
+
+/* "Docs" is a sticker, like the landing page's "Major update". */
+.aot-nav-title small {
+	padding: 0.2rem 0.45rem 0.1rem;
+	font-family: var(--aot-display);
+	font-size: 0.78rem;
+	line-height: 1;
+	color: #1b1310;
+	text-transform: uppercase;
+	background: var(--aot-orange);
+	border-radius: 4px;
+	box-shadow: 0 2px 0 #a8501f;
+	rotate: -4deg;
+}
+
+#nd-sidebar,
+#nd-sidebar-mobile {
+	background: var(--aot-side);
+}
+
+#nd-nav,
+#nd-subnav {
+	background: color-mix(in srgb, var(--aot-bg) 92%, transparent);
+}
+
+/* The sidebar's group titles: TF2 Secondary in orange, like the landing
+ * page's kickers. */
+#nd-sidebar p,
+#nd-sidebar-mobile p {
+	font-family: var(--aot-label);
+	font-size: 0.95rem;
+	color: var(--aot-orange-ink);
+	letter-spacing: 0.02em;
+}
+
+.dark #nd-sidebar p,
+.dark #nd-sidebar-mobile p {
+	color: var(--aot-orange);
+}
+
+#nd-sidebar a,
+#nd-sidebar-mobile a {
+	border-radius: 7px;
+}
+
+#nd-sidebar a[data-active="true"],
+#nd-sidebar-mobile a[data-active="true"] {
+	font-weight: 700;
+	color: #1b1310;
+	background: var(--aot-orange);
+	box-shadow: 0 3px 0 #a8501f;
+}

@@ -1,0 +1,35 @@
+/* AOT docs styles, part 2 of 10 (see app/global.css for the house rules).
+ * The page's frame and the search box. */
+
+/* ---------- The page ---------- */
+
+body.aot-docs {
+	font-family: var(--aot-text);
+	color: var(--aot-ink);
+	background:
+		var(--aot-grain),
+		radial-gradient(90% 50% at 50% 0%, var(--aot-glow) 0%, transparent 70%),
+		var(--aot-bg);
+	background-attachment: fixed;
+}
+
+::selection {
+	color: #1b1310;
+	background: var(--aot-orange);
+}
+
+:focus-visible {
+	outline: 3px solid var(--aot-orange);
+	outline-offset: 3px;
+}
+
+/* ---------- Search ---------- */
+
+[role="dialog"] {
+	border: 0;
+	box-shadow: var(--aot-hard);
+}
+
+[role="dialog"] input:focus-visible {
+	outline: none;
+}

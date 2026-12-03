@@ -1,0 +1,47 @@
+---
+title: Install
+description: Put AOT on a TF2 dedicated server and check that a map loads as Mann vs. Machine.
+---
+
+## What you need
+
+- A TF2 dedicated server, Windows or Linux, 32 or 64 bit.
+- Metamod:Source and **SourceMod 1.12 or newer**. AOT edits the map's entity list while the map loads (`OnMapInit`), which needs SourceMod 1.12's EntityLump.
+- Nothing else. AOT uses only SourceMod's own extensions (SDKTools, SDKHooks, TF2 Tools and DHooks, all bundled with SourceMod). It has no gamedata file of its own and no third-party extension.
+- A navigation mesh for each map (`maps/<map>.nav`). TF2 ships one for every official map. A custom map needs one (`nav_generate`), or its robots cannot walk.
+
+## Copy the files
+
+Copy the release folder into your server's `tf/` folder:
+
+```txt
+tf/addons/sourcemod/plugins/aot.smx
+tf/addons/sourcemod/configs/aot/maps/*.ini
+tf/cfg/sourcemod/aot.cfg
+tf/scripts/population/*.pop
+```
+
+## Check it works
+
+Change to a map whose file lists a mission. The five tour maps do:
+
+```txt
+changelevel ctf_2fort
+```
+
+The server log says:
+
+```txt
+AOT: ctf_2fort loads as Mann vs. Machine for mission ctf_2fort_adv_overclock
+AOT: ctf_2fort runs mission ctf_2fort_adv_overclock (file ctf_2fort_adv_overclock.pop)
+```
+
+`sm_aot_check` in the server console says what AOT read from the map's file, and what is wrong with it. See [Add a map](/maps).
+
+<Callout title="A wave waits for three ready players">
+TF2 starts a wave only once `tf_mvm_min_players_to_start` players (3 by default) are on RED and ready. To test alone, set `tf_mvm_min_players_to_start 1` in `server.cfg`.
+</Callout>
+
+<Callout type="warn" title="Remove Stripper:Source configs for normal maps">
+Stripper configs that rename BLU's spawn points on normal maps fight AOT's own map edits. AOT logs an error when `Stripper.smx` is loaded.
+</Callout>
