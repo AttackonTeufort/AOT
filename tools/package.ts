@@ -70,7 +70,8 @@ function zip(folder: string) {
 			? spawnSync(windowsTar, ["-a", "-c", "-f", target, "-C", folder, "."], { encoding: "utf8" })
 			: spawnSync("zip", ["-r", "-q", target, "."], { cwd: folder, encoding: "utf8" });
 	if (result.status !== 0) {
-		throw new Error(`zip failed: ${result.stderr}`);
+		// A missing tool gives no exit status and no stderr, only result.error.
+		throw new Error(`zip failed: ${result.error?.message ?? result.stderr}`);
 	}
 	return target;
 }
