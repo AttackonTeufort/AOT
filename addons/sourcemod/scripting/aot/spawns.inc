@@ -39,6 +39,24 @@ void AppendAotSpawnEntry(const char[] name, const char[] origin, const char[] an
     delete entry;
 }
 
+// The spawn names of every mission the map's file lists, so the map can
+// switch to any of them (AOT_LoadMission, sm_aot_mission) and keep its robot
+// spawns through round restarts. A listed mission with no file adds nothing.
+void CollectAotListedSpawnNames(const char[] mapName, StringMap names)
+{
+    ArrayList missions = new ArrayList(ByteCountToCells(AOT_MAX_MISSION));
+    GetAotMapMissions(mapName, missions);
+    char mission[AOT_MAX_MISSION];
+    char loadName[AOT_MAX_MISSION];
+    for (int index = 0; index < missions.Length; index++)
+    {
+        missions.GetString(index, mission, sizeof(mission));
+        AOT_GetPopfileLoadName(mapName, mission, loadName, sizeof(loadName));
+        AOT_CollectSpawnNames(loadName, names);
+    }
+    delete missions;
+}
+
 // A few points for each spawn name the other missions on the server use that
 // the map has not got yet (have), up to AOT_MAX_CATALOG_NAMES names.
 void AppendAotCatalogSpawns(const char[] mapName, StringMap have, ArrayList origins, ArrayList angles)
@@ -99,10 +117,12 @@ void AppendAotSpawnCopies(const char[] name, ArrayList origins, ArrayList angles
 // self-test: "spawnbot_giant: none on the map"). So they are added to the
 // map's entity list before the entities are made:
 //   - "spawnbot": where the map has it. A map with none gets it at the
-//     hand-placed points of configs/aot/map_entities.cfg and where
+//     hand-placed points of its map file ([spawns], map_file.inc) and where
 //     BLU spawns at the start of a round, so any normal map with a mission
 //     can run as AOT without hand-placed spawns;
-//   - every other name the mission uses: at the "spawnbot" points;
+//   - every other name the map's file places by hand: there;
+//   - every other name the mission, or another mission the map's file
+//     lists, uses: at the "spawnbot" points;
 //   - a few points for each name the server's other missions use
 //     (spawn_catalog.inc), and spare points for a name none of them had
 //     (spawn_spare.inc).
@@ -114,6 +134,7 @@ void AppendAotSpawns(const char[] mapName, const char[] popfile, const char[] pl
     {
         AOT_CollectSpawnNames(planned, names);
     }
+    CollectAotListedSpawnNames(mapName, names);
     StringMap have = new StringMap();
     ArrayList botOrigins = new ArrayList(ByteCountToCells(64));
     ArrayList botAngles = new ArrayList(ByteCountToCells(64));
@@ -148,6 +169,8 @@ void AppendAotSpawns(const char[] mapName, const char[] popfile, const char[] pl
         int team;
         int defaultOwner;
         bool disabled;
+        // Placed by a plugin (AOT_AddSpawnPoint): not one of BLU's own rooms.
+        bool placed;
         for (int pair = 0; pair < entry.Length; pair++)
         {
             entry.Get(pair, key, sizeof(key), value, sizeof(value));
@@ -159,6 +182,7 @@ void AppendAotSpawns(const char[] mapName, const char[] popfile, const char[] pl
             else if (StrEqual(key, "StartDisabled", false)) disabled = StringToInt(value) != 0;
             else if (StrEqual(key, "controlpoint", false)) strcopy(controlPoint, sizeof(controlPoint), value);
             else if (StrEqual(key, "point_default_owner", false)) defaultOwner = StringToInt(value);
+            else if (StrEqual(key, "hammerid", false)) placed = StringToInt(value) == AOT_PLACED_SPAWN_ID;
         }
         delete entry;
         if (StrEqual(classname, "team_control_point", false))
@@ -181,7 +205,7 @@ void AppendAotSpawns(const char[] mapName, const char[] popfile, const char[] pl
         {
             PushAotSpawn(botOrigins, botAngles, origin, angle);
         }
-        else if (team == view_as<int>(TFTeam_Blue) && !disabled)
+        else if (team == view_as<int>(TFTeam_Blue) && !disabled && !placed)
         {
             if (controlPoint[0] == '\0')
             {
@@ -199,7 +223,7 @@ void AppendAotSpawns(const char[] mapName, const char[] popfile, const char[] pl
     // they are. Any other map gets its hand-placed points and BLU's own
     // spawn rooms.
     bool mapHasSpawnbot = botOrigins.Length > 0;
-    int placed = mapHasSpawnbot ? 0 : AppendAotMapSpawns(mapName, botOrigins, botAngles);
+    int placed = AppendAotMapSpawns(mapName, botOrigins, botAngles, have, mapHasSpawnbot);
     if (!mapHasSpawnbot)
     {
         // First the spawn points of a control point BLU holds at the start;

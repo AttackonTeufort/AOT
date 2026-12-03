@@ -1,0 +1,449 @@
+// In-game check of an Attack on Teufort install. Not part of the release:
+// tools/host-check.ts builds it, puts it on a test server next to the release
+// and reads its lines from the server console.
+//
+// It uses stock SourceMod and AOT's public API (include/aot.inc) only, the
+// way any plugin built on AOT does. On each map of the list it puts one
+// stand-in player on RED, readies it, waits for wave 1, watches the robots
+// for 45 seconds and prints one line:
+//   [HOSTCHECK] RESULT map=<map> active=<0|1> mission=<name> wave=<0|1>
+//               robots=<spawned> moved=<left spawn> farthest=<units> mode=<n>
+// It also uses what AOT gives people who add maps and missions, and prints:
+//   [HOSTCHECK] EXTEND map=<map> missions=<listed in the map's file>
+//               first=<0|1: the first listed mission is the one that ran>
+//               edit=<0|1: the spawn point added in AOT_OnMapEdit is on the map>
+//               saved=<0|1: sm_aot_spawn wrote its line to the map's file>
+//               refused=<0|1: sm_aot_spawn wrote nothing for coordinates
+//                        that are not numbers>
+//               intact=<0|1: after the write the file still lists its
+//                       missions, and no temporary file is left>
+//               switch=<1 switched to the second listed mission, 0 it failed,
+//                       -1 the map lists one mission> popfile=<what TF2 runs>
+// then changes to the next map, and prints "[HOSTCHECK] DONE" after the last.
+// The list is addons/sourcemod/data/aot_host_check_maps.txt, one map a line.
+#pragma semicolon 1
+#pragma newdecls required
+
+#include <sourcemod>
+#include <sdktools>
+#include <sdkhooks>
+#include <tf2>
+#include <tf2_stocks>
+#include <aot>
+
+#define MAPS_FILE "data/aot_host_check_maps.txt"
+// Seconds a map gets to load its mission before it is reported as not AOT.
+#define MISSION_WAIT 90
+// Seconds after the mission before the stand-in joins, so the map has settled.
+#define JOIN_AFTER 10
+// Seconds after the mission before the round is started by hand, and before
+// the map is reported as having no wave.
+#define FORCE_AFTER 70
+#define GIVE_UP_AFTER 130
+// Seconds of wave 1 the robots are watched, and how far counts as "left spawn".
+#define WATCH_SECONDS 45
+#define MOVED_UNITS 500.0
+// The spawn point this plugin adds while a map loads, and the one it saves
+// to the map's file with sm_aot_spawn. No mission sends robots to them.
+#define EDIT_SPAWN "aot_host_check_edit"
+#define SAVED_SPAWN "aot_host_check_saved"
+// The spawn name it gives sm_aot_spawn with coordinates that are not numbers.
+#define REFUSED_SPAWN "aot_host_check_refused"
+// A map file of tricky lines tools/host-check.ts installs (tools/map-file-cases.ts).
+#define CASES_MAP "aot_host_check_cases"
+
+int g_StandIn;
+int g_Ticks;
+int g_MissionTicks;
+int g_WaveTicks;
+int g_Spawned;
+bool g_Mission;
+bool g_Wave;
+bool g_Done;
+bool g_Forced;
+bool g_Listed;
+bool g_CasesChecked;
+// AOT_OnMapEdit was fired for this map; reset by the next map's load.
+bool g_Edited;
+int g_Loads;
+int g_Switch;
+bool g_First;
+bool g_Seen[MAXPLAYERS + 1];
+float g_Origin[MAXPLAYERS + 1][3];
+float g_Far[MAXPLAYERS + 1];
+
+public Plugin myinfo =
+{
+    name = "AOT host check",
+    author = "AOT contributors",
+    description = "In-game check of an Attack on Teufort install",
+    version = "1",
+    url = ""
+};
+
+public void OnPluginStart()
+{
+    HookEvent("mvm_begin_wave", Event_Wave);
+    HookEvent("player_spawn", Event_Spawn);
+}
+
+public void OnMapStart()
+{
+    g_StandIn = 0;
+    g_Ticks = 0;
+    g_MissionTicks = 0;
+    g_WaveTicks = 0;
+    g_Spawned = 0;
+    g_Mission = false;
+    g_Wave = false;
+    g_Done = false;
+    g_Forced = false;
+    g_Loads = 0;
+    g_Switch = -1;
+    g_First = false;
+    for (int i = 0; i <= MAXPLAYERS; i++)
+    {
+        g_Seen[i] = false;
+        g_Far[i] = 0.0;
+    }
+    if (!g_Listed)
+    {
+        g_Listed = true;
+        PrintLoadedPlugins();
+    }
+    CreateTimer(1.0, Timer_Tick, _, TIMER_REPEAT | TIMER_FLAG_NO_MAPCHANGE);
+}
+
+// What else runs on the server: a standalone check expects AOT and this
+// plugin only.
+void PrintLoadedPlugins()
+{
+    char names[512];
+    char name[PLATFORM_MAX_PATH];
+    int count = 0;
+    Handle plugins = GetPluginIterator();
+    while (MorePlugins(plugins))
+    {
+        GetPluginFilename(ReadPlugin(plugins), name, sizeof(name));
+        Format(names, sizeof(names), "%s%s%s", names, count > 0 ? " " : "", name);
+        count++;
+    }
+    delete plugins;
+    char version[64];
+    ConVar sourcemod = FindConVar("sourcemod_version");
+    if (sourcemod != null)
+    {
+        sourcemod.GetString(version, sizeof(version));
+    }
+    PrintToServer("[HOSTCHECK] sourcemod=%s plugins=%d %s", version, count, names);
+}
+
+// Not in OnMapInit: AOT's own OnMapInit, which fires AOT_OnMapEdit, can run
+// before this plugin's.
+public void OnMapEnd()
+{
+    g_Edited = false;
+}
+
+// While an AOT map loads: one spawn point of this plugin's own.
+public void AOT_OnMapEdit(const char[] map)
+{
+    g_Edited = true;
+    float origin[3];
+    AOT_AddSpawnPoint(EDIT_SPAWN, origin, 90.0);
+}
+
+public void AOT_OnMissionLoaded(const char[] map, const char[] popfile)
+{
+    g_Mission = true;
+    g_Loads++;
+    PrintToServer("[HOSTCHECK] mission loaded map=%s mission=%s active=%d", map, popfile, AOT_IsActive());
+    // One player may start a wave, as the README tells a small server to set.
+    ServerCommand("tf_mvm_min_players_to_start 1");
+    if (g_Loads == 1)
+    {
+        // The admin commands, as the server console gives them.
+        ServerCommand("sm_aot_maps");
+        ServerCommand("sm_aot_check");
+        ServerCommand("sm_aot_missions");
+        ServerCommand("sm_aot_spawn %s 1 2 3 90", SAVED_SPAWN);
+        ServerCommand("sm_aot_spawn %s a b c", REFUSED_SPAWN);
+        if (!g_CasesChecked)
+        {
+            // tools/host-check.ts compares the answer with tools/map-files.ts.
+            g_CasesChecked = true;
+            ServerCommand("sm_aot_check %s", CASES_MAP);
+        }
+    }
+}
+
+int CountSpawnPoints(const char[] name)
+{
+    int count;
+    int entity = -1;
+    char target[64];
+    while ((entity = FindEntityByClassname(entity, "info_player_teamspawn")) != -1)
+    {
+        GetEntPropString(entity, Prop_Data, "m_iName", target, sizeof(target));
+        count += StrEqual(target, name) ? 1 : 0;
+    }
+    return count;
+}
+
+// Whether the current map's file has a line that starts with name and holds
+// value ("" for any value).
+bool HasSpawnLine(const char[] map, const char[] name, const char[] value)
+{
+    char path[PLATFORM_MAX_PATH];
+    char line[256];
+    bool found;
+    BuildPath(Path_SM, path, sizeof(path), "configs/aot/maps/%s.ini", map);
+    File file = OpenFile(path, "r");
+    while (file != null && !found && file.ReadLine(line, sizeof(line)))
+    {
+        found = strncmp(line, name, strlen(name)) == 0 && StrContains(line, value) != -1;
+    }
+    delete file;
+    return found;
+}
+
+// After sm_aot_spawn rewrote the map's file: it still lists its missions and
+// no temporary file of the write is left.
+bool IsMapFileIntact(const char[] map)
+{
+    char path[PLATFORM_MAX_PATH];
+    BuildPath(Path_SM, path, sizeof(path), "configs/aot/maps/%s.ini.tmp", map);
+    return AOT_GetMapMissionCount(map) > 0 && !FileExists(path);
+}
+
+// The mission file TF2 itself says it runs.
+void GetRunningPopfile(char[] popfile, int maxlen)
+{
+    popfile[0] = '\0';
+    int resource = FindEntityByClassname(-1, "tf_objective_resource");
+    if (resource != -1)
+    {
+        GetEntPropString(resource, Prop_Send, "m_iszMvMPopfileName", popfile, maxlen);
+    }
+}
+
+int StandIn()
+{
+    int client = GetClientOfUserId(g_StandIn);
+    if (client > 0 && IsClientInGame(client))
+    {
+        if (GetClientTeam(client) != view_as<int>(TFTeam_Red))
+        {
+            JoinRed(client);
+        }
+        return client;
+    }
+    // TF2 would kick an idle stand-in.
+    ServerCommand("mp_idledealmethod 0");
+    client = CreateFakeClient("Host Check");
+    if (client <= 0)
+    {
+        return 0;
+    }
+    g_StandIn = GetClientUserId(client);
+    JoinRed(client);
+    SDKHook(client, SDKHook_OnTakeDamage, OnStandInDamage);
+    return client;
+}
+
+void JoinRed(int client)
+{
+    ChangeClientTeam(client, view_as<int>(TFTeam_Red));
+    TF2_SetPlayerClass(client, TFClass_Soldier, false, true);
+    TF2_RespawnPlayer(client);
+}
+
+// The stand-in stays alive, so the wave is never lost for lack of defenders.
+public Action OnStandInDamage(int victim, int &attacker, int &inflictor, float &damage, int &damagetype)
+{
+    damage = 0.0;
+    return Plugin_Handled;
+}
+
+public void Event_Wave(Event event, const char[] name, bool dontBroadcast)
+{
+    if (!g_Wave)
+    {
+        g_Wave = true;
+        PrintToServer("[HOSTCHECK] wave 1 began %d s after the mission loaded", g_MissionTicks);
+    }
+}
+
+public void Event_Spawn(Event event, const char[] name, bool dontBroadcast)
+{
+    int client = GetClientOfUserId(event.GetInt("userid"));
+    if (client <= 0 || !g_Wave || !IsFakeClient(client) || !AOT_IsMissionBot(client))
+    {
+        return;
+    }
+    g_Spawned++;
+    g_Seen[client] = true;
+    g_Far[client] = 0.0;
+    RequestFrame(Frame_Origin, GetClientUserId(client));
+}
+
+void Frame_Origin(int userid)
+{
+    int client = GetClientOfUserId(userid);
+    if (client > 0 && IsClientInGame(client))
+    {
+        GetClientAbsOrigin(client, g_Origin[client]);
+    }
+}
+
+public Action Timer_Tick(Handle timer)
+{
+    if (g_Done)
+    {
+        return Plugin_Stop;
+    }
+    g_Ticks++;
+    if (!g_Mission)
+    {
+        // Not an AOT map, or AOT did not load.
+        return g_Ticks >= MISSION_WAIT ? Finish() : Plugin_Continue;
+    }
+    g_MissionTicks++;
+    int standIn = g_MissionTicks >= JOIN_AFTER ? StandIn() : 0;
+    if (!g_Wave)
+    {
+        WaitForWave(standIn);
+        return g_MissionTicks >= GIVE_UP_AFTER ? Finish() : Plugin_Continue;
+    }
+    g_WaveTicks++;
+    MeasureRobots();
+    return g_WaveTicks >= WATCH_SECONDS ? Finish() : Plugin_Continue;
+}
+
+void WaitForWave(int standIn)
+{
+    if (standIn > 0 && g_MissionTicks % 5 == 0)
+    {
+        if (!IsPlayerAlive(standIn))
+        {
+            TF2_RespawnPlayer(standIn);
+        }
+        FakeClientCommand(standIn, "tournament_player_readystate 1");
+    }
+    // TF2 sometimes takes the ready and starts no countdown; a host would
+    // press F4 again. Start the round the way the countdown would.
+    if (g_MissionTicks >= FORCE_AFTER && !g_Forced)
+    {
+        g_Forced = true;
+        PrintToServer("[HOSTCHECK] no wave %d s after ready-up; starting the round", FORCE_AFTER - JOIN_AFTER);
+        GameRules_SetPropFloat("m_flRestartRoundTime", GetGameTime());
+    }
+}
+
+void MeasureRobots()
+{
+    for (int client = 1; client <= MaxClients; client++)
+    {
+        if (g_Seen[client] && IsClientInGame(client) && IsPlayerAlive(client) && AOT_IsMissionBot(client))
+        {
+            float now[3];
+            GetClientAbsOrigin(client, now);
+            float distance = GetVectorDistance(now, g_Origin[client]);
+            if (distance > g_Far[client])
+            {
+                g_Far[client] = distance;
+            }
+        }
+    }
+}
+
+Action Finish()
+{
+    g_Done = true;
+    int moved = 0;
+    float farthest = 0.0;
+    for (int client = 1; client <= MaxClients; client++)
+    {
+        if (!g_Seen[client])
+        {
+            continue;
+        }
+        if (g_Far[client] >= MOVED_UNITS)
+        {
+            moved++;
+        }
+        if (g_Far[client] > farthest)
+        {
+            farthest = g_Far[client];
+        }
+    }
+    char map[PLATFORM_MAX_PATH];
+    char mission[AOT_MAX_MISSION];
+    GetCurrentMap(map, sizeof(map));
+    AOT_GetMission(mission, sizeof(mission));
+    PrintToServer("[HOSTCHECK] RESULT map=%s active=%d mission=%s wave=%d robots=%d moved=%d farthest=%.0f mode=%d",
+        map, AOT_IsActive(), mission, g_Wave, g_Spawned, moved, farthest, view_as<int>(AOT_GetMode()));
+    // A map that lists a second mission switches to it now; the next map
+    // waits a few seconds, in which TF2 loads it.
+    char listed[AOT_MAX_MISSION];
+    g_First = AOT_GetMapMission(map, 0, listed, sizeof(listed)) && StrEqual(listed, mission, false);
+    if (AOT_GetMapMission(map, 1, listed, sizeof(listed)))
+    {
+        int loads = g_Loads;
+        g_Switch = (AOT_LoadMission(listed) && g_Loads == loads + 1) ? 1 : 0;
+    }
+    int standIn = GetClientOfUserId(g_StandIn);
+    if (standIn > 0 && IsClientInGame(standIn))
+    {
+        KickClient(standIn);
+    }
+    CreateTimer(6.0, Timer_NextMap, _, TIMER_FLAG_NO_MAPCHANGE);
+    return Plugin_Stop;
+}
+
+// The map after the current one in the list; the first one when the current
+// map is not listed. After the last, the check is done.
+public Action Timer_NextMap(Handle timer)
+{
+    char path[PLATFORM_MAX_PATH];
+    char current[PLATFORM_MAX_PATH];
+    char line[PLATFORM_MAX_PATH];
+    BuildPath(Path_SM, path, sizeof(path), MAPS_FILE);
+    GetCurrentMap(current, sizeof(current));
+    char mission[AOT_MAX_MISSION];
+    char listed[AOT_MAX_MISSION];
+    char popfile[PLATFORM_MAX_PATH];
+    AOT_GetMission(mission, sizeof(mission));
+    GetRunningPopfile(popfile, sizeof(popfile));
+    if (g_Switch == 1 && !(AOT_GetMapMission(current, 1, listed, sizeof(listed)) && StrEqual(listed, mission, false)))
+    {
+        g_Switch = 0;
+    }
+    PrintToServer("[HOSTCHECK] EXTEND map=%s missions=%d first=%d edit=%d saved=%d refused=%d intact=%d switch=%d popfile=%s",
+        current, AOT_GetMapMissionCount(current), g_First, g_Edited && CountSpawnPoints(EDIT_SPAWN) > 0,
+        HasSpawnLine(current, SAVED_SPAWN, "1.00 2.00 3.00 90"), !HasSpawnLine(current, REFUSED_SPAWN, ""),
+        IsMapFileIntact(current), g_Switch, popfile);
+    ArrayList list = new ArrayList(ByteCountToCells(PLATFORM_MAX_PATH));
+    File maps = OpenFile(path, "r");
+    while (maps != null && maps.ReadLine(line, sizeof(line)))
+    {
+        TrimString(line);
+        if (line[0] != '\0')
+        {
+            list.PushString(line);
+        }
+    }
+    delete maps;
+    int next = list.FindString(current) + 1;
+    if (next >= list.Length)
+    {
+        delete list;
+        PrintToServer("[HOSTCHECK] DONE");
+        return Plugin_Stop;
+    }
+    list.GetString(next, line, sizeof(line));
+    delete list;
+    PrintToServer("[HOSTCHECK] changing to %s", line);
+    ForceChangeLevel(line, "AOT host check");
+    return Plugin_Stop;
+}

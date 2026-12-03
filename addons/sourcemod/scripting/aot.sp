@@ -1,12 +1,16 @@
 // Attack on Teufort: Mann vs. Machine on normal TF2 maps.
 //
 // Drop aot.smx, configs/aot/ and the mission files in scripts/population on
-// a TF2 server with SourceMod, and every map listed in configs/aot/popfiles.cfg
-// runs as Mann vs. Machine: AOT adds the MvM logic, robot spawns and upgrade
-// stations while the map loads, loads the mission, and looks after the robots
-// (giants that do not fit through a door, robots stuck in their spawn room, a
-// marker to walk to on maps with no flag) and the Tank. Other plugins talk to
-// it through include/aot.inc.
+// a TF2 server with SourceMod, and every map whose file in configs/aot/maps
+// lists a mission runs as Mann vs. Machine: AOT adds the MvM logic, robot
+// spawns and upgrade stations while the map loads, loads the mission, and
+// looks after the robots (giants that do not fit through a door, robots stuck
+// in their spawn room, a marker to walk to on maps with no flag) and the
+// Tank.
+//
+// AOT is extended without changing it: a map is added with one file
+// (configs/aot/maps/<map>.ini, aot/map_file.inc), a mission with one
+// population file, and other plugins talk to AOT through include/aot.inc.
 #pragma semicolon 1
 #pragma newdecls required
 
@@ -23,6 +27,8 @@
 #define AOT_VERSION "1.0.0"
 
 #include "aot/core.inc"
+#include "aot/ini.inc"
+#include "aot/map_file.inc"
 #include "aot/objective.inc"
 #include "aot/spawn_names.inc"
 #include "aot/spawn_catalog.inc"
@@ -63,6 +69,7 @@
 #include "aot/blu_guard.inc"
 #include "aot/modes.inc"
 #include "aot/natives.inc"
+#include "aot/dev.inc"
 
 public Plugin myinfo =
 {
@@ -87,19 +94,21 @@ public APLRes AskPluginLoad2(Handle myself, bool late, char[] error, int errMax)
 
 public void OnPluginStart()
 {
-    g_CvarAotEnabled = CreateConVar("aot_enabled", "1", "Run the maps in configs/aot/popfiles.cfg as Mann vs. Machine (read while a map loads)", FCVAR_NOTIFY);
-    g_CvarAotPopfile = CreateConVar("aot_popfile", "auto", "Mission for every AOT map; auto reads configs/aot/popfiles.cfg");
+    g_CvarAotEnabled = CreateConVar("aot_enabled", "1", "Run the maps whose file in configs/aot/maps lists a mission as Mann vs. Machine (read while a map loads)", FCVAR_NOTIFY);
+    g_CvarAotPopfile = CreateConVar("aot_popfile", "auto", "One mission for every map; auto runs each map's own (configs/aot/maps/<map>.ini)");
     g_CvarAotMarkerInterval = CreateConVar("aot_marker_interval", "25.0", "Seconds before the robots' marker moves to another RED player on maps with no flag", _, true, 5.0);
     CreateConVar("aot_version", AOT_VERSION, "Attack on Teufort version", FCVAR_NOTIFY | FCVAR_DONTRECORD);
     AutoExecConfig(true, "aot");
 
     g_AotPlanForward = new GlobalForward("AOT_OnPlanMission", ET_Hook, Param_String, Param_String, Param_Cell);
     g_AotLoadedForward = new GlobalForward("AOT_OnMissionLoaded", ET_Ignore, Param_String, Param_String);
+    g_AotMapEditForward = new GlobalForward("AOT_OnMapEdit", ET_Ignore, Param_String);
     g_AotMarkerForward = new GlobalForward("AOT_OnRobotMarker", ET_Hook);
     g_AotTraceForward = new GlobalForward("AOT_OnTrace", ET_Ignore, Param_String, Param_String);
 
     InitAotTank();
     InitAotPlayModes();
+    InitAotDevCommands();
     // Loaded while a map runs: that map was not changed at load, so it stays
     // as it is until the next map.
     char raw[PLATFORM_MAX_PATH];

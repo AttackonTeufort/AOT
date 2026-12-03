@@ -17,8 +17,12 @@
 //
 // Words used below:
 //   AOT map  a map that is not an mvm_ map, with aot_enabled 1, that has a
-//            mission: one in configs/aot/popfiles.cfg, the aot_popfile
+//            mission: the first one its map file lists, the aot_popfile
 //            override, or one a plugin names in AOT_OnPlanMission.
+//   map file addons/sourcemod/configs/aot/maps/<map>.ini: the missions the
+//            map can run, robot spawn points placed by hand and entities to
+//            take off the map. One file per map; a map with none stays a
+//            normal map.
 //   mission  the name a mission is known by, usually <map>_<template>. Its
 //            file is scripts/population/<mission>.pop or, when that file is
 //            missing, the shared template scripts/population/<template>.pop
@@ -26,8 +30,23 @@
 
 #include <aot_popfiles>
 
+// The level of this API. It goes up by one whenever natives or forwards are
+// added, so a plugin can build against an older and a newer AOT:
+//     #if defined AOT_API_LEVEL && AOT_API_LEVEL >= 2
+// (the first API had no level). A plugin built against a newer AOT than the
+// server runs checks a native before it calls it:
+//     GetFeatureStatus(FeatureType_Native, "AOT_GetMapMission") == FeatureStatus_Available
+//   2  map files: AOT_GetMapMissionCount, AOT_GetMapMission, AOT_OnMapEdit,
+//      AOT_AddSpawnPoint.
+#define AOT_API_LEVEL 2
+
 // Longest mission name AOT keeps.
 #define AOT_MAX_MISSION 96
+
+// The Hammer ID of every spawn point AOT_AddSpawnPoint places. AOT knows a
+// placed point by it and does not take it for one of BLU's own spawn rooms,
+// which it would turn into robot spawns.
+#define AOT_PLACED_SPAWN_ID 2100007299
 
 /**
  * Whether the current map runs as AOT: it was turned into Mann vs. Machine
@@ -40,8 +59,8 @@ native bool AOT_IsActive();
 
 /**
  * Whether a map would run as AOT with the current settings: aot_enabled is 1,
- * the map is not an mvm_ map, and configs/aot/popfiles.cfg or the aot_popfile
- * override names a mission for it. Missions that only a plugin names in
+ * the map is not an mvm_ map, and its map file or the aot_popfile override
+ * names a mission for it. Missions that only a plugin names in
  * AOT_OnPlanMission are not counted.
  *
  * @param map       Map name, for example "ctf_2fort".
@@ -70,6 +89,74 @@ native bool AOT_GetMission(char[] buffer, int maxlen);
  *                  the mission is incomplete; the running mission then stays.
  */
 native bool AOT_LoadMission(const char[] popfile);
+
+/**
+ * How many missions a map's file lists ([missions] in
+ * configs/aot/maps/<map>.ini). The map does not have to be the current one,
+ * so a vote or a rotation can be built before the map loads. The aot_popfile
+ * override and missions a plugin plans are not counted.
+ *
+ * @param map       Map name, for example "ctf_2fort".
+ * @return          Number of missions; 0 for a map with no file or no mission.
+ */
+native int AOT_GetMapMissionCount(const char[] map);
+
+/**
+ * One of the missions a map's file lists, in the file's order. Index 0 is
+ * the mission the map starts with; any of them can be given to
+ * AOT_LoadMission while the map runs.
+ *
+ * @param map       Map name.
+ * @param index     From 0 to AOT_GetMapMissionCount(map) - 1.
+ * @param buffer    Buffer for the mission name.
+ * @param maxlen    Size of the buffer.
+ * @return          False when the map has no mission at that index; the buffer is then empty.
+ */
+native bool AOT_GetMapMission(const char[] map, int index, char[] buffer, int maxlen);
+
+/**
+ * Fired while an AOT map loads (OnMapInit), after AOT removed the entities
+ * its map file names and before it places the robot spawn points. The map's
+ * entity list is open: a plugin edits it here with SourceMod's EntityLump,
+ * or adds robot spawn points with AOT_AddSpawnPoint. Not fired for a map that
+ * stays a normal map.
+ *
+ * A "spawnbot" point added here counts as the map's own: AOT then leaves out
+ * the hand-placed "spawnbot" points of the map file and BLU's spawn rooms. A
+ * point with another name (for example "spawnbot_giant") is where a mission's
+ * robots sent to that name come out; names nobody places get a copy of the
+ * "spawnbot" points.
+ *
+ * @param map       Map that is loading.
+ */
+forward void AOT_OnMapEdit(const char[] map);
+
+/**
+ * Adds a robot spawn point to the map that is loading. Only inside
+ * AOT_OnMapEdit (or OnMapInit): SourceMod opens the entity list only then.
+ *
+ * Use this, not an info_player_teamspawn of your own: AOT turns BLU spawn
+ * points it does not know into robot spawns.
+ *
+ * @param name      Spawn name a mission's "Where" uses, for example "spawnbot".
+ * @param origin    Where the robot stands.
+ * @param yaw       Which way it looks, in degrees.
+ */
+stock void AOT_AddSpawnPoint(const char[] name, const float origin[3], float yaw = 0.0)
+{
+    EntityLumpEntry entry = EntityLump.Get(EntityLump.Append());
+    char value[64];
+    entry.Append("classname", "info_player_teamspawn");
+    entry.Append("targetname", name);
+    entry.Append("TeamNum", "3");
+    FormatEx(value, sizeof(value), "%f %f %f", origin[0], origin[1], origin[2]);
+    entry.Append("origin", value);
+    FormatEx(value, sizeof(value), "0 %f 0", yaw);
+    entry.Append("angles", value);
+    IntToString(AOT_PLACED_SPAWN_ID, value, sizeof(value));
+    entry.Append("hammerid", value);
+    delete entry;
+}
 
 /**
  * Fired while a map loads (OnMapInit), before its entities exist, so another
@@ -172,6 +259,8 @@ public void __pl_aot_SetNTVOptional()
     MarkNativeAsOptional("AOT_IsAotMap");
     MarkNativeAsOptional("AOT_GetMission");
     MarkNativeAsOptional("AOT_LoadMission");
+    MarkNativeAsOptional("AOT_GetMapMissionCount");
+    MarkNativeAsOptional("AOT_GetMapMission");
     MarkNativeAsOptional("AOT_GetMode");
     MarkNativeAsOptional("AOT_SetMode");
     MarkNativeAsOptional("AOT_IsBluHuman");

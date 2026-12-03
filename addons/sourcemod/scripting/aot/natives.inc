@@ -12,6 +12,8 @@ void RegisterAotNatives()
     CreateNative("AOT_IsAotMap", Native_AotIsAotMap);
     CreateNative("AOT_GetMission", Native_AotGetMission);
     CreateNative("AOT_LoadMission", Native_AotLoadMission);
+    CreateNative("AOT_GetMapMissionCount", Native_AotGetMapMissionCount);
+    CreateNative("AOT_GetMapMission", Native_AotGetMapMission);
     CreateNative("AOT_GetMode", Native_AotGetMode);
     CreateNative("AOT_SetMode", Native_AotSetMode);
     CreateNative("AOT_IsBluHuman", Native_AotIsBluHuman);
@@ -71,4 +73,40 @@ public any Native_AotLoadMission(Handle plugin, int numParams)
     GetNativeString(1, popfile, sizeof(popfile));
     TrimString(popfile);
     return LoadAotMission(popfile);
+}
+
+// The missions the file of the map a native names lists. The caller deletes
+// the list.
+ArrayList GetAotNativeMapMissions(int param)
+{
+    char raw[PLATFORM_MAX_PATH];
+    GetNativeString(param, raw, sizeof(raw));
+    char map[PLATFORM_MAX_PATH];
+    NormalizeAotMapName(raw, map, sizeof(map));
+    ArrayList missions = new ArrayList(ByteCountToCells(AOT_MAX_MISSION));
+    GetAotMapMissions(map, missions);
+    return missions;
+}
+
+public any Native_AotGetMapMissionCount(Handle plugin, int numParams)
+{
+    ArrayList missions = GetAotNativeMapMissions(1);
+    int count = missions.Length;
+    delete missions;
+    return count;
+}
+
+public any Native_AotGetMapMission(Handle plugin, int numParams)
+{
+    ArrayList missions = GetAotNativeMapMissions(1);
+    int index = GetNativeCell(2);
+    char mission[AOT_MAX_MISSION];
+    bool found = index >= 0 && index < missions.Length;
+    if (found)
+    {
+        missions.GetString(index, mission, sizeof(mission));
+    }
+    delete missions;
+    SetNativeString(3, mission, GetNativeCell(4));
+    return found;
 }

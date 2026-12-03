@@ -7,13 +7,13 @@
 // Included from aot.sp.
 //
 // A map's mission comes from, in this order: the aot_popfile override, the
-// map list configs/aot/popfiles.cfg, or a mission another plugin plans for
-// the map (AOT_OnPlanMission). It is chosen while the map loads, so its
-// spawn points come with the map, and loaded once the configs have run.
+// first mission of the map's file (configs/aot/maps/<map>.ini, map_file.inc),
+// or a mission another plugin plans for the map (AOT_OnPlanMission). It is
+// chosen while the map loads, so its spawn points come with the map, and
+// loaded once the configs have run.
 
-// The mission the aot_popfile override or the map list names for a map.
-// required: say in the error log when the map list is missing.
-bool FindAotListedMission(const char[] mapName, char[] popfile, int maxlen, bool required)
+// The mission the aot_popfile override or the map's file names for a map.
+bool FindAotListedMission(const char[] mapName, char[] popfile, int maxlen)
 {
     popfile[0] = '\0';
     if (g_CvarAotPopfile != null)
@@ -25,27 +25,14 @@ bool FindAotListedMission(const char[] mapName, char[] popfile, int maxlen, bool
             return true;
         }
     }
-    bool found;
-    KeyValues config = ImportAotConfig(AOT_POPFILE_CONFIG, "AotPopfiles", required);
-    if (config != null)
-    {
-        config.GetString(mapName, popfile, maxlen);
-        TrimString(popfile);
-        found = AOT_IsSafePopfile(popfile);
-        delete config;
-    }
-    if (!found)
-    {
-        popfile[0] = '\0';
-    }
-    return found;
+    return GetAotMapStartMission(mapName, popfile, maxlen);
 }
 
 // Whether a map would run as AOT with the current settings (AOT_IsAotMap).
 bool IsAotMapName(const char[] mapName)
 {
     char popfile[AOT_MAX_MISSION];
-    return g_CvarAotEnabled.BoolValue && !IsAotMvmMapName(mapName) && FindAotListedMission(mapName, popfile, sizeof(popfile), false);
+    return g_CvarAotEnabled.BoolValue && !IsAotMvmMapName(mapName) && FindAotListedMission(mapName, popfile, sizeof(popfile));
 }
 
 // The mission another plugin plans for a loading map, if any.
@@ -76,7 +63,7 @@ bool AskAotPlannedMission(const char[] mapName, char[] popfile, int maxlen)
 bool PlanAotMission(const char[] mapName, char[] loadName, char[] plannedLoad, int maxlen)
 {
     char listedMission[AOT_MAX_MISSION];
-    bool listed = FindAotListedMission(mapName, listedMission, sizeof(listedMission), false);
+    bool listed = FindAotListedMission(mapName, listedMission, sizeof(listedMission));
     if (listed)
     {
         AOT_GetPopfileLoadName(mapName, listedMission, loadName, maxlen);
@@ -142,7 +129,7 @@ int EnsureAotLogic()
 }
 
 // Once the configs have run: the map loads the mission chosen for it, or the
-// one the aot_popfile override or the map list names now.
+// one the aot_popfile override or the map's file names now.
 void StartAotMission()
 {
     if (!g_AotPlanned || g_AotRuntime)
@@ -150,7 +137,7 @@ void StartAotMission()
         return;
     }
     char mission[AOT_MAX_MISSION];
-    if (!FindAotListedMission(g_AotMap, mission, sizeof(mission), true))
+    if (!FindAotListedMission(g_AotMap, mission, sizeof(mission)))
     {
         strcopy(mission, sizeof(mission), g_AotPopfile);
     }

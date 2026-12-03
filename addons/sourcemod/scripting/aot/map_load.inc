@@ -61,6 +61,7 @@ void AppendAotLogic(const char[] mapName)
     {
         return;
     }
+    LogAotMapFileProblems(mapName);
     char loadName[AOT_MAX_MISSION];
     char plannedLoad[AOT_MAX_MISSION];
     if (!PlanAotMission(mapName, loadName, plannedLoad, sizeof(loadName)))
@@ -70,6 +71,12 @@ void AppendAotLogic(const char[] mapName)
     g_AotPlanned = true;
     WarnAotStripperLoaded();
     RemoveAotMapEntities(mapName);
+    // Other plugins make their own edits now: after the removals, and before
+    // the robot spawns are placed, so a "spawnbot" they add counts as the
+    // map's own.
+    Call_StartForward(g_AotMapEditForward);
+    Call_PushString(mapName);
+    Call_Finish();
     AppendAotSpawns(mapName, loadName, plannedLoad);
     AppendAotUpgradeStations(mapName);
     if (FindAotLumpEntry("tf_logic_mann_vs_machine") == -1)

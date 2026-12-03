@@ -7,7 +7,6 @@
 // (config files, entity lookups, the shared tick, test traces).
 // Included from aot.sp.
 
-#define AOT_POPFILE_CONFIG "configs/aot/popfiles.cfg"
 // The shared tick. Every module runs on it at its own pace (AotDue).
 #define AOT_TICK 0.5
 
@@ -17,6 +16,7 @@ ConVar g_CvarAotMarkerInterval;
 
 GlobalForward g_AotPlanForward;
 GlobalForward g_AotLoadedForward;
+GlobalForward g_AotMapEditForward;
 GlobalForward g_AotMarkerForward;
 GlobalForward g_AotTraceForward;
 
@@ -60,32 +60,6 @@ bool IsAotMvmMapName(const char[] map)
 bool IsAotMvmMap()
 {
     return IsAotMvmMapName(g_AotMap);
-}
-
-// ---- Config files -------------------------------------------------------------
-
-// A KeyValues file under addons/sourcemod, or null. A missing file is only
-// an error when the plugin cannot work without it.
-KeyValues ImportAotConfig(const char[] file, const char[] root, bool required)
-{
-    char path[PLATFORM_MAX_PATH];
-    BuildPath(Path_SM, path, sizeof(path), file);
-    if (!FileExists(path))
-    {
-        if (required)
-        {
-            LogError("AOT: %s is missing", path);
-        }
-        return null;
-    }
-    KeyValues kv = new KeyValues(root);
-    if (!kv.ImportFromFile(path))
-    {
-        LogError("AOT: %s could not be read", path);
-        delete kv;
-        return null;
-    }
-    return kv;
 }
 
 // ---- Entities -----------------------------------------------------------------
