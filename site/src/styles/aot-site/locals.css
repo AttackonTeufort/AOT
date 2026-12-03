@@ -1,0 +1,453 @@
+/* ==========================================================================
+ * Attack on Teufort minisite: "Meet the locals", the line-up (aot-locals.tsx).
+ * A robot steps out of the bomb bay, live; TF2's wave bar picks which one;
+ * its card says what it does and which stops of the tour it comes to.
+ * ========================================================================== */
+
+/* For screen readers only. */
+.aot-sr {
+	position: absolute;
+	width: 1px;
+	height: 1px;
+	overflow: hidden;
+	clip-path: inset(50%);
+	white-space: nowrap;
+}
+
+.aot-lineup {
+	display: grid;
+	grid-template-columns: 1.15fr 1fr;
+	grid-template-rows: auto auto 1fr;
+	grid-template-areas:
+		"stage head"
+		"stage bar"
+		"stage file";
+	gap: 1.2rem clamp(2rem, 5vw, 4rem);
+	align-items: start;
+}
+
+.aot-lineup__head {
+	display: grid;
+	grid-area: head;
+	gap: 0.8rem;
+}
+
+.aot-lineup__lede {
+	color: var(--aot-ink-soft);
+}
+
+/* ---------- The stage ---------- */
+
+/* Room above for a giant's head and below for the hint. */
+.aot-lineup__stage {
+	position: relative;
+	grid-area: stage;
+	align-self: center;
+	aspect-ratio: 885 / 690;
+	margin: 3.5rem 0 2.6rem;
+}
+
+/* The bomb bay: Mann Co.'s own painting of the horde, in a paper frame and
+ * dimmed, so the robot in front of it is the one in the light. */
+.aot-lineup__bay {
+	position: absolute;
+	inset: 0;
+	background: var(--aot-paper);
+	border-radius: 12px;
+	box-shadow: 0 9px 0 rgba(0, 0, 0, 0.4);
+	rotate: -1.5deg;
+}
+
+.aot-lineup__bay::before {
+	position: absolute;
+	inset: 9px;
+	content: "";
+	background:
+		linear-gradient(rgba(12, 18, 24, 0.3), rgba(12, 18, 24, 0.82)),
+		url("/assets/tf2/art/gray-horde.webp") center / cover;
+	border-radius: 7px;
+}
+
+/* Stuck on the frame's corner, over the robot's side of the picture, so no
+ * robot stands in front of it. */
+.aot-lineup__stamp {
+	position: absolute;
+	bottom: -0.7rem;
+	left: -0.8rem;
+	z-index: 2;
+	pointer-events: none;
+	padding: 0.2rem 0.9rem 0.1rem;
+	font-family: var(--aot-display);
+	font-size: clamp(1.3rem, 2.6vw, 1.9rem);
+	color: #f6ecd2;
+	text-transform: uppercase;
+	background: var(--aot-red);
+	border-radius: 6px;
+	box-shadow: 0 5px 0 var(--aot-red-dark);
+	rotate: -5deg;
+}
+
+/* Where the robot stands: as tall as its kind is (--tall, a share of the
+ * stage), feet on the floor of the bay. A giant's head leaves the frame. */
+.aot-lineup__spot {
+	position: absolute;
+	bottom: 8%;
+	left: 0;
+	width: 100%;
+	height: calc(var(--tall) * 1%);
+	pointer-events: none;
+}
+
+/* Its shadow on the floor: flat, like every shadow on the page. */
+.aot-lineup__spot::before {
+	position: absolute;
+	bottom: -2.5%;
+	left: 50%;
+	width: calc(var(--tall) * 0.42%);
+	height: 22px;
+	content: "";
+	background: rgba(0, 0, 0, 0.45);
+	border-radius: 50%;
+	translate: -50% 50%;
+}
+
+.aot-lineup__spot[data-kind="Special"]::before {
+	width: 46%;
+}
+
+/* The scene leaves air above the head and under the feet (robots.css), so
+ * the canvas is that much taller than the robot. It stays inside the stage's
+ * width, so it never covers the wave bar beside it. */
+.aot-lineup__robot {
+	position: absolute;
+	top: -12%;
+	right: 0;
+	bottom: -12%;
+	left: 0;
+	display: block;
+}
+
+.aot-lineup__robot__canvas {
+	position: absolute;
+	inset: 0;
+	width: 100%;
+	height: 100%;
+	pointer-events: auto;
+	touch-action: pan-y;
+	cursor: grab;
+	opacity: 0;
+	filter: drop-shadow(0 8px 0 rgba(0, 0, 0, 0.4));
+	transition: opacity 0.3s ease;
+}
+
+.aot-lineup__robot__canvas:active {
+	cursor: grabbing;
+}
+
+.aot-lineup__robot.is-ready .aot-lineup__robot__canvas {
+	opacity: 1;
+}
+
+/* No WebGL: the robot's wave bar tile stands in for it. */
+.aot-lineup__robot__fallback {
+	display: none;
+}
+
+.aot-lineup__robot.is-failed .aot-lineup__robot__canvas {
+	display: none;
+}
+
+.aot-lineup__robot.is-failed .aot-lineup__robot__fallback {
+	position: absolute;
+	bottom: 14%;
+	left: 50%;
+	display: block;
+	width: 112px;
+	height: 112px;
+	padding: 10px;
+	background: #c9c3b4;
+	border-radius: 14px;
+	box-shadow: 0 7px 0 rgba(0, 0, 0, 0.4);
+	translate: -50% 0;
+}
+
+.aot-lineup__hint {
+	position: absolute;
+	top: calc(100% + 1.1rem);
+	right: 0;
+	left: 0;
+	font-family: var(--aot-label);
+	font-size: 1.05rem;
+	color: var(--aot-ink-soft);
+	text-align: right;
+}
+
+/* "Click" with a mouse, "Tap" with a finger. */
+.aot-lineup__hint [data-for="touch"] {
+	display: none;
+}
+
+@media (hover: none) {
+	.aot-lineup__hint [data-for="mouse"] {
+		display: none;
+	}
+
+	.aot-lineup__hint [data-for="touch"] {
+		display: inline;
+	}
+}
+
+/* ---------- TF2's wave bar: grey tiles, red for giants ---------- */
+
+.aot-wavebar {
+	display: grid;
+	grid-area: bar;
+	grid-template-columns: repeat(9, 1fr);
+	gap: 6px;
+	padding: 8px;
+	background: #12181e;
+	border-radius: 12px;
+}
+
+.aot-wavebar button {
+	position: relative;
+	display: grid;
+	place-items: center;
+	aspect-ratio: 1;
+	padding: 0;
+	cursor: pointer;
+	background: #c9c3b4;
+	border: 0;
+	border-radius: 7px;
+}
+
+.aot-wavebar button[data-giant] {
+	background: #b8383b;
+}
+
+.aot-wavebar img {
+	width: 80%;
+	height: auto;
+}
+
+.aot-wavebar button:hover {
+	translate: 0 -3px;
+}
+
+/* The one on stage: lifted, lit and ringed in TF2 orange. */
+.aot-wavebar button[aria-pressed="true"] {
+	background: #f6ecd2;
+	box-shadow:
+		0 0 0 3px var(--aot-orange),
+		0 7px 0 rgba(0, 0, 0, 0.5);
+	translate: 0 -5px;
+}
+
+.aot-wavebar button[data-giant][aria-pressed="true"] {
+	background: #e2514f;
+}
+
+/* The robot's name over its tile on hover, like TF2's wave bar tooltips.
+ * The button's label already names it for screen readers. */
+.aot-wavebar button::after {
+	position: absolute;
+	bottom: calc(100% + 9px);
+	left: 50%;
+	z-index: 1;
+	padding: 0.2rem 0.55rem;
+	font-family: var(--aot-label);
+	font-size: 0.85rem;
+	color: #f1e6cc;
+	white-space: nowrap;
+	pointer-events: none;
+	content: attr(data-name) / "";
+	background: #0d1217;
+	border-radius: 6px;
+	opacity: 0;
+	translate: -50% 0;
+}
+
+.aot-wavebar button:is(:hover, :focus-visible)::after {
+	opacity: 1;
+}
+
+/* ---------- The robot's card ---------- */
+
+.aot-lineup__file {
+	grid-area: file;
+}
+
+.aot-lineup__card {
+	display: grid;
+	gap: 0.5rem;
+	padding: 1.3rem 1.5rem 1.5rem;
+	color: var(--aot-paper-ink);
+	background: var(--aot-paper);
+	border-radius: 12px;
+	box-shadow: 0 8px 0 rgba(0, 0, 0, 0.35);
+	rotate: 0.6deg;
+}
+
+.aot-lineup__kind {
+	justify-self: start;
+	padding: 0.25em 0.7em 0.12em;
+	font-family: var(--aot-display);
+	font-size: 0.95rem;
+	color: #f6ecd2;
+	letter-spacing: 0.04em;
+	background: var(--aot-blu-dark);
+	border-radius: 6px;
+}
+
+.aot-lineup__kind[data-kind="Giant"] {
+	background: var(--aot-red);
+}
+
+.aot-lineup__kind[data-kind="Special"] {
+	color: #1b1310;
+	background: var(--aot-orange);
+}
+
+.aot-lineup__name {
+	font-family: var(--aot-display);
+	font-size: clamp(2rem, 4vw, 2.8rem);
+	font-weight: 400;
+	line-height: 1;
+}
+
+/* Three lines' room, so the card keeps its size from robot to robot. */
+.aot-lineup__body {
+	min-height: 4.8em;
+	color: #5a4a3a;
+}
+
+.aot-lineup__where {
+	margin-top: 0.2rem;
+	font-family: var(--aot-label);
+	font-size: 1.08rem;
+	color: #8a4a1c;
+}
+
+.aot-lineup__stops {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 0.4rem;
+	padding: 0;
+	margin: 0;
+	list-style: none;
+}
+
+/* A stop the robot skips: greyed. One it comes to: the tour's own badge. */
+.aot-lineup__stops a {
+	display: inline-flex;
+	gap: 0.4rem;
+	align-items: center;
+	padding: 0.22rem 0.75rem 0.22rem 0.28rem;
+	font-family: var(--aot-display);
+	font-size: 0.95rem;
+	color: var(--aot-paper-ink);
+	text-decoration: none;
+	background: rgba(42, 36, 33, 0.12);
+	border-radius: 999px;
+	opacity: 0.42;
+}
+
+.aot-lineup__stops b {
+	display: grid;
+	place-items: center;
+	width: 1.55rem;
+	aspect-ratio: 1;
+	font-weight: 400;
+	color: #12222b;
+	background: #b9b09b;
+	border-radius: 50%;
+}
+
+.aot-lineup__stops li[data-on] a {
+	color: #f6ecd2;
+	background: #1d3442;
+	opacity: 1;
+}
+
+.aot-lineup__stops li[data-on] b {
+	background: var(--aot-cyan);
+}
+
+.aot-lineup__stops li[data-on] a:hover {
+	translate: 0 -2px;
+}
+
+/* ---------- Motion ---------- */
+
+@keyframes aot-tile {
+	from {
+		opacity: 0;
+		translate: 0 14px;
+	}
+}
+
+@keyframes aot-file-in {
+	from {
+		opacity: 0;
+		translate: 0 10px;
+		rotate: -0.6deg;
+	}
+}
+
+@media (prefers-reduced-motion: no-preference) {
+	.aot-wavebar button,
+	.aot-lineup__stops a {
+		transition:
+			translate 0.15s ease,
+			background-color 0.15s ease;
+	}
+
+	.aot-wavebar button::after {
+		transition: opacity 0.15s ease;
+	}
+
+	/* A new robot's card drops in. */
+	.aot-lineup__card {
+		animation: aot-file-in 0.28s ease-out both;
+	}
+
+	@supports ((animation-timeline: view()) and (animation-range: entry)) {
+		.aot-wavebar button {
+			animation: aot-tile both ease-out;
+			animation-timeline: view();
+			animation-range: entry calc(var(--i) * 3%) entry calc(40% + var(--i) * 3%);
+		}
+	}
+}
+
+/* ---------- Narrow ---------- */
+
+@media (max-width: 860px) {
+	.aot-lineup {
+		grid-template-columns: 1fr;
+		grid-template-rows: auto;
+		grid-template-areas:
+			"head"
+			"stage"
+			"bar"
+			"file";
+	}
+
+	/* Squarer, so the robot is not small on a phone. */
+	.aot-lineup__stage {
+		aspect-ratio: 1 / 0.92;
+		margin: 3rem 0 2.4rem;
+	}
+
+	.aot-lineup__stamp {
+		left: -0.3rem;
+	}
+
+	.aot-wavebar {
+		grid-template-columns: repeat(6, 1fr);
+	}
+
+	.aot-lineup__body {
+		min-height: 6.4em;
+	}
+}

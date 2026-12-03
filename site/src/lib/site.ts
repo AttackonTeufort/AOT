@@ -1,0 +1,26 @@
+// The site's address and the links it shares with the page parts.
+
+/** Where the built site is served. Set NEXT_PUBLIC_SITE_URL for another host. */
+export const SITE_URL = (
+	process.env.NEXT_PUBLIC_SITE_URL ?? "https://aot.titan.tf"
+).replace(/\/$/, "");
+
+/**
+ * The docs' host. AOT's docs (../docs) are served under /docs on the same
+ * host as this page (tools/web.ts), so by default the links stay on whatever
+ * host serves the page. Set NEXT_PUBLIC_DOCS_URL when the docs live elsewhere.
+ */
+export const DOCS_URL = (process.env.NEXT_PUBLIC_DOCS_URL ?? "").replace(
+	/\/$/,
+	"",
+);
+
+/** The address of a docs page, such as "/docs/install". */
+export function docsUrl(path = "/docs"): string {
+	return `${DOCS_URL}${path.startsWith("/") ? path : `/${path}`}`;
+}
+
+export const SITE_NAME = "Attack on Teufort";
+
+export const SITE_DESCRIPTION =
+	"Attack on Teufort: Mann vs. Machine on the TF2 maps you know. 2Fort, Badlands, Foundry, Viaduct and Upward. Add any map with one small file.";

@@ -1,0 +1,135 @@
+/* ==========================================================================
+ * Attack on Teufort minisite: the deeper parts. Each stop's mission with a
+ * bar per wave. The battlefield blueprint is in blueprint.css.
+ * ========================================================================== */
+
+.aot-sr {
+	position: absolute;
+	width: 1px;
+	height: 1px;
+	overflow: hidden;
+	white-space: nowrap;
+	clip-path: inset(50%);
+}
+
+/* ---------- A stop's mission ---------- */
+
+.aot-mission {
+	display: grid;
+	gap: 0.9rem;
+	padding: 1rem 1.1rem 0.9rem;
+	margin-top: 0.6rem;
+	background: var(--aot-bg-2);
+	border-radius: 12px;
+}
+
+.aot-mission__kicker {
+	font-family: var(--aot-label);
+	font-size: 0.85rem;
+	color: var(--aot-ink-soft);
+}
+
+.aot-mission__name {
+	margin: 0;
+	font-family: var(--aot-display);
+	font-size: clamp(1.5rem, 2.6vw, 1.9rem);
+	font-weight: 400;
+	line-height: 1;
+}
+
+.aot-mission__meta {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 0.4rem;
+	margin-top: 0.45rem;
+	font-size: 0.8rem;
+	font-weight: 700;
+}
+
+.aot-mission__meta span {
+	padding: 0.15rem 0.6rem;
+	background: var(--aot-bg);
+	border-radius: 999px;
+}
+
+.aot-mission__meta [data-tier] {
+	color: #f6ecd2;
+	background: var(--aot-blu);
+}
+
+.aot-mission__meta [data-tier="Advanced"] {
+	color: #1b1310;
+	background: var(--aot-orange);
+}
+
+.aot-mission__meta [data-tier="Expert"] {
+	background: var(--aot-red);
+}
+
+.aot-mission__waves {
+	display: flex;
+	gap: 6px;
+	align-items: end;
+	height: 112px;
+	padding: 0;
+	margin: 0;
+	list-style: none;
+}
+
+.aot-mission__waves li {
+	display: grid;
+	flex: 1;
+	grid-template-rows: auto 1fr auto;
+	align-items: end;
+	justify-items: stretch;
+	height: 100%;
+	text-align: center;
+}
+
+.aot-mission__count {
+	font-size: 0.72rem;
+	font-weight: 700;
+	color: var(--aot-ink-soft);
+}
+
+.aot-mission__bar {
+	display: block;
+	height: calc(var(--h) * 100% + 4px);
+	background: var(--aot-blu);
+	border-radius: 5px 5px 2px 2px;
+	transform-origin: bottom;
+}
+
+.aot-mission__waves li:last-child .aot-mission__bar {
+	background: var(--aot-red);
+}
+
+.aot-mission__wave {
+	padding-top: 0.2rem;
+	font-family: var(--aot-display);
+	font-size: 0.85rem;
+	color: var(--aot-ink-soft);
+}
+
+.aot-mission__note {
+	font-size: 0.85rem;
+	color: var(--aot-ink-soft);
+}
+
+/* ---------- Motion, opt-in ---------- */
+
+@media (prefers-reduced-motion: no-preference) {
+	@supports ((animation-timeline: view()) and (animation-range: entry)) {
+		.aot-mission__bar {
+			animation: aot-bar both ease-out;
+			animation-timeline: view();
+			animation-range: entry 10% entry 90%;
+		}
+	}
+}
+
+@keyframes aot-bar {
+	from {
+		scale: 1 0;
+	}
+}

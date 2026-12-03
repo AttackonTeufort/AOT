@@ -1,0 +1,186 @@
+/* ==========================================================================
+ * Attack on Teufort minisite: "Build your own tour", the kit for map makers,
+ * mission writers and plugin authors (aot-build.tsx). Four paper tickets on
+ * the back room's striped card, each with a dark inset holding the lines you
+ * would write. Those, file names and tags use the text face: the label face
+ * has no real brackets, = or #, and the page uses no code font.
+ * ========================================================================== */
+
+.aot-kit {
+	width: min(100%, 1100px);
+}
+
+.aot-kit__tickets {
+	display: grid;
+	grid-template-columns: repeat(2, minmax(0, 1fr));
+	gap: 1.4rem;
+	width: 100%;
+	padding: 0;
+	margin: 1rem 0 0.4rem;
+	list-style: none;
+	text-align: left;
+}
+
+.aot-kit__ticket {
+	display: grid;
+	grid-template-rows: auto auto 1fr;
+	gap: 0.7rem;
+	padding: 1.2rem 1.3rem 1.3rem;
+	color: var(--aot-paper-ink);
+	background: var(--aot-paper);
+	border-radius: 12px;
+	box-shadow: 0 7px 0 rgba(0, 0, 0, 0.4);
+	rotate: -0.6deg;
+}
+
+.aot-kit__ticket:nth-child(even) {
+	rotate: 0.7deg;
+}
+
+.aot-kit__head {
+	display: flex;
+	gap: 0.7rem;
+	align-items: center;
+}
+
+.aot-kit__head h3 {
+	font-family: var(--aot-display);
+	font-size: clamp(1.5rem, 2.6vw, 1.9rem);
+	font-weight: 400;
+	line-height: 1;
+}
+
+.aot-kit__num {
+	display: grid;
+	flex: none;
+	place-items: center;
+	width: 2.3rem;
+	height: 2.3rem;
+	font-family: var(--aot-display);
+	font-size: 1.35rem;
+	color: #1b1310;
+	background: var(--aot-orange);
+	border-radius: 50%;
+	box-shadow: 0 3px 0 #a9551c;
+}
+
+.aot-kit__ticket > p {
+	font-size: 0.92rem;
+	color: #4f4234;
+}
+
+/* The file: a tab with its name over the lines. */
+.aot-kit__file {
+	display: grid;
+	align-self: end;
+	margin: 0.2rem 0 0;
+	overflow: hidden;
+	background: #1d2a33;
+	border-radius: 9px;
+}
+
+.aot-kit__file figcaption {
+	padding: 0.45rem 0.9rem;
+	font-size: 0.8rem;
+	font-weight: 700;
+	color: var(--aot-orange);
+	background: #263744;
+	overflow-wrap: anywhere;
+}
+
+.aot-kit__snip {
+	display: grid;
+	padding: 0.8rem 0.9rem 0.9rem;
+	overflow-x: auto;
+	font-size: 0.82rem;
+	line-height: 1.6;
+	color: #e9dfc6;
+	white-space: pre;
+}
+
+.aot-kit__line b {
+	font-weight: 700;
+	color: var(--aot-cyan);
+}
+
+.aot-kit__line[data-kind="head"] {
+	color: var(--aot-gold);
+}
+
+.aot-kit__line[data-kind="note"] {
+	color: #8fa0ab;
+}
+
+/* What the release holds, as tags. */
+.aot-kit__box {
+	display: grid;
+	gap: 0.6rem;
+	justify-items: center;
+	margin-top: 0.8rem;
+}
+
+.aot-kit__box h3 {
+	font-family: var(--aot-display);
+	font-size: 1.3rem;
+	font-weight: 400;
+}
+
+.aot-kit__box ul {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 0.45rem;
+	justify-content: center;
+	padding: 0;
+	margin: 0;
+	list-style: none;
+}
+
+.aot-kit__box li {
+	padding: 0.3rem 0.75rem;
+	font-size: 0.8rem;
+	font-weight: 700;
+	color: var(--aot-cyan);
+	background: rgba(0, 0, 0, 0.25);
+	border-radius: 999px;
+}
+
+.aot-kit__go {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 0.8rem 1.6rem;
+	align-items: center;
+	justify-content: center;
+	margin-top: 1rem;
+}
+
+.aot-kit__link {
+	font-family: var(--aot-display);
+	font-size: 1.15rem;
+	color: #f1e6cc;
+	text-decoration: underline;
+	text-decoration-color: var(--aot-orange);
+	text-decoration-thickness: 3px;
+	text-underline-offset: 5px;
+}
+
+.aot-kit__link:hover {
+	color: var(--aot-orange);
+}
+
+@media (max-width: 860px) {
+	.aot-kit__tickets {
+		grid-template-columns: 1fr;
+	}
+
+	.aot-kit__ticket,
+	.aot-kit__ticket:nth-child(even) {
+		rotate: 0deg;
+	}
+
+	/* Long lines wrap here rather than run off the card. */
+	.aot-kit__snip {
+		font-size: 0.76rem;
+		white-space: pre-wrap;
+		overflow-wrap: anywhere;
+	}
+}

@@ -1,0 +1,50 @@
+import { AotBehind } from "@/components/aot-site/aot-behind";
+import { AotBlu } from "@/components/aot-site/aot-blu";
+import { AotBoard } from "@/components/aot-site/aot-board";
+import { AotLose } from "@/components/aot-site/aot-lose";
+import { AotBuild } from "@/components/aot-site/aot-build";
+import { AotDialogSupport } from "@/components/aot-site/aot-dialog-support";
+import {
+	AotFinePrint,
+	AotFooter,
+	AotJoin,
+} from "@/components/aot-site/aot-extras";
+import { AotHero } from "@/components/aot-site/aot-hero";
+import { AotLocals } from "@/components/aot-site/aot-locals";
+import { AotTour } from "@/components/aot-site/aot-tour";
+
+import "../styles/aot-site.css";
+
+// The Attack on Teufort landing page, in the shape of Valve's update
+// minisites: a postcard title, a visitor's guide with numbered stops down a
+// route, "watch out for" panels, the robots' line-up, the ways to lose a wave, how a map becomes
+// Mann vs. Machine, mercs on BLU, the board of maps waiting to join, the kit
+// for building on AOT and where to play. Only what AOT itself does. Parts live in
+// components/aot-site; words and facts in aot-facts.ts; mission numbers in
+// lib/aot-data.ts.
+
+export default function AttackOnTeufortPage() {
+	return (
+		<div className="aot">
+			<a className="aot-skip" href="#tour">
+				Skip to the tour
+			</a>
+			<header>
+				<AotHero />
+			</header>
+			<main>
+				<AotTour />
+				<AotLocals />
+				<AotLose />
+				<AotBehind />
+				<AotBlu />
+				<AotBoard />
+				<AotBuild />
+				<AotFinePrint />
+				<AotJoin />
+			</main>
+			<AotFooter />
+			<AotDialogSupport />
+		</div>
+	);
+}

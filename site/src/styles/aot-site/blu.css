@@ -1,0 +1,275 @@
+/* ==========================================================================
+ * Attack on Teufort minisite: "Join the robots" (aot-blu.tsx). On BLU's
+ * ground: the chat commands as TF2 chat lines, a bomb meter that lights the
+ * carrier's three levels, and what a human on BLU can and cannot do.
+ * ========================================================================== */
+
+.aot-blu {
+	display: grid;
+	grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr);
+	gap: 1.6rem 3rem;
+	align-items: center;
+}
+
+.aot-blu__lede {
+	margin-top: 0.9rem;
+	color: var(--aot-ink-soft);
+}
+
+/* TF2's chat: dark strip, team-coloured names. */
+.aot-blu__chat {
+	display: grid;
+	gap: 0.35rem;
+	width: fit-content;
+	padding: 0.8rem 1rem;
+	margin: 1.4rem 0 0;
+	font-size: 0.95rem;
+	color: #f1e6cc;
+	background: #14202c;
+	border-radius: 8px;
+}
+
+.aot-blu__chat div {
+	display: flex;
+	gap: 0.7rem;
+	align-items: baseline;
+}
+
+.aot-blu__chat dt {
+	font-family: var(--aot-display);
+	font-size: 1.25rem;
+	color: #99ccff;
+}
+
+.aot-blu__chat div:last-child dt {
+	color: #ff6b5e;
+}
+
+.aot-blu__chat dd {
+	margin: 0;
+	color: #d7d0bd;
+}
+
+/* ---------- The bomb meter ---------- */
+
+.aot-bomb {
+	display: grid;
+	gap: 1rem;
+	padding: 1.4rem 1.5rem 1.6rem;
+	color: #f1e6cc;
+	background: #1a2d40;
+	border-radius: 14px;
+	box-shadow: 0 8px 0 rgba(0, 0, 0, 0.35);
+	rotate: 0.8deg;
+}
+
+.aot-bomb__head {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 0.3rem 1rem;
+	justify-content: space-between;
+	align-items: baseline;
+}
+
+.aot-bomb__title {
+	font-family: var(--aot-display);
+	font-size: clamp(1.6rem, 3vw, 2.1rem);
+	line-height: 1;
+}
+
+.aot-bomb__clock {
+	font-family: var(--aot-label);
+	color: #9fc1d6;
+}
+
+.aot-bomb__track {
+	position: relative;
+	height: 22px;
+	margin: 0.6rem 18px 0;
+	background: rgba(0, 0, 0, 0.4);
+	border-radius: 999px;
+}
+
+.aot-bomb__fill {
+	position: absolute;
+	inset: 0 auto 0 0;
+	width: calc(var(--held) * 100%);
+	background: var(--aot-blu);
+	border-radius: inherit;
+}
+
+.aot-bomb[data-level="2"] .aot-bomb__fill {
+	background: #5fb08f;
+}
+
+.aot-bomb[data-level="3"] .aot-bomb__fill {
+	background: var(--aot-orange);
+}
+
+/* The bomb itself rides the front of the fill. */
+.aot-bomb__icon {
+	position: absolute;
+	top: 50%;
+	left: calc(var(--held) * 100%);
+	width: 44px;
+	aspect-ratio: 1;
+	background:
+		radial-gradient(circle at 50% 58%, #e8853d 0 12%, transparent 13%),
+		radial-gradient(circle at 50% 58%, #2a2a2a 0 40%, #1d1512 41% 46%, transparent 47%);
+	translate: -50% -55%;
+}
+
+.aot-bomb__icon::before {
+	position: absolute;
+	top: 6%;
+	left: 38%;
+	width: 24%;
+	height: 18%;
+	content: "";
+	background: #3b3b3b;
+	border-radius: 3px;
+}
+
+.aot-bomb__levels {
+	display: grid;
+	grid-template-columns: repeat(3, minmax(0, 1fr));
+	gap: 0.6rem;
+	padding: 0;
+	margin: 0;
+	list-style: none;
+}
+
+.aot-bomb__levels li {
+	display: grid;
+	grid-template-columns: auto 1fr;
+	gap: 0.1rem 0.5rem;
+	align-content: start;
+	padding: 0.7rem 0.75rem;
+	background: rgba(255, 255, 255, 0.06);
+	border-radius: 10px;
+	opacity: 0.62;
+	transition:
+		opacity 0.2s,
+		background 0.2s,
+		scale 0.2s;
+}
+
+.aot-bomb__levels li[data-on] {
+	color: #1b1310;
+	background: var(--aot-gold);
+	opacity: 1;
+	scale: 1.04;
+}
+
+.aot-bomb__num {
+	display: grid;
+	grid-row: span 2;
+	place-items: center;
+	width: 2rem;
+	aspect-ratio: 1;
+	font-family: var(--aot-display);
+	font-size: 1.1rem;
+	color: #1a2d40;
+	background: #f1e6cc;
+	border-radius: 50%;
+}
+
+.aot-bomb__name {
+	font-family: var(--aot-display);
+	font-size: 1.2rem;
+	line-height: 1.1;
+}
+
+.aot-bomb__buff {
+	font-size: 0.8rem;
+	line-height: 1.35;
+}
+
+.aot-bomb__when {
+	grid-column: 1 / -1;
+	margin-top: 0.3rem;
+	font-family: var(--aot-label);
+	font-size: 0.78rem;
+	opacity: 0.75;
+}
+
+.aot-bomb__go {
+	justify-self: start;
+}
+
+/* ---------- Can and can't ---------- */
+
+.aot-blu__rules {
+	display: grid;
+	grid-column: 1 / -1;
+	grid-template-columns: repeat(2, minmax(0, 1fr));
+	gap: 1rem;
+}
+
+.aot-blu__rules > div {
+	padding: 1.1rem 1.3rem 1.3rem;
+	background: light-dark(rgba(255, 255, 255, 0.45), rgba(0, 0, 0, 0.22));
+	border-radius: 12px;
+}
+
+.aot-blu__rules h3 {
+	font-family: var(--aot-display);
+	font-size: 1.4rem;
+	font-weight: 400;
+	color: light-dark(#1d4a6e, #99ccff);
+}
+
+.aot-blu__rules [data-cant] h3 {
+	color: light-dark(#a3322e, #ff8a7e);
+}
+
+.aot-blu__rules ul {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 0.45rem;
+	padding: 0;
+	margin: 0.7rem 0 0;
+	list-style: none;
+}
+
+.aot-blu__rules li {
+	padding: 0.3rem 0.8rem;
+	font-size: 0.85rem;
+	font-weight: 700;
+	color: #f6ecd2;
+	background: var(--aot-blu-dark);
+	border-radius: 999px;
+}
+
+.aot-blu__rules [data-cant] li {
+	background: var(--aot-red-dark);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+	.aot-bomb[data-level="3"] .aot-bomb__icon {
+		animation: aot-bomb-throb 0.5s ease-in-out infinite alternate;
+	}
+}
+
+@keyframes aot-bomb-throb {
+	to {
+		scale: 1.15;
+	}
+}
+
+@media (max-width: 860px) {
+	.aot-blu,
+	.aot-blu__rules {
+		grid-template-columns: 1fr;
+	}
+
+	.aot-bomb {
+		rotate: 0deg;
+	}
+}
+
+@media (max-width: 520px) {
+	.aot-bomb__levels {
+		grid-template-columns: 1fr;
+	}
+}

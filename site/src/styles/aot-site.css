@@ -1,0 +1,18 @@
+/* The Attack on Teufort landing page (app/page.tsx). Partials in
+ * styles/aot-site/, in cascade order. */
+
+@import "./aot-site/base-and-hero.css";
+@import "./aot-site/hero-cards.css";
+@import "./aot-site/tour.css";
+@import "./aot-site/robots.css";
+@import "./aot-site/lookouts.css";
+@import "./aot-site/extras.css";
+@import "./aot-site/locals.css";
+@import "./aot-site/depth.css";
+@import "./aot-site/lose.css";
+@import "./aot-site/blueprint.css";
+@import "./aot-site/blu.css";
+@import "./aot-site/board.css";
+@import "./aot-site/kit.css";
+@import "./aot-site/closing.css";
+@import "./aot-site/chapters.css";

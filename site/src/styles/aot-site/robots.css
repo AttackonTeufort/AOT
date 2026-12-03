@@ -1,0 +1,72 @@
+/* ==========================================================================
+ * Attack on Teufort minisite: the live robots (aot-robot.tsx). The game's own
+ * model plays its idle on a see-through canvas, laid over the cut-out render
+ * of the same model, which holds the place until the model is in.
+ * ========================================================================== */
+
+/* The box is the render's own shape, so the page does not move when the
+ * model takes over. */
+.aot-robot {
+	--robot-shadow: drop-shadow(0 8px 0 rgba(0, 0, 0, 0.35));
+
+	position: relative;
+	display: block;
+	aspect-ratio: var(--shape);
+}
+
+.aot-robot__still {
+	display: block;
+	width: 100%;
+	height: 100%;
+	object-fit: contain;
+	filter: var(--robot-shadow);
+	transition: opacity 0.35s ease;
+}
+
+/* The stage is taller and much wider than the render: the scene leaves air
+ * above the head and under the feet, and a robot needs elbow room to turn
+ * without its gun leaving the canvas. On a narrow screen it stays inside the
+ * page, and the scene fits the robot to what it gets. */
+.aot-stage {
+	position: absolute;
+	top: -11.6%;
+	bottom: -12.4%;
+	left: 50%;
+	display: block;
+	width: min(var(--stage-wide, 200%), 90vw);
+	translate: -50% 0;
+}
+
+.aot-stage__canvas {
+	position: absolute;
+	inset: 0;
+	width: 100%;
+	height: 100%;
+	touch-action: pan-y;
+	cursor: grab;
+	opacity: 0;
+	filter: var(--robot-shadow);
+	transition: opacity 0.35s ease;
+}
+
+.aot-stage__canvas:active {
+	cursor: grabbing;
+}
+
+.aot-stage.is-ready .aot-stage__canvas {
+	opacity: 1;
+}
+
+/* No WebGL, or the model would not load: the render stays. */
+.aot-stage.is-failed {
+	display: none;
+}
+
+/* The stage's own stand-in is not needed: the render under it is the same. */
+.aot-stage__fallback {
+	display: none;
+}
+
+.aot-robot:has(.aot-stage.is-ready) .aot-robot__still {
+	opacity: 0;
+}

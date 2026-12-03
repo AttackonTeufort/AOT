@@ -1,0 +1,77 @@
+// AOT's own facts for the site: the maps it runs, each map's mission and the
+// robots in every wave. All of it is read from the plugin's files by
+// scripts/missions.ts (the map files and scripts/population), so the page
+// always matches what this repo ships. Only the one-line objective per map is
+// written here.
+
+import generated from "@/data/missions.generated.json";
+
+/** The AOT repo, for links to its files. */
+export const AOT_REPO = "https://github.com/AttackOnTeufort/AOT";
+
+export interface AotRouteDefinition {
+	label: string;
+	mapId: string;
+	/** What the defenders do on this map, in one line. */
+	objective: string;
+	popfile: string;
+	/** The mission file on GitHub. */
+	sourceUrl: string;
+	/** adv, exp, int or norm; "" when the name has none. */
+	tier: string;
+	waves: number;
+}
+
+/** One wave as scripts/missions.ts read it. */
+export interface WavePlan {
+	/** Tanks and bosses. */
+	bosses: number;
+	/** Robots that must die, not counting Tanks and bosses. */
+	robots: number;
+}
+
+const OBJECTIVES: Record<string, string> = {
+	cp_badlands: "Hold the control points through the breach",
+	cp_foundry: "Keep the Foundry line from collapsing",
+	ctf_2fort: "Break the two-fort crossfire before the core falls",
+	koth_viaduct: "Own the point while the invasion escalates",
+	pl_upward: "Stop the payload route from being overrun",
+};
+
+const MISSIONS = generated.missions;
+
+/** A map file AOT ships: missions it lists and robot spawns placed by hand. */
+export interface AotMapFile {
+	map: string;
+	missions: number;
+	spawns: number;
+}
+
+/** Every map file in configs/aot/maps, by name. */
+export const AOT_MAP_FILES: readonly AotMapFile[] = generated.maps;
+
+export const AOT_ROUTES: readonly AotRouteDefinition[] = MISSIONS.map(
+	(mission) => ({
+		label: mission.label,
+		mapId: mission.mapId,
+		objective: OBJECTIVES[mission.mapId] ?? "Hold the line",
+		popfile: mission.popfile,
+		sourceUrl: `${AOT_REPO}/blob/master/scripts/population/${mission.source}`,
+		tier: mission.tier,
+		waves: mission.waves.length,
+	})
+);
+
+/** The mission's waves, by the name its map file gives it. Null for one AOT does not run. */
+export function wavePlans(popfile: string): readonly WavePlan[] | null {
+	const key = popfile.toLowerCase().replace(/\.pop$/, "");
+	return MISSIONS.find((mission) => mission.popfile === key)?.waves ?? null;
+}
+
+/** The maps whose mission sends this kind of robot ("scout", "heavy_giant",
+ * "sentry_buster", "tank"), as scripts/mission-locals.ts read them. */
+export function robotMaps(robot: string): string[] {
+	return MISSIONS.filter((mission) => mission.locals.includes(robot)).map(
+		(mission) => mission.mapId
+	);
+}

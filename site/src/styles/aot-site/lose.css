@@ -1,0 +1,191 @@
+/* ==========================================================================
+ * Attack on Teufort minisite: "Five ways to lose a wave" (aot-lose.tsx).
+ * Five paper stickers in a fanned row, each with an inked drawing of the
+ * job the robots are after. On hover a card lifts and its drawing moves: the
+ * intel runs, the flag turns BLU, the clock ticks, the cart and Tank roll.
+ * ========================================================================== */
+
+.aot-lose {
+	text-align: center;
+}
+
+.aot-lose__lede {
+	max-width: 42rem;
+	margin: 0.9rem auto 0;
+	color: var(--aot-ink-soft);
+}
+
+.aot-lose__cards {
+	display: grid;
+	grid-template-columns: repeat(5, minmax(0, 1fr));
+	gap: 1rem;
+	padding: 0;
+	margin: 2.4rem 0 0;
+	text-align: left;
+	list-style: none;
+}
+
+.aot-lose__cards > li {
+	display: grid;
+	grid-template-rows: auto auto auto 1fr;
+	gap: 0.5rem;
+	padding: 1rem 1.1rem 1.3rem;
+	color: var(--aot-paper-ink);
+	background: var(--aot-paper);
+	border-radius: 12px;
+	box-shadow: 0 7px 0 rgba(0, 0, 0, 0.35);
+	rotate: var(--tilt);
+	transition:
+		rotate 0.25s cubic-bezier(0.2, 1.4, 0.4, 1),
+		translate 0.25s cubic-bezier(0.2, 1.4, 0.4, 1);
+}
+
+.aot-lose__cards > li:hover {
+	translate: 0 -8px;
+	rotate: 0deg;
+}
+
+/* The drawing sits on a coloured plate, one per job. */
+.aot-lose__art {
+	display: block;
+	width: 100%;
+	height: auto;
+	aspect-ratio: 6 / 5;
+	padding: 0.5rem;
+	overflow: visible;
+	background: #e9c98f;
+	border-radius: 9px;
+}
+
+[data-art="point"] .aot-lose__art {
+	background: #d7c3e8;
+}
+
+[data-art="hill"] .aot-lose__art {
+	background: #bcdcef;
+}
+
+[data-art="cart"] .aot-lose__art {
+	background: #f0b89a;
+}
+
+[data-art="tank"] .aot-lose__art {
+	background: #c9d3b8;
+}
+
+.aot-lose__flag {
+	fill: #c4433f;
+	transition: fill 0.3s;
+}
+
+.aot-lose__mode {
+	display: grid;
+	gap: 0.35rem;
+	justify-items: start;
+	font-size: 0.8rem;
+	font-weight: 700;
+	color: #6b5a45;
+}
+
+.aot-lose__mode span {
+	padding: 0.05rem 0.55rem;
+	font-family: var(--aot-display);
+	font-size: 0.9rem;
+	font-weight: 400;
+	color: #f6ecd2;
+	background: var(--aot-red);
+	border-radius: 5px;
+}
+
+.aot-lose__cards h3 {
+	font-family: var(--aot-display);
+	font-size: clamp(1.35rem, 2vw, 1.6rem);
+	font-weight: 400;
+	line-height: 1.02;
+}
+
+.aot-lose__cards > li > p:last-child {
+	font-size: 0.86rem;
+	color: #4f4234;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+	.aot-lose__move,
+	.aot-lose__hand {
+		transform-box: view-box;
+	}
+
+	li:hover .aot-lose__move {
+		animation: aot-lose-roll 0.9s ease-in-out infinite alternate;
+	}
+
+	[data-art="intel"]:hover .aot-lose__move {
+		animation-name: aot-lose-run;
+		animation-duration: 0.35s;
+	}
+
+	.aot-lose__hand {
+		transform-origin: 60px 34px;
+		animation: aot-lose-tick 6s steps(12) infinite;
+	}
+
+	li:hover .aot-lose__hand {
+		animation-duration: 1.2s;
+	}
+
+	li:hover .aot-lose__flag {
+		fill: var(--aot-blu);
+	}
+}
+
+@keyframes aot-lose-roll {
+	to {
+		translate: 10px -3px;
+	}
+}
+
+@keyframes aot-lose-run {
+	to {
+		translate: 4px -5px;
+	}
+}
+
+@keyframes aot-lose-tick {
+	to {
+		rotate: 1turn;
+	}
+}
+
+@media (max-width: 1100px) {
+	.aot-lose__cards {
+		grid-template-columns: repeat(3, minmax(0, 1fr));
+	}
+}
+
+@media (max-width: 700px) {
+	.aot-lose__cards {
+		grid-template-columns: repeat(2, minmax(0, 1fr));
+	}
+}
+
+/* On a phone each card lies flat: the drawing small on the left, the rule
+ * beside it, so five cards are a short read and not five screens. */
+@media (max-width: 460px) {
+	.aot-lose__cards {
+		grid-template-columns: 1fr;
+		gap: 0.8rem;
+	}
+
+	.aot-lose__cards > li {
+		grid-template-rows: auto auto 1fr;
+		grid-template-columns: 5.6rem minmax(0, 1fr);
+		gap: 0.3rem 0.9rem;
+		padding: 0.8rem 0.9rem 1rem;
+	}
+
+	.aot-lose__art {
+		grid-row: 1 / -1;
+		align-self: start;
+		padding: 0.3rem;
+	}
+}

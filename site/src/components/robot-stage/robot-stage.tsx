@@ -1,0 +1,89 @@
+"use client";
+
+// A robot in 3D: the game's own model playing its idle, breathing and
+// looking about. Drag to turn it, click to spin it once. three.js loads only
+// here, once the stage is on screen. Until the model is ready, or when the
+// device has no WebGL, the still render shows. The scene is
+// robot-stage-scene.ts.
+
+import Image from "next/image";
+import { useEffect, useRef, useState } from "react";
+
+import { prefersReducedMotion } from "@/lib/reduced-motion";
+
+import { hasWebGL } from "./robot-stage-kit";
+import { createStage, type Stage } from "./robot-stage-scene";
+
+export function RobotStage({
+	classId,
+	className = "aot-stage",
+	label,
+	fallbackSrc,
+	modelUrl,
+}: {
+	/** The robot's id, such as "sentry_buster". */
+	classId: string;
+	/** The block class of the stage, styled by the page. */
+	className?: string;
+	label: string;
+	fallbackSrc: string;
+	/** The robot's model, a .glb with its idle clip. */
+	modelUrl: string;
+}) {
+	const canvasRef = useRef<HTMLCanvasElement>(null);
+	const stageRef = useRef<Stage | null>(null);
+	const [state, setState] = useState<"loading" | "ready" | "failed">("loading");
+
+	useEffect(() => {
+		const canvas = canvasRef.current;
+		if (!canvas) {
+			return;
+		}
+		if (!hasWebGL()) {
+			setState("failed");
+			return;
+		}
+		setState("loading");
+		let cancelled = false;
+		createStage(canvas, {
+			modelUrl,
+			onFail: () => !cancelled && setState("failed"),
+			onReady: () => !cancelled && setState("ready"),
+			reducedMotion: prefersReducedMotion(),
+		})
+			.then((stage) => {
+				if (cancelled) {
+					stage.dispose();
+				} else {
+					stageRef.current = stage;
+				}
+			})
+			.catch(() => !cancelled && setState("failed"));
+		return () => {
+			cancelled = true;
+			stageRef.current?.dispose();
+			stageRef.current = null;
+		};
+	}, [modelUrl]);
+
+	return (
+		<span className={`${className} is-${state}`}>
+			<Image
+				alt=""
+				className={`${className}__fallback`}
+				height={220}
+				key={classId}
+				src={fallbackSrc}
+				width={220}
+			/>
+			<canvas
+				aria-label={`${label} model. Drag to turn, click to spin.`}
+				className={`${className}__canvas`}
+				key={`canvas-${modelUrl}`}
+				onClick={() => stageRef.current?.spin()}
+				ref={canvasRef}
+				role="img"
+			/>
+		</span>
+	);
+}
