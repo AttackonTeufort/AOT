@@ -213,28 +213,41 @@ enum AOT_Mode
 
 /**
  * The mode in play. A change to aot_mode waits for the end of the running wave.
+ *
+ * @return          The mode in play.
  */
 native AOT_Mode AOT_GetMode();
 
 /**
  * Asks for a mode. Applied now between waves, otherwise when the running wave
  * ends (AOT_OnModeChanged fires then).
+ *
+ * @param mode      Mode to play.
  */
 native void AOT_SetMode(AOT_Mode mode);
 
 /**
  * A human (not a bot) playing on BLU, attacking with the robots.
+ *
+ * @param client    Client index.
+ * @return          True for a human on BLU.
  */
 native bool AOT_IsBluHuman(int client);
 
 /**
  * A bot the mission spawned (a robot), on either team: a mission can move
  * robots to RED.
+ *
+ * @param client    Client index.
+ * @return          True for a robot the mission spawned.
  */
 native bool AOT_IsMissionBot(int client);
 
 /**
  * Fired when the mode in play changes.
+ *
+ * @param oldMode   Mode played until now.
+ * @param newMode   Mode played from now on.
  */
 forward void AOT_OnModeChanged(AOT_Mode oldMode, AOT_Mode newMode);
 

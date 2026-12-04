@@ -13,6 +13,9 @@
 /**
  * Whether a mission name is safe to hand to tf_mvm_popfile: letters, digits,
  * "_" and "-" only.
+ *
+ * @param popfile   Mission name.
+ * @return          True when the name is safe.
  */
 stock bool AOT_IsSafePopfile(const char[] popfile)
 {
@@ -34,6 +37,10 @@ stock bool AOT_IsSafePopfile(const char[] popfile)
 /**
  * The path of a population file: scripts/population/<popfile>.pop, or
  * scripts/population/<popfile> when the name already ends in ".pop".
+ *
+ * @param popfile   Mission name or file name.
+ * @param path      Buffer for the path.
+ * @param maxlen    Size of path.
  */
 stock void AOT_FormatPopfilePath(const char[] popfile, char[] path, int maxlen)
 {
