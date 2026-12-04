@@ -1,9 +1,9 @@
 import type { BaseLayoutProps } from "fumadocs-ui/layouts/shared";
 
-import { LANDING_URL, REPO_URL } from "./site";
+import { LANDING_URL } from "./site";
 
 /** The header: the docs home, the landing page (the site root, a
- * separate app, so a plain link and not a Next one) and the repo. */
+ * separate app, so a plain link and not a Next one). */
 export function baseOptions(): BaseLayoutProps {
 	return {
 		links: [
@@ -21,7 +21,6 @@ export function baseOptions(): BaseLayoutProps {
 				),
 				type: "custom",
 			},
-			{ external: true, text: "Source on GitHub", url: REPO_URL },
 		],
 		nav: {
 			title: (

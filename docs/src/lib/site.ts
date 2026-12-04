@@ -11,7 +11,9 @@ export const SITE_URL = (
 export const LANDING_URL = process.env.NEXT_PUBLIC_LANDING_URL ?? "/";
 
 export const SITE_NAME = "Attack on Teufort";
-export const REPO_URL = "https://github.com/AttackOnTeufort/AOT";
+
+// No link to the source repo: it is private, so readers signed out of GitHub
+// would get a 404. The docs link only to addresses anyone can open.
 
 /** Where the docs are served: next.config's basePath. */
 export const DOCS_BASE = "/docs";

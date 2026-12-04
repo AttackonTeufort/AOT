@@ -1,4 +1,4 @@
-import { REPO_URL, SITE_NAME, SITE_URL } from "@/lib/site";
+import { SITE_NAME, SITE_URL } from "@/lib/site";
 import { DOCS_BASE, markdownPath, source } from "@/lib/source";
 import { listStops } from "@/lib/stops";
 
@@ -19,7 +19,6 @@ export function GET() {
 		"",
 		`- Website: ${SITE_URL}/`,
 		`- Docs: ${SITE_URL}${DOCS_BASE}/`,
-		`- Source: ${REPO_URL}`,
 		`- Every page in one file: ${SITE_URL}${DOCS_BASE}/llms-full.txt`,
 	];
 

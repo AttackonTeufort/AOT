@@ -9,11 +9,9 @@ import { ChevronDown, ExternalLink, FileText } from "lucide-react";
  * path, so this one takes the full address from the server.
  */
 export default function PageActions({
-	githubUrl,
 	markdownUrl,
 	pageUrl,
 }: {
-	githubUrl: string;
 	/** Root-relative, with /docs: the copy button fetches it as it is. */
 	markdownUrl: string;
 	/** The page's absolute address, which the assistants are asked to read. */
@@ -24,7 +22,6 @@ export default function PageActions({
 		{ href: `https://chatgpt.com/?${new URLSearchParams({ hints: "search", prompt: q })}`, title: "Open in ChatGPT" },
 		{ href: `https://claude.ai/new?${new URLSearchParams({ q })}`, title: "Open in Claude" },
 		{ href: `https://cursor.com/link/prompt?${new URLSearchParams({ text: q })}`, title: "Open in Cursor" },
-		{ href: githubUrl, title: "Open in GitHub" },
 		{ href: markdownUrl, title: "View as Markdown" },
 	];
 

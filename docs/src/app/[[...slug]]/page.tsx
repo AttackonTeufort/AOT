@@ -9,7 +9,7 @@ import PageFooter from "@/components/page-footer";
 import PageHead from "@/components/page-head";
 import { getMDXComponents } from "@/mdx-components";
 import { docsPageJsonLd } from "@/lib/json-ld";
-import { REPO_URL, SITE_URL } from "@/lib/site";
+import { SITE_URL } from "@/lib/site";
 import { markdownPath, ogImagePath, pageAddress, source } from "@/lib/source";
 import { listStops } from "@/lib/stops";
 
@@ -51,7 +51,6 @@ export default async function Page(props: Props) {
 			<DocsPage footer={{ enabled: false }} toc={page.data.toc}>
 				<PageHead home={page.url === "/"} stop={stop} />
 				<PageActions
-					githubUrl={`${REPO_URL}/blob/master/docs/content/docs/${page.path}`}
 					markdownUrl={markdownPath(page)}
 					pageUrl={pageAddress(page)}
 				/>

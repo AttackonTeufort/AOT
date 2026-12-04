@@ -1,4 +1,4 @@
-import { DOCS_BASE, REPO_URL, SITE_NAME, SITE_URL } from "./site";
+import { DOCS_BASE, SITE_NAME, SITE_URL } from "./site";
 
 export type JsonLdValue = string | number | boolean | null | undefined | JsonLdData | JsonLdValue[];
 export interface JsonLdData {
@@ -46,7 +46,6 @@ export function docsPageJsonLd(page: JsonLdPage): JsonLdData {
 				"@id": ORGANIZATION_ID,
 				"@type": "Organization",
 				name: SITE_NAME,
-				sameAs: [REPO_URL],
 				url: `${SITE_URL}/`,
 			},
 			{
