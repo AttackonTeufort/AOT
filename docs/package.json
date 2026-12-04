@@ -8,6 +8,7 @@
     "dev": "next dev --port 3320",
     "build": "next build && bun scripts/flatten-segments.ts",
     "typecheck": "fumadocs-mdx && next typegen && tsc --noEmit",
+    "test": "bun test src",
     "postinstall": "fumadocs-mdx",
     "preview": "bunx serve out -l 3321"
   },

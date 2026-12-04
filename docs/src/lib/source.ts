@@ -2,7 +2,9 @@ import { docs } from "collections/server";
 import { type InferPageType, loader } from "fumadocs-core/source";
 import { lucideIconsPlugin } from "fumadocs-core/source/lucide-icons";
 
-import { SITE_URL } from "./site";
+import { DOCS_BASE, SITE_URL } from "./site";
+
+export { DOCS_BASE };
 
 /**
  * Every docs page, at /docs/<slug> (the /docs part is next.config's basePath).
@@ -15,9 +17,6 @@ export const source = loader({
 });
 
 export type DocsPage = InferPageType<typeof source>;
-
-/** Where the docs are served: next.config's basePath. */
-export const DOCS_BASE = "/docs";
 
 /** The page's absolute address, for share links and llms.txt (with next.config's trailing slash). */
 export function pageAddress(page: DocsPage): string {

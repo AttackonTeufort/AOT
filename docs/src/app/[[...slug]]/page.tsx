@@ -3,10 +3,12 @@ import { createRelativeLink } from "fumadocs-ui/mdx";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 
+import JsonLd from "@/components/json-ld";
 import PageActions from "@/components/page-actions";
 import PageFooter from "@/components/page-footer";
 import PageHead from "@/components/page-head";
 import { getMDXComponents } from "@/mdx-components";
+import { docsPageJsonLd } from "@/lib/json-ld";
 import { REPO_URL, SITE_URL } from "@/lib/site";
 import { markdownPath, ogImagePath, pageAddress, source } from "@/lib/source";
 import { listStops } from "@/lib/stops";
@@ -31,8 +33,17 @@ export default async function Page(props: Props) {
 		url: page.url,
 	};
 
+	const jsonLd = docsPageJsonLd({
+		description: page.data.description,
+		image: `${SITE_URL}${ogImagePath(page)}`,
+		lastModified: page.data.lastModified,
+		title: page.data.title,
+		url: pageAddress(page),
+	});
+
 	return (
 		<>
+			<JsonLd data={jsonLd} />
 			{/* Next scrolls a new page to its first element. Without this one that
 			    is the sticky table of contents, which Next skips, so a link
 			    clicked far down a page opened the next page far down too. */}

@@ -12,3 +12,6 @@ export const LANDING_URL = process.env.NEXT_PUBLIC_LANDING_URL ?? "/";
 
 export const SITE_NAME = "Attack on Teufort";
 export const REPO_URL = "https://github.com/AttackOnTeufort/AOT";
+
+/** Where the docs are served: next.config's basePath. */
+export const DOCS_BASE = "/docs";
