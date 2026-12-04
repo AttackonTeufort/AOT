@@ -7,6 +7,17 @@ RED wins a wave as in Mann vs. Machine, by destroying every robot in it. Winning
 
 RED loses a wave when the attackers complete the map's objective. Robots and BLU humans are both attackers. Every way of completing it ends the wave the same way: BLU wins the round, TF2 restarts it and the wave starts over, as when a robot deploys the bomb.
 
+```mermaid
+stateDiagram-v2
+    direction LR
+    [*] --> Wave
+    Wave --> Won: RED destroys every robot
+    Wave --> Lost: the attackers complete the objective
+    Lost --> Wave: TF2 restarts the round, the same wave starts over
+    Won --> Wave: the next wave
+    Won --> [*]: it was the last wave, the mission ends
+```
+
 | Map kind | The attackers' objective |
 | --- | --- |
 | Capture the Flag (2Fort) | Carry RED's intelligence into BLU's capture zone. A robot deploys it as it deploys a bomb, and so does a BLU human. |
