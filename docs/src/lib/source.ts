@@ -2,6 +2,7 @@ import { docs } from "collections/server";
 import { type InferPageType, loader } from "fumadocs-core/source";
 import { lucideIconsPlugin } from "fumadocs-core/source/lucide-icons";
 
+import { rewriteDocLinks } from "./markdown-links";
 import { DOCS_BASE, SITE_URL } from "./site";
 
 export { DOCS_BASE };
@@ -47,11 +48,15 @@ export function ogImagePath(page: DocsPage): string {
 	return `${DOCS_BASE}/og/${ogImageSlug(page).join("/")}`;
 }
 
-/** A page for llms.txt readers: its title, address and description, then the text. */
+/**
+ * A page for llms.txt readers: its title, address and description, then the
+ * text, its links to other pages rewritten to their /docs/... addresses.
+ */
 export async function getLLMText(page: DocsPage): Promise<string> {
 	const head = [`# ${page.data.title}`, "", `Source: ${pageAddress(page)}`];
 	if (page.data.description) {
 		head.push(`Description: ${page.data.description}`);
 	}
-	return [...head, "", await page.data.getText("processed")].join("\n");
+	const text = rewriteDocLinks(await page.data.getText("processed"), DOCS_BASE);
+	return [...head, "", text].join("\n");
 }
