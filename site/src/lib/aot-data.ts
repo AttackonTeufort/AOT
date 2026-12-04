@@ -6,17 +6,12 @@
 
 import generated from "@/data/missions.generated.json";
 
-/** The AOT repo, for links to its files. */
-export const AOT_REPO = "https://github.com/AttackOnTeufort/AOT";
-
 export interface AotRouteDefinition {
 	label: string;
 	mapId: string;
 	/** What the defenders do on this map, in one line. */
 	objective: string;
 	popfile: string;
-	/** The mission file on GitHub. */
-	sourceUrl: string;
 	/** adv, exp, int or norm; "" when the name has none. */
 	tier: string;
 	waves: number;
@@ -56,7 +51,6 @@ export const AOT_ROUTES: readonly AotRouteDefinition[] = MISSIONS.map(
 		mapId: mission.mapId,
 		objective: OBJECTIVES[mission.mapId] ?? "Hold the line",
 		popfile: mission.popfile,
-		sourceUrl: `${AOT_REPO}/blob/master/scripts/population/${mission.source}`,
 		tier: mission.tier,
 		waves: mission.waves.length,
 	})
