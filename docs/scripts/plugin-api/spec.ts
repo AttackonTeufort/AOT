@@ -183,7 +183,9 @@ function operationFor(symbol: ApiSymbol, enums: Enums): Schema {
 	};
 }
 
-export type SpecInfo = { description: string; apiLevel: string; repoUrl: string };
+// No externalDocs link to the source repo: it is private, so readers signed
+// out of GitHub would get a 404 (same rule as lib/site.ts).
+export type SpecInfo = { description: string; apiLevel: string };
 
 /** The whole document: one path per symbol, natives first, then forwards, then stocks. */
 export function buildSpec(api: ParsedInclude, info: SpecInfo): Schema {
@@ -199,7 +201,6 @@ export function buildSpec(api: ParsedInclude, info: SpecInfo): Schema {
 
 	return {
 		components: { schemas },
-		externalDocs: { description: "aot.inc on GitHub", url: `${info.repoUrl}/blob/master/addons/sourcemod/scripting/include/aot.inc` },
 		info: {
 			description: toMarkdown(info.description),
 			license: { identifier: "GPL-3.0-or-later", name: "GPL-3.0-or-later" },

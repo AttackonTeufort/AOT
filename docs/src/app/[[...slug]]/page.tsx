@@ -55,8 +55,10 @@ export default async function Page(props: Props) {
 	const jsonLd = docsPageJsonLd({
 		description: page.data.description,
 		image: `${SITE_URL}${ogImagePath(page)}`,
-		lastModified: page.data.lastModified,
-		title: page.data.title,
+		// API reference pages are made from aot.inc and have no git date or,
+		// to the type checker, a sure title.
+		lastModified: written ? page.data.lastModified : undefined,
+		title: page.data.title ?? "Plugin API",
 		url: pageAddress(page),
 	});
 

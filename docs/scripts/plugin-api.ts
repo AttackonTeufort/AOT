@@ -23,7 +23,6 @@ const INCLUDES = join(DOCS, "..", "addons", "sourcemod", "scripting", "include")
 const FILES = ["aot.inc", "aot_popfiles.inc"];
 const WRITTEN_PAGE = join(DOCS, "content", "docs", "plugin-api.mdx");
 const SPEC_FILE = join(DOCS, "public", "openapi", "aot-plugin-api.json");
-const REPO_URL = "https://github.com/AttackOnTeufort/AOT";
 
 async function readApi(): Promise<{ api: ParsedInclude; header: string }> {
 	const api: ParsedInclude = { constants: [], enums: [], symbols: [] };
@@ -61,7 +60,7 @@ async function main() {
 	if (!apiLevel) {
 		throw new Error("aot.inc has no AOT_API_LEVEL");
 	}
-	const spec = buildSpec(api, { apiLevel, description: header, repoUrl: REPO_URL });
+	const spec = buildSpec(api, { apiLevel, description: header });
 	await mkdir(dirname(SPEC_FILE), { recursive: true });
 	await writeFile(SPEC_FILE, `${JSON.stringify(spec, null, "\t")}\n`);
 	const counts = ["native", "forward", "stock"].map(
