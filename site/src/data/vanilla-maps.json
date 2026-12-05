@@ -1,0 +1,3639 @@
+[
+	{
+		"added": "2025-12-09",
+		"community": true,
+		"fileUrl": "https://wiki.teamfortress.com/wiki/File:2koth_abbey.png",
+		"image": "/maps/2koth_abbey.webp",
+		"imageHeight": 270,
+		"imageWidth": 480,
+		"listed": true,
+		"map": "2koth_abbey",
+		"modes": [
+			"King of the Hill"
+		],
+		"name": "Abbey",
+		"prefix": "2koth",
+		"wikiUrl": "https://wiki.teamfortress.com/wiki/Abbey"
+	},
+	{
+		"added": "2025-10-09",
+		"community": true,
+		"fileUrl": "https://wiki.teamfortress.com/wiki/File:Arena_Afterlife.png",
+		"image": "/maps/arena_afterlife.webp",
+		"imageHeight": 270,
+		"imageWidth": 480,
+		"listed": true,
+		"map": "arena_afterlife",
+		"modes": [
+			"Arena"
+		],
+		"name": "Afterlife",
+		"prefix": "arena",
+		"wikiUrl": "https://wiki.teamfortress.com/wiki/Afterlife"
+	},
+	{
+		"added": "2008-08-19",
+		"community": false,
+		"fileUrl": "https://wiki.teamfortress.com/wiki/File:Arena_badlands.png",
+		"image": "/maps/arena_badlands.webp",
+		"imageHeight": 270,
+		"imageWidth": 480,
+		"listed": true,
+		"map": "arena_badlands",
+		"modes": [
+			"Arena"
+		],
+		"name": "Badlands",
+		"prefix": "arena",
+		"wikiUrl": "https://wiki.teamfortress.com/wiki/Badlands_(Arena)"
+	},
+	{
+		"added": "2015-10-06",
+		"community": true,
+		"fileUrl": "https://wiki.teamfortress.com/wiki/File:Arena_byre.png",
+		"image": "/maps/arena_byre.webp",
+		"imageHeight": 270,
+		"imageWidth": 480,
+		"listed": true,
+		"map": "arena_byre",
+		"modes": [
+			"Arena"
+		],
+		"name": "Byre",
+		"prefix": "arena",
+		"wikiUrl": "https://wiki.teamfortress.com/wiki/Byre"
+	},
+	{
+		"added": "2008-08-19",
+		"community": false,
+		"fileUrl": "https://wiki.teamfortress.com/wiki/File:Arena_granary.png",
+		"image": "/maps/arena_granary.webp",
+		"imageHeight": 270,
+		"imageWidth": 480,
+		"listed": true,
+		"map": "arena_granary",
+		"modes": [
+			"Arena"
+		],
+		"name": "Granary",
+		"prefix": "arena",
+		"wikiUrl": "https://wiki.teamfortress.com/wiki/Granary_(Arena)"
+	},
+	{
+		"added": "2008-08-19",
+		"community": false,
+		"fileUrl": "https://wiki.teamfortress.com/wiki/File:Arena_lumberyard.png",
+		"image": "/maps/arena_lumberyard.webp",
+		"imageHeight": 270,
+		"imageWidth": 480,
+		"listed": true,
+		"map": "arena_lumberyard",
+		"modes": [
+			"Arena"
+		],
+		"name": "Lumberyard",
+		"prefix": "arena",
+		"wikiUrl": "https://wiki.teamfortress.com/wiki/Lumberyard"
+	},
+	{
+		"added": "2021-10-05",
+		"community": true,
+		"fileUrl": "https://wiki.teamfortress.com/wiki/File:Arena_lumberyard_event.png",
+		"image": "/maps/arena_lumberyard_event.webp",
+		"imageHeight": 270,
+		"imageWidth": 480,
+		"listed": true,
+		"map": "arena_lumberyard_event",
+		"modes": [
+			"Arena"
+		],
+		"name": "Graveyard",
+		"prefix": "arena",
+		"wikiUrl": "https://wiki.teamfortress.com/wiki/Graveyard"
+	},
+	{
+		"added": "2009-05-21",
+		"community": false,
+		"fileUrl": "https://wiki.teamfortress.com/wiki/File:Arenanucleus.png",
+		"image": "/maps/arena_nucleus.webp",
+		"imageHeight": 270,
+		"imageWidth": 480,
+		"listed": true,
+		"map": "arena_nucleus",
+		"modes": [
+			"Arena"
+		],
+		"name": "Nucleus",
+		"prefix": "arena",
+		"wikiUrl": "https://wiki.teamfortress.com/wiki/Nucleus_(Arena)"
+	},
+	{
+		"added": "2009-08-13",
+		"community": true,
+		"fileUrl": "https://wiki.teamfortress.com/wiki/File:Arena_offblast_final.png",
+		"image": "/maps/arena_offblast_final.webp",
+		"imageHeight": 270,
+		"imageWidth": 480,
+		"listed": true,
+		"map": "arena_offblast_final",
+		"modes": [
+			"Arena"
+		],
+		"name": "Offblast",
+		"prefix": "arena",
+		"wikiUrl": "https://wiki.teamfortress.com/wiki/Offblast"
+	},
+	{
+		"added": "2023-10-09",
+		"community": true,
+		"fileUrl": "https://wiki.teamfortress.com/wiki/File:Arena_perks.png",
+		"image": "/maps/arena_perks.webp",
+		"imageHeight": 270,
+		"imageWidth": 480,
+		"listed": true,
+		"map": "arena_perks",
+		"modes": [
+			"Arena"
+		],
+		"name": "Perks",
+		"prefix": "arena",
+		"wikiUrl": "https://wiki.teamfortress.com/wiki/Perks"
+	},
+	{
+		"added": "2008-08-19",
+		"community": false,
+		"fileUrl": "https://wiki.teamfortress.com/wiki/File:Arena_ravine.png",
+		"image": "/maps/arena_ravine.webp",
+		"imageHeight": 270,
+		"imageWidth": 480,
+		"listed": true,
+		"map": "arena_ravine",
+		"modes": [
+			"Arena"
+		],
+		"name": "Ravine",
+		"prefix": "arena",
+		"wikiUrl": "https://wiki.teamfortress.com/wiki/Ravine"
+	},
+	{
+		"added": "2009-05-21",
+		"community": false,
+		"fileUrl": "https://wiki.teamfortress.com/wiki/File:Sawmill.PNG",
+		"image": "/maps/arena_sawmill.webp",
+		"imageHeight": 270,
+		"imageWidth": 480,
+		"listed": true,
+		"map": "arena_sawmill",
+		"modes": [
+			"Arena"
+		],
+		"name": "Sawmill",
+		"prefix": "arena",
+		"wikiUrl": "https://wiki.teamfortress.com/wiki/Sawmill_(Arena)"
+	},
+	{
+		"added": "2009-02-24",
+		"community": true,
+		"fileUrl": "https://wiki.teamfortress.com/wiki/File:Arena_watchtower.png",
+		"image": "/maps/arena_watchtower.webp",
+		"imageHeight": 270,
+		"imageWidth": 480,
+		"listed": true,
+		"map": "arena_watchtower",
+		"modes": [
+			"Arena"
+		],
+		"name": "Watchtower",
+		"prefix": "arena",
+		"wikiUrl": "https://wiki.teamfortress.com/wiki/Watchtower"
+	},
+	{
+		"added": "2008-08-19",
+		"community": false,
+		"fileUrl": "https://wiki.teamfortress.com/wiki/File:Arena_well.png",
+		"image": "/maps/arena_well.webp",
+		"imageHeight": 270,
+		"imageWidth": 480,
+		"listed": true,
+		"map": "arena_well",
+		"modes": [
+			"Arena"
+		],
+		"name": "Well",
+		"prefix": "arena",
+		"wikiUrl": "https://wiki.teamfortress.com/wiki/Well_(Arena)"
+	},
+	{
+		"added": "2011-01-19",
+		"community": false,
+		"fileUrl": "https://wiki.teamfortress.com/wiki/File:5gorge1.png",
+		"image": "/maps/cp_5gorge.webp",
+		"imageHeight": 270,
+		"imageWidth": 480,
+		"listed": true,
+		"map": "cp_5gorge",
+		"modes": [
+			"Control Point"
+		],
+		"name": "5Gorge",
+		"prefix": "cp",
+		"wikiUrl": "https://wiki.teamfortress.com/wiki/5Gorge"
+	},
+	{
+		"added": "2021-12-02",
+		"community": true,
+		"fileUrl": "https://wiki.teamfortress.com/wiki/File:Cp_altitude.png",
+		"image": "/maps/cp_altitude.webp",
+		"imageHeight": 270,
+		"imageWidth": 480,
+		"listed": true,
+		"map": "cp_altitude",
+		"modes": [
+			"Attack/Defend"
+		],
+		"name": "Altitude",
+		"prefix": "cp",
+		"wikiUrl": "https://wiki.teamfortress.com/wiki/Altitude"
+	},
+	{
+		"added": "2021-10-05",
+		"community": true,
+		"fileUrl": "https://wiki.teamfortress.com/wiki/File:Cp_ambush_event.png",
+		"image": "/maps/cp_ambush_event.webp",
+		"imageHeight": 270,
+		"imageWidth": 480,
+		"listed": true,
+		"map": "cp_ambush_event",
+		"modes": [
+			"Attack/Defend"
+		],
+		"name": "Erebus",
+		"prefix": "cp",
+		"wikiUrl": "https://wiki.teamfortress.com/wiki/Erebus"
+	},
+	{
+		"added": "2008-02-14",
+		"community": false,
+		"fileUrl": "https://wiki.teamfortress.com/wiki/File:Badlands2.png",
+		"image": "/maps/cp_badlands.webp",
+		"imageHeight": 270,
+		"imageWidth": 480,
+		"listed": true,
+		"map": "cp_badlands",
+		"modes": [
+			"Control Point"
+		],
+		"name": "Badlands",
+		"prefix": "cp",
+		"wikiUrl": "https://wiki.teamfortress.com/wiki/Badlands_(Control_Point)"
+	},
+	{
+		"added": "2023-12-07",
+		"community": true,
+		"fileUrl": "https://wiki.teamfortress.com/wiki/File:Cp_brew.png",
+		"image": "/maps/cp_brew.webp",
+		"imageHeight": 270,
+		"imageWidth": 480,
+		"listed": true,
+		"map": "cp_brew",
+		"modes": [
+			"Attack/Defend"
+		],
+		"name": "Brew",
+		"prefix": "cp",
+		"wikiUrl": "https://wiki.teamfortress.com/wiki/Brew"
+	},
+	{
+		"added": "2024-07-18",
+		"community": true,
+		"fileUrl": "https://wiki.teamfortress.com/wiki/File:Cp_burghausen.png",
+		"image": "/maps/cp_burghausen.webp",
+		"imageHeight": 270,
+		"imageWidth": 480,
+		"listed": true,
+		"map": "cp_burghausen",
+		"modes": [
+			"Attack/Defend",
+			"Medieval Mode"
+		],
+		"name": "Burghausen",
+		"prefix": "cp",
+		"wikiUrl": "https://wiki.teamfortress.com/wiki/Burghausen"
+	},
+	{
+		"added": "2024-07-18",
+		"community": true,
+		"fileUrl": "https://wiki.teamfortress.com/wiki/File:Cp_canaveral_5cp.png",
+		"image": "/maps/cp_canaveral_5cp.webp",
+		"imageHeight": 270,
+		"imageWidth": 480,
+		"listed": true,
+		"map": "cp_canaveral_5cp",
+		"modes": [
+			"Control Point"
+		],
+		"name": "Canaveral",
+		"prefix": "cp",
+		"wikiUrl": "https://wiki.teamfortress.com/wiki/Canaveral"
+	},
+	{
+		"added": "2025-07-24",
+		"community": true,
+		"fileUrl": "https://wiki.teamfortress.com/wiki/File:Cp_cargo.png",
+		"image": "/maps/cp_cargo.webp",
+		"imageHeight": 270,
+		"imageWidth": 480,
+		"listed": true,
+		"map": "cp_cargo",
+		"modes": [
+			"Attack/Defend"
+		],
+		"name": "Cargo",
+		"prefix": "cp",
+		"wikiUrl": "https://wiki.teamfortress.com/wiki/Cargo"
+	},
+	{
+		"added": "2023-12-07",
+		"community": true,
+		"fileUrl": "https://wiki.teamfortress.com/wiki/File:Cp_carrier.png",
+		"image": "/maps/cp_carrier.webp",
+		"imageHeight": 270,
+		"imageWidth": 480,
+		"listed": true,
+		"map": "cp_carrier",
+		"modes": [
+			"Attack/Defend"
+		],
+		"name": "Carrier",
+		"prefix": "cp",
+		"wikiUrl": "https://wiki.teamfortress.com/wiki/Carrier"
+	},
+	{
+		"added": "2010-12-17",
+		"community": false,
+		"fileUrl": "https://wiki.teamfortress.com/wiki/File:Cp_cloak.png",
+		"image": "/maps/cp_cloak.webp",
+		"imageHeight": 270,
+		"imageWidth": 480,
+		"listed": false,
+		"map": "cp_cloak",
+		"modes": [
+			"Control Point"
+		],
+		"name": "Cloak",
+		"prefix": "cp",
+		"wikiUrl": "https://wiki.teamfortress.com/wiki/Cloak_(Control_Point)"
+	},
+	{
+		"added": "2010-07-08",
+		"community": true,
+		"fileUrl": "https://wiki.teamfortress.com/wiki/File:Coldfront5.png",
+		"image": "/maps/cp_coldfront.webp",
+		"imageHeight": 270,
+		"imageWidth": 480,
+		"listed": true,
+		"map": "cp_coldfront",
+		"modes": [
+			"Control Point"
+		],
+		"name": "Coldfront",
+		"prefix": "cp",
+		"wikiUrl": "https://wiki.teamfortress.com/wiki/Coldfront"
+	},
+	{
+		"added": "2025-07-24",
+		"community": true,
+		"fileUrl": "https://wiki.teamfortress.com/wiki/File:Cp_conifer.png",
+		"image": "/maps/cp_conifer.webp",
+		"imageHeight": 270,
+		"imageWidth": 480,
+		"listed": true,
+		"map": "cp_conifer",
+		"modes": [
+			"Attack/Defend"
+		],
+		"name": "Conifer",
+		"prefix": "cp",
+		"wikiUrl": "https://wiki.teamfortress.com/wiki/Conifer"
+	},
+	{
+		"added": "2025-10-09",
+		"community": true,
+		"fileUrl": "https://wiki.teamfortress.com/wiki/File:Cp_Cowerhouse.png",
+		"image": "/maps/cp_cowerhouse.webp",
+		"imageHeight": 270,
+		"imageWidth": 480,
+		"listed": true,
+		"map": "cp_cowerhouse",
+		"modes": [
+			"Control Point"
+		],
+		"name": "Cowerhouse",
+		"prefix": "cp",
+		"wikiUrl": "https://wiki.teamfortress.com/wiki/Cowerhouse"
+	},
+	{
+		"added": "2024-10-10",
+		"community": true,
+		"fileUrl": "https://wiki.teamfortress.com/wiki/File:Cp_darkmarsh.png",
+		"image": "/maps/cp_darkmarsh.webp",
+		"imageHeight": 270,
+		"imageWidth": 480,
+		"listed": true,
+		"map": "cp_darkmarsh",
+		"modes": [
+			"Attack/Defend"
+		],
+		"name": "Darkmarsh",
+		"prefix": "cp",
+		"wikiUrl": "https://wiki.teamfortress.com/wiki/Darkmarsh"
+	},
+	{
+		"added": "2010-12-17",
+		"community": false,
+		"fileUrl": "https://wiki.teamfortress.com/wiki/File:Degroot_Keep_Castle.png",
+		"image": "/maps/cp_degrootkeep.webp",
+		"imageHeight": 270,
+		"imageWidth": 480,
+		"listed": true,
+		"map": "cp_degrootkeep",
+		"modes": [
+			"Attack/Defend",
+			"Medieval Mode"
+		],
+		"name": "DeGroot Keep",
+		"prefix": "cp",
+		"wikiUrl": "https://wiki.teamfortress.com/wiki/DeGroot_Keep"
+	},
+	{
+		"added": "2023-10-09",
+		"community": true,
+		"fileUrl": "https://wiki.teamfortress.com/wiki/File:Cp_degrootkeep_rats.png",
+		"image": "/maps/cp_degrootkeep_rats.webp",
+		"imageHeight": 270,
+		"imageWidth": 480,
+		"listed": true,
+		"map": "cp_degrootkeep_rats",
+		"modes": [
+			"Attack/Defend",
+			"Medieval Mode"
+		],
+		"name": "Sandcastle",
+		"prefix": "cp",
+		"wikiUrl": "https://wiki.teamfortress.com/wiki/Sandcastle"
+	},
+	{
+		"added": "2007-10-10",
+		"community": false,
+		"fileUrl": "https://wiki.teamfortress.com/wiki/File:Cp_dustbowl.png",
+		"image": "/maps/cp_dustbowl.webp",
+		"imageHeight": 270,
+		"imageWidth": 480,
+		"listed": true,
+		"map": "cp_dustbowl",
+		"modes": [
+			"Attack/Defend"
+		],
+		"name": "Dustbowl",
+		"prefix": "cp",
+		"wikiUrl": "https://wiki.teamfortress.com/wiki/Dustbowl"
+	},
+	{
+		"added": "2009-02-24",
+		"community": true,
+		"fileUrl": "https://wiki.teamfortress.com/wiki/File:Egypt_01.png",
+		"image": "/maps/cp_egypt_final.webp",
+		"imageHeight": 270,
+		"imageWidth": 480,
+		"listed": true,
+		"map": "cp_egypt_final",
+		"modes": [
+			"Attack/Defend"
+		],
+		"name": "Egypt",
+		"prefix": "cp",
+		"wikiUrl": "https://wiki.teamfortress.com/wiki/Egypt"
+	},
+	{
+		"added": "2008-06-19",
+		"community": true,
+		"fileUrl": "https://wiki.teamfortress.com/wiki/File:Fastlane1.png",
+		"image": "/maps/cp_fastlane.webp",
+		"imageHeight": 270,
+		"imageWidth": 480,
+		"listed": true,
+		"map": "cp_fastlane",
+		"modes": [
+			"Control Point"
+		],
+		"name": "Fastlane",
+		"prefix": "cp",
+		"wikiUrl": "https://wiki.teamfortress.com/wiki/Fastlane"
+	},
+	{
+		"added": "2024-12-11",
+		"community": true,
+		"fileUrl": "https://wiki.teamfortress.com/wiki/File:Cp_fortezza.png",
+		"image": "/maps/cp_fortezza.webp",
+		"imageHeight": 270,
+		"imageWidth": 480,
+		"listed": true,
+		"map": "cp_fortezza",
+		"modes": [
+			"Attack/Defend"
+		],
+		"name": "Fortezza",
+		"prefix": "cp",
+		"wikiUrl": "https://wiki.teamfortress.com/wiki/Fortezza"
+	},
+	{
+		"added": "2011-12-15",
+		"community": false,
+		"fileUrl": "https://wiki.teamfortress.com/wiki/File:Cp_foundry_mid.png",
+		"image": "/maps/cp_foundry.webp",
+		"imageHeight": 270,
+		"imageWidth": 480,
+		"listed": true,
+		"map": "cp_foundry",
+		"modes": [
+			"Control Point"
+		],
+		"name": "Foundry",
+		"prefix": "cp",
+		"wikiUrl": "https://wiki.teamfortress.com/wiki/Foundry_(Control_Point)"
+	},
+	{
+		"added": "2024-10-10",
+		"community": true,
+		"fileUrl": "https://wiki.teamfortress.com/wiki/File:Cp_freaky_fair.png",
+		"image": "/maps/cp_freaky_fair.webp",
+		"imageHeight": 270,
+		"imageWidth": 480,
+		"listed": true,
+		"map": "cp_freaky_fair",
+		"modes": [
+			"Control Point"
+		],
+		"name": "Freaky Fair",
+		"prefix": "cp",
+		"wikiUrl": "https://wiki.teamfortress.com/wiki/Freaky_Fair"
+	},
+	{
+		"added": "2010-04-28",
+		"community": true,
+		"fileUrl": "https://wiki.teamfortress.com/wiki/File:Freight1.png",
+		"image": "/maps/cp_freight_final1.webp",
+		"imageHeight": 270,
+		"imageWidth": 480,
+		"listed": true,
+		"map": "cp_freight_final1",
+		"modes": [
+			"Control Point"
+		],
+		"name": "Freight",
+		"prefix": "cp",
+		"wikiUrl": "https://wiki.teamfortress.com/wiki/Freight"
+	},
+	{
+		"added": "2022-12-05",
+		"community": true,
+		"fileUrl": "https://wiki.teamfortress.com/wiki/File:Cp_frostwatch.png",
+		"image": "/maps/cp_frostwatch.webp",
+		"imageHeight": 270,
+		"imageWidth": 480,
+		"listed": true,
+		"map": "cp_frostwatch",
+		"modes": [
+			"Attack/Defend"
+		],
+		"name": "Frostwatch",
+		"prefix": "cp",
+		"wikiUrl": "https://wiki.teamfortress.com/wiki/Frostwatch"
+	},
+	{
+		"added": "2025-07-24",
+		"community": true,
+		"fileUrl": "https://wiki.teamfortress.com/wiki/File:Cp_fulgur.png",
+		"image": "/maps/cp_fulgur.webp",
+		"imageHeight": 270,
+		"imageWidth": 480,
+		"listed": true,
+		"map": "cp_fulgur",
+		"modes": [
+			"Attack/Defend"
+		],
+		"name": "Fulgur",
+		"prefix": "cp",
+		"wikiUrl": "https://wiki.teamfortress.com/wiki/Fulgur"
+	},
+	{
+		"added": "2009-12-17",
+		"community": false,
+		"fileUrl": "https://wiki.teamfortress.com/wiki/File:Cp_gorge.png",
+		"image": "/maps/cp_gorge.webp",
+		"imageHeight": 270,
+		"imageWidth": 480,
+		"listed": true,
+		"map": "cp_gorge",
+		"modes": [
+			"Attack/Defend"
+		],
+		"name": "Gorge",
+		"prefix": "cp",
+		"wikiUrl": "https://wiki.teamfortress.com/wiki/Gorge"
+	},
+	{
+		"added": "2015-10-28",
+		"community": true,
+		"fileUrl": "https://wiki.teamfortress.com/wiki/File:Cp_gorge_event.png",
+		"image": "/maps/cp_gorge_event.webp",
+		"imageHeight": 270,
+		"imageWidth": 480,
+		"listed": true,
+		"map": "cp_gorge_event",
+		"modes": [
+			"Attack/Defend"
+		],
+		"name": "Gorge Event",
+		"prefix": "cp",
+		"wikiUrl": "https://wiki.teamfortress.com/wiki/Gorge_Event"
+	},
+	{
+		"added": "2007-10-10",
+		"community": false,
+		"fileUrl": "https://wiki.teamfortress.com/wiki/File:TF2_Granary_Map.png",
+		"image": "/maps/cp_granary.webp",
+		"imageHeight": 270,
+		"imageWidth": 480,
+		"listed": true,
+		"map": "cp_granary",
+		"modes": [
+			"Control Point"
+		],
+		"name": "Granary",
+		"prefix": "cp",
+		"wikiUrl": "https://wiki.teamfortress.com/wiki/Granary_(Control_Point)"
+	},
+	{
+		"added": "2007-10-10",
+		"community": false,
+		"fileUrl": "https://wiki.teamfortress.com/wiki/File:Cp_gravelpit.png",
+		"image": "/maps/cp_gravelpit.webp",
+		"imageHeight": 270,
+		"imageWidth": 480,
+		"listed": true,
+		"map": "cp_gravelpit",
+		"modes": [
+			"Attack/Defend"
+		],
+		"name": "Gravel Pit",
+		"prefix": "cp",
+		"wikiUrl": "https://wiki.teamfortress.com/wiki/Gravel_Pit"
+	},
+	{
+		"added": "2022-12-05",
+		"community": true,
+		"fileUrl": "https://wiki.teamfortress.com/wiki/File:Cp_gravelpit_snowy.png",
+		"image": "/maps/cp_gravelpit_snowy.webp",
+		"imageHeight": 270,
+		"imageWidth": 480,
+		"listed": true,
+		"map": "cp_gravelpit_snowy",
+		"modes": [
+			"Attack/Defend"
+		],
+		"name": "Coal Pit",
+		"prefix": "cp",
+		"wikiUrl": "https://wiki.teamfortress.com/wiki/Coal_Pit"
+	},
+	{
+		"added": "2011-10-13",
+		"community": true,
+		"fileUrl": "https://wiki.teamfortress.com/wiki/File:CP_Gullywash_3.png",
+		"image": "/maps/cp_gullywash_final1.webp",
+		"imageHeight": 270,
+		"imageWidth": 480,
+		"listed": true,
+		"map": "cp_gullywash_final1",
+		"modes": [
+			"Control Point"
+		],
+		"name": "Gullywash",
+		"prefix": "cp",
+		"wikiUrl": "https://wiki.teamfortress.com/wiki/Gullywash"
+	},
+	{
+		"added": "2024-07-18",
+		"community": true,
+		"fileUrl": "https://wiki.teamfortress.com/wiki/File:Cp_hadal.png",
+		"image": "/maps/cp_hadal.webp",
+		"imageHeight": 270,
+		"imageWidth": 480,
+		"listed": true,
+		"map": "cp_hadal",
+		"modes": [
+			"Attack/Defend"
+		],
+		"name": "Hadal",
+		"prefix": "cp",
+		"wikiUrl": "https://wiki.teamfortress.com/wiki/Hadal"
+	},
+	{
+		"added": "2023-07-12",
+		"community": true,
+		"fileUrl": "https://wiki.teamfortress.com/wiki/File:Cp_hardwood.png",
+		"image": "/maps/cp_hardwood_final.webp",
+		"imageHeight": 270,
+		"imageWidth": 480,
+		"listed": true,
+		"map": "cp_hardwood_final",
+		"modes": [
+			"Attack/Defend"
+		],
+		"name": "Hardwood",
+		"prefix": "cp",
+		"wikiUrl": "https://wiki.teamfortress.com/wiki/Hardwood"
+	},
+	{
+		"added": "2026-10-01",
+		"community": true,
+		"fileUrl": "https://wiki.teamfortress.com/wiki/File:Cp_holyhell.png",
+		"image": "/maps/cp_holyhell.webp",
+		"imageHeight": 270,
+		"imageWidth": 480,
+		"listed": true,
+		"map": "cp_holyhell",
+		"modes": [
+			"Control Point"
+		],
+		"name": "HolyHell",
+		"prefix": "cp",
+		"wikiUrl": "https://wiki.teamfortress.com/wiki/HolyHell"
+	},
+	{
+		"added": "2009-02-24",
+		"community": true,
+		"fileUrl": "https://wiki.teamfortress.com/wiki/File:Junct_01.png",
+		"image": "/maps/cp_junction_final.webp",
+		"imageHeight": 270,
+		"imageWidth": 480,
+		"listed": true,
+		"map": "cp_junction_final",
+		"modes": [
+			"Attack/Defend"
+		],
+		"name": "Junction",
+		"prefix": "cp",
+		"wikiUrl": "https://wiki.teamfortress.com/wiki/Junction"
+	},
+	{
+		"added": "2023-10-09",
+		"community": true,
+		"fileUrl": "https://wiki.teamfortress.com/wiki/File:Cp_lavapit_final.png",
+		"image": "/maps/cp_lavapit_final.webp",
+		"imageHeight": 270,
+		"imageWidth": 480,
+		"listed": true,
+		"map": "cp_lavapit_final",
+		"modes": [
+			"Attack/Defend"
+		],
+		"name": "Lava Pit",
+		"prefix": "cp",
+		"wikiUrl": "https://wiki.teamfortress.com/wiki/Lava_Pit"
+	},
+	{
+		"added": "2010-10-27",
+		"community": true,
+		"fileUrl": "https://wiki.teamfortress.com/wiki/File:Cp_manor_event.png",
+		"image": "/maps/cp_manor_event.webp",
+		"imageHeight": 270,
+		"imageWidth": 480,
+		"listed": true,
+		"map": "cp_manor_event",
+		"modes": [
+			"Attack/Defend"
+		],
+		"name": "Mann Manor",
+		"prefix": "cp",
+		"wikiUrl": "https://wiki.teamfortress.com/wiki/Mann_Manor"
+	},
+	{
+		"added": "2017-10-20",
+		"community": false,
+		"fileUrl": "https://wiki.teamfortress.com/wiki/File:Yetipark_5.png",
+		"image": "/maps/cp_mercenarypark.webp",
+		"imageHeight": 270,
+		"imageWidth": 480,
+		"listed": true,
+		"map": "cp_mercenarypark",
+		"modes": [
+			"Attack/Defend"
+		],
+		"name": "Mercenary Park",
+		"prefix": "cp",
+		"wikiUrl": "https://wiki.teamfortress.com/wiki/Mercenary_Park"
+	},
+	{
+		"added": "2016-07-07",
+		"community": true,
+		"fileUrl": "https://wiki.teamfortress.com/wiki/File:Cp_metalworks.png",
+		"image": "/maps/cp_metalworks.webp",
+		"imageHeight": 270,
+		"imageWidth": 480,
+		"listed": true,
+		"map": "cp_metalworks",
+		"modes": [
+			"Control Point"
+		],
+		"name": "Metalworks",
+		"prefix": "cp",
+		"wikiUrl": "https://wiki.teamfortress.com/wiki/Metalworks"
+	},
+	{
+		"added": "2026-07-07",
+		"community": true,
+		"fileUrl": "https://wiki.teamfortress.com/wiki/File:Cp_mojave.png",
+		"image": "/maps/cp_mojave.webp",
+		"imageHeight": 270,
+		"imageWidth": 480,
+		"listed": true,
+		"map": "cp_mojave",
+		"modes": [
+			"Attack/Defend"
+		],
+		"name": "Mojave",
+		"prefix": "cp",
+		"wikiUrl": "https://wiki.teamfortress.com/wiki/Mojave"
+	},
+	{
+		"added": "2017-10-20",
+		"community": true,
+		"fileUrl": "https://wiki.teamfortress.com/wiki/File:Mossrock_main.png",
+		"image": "/maps/cp_mossrock.webp",
+		"imageHeight": 270,
+		"imageWidth": 480,
+		"listed": true,
+		"map": "cp_mossrock",
+		"modes": [
+			"Attack/Defend"
+		],
+		"name": "Mossrock",
+		"prefix": "cp",
+		"wikiUrl": "https://wiki.teamfortress.com/wiki/Mossrock"
+	},
+	{
+		"added": "2010-10-27",
+		"community": true,
+		"fileUrl": "https://wiki.teamfortress.com/wiki/File:Cp_mountainlab.png",
+		"image": "/maps/cp_mountainlab.webp",
+		"imageHeight": 270,
+		"imageWidth": 480,
+		"listed": true,
+		"map": "cp_mountainlab",
+		"modes": [
+			"Attack/Defend"
+		],
+		"name": "Mountain Lab",
+		"prefix": "cp",
+		"wikiUrl": "https://wiki.teamfortress.com/wiki/Mountain_Lab"
+	},
+	{
+		"added": "2024-07-18",
+		"community": true,
+		"fileUrl": "https://wiki.teamfortress.com/wiki/File:Cp_overgrown.png",
+		"image": "/maps/cp_overgrown.webp",
+		"imageHeight": 270,
+		"imageWidth": 480,
+		"listed": true,
+		"map": "cp_overgrown",
+		"modes": [
+			"Attack/Defend"
+		],
+		"name": "Overgrown",
+		"prefix": "cp",
+		"wikiUrl": "https://wiki.teamfortress.com/wiki/Overgrown"
+	},
+	{
+		"added": "2015-07-02",
+		"community": false,
+		"fileUrl": "https://wiki.teamfortress.com/wiki/File:Cp_powerhouse.png",
+		"image": "/maps/cp_powerhouse.webp",
+		"imageHeight": 270,
+		"imageWidth": 480,
+		"listed": true,
+		"map": "cp_powerhouse",
+		"modes": [
+			"Control Point"
+		],
+		"name": "Powerhouse",
+		"prefix": "cp",
+		"wikiUrl": "https://wiki.teamfortress.com/wiki/Powerhouse"
+	},
+	{
+		"added": "2026-07-07",
+		"community": true,
+		"fileUrl": "https://wiki.teamfortress.com/wiki/File:Cp_premuda.png",
+		"image": "/maps/cp_premuda.webp",
+		"imageHeight": 270,
+		"imageWidth": 480,
+		"listed": true,
+		"map": "cp_premuda",
+		"modes": [
+			"Attack/Defend"
+		],
+		"name": "Premuda",
+		"prefix": "cp",
+		"wikiUrl": "https://wiki.teamfortress.com/wiki/Premuda"
+	},
+	{
+		"added": "2013-07-10",
+		"community": true,
+		"fileUrl": "https://wiki.teamfortress.com/wiki/File:Cp_process_middle_point.png",
+		"image": "/maps/cp_process_final.webp",
+		"imageHeight": 270,
+		"imageWidth": 480,
+		"listed": true,
+		"map": "cp_process_final",
+		"modes": [
+			"Control Point"
+		],
+		"name": "Process",
+		"prefix": "cp",
+		"wikiUrl": "https://wiki.teamfortress.com/wiki/Process"
+	},
+	{
+		"added": "2023-07-12",
+		"community": true,
+		"fileUrl": "https://wiki.teamfortress.com/wiki/File:Cp_reckoner.png",
+		"image": "/maps/cp_reckoner.webp",
+		"imageHeight": 270,
+		"imageWidth": 480,
+		"listed": true,
+		"map": "cp_reckoner",
+		"modes": [
+			"Control Point"
+		],
+		"name": "Reckoner",
+		"prefix": "cp",
+		"wikiUrl": "https://wiki.teamfortress.com/wiki/Reckoner"
+	},
+	{
+		"added": "2013-11-21",
+		"community": true,
+		"fileUrl": "https://wiki.teamfortress.com/wiki/File:Snakewater_mid.png",
+		"image": "/maps/cp_snakewater_final1.webp",
+		"imageHeight": 270,
+		"imageWidth": 480,
+		"listed": true,
+		"map": "cp_snakewater_final1",
+		"modes": [
+			"Control Point"
+		],
+		"name": "Snakewater",
+		"prefix": "cp",
+		"wikiUrl": "https://wiki.teamfortress.com/wiki/Snakewater"
+	},
+	{
+		"added": "2015-07-02",
+		"community": true,
+		"fileUrl": "https://wiki.teamfortress.com/wiki/File:Cp_snowplow.png",
+		"image": "/maps/cp_snowplow.webp",
+		"imageHeight": 270,
+		"imageWidth": 480,
+		"listed": true,
+		"map": "cp_snowplow",
+		"modes": [
+			"Attack/Defend"
+		],
+		"name": "Snowplow",
+		"prefix": "cp",
+		"wikiUrl": "https://wiki.teamfortress.com/wiki/Snowplow"
+	},
+	{
+		"added": "2022-10-05",
+		"community": true,
+		"fileUrl": "https://wiki.teamfortress.com/wiki/File:Cp_spookeyridge.png",
+		"image": "/maps/cp_spookeyridge.webp",
+		"imageHeight": 270,
+		"imageWidth": 480,
+		"listed": true,
+		"map": "cp_spookeyridge",
+		"modes": [
+			"Attack/Defend"
+		],
+		"name": "Spookeyridge",
+		"prefix": "cp",
+		"wikiUrl": "https://wiki.teamfortress.com/wiki/Spookeyridge"
+	},
+	{
+		"added": "2013-07-10",
+		"community": true,
+		"fileUrl": "https://wiki.teamfortress.com/wiki/File:Cp_standin_B.png",
+		"image": "/maps/cp_standin_final.webp",
+		"imageHeight": 270,
+		"imageWidth": 480,
+		"listed": true,
+		"map": "cp_standin_final",
+		"modes": [
+			"Control Point"
+		],
+		"name": "Standin",
+		"prefix": "cp",
+		"wikiUrl": "https://wiki.teamfortress.com/wiki/Standin"
+	},
+	{
+		"added": "2008-08-19",
+		"community": true,
+		"fileUrl": "https://wiki.teamfortress.com/wiki/File:Cp_steel.png",
+		"image": "/maps/cp_steel.webp",
+		"imageHeight": 270,
+		"imageWidth": 480,
+		"listed": true,
+		"map": "cp_steel",
+		"modes": [
+			"Attack/Defend"
+		],
+		"name": "Steel",
+		"prefix": "cp",
+		"wikiUrl": "https://wiki.teamfortress.com/wiki/Steel"
+	},
+	{
+		"added": "2023-07-12",
+		"community": true,
+		"fileUrl": "https://wiki.teamfortress.com/wiki/File:Cp_sulfur.png",
+		"image": "/maps/cp_sulfur.webp",
+		"imageHeight": 270,
+		"imageWidth": 480,
+		"listed": true,
+		"map": "cp_sulfur",
+		"modes": [
+			"Attack/Defend"
+		],
+		"name": "Sulfur",
+		"prefix": "cp",
+		"wikiUrl": "https://wiki.teamfortress.com/wiki/Sulfur"
+	},
+	{
+		"added": "2016-07-07",
+		"community": true,
+		"fileUrl": "https://wiki.teamfortress.com/wiki/File:Sunshine_main.png",
+		"image": "/maps/cp_sunshine.webp",
+		"imageHeight": 270,
+		"imageWidth": 480,
+		"listed": true,
+		"map": "cp_sunshine",
+		"modes": [
+			"Control Point"
+		],
+		"name": "Sunshine",
+		"prefix": "cp",
+		"wikiUrl": "https://wiki.teamfortress.com/wiki/Sunshine"
+	},
+	{
+		"added": "2015-10-28",
+		"community": true,
+		"fileUrl": "https://wiki.teamfortress.com/wiki/File:Cp_sunshine_event.png",
+		"image": "/maps/cp_sunshine_event.webp",
+		"imageHeight": 270,
+		"imageWidth": 480,
+		"listed": true,
+		"map": "cp_sunshine_event",
+		"modes": [
+			"Control Point"
+		],
+		"name": "Sinshine",
+		"prefix": "cp",
+		"wikiUrl": "https://wiki.teamfortress.com/wiki/Sinshine"
+	},
+	{
+		"added": "2015-12-17",
+		"community": true,
+		"fileUrl": "https://wiki.teamfortress.com/wiki/File:Cp_vanguard.png",
+		"image": "/maps/cp_vanguard.webp",
+		"imageHeight": 270,
+		"imageWidth": 480,
+		"listed": true,
+		"map": "cp_vanguard",
+		"modes": [
+			"Control Point"
+		],
+		"name": "Vanguard",
+		"prefix": "cp",
+		"wikiUrl": "https://wiki.teamfortress.com/wiki/Vanguard"
+	},
+	{
+		"added": "2007-10-10",
+		"community": false,
+		"fileUrl": "https://wiki.teamfortress.com/wiki/File:TF2_Well_Map.png",
+		"image": "/maps/cp_well.webp",
+		"imageHeight": 270,
+		"imageWidth": 480,
+		"listed": true,
+		"map": "cp_well",
+		"modes": [
+			"Control Point"
+		],
+		"name": "Well",
+		"prefix": "cp",
+		"wikiUrl": "https://wiki.teamfortress.com/wiki/Well_(Control_Point)"
+	},
+	{
+		"added": "2026-10-01",
+		"community": true,
+		"fileUrl": "https://wiki.teamfortress.com/wiki/File:Cp_wildcat_event.png",
+		"image": "/maps/cp_wildcat_event.webp",
+		"imageHeight": 270,
+		"imageWidth": 480,
+		"listed": true,
+		"map": "cp_wildcat_event",
+		"modes": [
+			"Attack/Defend"
+		],
+		"name": "Scaredy-Cat",
+		"prefix": "cp",
+		"wikiUrl": "https://wiki.teamfortress.com/wiki/Scaredy-Cat"
+	},
+	{
+		"added": "2009-08-13",
+		"community": true,
+		"fileUrl": "https://wiki.teamfortress.com/wiki/File:CP_Yukon_overview.png",
+		"image": "/maps/cp_yukon_final.webp",
+		"imageHeight": 270,
+		"imageWidth": 480,
+		"listed": true,
+		"map": "cp_yukon_final",
+		"modes": [
+			"Control Point"
+		],
+		"name": "Yukon",
+		"prefix": "cp",
+		"wikiUrl": "https://wiki.teamfortress.com/wiki/Yukon"
+	},
+	{
+		"added": "2025-12-09",
+		"community": true,
+		"fileUrl": "https://wiki.teamfortress.com/wiki/File:Cppl_gavle.png",
+		"image": "/maps/cppl_gavle.webp",
+		"imageHeight": 270,
+		"imageWidth": 480,
+		"listed": true,
+		"map": "cppl_gavle",
+		"modes": [
+			"Attack/Defend",
+			"Payload"
+		],
+		"name": "Gavle",
+		"prefix": "cppl",
+		"wikiUrl": "https://wiki.teamfortress.com/wiki/Gavle"
+	},
+	{
+		"added": "2007-10-10",
+		"community": false,
+		"fileUrl": "https://wiki.teamfortress.com/wiki/File:Ctf_2fort_bridge_ss.png",
+		"image": "/maps/ctf_2fort.webp",
+		"imageHeight": 270,
+		"imageWidth": 480,
+		"listed": true,
+		"map": "ctf_2fort",
+		"modes": [
+			"Capture the Flag"
+		],
+		"name": "2Fort",
+		"prefix": "ctf",
+		"wikiUrl": "https://wiki.teamfortress.com/wiki/2Fort"
+	},
+	{
+		"added": "2015-10-06",
+		"community": true,
+		"fileUrl": "https://wiki.teamfortress.com/wiki/File:Ctf_2fort_invasion.png",
+		"image": "/maps/ctf_2fort_invasion.webp",
+		"imageHeight": 270,
+		"imageWidth": 480,
+		"listed": true,
+		"map": "ctf_2fort_invasion",
+		"modes": [
+			"Capture the Flag"
+		],
+		"name": "2Fort Invasion",
+		"prefix": "ctf",
+		"wikiUrl": "https://wiki.teamfortress.com/wiki/2Fort_Invasion"
+	},
+	{
+		"added": "2024-07-18",
+		"community": true,
+		"fileUrl": "https://wiki.teamfortress.com/wiki/File:Ctf_applejack.png",
+		"image": "/maps/ctf_applejack.webp",
+		"imageHeight": 270,
+		"imageWidth": 480,
+		"listed": true,
+		"map": "ctf_applejack",
+		"modes": [
+			"Capture the Flag"
+		],
+		"name": "Applejack",
+		"prefix": "ctf",
+		"wikiUrl": "https://wiki.teamfortress.com/wiki/Applejack"
+	},
+	{
+		"added": "2022-10-05",
+		"community": true,
+		"fileUrl": "https://wiki.teamfortress.com/wiki/File:Ctf_crasher.png",
+		"image": "/maps/ctf_crasher.webp",
+		"imageHeight": 270,
+		"imageWidth": 480,
+		"listed": true,
+		"map": "ctf_crasher",
+		"modes": [
+			"Capture the Flag"
+		],
+		"name": "Crasher",
+		"prefix": "ctf",
+		"wikiUrl": "https://wiki.teamfortress.com/wiki/Crasher"
+	},
+	{
+		"added": "2009-12-17",
+		"community": false,
+		"fileUrl": "https://wiki.teamfortress.com/wiki/File:CTF_DoubleCross_RedBase.png",
+		"image": "/maps/ctf_doublecross.webp",
+		"imageHeight": 270,
+		"imageWidth": 480,
+		"listed": true,
+		"map": "ctf_doublecross",
+		"modes": [
+			"Capture the Flag"
+		],
+		"name": "Double Cross",
+		"prefix": "ctf",
+		"wikiUrl": "https://wiki.teamfortress.com/wiki/Double_Cross"
+	},
+	{
+		"added": "2025-10-09",
+		"community": true,
+		"fileUrl": "https://wiki.teamfortress.com/wiki/File:Ctf_Doublecross_event.png",
+		"image": "/maps/ctf_doublecross_event.webp",
+		"imageHeight": 270,
+		"imageWidth": 480,
+		"listed": true,
+		"map": "ctf_doublecross_event",
+		"modes": [
+			"Capture the Flag"
+		],
+		"name": "Devilcross",
+		"prefix": "ctf",
+		"wikiUrl": "https://wiki.teamfortress.com/wiki/Devilcross"
+	},
+	{
+		"added": "2021-12-02",
+		"community": true,
+		"fileUrl": "https://wiki.teamfortress.com/wiki/File:Ctf_doublecross_snowy.png",
+		"image": "/maps/ctf_doublecross_snowy.webp",
+		"imageHeight": 270,
+		"imageWidth": 480,
+		"listed": true,
+		"map": "ctf_doublecross_snowy",
+		"modes": [
+			"Capture the Flag"
+		],
+		"name": "Doublefrost",
+		"prefix": "ctf",
+		"wikiUrl": "https://wiki.teamfortress.com/wiki/Doublefrost"
+	},
+	{
+		"added": "2014-12-22",
+		"community": false,
+		"fileUrl": "https://wiki.teamfortress.com/wiki/File:Ctf_foundry.png",
+		"image": "/maps/ctf_foundry.webp",
+		"imageHeight": 270,
+		"imageWidth": 480,
+		"listed": true,
+		"map": "ctf_foundry",
+		"modes": [
+			"Mannpower"
+		],
+		"name": "Foundry",
+		"prefix": "ctf",
+		"wikiUrl": "https://wiki.teamfortress.com/wiki/Foundry_(Capture_the_Flag)"
+	},
+	{
+		"added": "2022-12-05",
+		"community": true,
+		"fileUrl": "https://wiki.teamfortress.com/wiki/File:Ctf_frosty.png",
+		"image": "/maps/ctf_frosty.webp",
+		"imageHeight": 270,
+		"imageWidth": 480,
+		"listed": true,
+		"map": "ctf_frosty",
+		"modes": [
+			"Capture the Flag"
+		],
+		"name": "Frosty",
+		"prefix": "ctf",
+		"wikiUrl": "https://wiki.teamfortress.com/wiki/Frosty"
+	},
+	{
+		"added": "2014-12-22",
+		"community": false,
+		"fileUrl": "https://wiki.teamfortress.com/wiki/File:Ctf_gorge.png",
+		"image": "/maps/ctf_gorge.webp",
+		"imageHeight": 270,
+		"imageWidth": 480,
+		"listed": true,
+		"map": "ctf_gorge",
+		"modes": [
+			"Mannpower"
+		],
+		"name": "Gorge",
+		"prefix": "ctf",
+		"wikiUrl": "https://wiki.teamfortress.com/wiki/Gorge_(Capture_the_Flag)"
+	},
+	{
+		"added": "2023-12-07",
+		"community": true,
+		"fileUrl": "https://wiki.teamfortress.com/wiki/File:Ctf_haarp.png",
+		"image": "/maps/ctf_haarp.webp",
+		"imageHeight": 270,
+		"imageWidth": 480,
+		"listed": true,
+		"map": "ctf_haarp",
+		"modes": [
+			"Attack/Defend"
+		],
+		"name": "Haarp",
+		"prefix": "ctf",
+		"wikiUrl": "https://wiki.teamfortress.com/wiki/Haarp"
+	},
+	{
+		"added": "2015-10-28",
+		"community": false,
+		"fileUrl": "https://wiki.teamfortress.com/wiki/File:Ctf_hellfire.png",
+		"image": "/maps/ctf_hellfire.webp",
+		"imageHeight": 270,
+		"imageWidth": 480,
+		"listed": true,
+		"map": "ctf_hellfire",
+		"modes": [
+			"Mannpower"
+		],
+		"name": "Hellfire",
+		"prefix": "ctf",
+		"wikiUrl": "https://wiki.teamfortress.com/wiki/Hellfire"
+	},
+	{
+		"added": "2022-10-05",
+		"community": true,
+		"fileUrl": "https://wiki.teamfortress.com/wiki/File:Ctf_helltrain_event.png",
+		"image": "/maps/ctf_helltrain_event.webp",
+		"imageHeight": 270,
+		"imageWidth": 480,
+		"listed": true,
+		"map": "ctf_helltrain_event",
+		"modes": [
+			"Capture the Flag"
+		],
+		"name": "Helltrain",
+		"prefix": "ctf",
+		"wikiUrl": "https://wiki.teamfortress.com/wiki/Helltrain"
+	},
+	{
+		"added": "2015-12-17",
+		"community": true,
+		"fileUrl": "https://wiki.teamfortress.com/wiki/File:Ctf_landfall.png",
+		"image": "/maps/ctf_landfall.webp",
+		"imageHeight": 267,
+		"imageWidth": 480,
+		"listed": true,
+		"map": "ctf_landfall",
+		"modes": [
+			"Capture the Flag"
+		],
+		"name": "Landfall",
+		"prefix": "ctf",
+		"wikiUrl": "https://wiki.teamfortress.com/wiki/Landfall"
+	},
+	{
+		"added": "2026-10-01",
+		"community": true,
+		"fileUrl": "https://wiki.teamfortress.com/wiki/File:Ctf_medi_evil.png",
+		"image": "/maps/ctf_medi_evil.webp",
+		"imageHeight": 270,
+		"imageWidth": 480,
+		"listed": true,
+		"map": "ctf_medi_evil",
+		"modes": [
+			"Capture the Flag",
+			"Medieval Mode"
+		],
+		"name": "Medi-Evil",
+		"prefix": "ctf",
+		"wikiUrl": "https://wiki.teamfortress.com/wiki/Medi-Evil"
+	},
+	{
+		"added": "2023-07-12",
+		"community": true,
+		"fileUrl": "https://wiki.teamfortress.com/wiki/File:Ctf_pelican_peak.png",
+		"image": "/maps/ctf_pelican_peak.webp",
+		"imageHeight": 270,
+		"imageWidth": 480,
+		"listed": true,
+		"map": "ctf_pelican_peak",
+		"modes": [
+			"Capture the Flag"
+		],
+		"name": "Pelican Peak",
+		"prefix": "ctf",
+		"wikiUrl": "https://wiki.teamfortress.com/wiki/Pelican_Peak"
+	},
+	{
+		"added": "2024-12-11",
+		"community": true,
+		"fileUrl": "https://wiki.teamfortress.com/wiki/File:Ctf_penguin_peak.png",
+		"image": "/maps/ctf_penguin_peak.webp",
+		"imageHeight": 270,
+		"imageWidth": 480,
+		"listed": true,
+		"map": "ctf_penguin_peak",
+		"modes": [
+			"Capture the Flag"
+		],
+		"name": "Penguin Peak",
+		"prefix": "ctf",
+		"wikiUrl": "https://wiki.teamfortress.com/wiki/Penguin_Peak"
+	},
+	{
+		"added": "2025-07-24",
+		"community": true,
+		"fileUrl": "https://wiki.teamfortress.com/wiki/File:Ctf_pressure.png",
+		"image": "/maps/ctf_pressure.webp",
+		"imageHeight": 270,
+		"imageWidth": 480,
+		"listed": true,
+		"map": "ctf_pressure",
+		"modes": [
+			"Capture the Flag"
+		],
+		"name": "Pressure",
+		"prefix": "ctf",
+		"wikiUrl": "https://wiki.teamfortress.com/wiki/Pressure"
+	},
+	{
+		"added": "2009-08-13",
+		"community": false,
+		"fileUrl": "https://wiki.teamfortress.com/wiki/File:CTF_Sawmill_Center.png",
+		"image": "/maps/ctf_sawmill.webp",
+		"imageHeight": 270,
+		"imageWidth": 480,
+		"listed": true,
+		"map": "ctf_sawmill",
+		"modes": [
+			"Capture the Flag"
+		],
+		"name": "Sawmill",
+		"prefix": "ctf",
+		"wikiUrl": "https://wiki.teamfortress.com/wiki/Sawmill_(Capture_the_Flag)"
+	},
+	{
+		"added": "2025-12-09",
+		"community": true,
+		"fileUrl": "https://wiki.teamfortress.com/wiki/File:Ctf_sidewinder.png",
+		"image": "/maps/ctf_sidewinder.webp",
+		"imageHeight": 270,
+		"imageWidth": 480,
+		"listed": true,
+		"map": "ctf_sidewinder",
+		"modes": [
+			"Capture the Flag"
+		],
+		"name": "Sidewinder",
+		"prefix": "ctf",
+		"wikiUrl": "https://wiki.teamfortress.com/wiki/Sidewinder"
+	},
+	{
+		"added": "2020-12-03",
+		"community": true,
+		"fileUrl": "https://wiki.teamfortress.com/wiki/File:Ctf_snowfall_final.png",
+		"image": "/maps/ctf_snowfall_final.webp",
+		"imageHeight": 270,
+		"imageWidth": 480,
+		"listed": true,
+		"map": "ctf_snowfall_final",
+		"modes": [
+			"Capture the Flag"
+		],
+		"name": "Snowfall",
+		"prefix": "ctf",
+		"wikiUrl": "https://wiki.teamfortress.com/wiki/Snowfall"
+	},
+	{
+		"added": "2015-03-12",
+		"community": false,
+		"fileUrl": "https://wiki.teamfortress.com/wiki/File:Ctf_thundermountain.png",
+		"image": "/maps/ctf_thundermountain.webp",
+		"imageHeight": 270,
+		"imageWidth": 480,
+		"listed": true,
+		"map": "ctf_thundermountain",
+		"modes": [
+			"Mannpower"
+		],
+		"name": "Thunder Mountain",
+		"prefix": "ctf",
+		"wikiUrl": "https://wiki.teamfortress.com/wiki/Thunder_Mountain_(Capture_the_Flag)"
+	},
+	{
+		"added": "2008-06-19",
+		"community": true,
+		"fileUrl": "https://wiki.teamfortress.com/wiki/File:CTF_Turbine_Center.png",
+		"image": "/maps/ctf_turbine.webp",
+		"imageHeight": 270,
+		"imageWidth": 480,
+		"listed": true,
+		"map": "ctf_turbine",
+		"modes": [
+			"Capture the Flag"
+		],
+		"name": "Turbine",
+		"prefix": "ctf",
+		"wikiUrl": "https://wiki.teamfortress.com/wiki/Turbine"
+	},
+	{
+		"added": "2023-12-07",
+		"community": true,
+		"fileUrl": "https://wiki.teamfortress.com/wiki/File:Ctf_turbine_winter.png",
+		"image": "/maps/ctf_turbine_winter.webp",
+		"imageHeight": 270,
+		"imageWidth": 480,
+		"listed": true,
+		"map": "ctf_turbine_winter",
+		"modes": [
+			"Capture the Flag"
+		],
+		"name": "Turbine Center",
+		"prefix": "ctf",
+		"wikiUrl": "https://wiki.teamfortress.com/wiki/Turbine_Center"
+	},
+	{
+		"added": "2008-01-25",
+		"community": false,
+		"fileUrl": "https://wiki.teamfortress.com/wiki/File:Ctfwell04.png",
+		"image": "/maps/ctf_well.webp",
+		"imageHeight": 270,
+		"imageWidth": 480,
+		"listed": true,
+		"map": "ctf_well",
+		"modes": [
+			"Capture the Flag"
+		],
+		"name": "Well",
+		"prefix": "ctf",
+		"wikiUrl": "https://wiki.teamfortress.com/wiki/Well_(Capture_the_Flag)"
+	},
+	{
+		"added": "2025-10-09",
+		"community": true,
+		"fileUrl": "https://wiki.teamfortress.com/wiki/File:Sd_Marshlands.png",
+		"image": "/maps/htf_marshlands.webp",
+		"imageHeight": 270,
+		"imageWidth": 480,
+		"listed": true,
+		"map": "htf_marshlands",
+		"modes": [
+			"Hold the Flag"
+		],
+		"name": "Marshlands",
+		"prefix": "htf",
+		"wikiUrl": "https://wiki.teamfortress.com/wiki/Marshlands"
+	},
+	{
+		"added": "2011-04-14",
+		"community": false,
+		"fileUrl": "https://wiki.teamfortress.com/wiki/File:Koth_badlands.png",
+		"image": "/maps/koth_badlands.webp",
+		"imageHeight": 270,
+		"imageWidth": 480,
+		"listed": true,
+		"map": "koth_badlands",
+		"modes": [
+			"King of the Hill"
+		],
+		"name": "Badlands",
+		"prefix": "koth",
+		"wikiUrl": "https://wiki.teamfortress.com/wiki/Badlands_(King_of_the_Hill)"
+	},
+	{
+		"added": "2018-10-19",
+		"community": true,
+		"fileUrl": "https://wiki.teamfortress.com/wiki/File:Koth_bagel_event.png",
+		"image": "/maps/koth_bagel_event.webp",
+		"imageHeight": 270,
+		"imageWidth": 480,
+		"listed": true,
+		"map": "koth_bagel_event",
+		"modes": [
+			"King of the Hill"
+		],
+		"name": "Cauldron",
+		"prefix": "koth",
+		"wikiUrl": "https://wiki.teamfortress.com/wiki/Cauldron"
+	},
+	{
+		"added": "2025-07-24",
+		"community": true,
+		"fileUrl": "https://wiki.teamfortress.com/wiki/File:Koth_blowout.png",
+		"image": "/maps/koth_blowout.webp",
+		"imageHeight": 270,
+		"imageWidth": 480,
+		"listed": true,
+		"map": "koth_blowout",
+		"modes": [
+			"King of the Hill"
+		],
+		"name": "Blowout",
+		"prefix": "koth",
+		"wikiUrl": "https://wiki.teamfortress.com/wiki/Blowout"
+	},
+	{
+		"added": "2025-07-24",
+		"community": true,
+		"fileUrl": "https://wiki.teamfortress.com/wiki/File:Koth_boardwalk.png",
+		"image": "/maps/koth_boardwalk.webp",
+		"imageHeight": 270,
+		"imageWidth": 480,
+		"listed": true,
+		"map": "koth_boardwalk",
+		"modes": [
+			"King of the Hill"
+		],
+		"name": "Boardwalk",
+		"prefix": "koth",
+		"wikiUrl": "https://wiki.teamfortress.com/wiki/Boardwalk"
+	},
+	{
+		"added": "2017-10-20",
+		"community": true,
+		"fileUrl": "https://wiki.teamfortress.com/wiki/File:Koth_brazil.png",
+		"image": "/maps/koth_brazil.webp",
+		"imageHeight": 270,
+		"imageWidth": 480,
+		"listed": true,
+		"map": "koth_brazil",
+		"modes": [
+			"King of the Hill"
+		],
+		"name": "Brazil",
+		"prefix": "koth",
+		"wikiUrl": "https://wiki.teamfortress.com/wiki/Brazil"
+	},
+	{
+		"added": "2024-07-18",
+		"community": true,
+		"fileUrl": "https://wiki.teamfortress.com/wiki/File:Cachoeira.png",
+		"image": "/maps/koth_cachoeira.webp",
+		"imageHeight": 270,
+		"imageWidth": 480,
+		"listed": true,
+		"map": "koth_cachoeira",
+		"modes": [
+			"King of the Hill"
+		],
+		"name": "Cachoeira",
+		"prefix": "koth",
+		"wikiUrl": "https://wiki.teamfortress.com/wiki/Cachoeira"
+	},
+	{
+		"added": "2026-07-07",
+		"community": true,
+		"fileUrl": "https://wiki.teamfortress.com/wiki/File:Camp_Saxton.png",
+		"image": "/maps/koth_camp_saxton.webp",
+		"imageHeight": 300,
+		"imageWidth": 480,
+		"listed": true,
+		"map": "koth_camp_saxton",
+		"modes": [
+			"King of the Hill"
+		],
+		"name": "Camp Saxton",
+		"prefix": "koth",
+		"wikiUrl": "https://wiki.teamfortress.com/wiki/Camp_Saxton"
+	},
+	{
+		"added": "2021-12-02",
+		"community": true,
+		"fileUrl": "https://wiki.teamfortress.com/wiki/File:Koth_cascade.png",
+		"image": "/maps/koth_cascade.webp",
+		"imageHeight": 270,
+		"imageWidth": 480,
+		"listed": true,
+		"map": "koth_cascade",
+		"modes": [
+			"King of the Hill"
+		],
+		"name": "Cascade",
+		"prefix": "koth",
+		"wikiUrl": "https://wiki.teamfortress.com/wiki/Cascade"
+	},
+	{
+		"added": "2025-07-24",
+		"community": true,
+		"fileUrl": "https://wiki.teamfortress.com/wiki/File:Koth_demolition.png",
+		"image": "/maps/koth_demolition.webp",
+		"imageHeight": 270,
+		"imageWidth": 480,
+		"listed": true,
+		"map": "koth_demolition",
+		"modes": [
+			"King of the Hill"
+		],
+		"name": "Demolition",
+		"prefix": "koth",
+		"wikiUrl": "https://wiki.teamfortress.com/wiki/Demolition"
+	},
+	{
+		"added": "2026-07-07",
+		"community": true,
+		"fileUrl": "https://wiki.teamfortress.com/wiki/File:Koth_dryfield.png",
+		"image": "/maps/koth_dryfield.webp",
+		"imageHeight": 270,
+		"imageWidth": 480,
+		"listed": true,
+		"map": "koth_dryfield",
+		"modes": [
+			"King of the Hill"
+		],
+		"name": "Dryfield",
+		"prefix": "koth",
+		"wikiUrl": "https://wiki.teamfortress.com/wiki/Dryfield"
+	},
+	{
+		"added": "2025-10-09",
+		"community": true,
+		"fileUrl": "https://wiki.teamfortress.com/wiki/File:Koth_Dusker.png",
+		"image": "/maps/koth_dusker.webp",
+		"imageHeight": 270,
+		"imageWidth": 480,
+		"listed": true,
+		"map": "koth_dusker",
+		"modes": [
+			"King of the Hill"
+		],
+		"name": "Dusker",
+		"prefix": "koth",
+		"wikiUrl": "https://wiki.teamfortress.com/wiki/Dusker"
+	},
+	{
+		"added": "2009-10-29",
+		"community": true,
+		"fileUrl": "https://wiki.teamfortress.com/wiki/File:Koth_harvest_event_mid.png",
+		"image": "/maps/koth_harvest_event.webp",
+		"imageHeight": 270,
+		"imageWidth": 480,
+		"listed": true,
+		"map": "koth_harvest_event",
+		"modes": [
+			"King of the Hill"
+		],
+		"name": "Harvest Event",
+		"prefix": "koth",
+		"wikiUrl": "https://wiki.teamfortress.com/wiki/Harvest_Event"
+	},
+	{
+		"added": "2009-10-29",
+		"community": true,
+		"fileUrl": "https://wiki.teamfortress.com/wiki/File:KOTH_Harvest_Farmhouse.png",
+		"image": "/maps/koth_harvest_final.webp",
+		"imageHeight": 270,
+		"imageWidth": 480,
+		"listed": true,
+		"map": "koth_harvest_final",
+		"modes": [
+			"King of the Hill"
+		],
+		"name": "Harvest",
+		"prefix": "koth",
+		"wikiUrl": "https://wiki.teamfortress.com/wiki/Harvest"
+	},
+	{
+		"added": "2015-12-17",
+		"community": true,
+		"fileUrl": "https://wiki.teamfortress.com/wiki/File:KOTH_Highpass.png",
+		"image": "/maps/koth_highpass.webp",
+		"imageHeight": 270,
+		"imageWidth": 480,
+		"listed": true,
+		"map": "koth_highpass",
+		"modes": [
+			"King of the Hill"
+		],
+		"name": "Highpass",
+		"prefix": "koth",
+		"wikiUrl": "https://wiki.teamfortress.com/wiki/Highpass"
+	},
+	{
+		"added": "2012-08-10",
+		"community": true,
+		"fileUrl": "https://wiki.teamfortress.com/wiki/File:Kong_King.png",
+		"image": "/maps/koth_king.webp",
+		"imageHeight": 270,
+		"imageWidth": 480,
+		"listed": true,
+		"map": "koth_king",
+		"modes": [
+			"King of the Hill"
+		],
+		"name": "Kong King",
+		"prefix": "koth",
+		"wikiUrl": "https://wiki.teamfortress.com/wiki/Kong_King"
+	},
+	{
+		"added": "2023-12-07",
+		"community": true,
+		"fileUrl": "https://wiki.teamfortress.com/wiki/File:Koth_Krampus.png",
+		"image": "/maps/koth_krampus.webp",
+		"imageHeight": 270,
+		"imageWidth": 480,
+		"listed": true,
+		"map": "koth_krampus",
+		"modes": [
+			"King of the Hill"
+		],
+		"name": "Krampus",
+		"prefix": "koth",
+		"wikiUrl": "https://wiki.teamfortress.com/wiki/Krampus"
+	},
+	{
+		"added": "2012-10-26",
+		"community": false,
+		"fileUrl": "https://wiki.teamfortress.com/wiki/File:Ghost_Fort.png",
+		"image": "/maps/koth_lakeside_event.webp",
+		"imageHeight": 270,
+		"imageWidth": 480,
+		"listed": true,
+		"map": "koth_lakeside_event",
+		"modes": [
+			"King of the Hill"
+		],
+		"name": "Ghost Fort",
+		"prefix": "koth",
+		"wikiUrl": "https://wiki.teamfortress.com/wiki/Ghost_Fort"
+	},
+	{
+		"added": "2011-02-24",
+		"community": true,
+		"fileUrl": "https://wiki.teamfortress.com/wiki/File:Koth_lakeside_final.png",
+		"image": "/maps/koth_lakeside_final.webp",
+		"imageHeight": 270,
+		"imageWidth": 480,
+		"listed": true,
+		"map": "koth_lakeside_final",
+		"modes": [
+			"King of the Hill"
+		],
+		"name": "Lakeside",
+		"prefix": "koth",
+		"wikiUrl": "https://wiki.teamfortress.com/wiki/Lakeside"
+	},
+	{
+		"added": "2017-10-20",
+		"community": true,
+		"fileUrl": "https://wiki.teamfortress.com/wiki/File:Koth_lazarus.png",
+		"image": "/maps/koth_lazarus.webp",
+		"imageHeight": 270,
+		"imageWidth": 480,
+		"listed": true,
+		"map": "koth_lazarus",
+		"modes": [
+			"King of the Hill"
+		],
+		"name": "Lazarus",
+		"prefix": "koth",
+		"wikiUrl": "https://wiki.teamfortress.com/wiki/Lazarus"
+	},
+	{
+		"added": "2021-10-05",
+		"community": true,
+		"fileUrl": "https://wiki.teamfortress.com/wiki/File:Koth_los_muertos.png",
+		"image": "/maps/koth_los_muertos.webp",
+		"imageHeight": 270,
+		"imageWidth": 480,
+		"listed": true,
+		"map": "koth_los_muertos",
+		"modes": [
+			"King of the Hill"
+		],
+		"name": "Los Muertos",
+		"prefix": "koth",
+		"wikiUrl": "https://wiki.teamfortress.com/wiki/Los_Muertos"
+	},
+	{
+		"added": "2025-07-24",
+		"community": true,
+		"fileUrl": "https://wiki.teamfortress.com/wiki/File:Koth_mannhole.png",
+		"image": "/maps/koth_mannhole.webp",
+		"imageHeight": 270,
+		"imageWidth": 480,
+		"listed": true,
+		"map": "koth_mannhole",
+		"modes": [
+			"King of the Hill"
+		],
+		"name": "Mannhole",
+		"prefix": "koth",
+		"wikiUrl": "https://wiki.teamfortress.com/wiki/Mannhole"
+	},
+	{
+		"added": "2016-10-21",
+		"community": true,
+		"fileUrl": "https://wiki.teamfortress.com/wiki/File:Koth_maple_ridge_event.png",
+		"image": "/maps/koth_maple_ridge_event.webp",
+		"imageHeight": 270,
+		"imageWidth": 480,
+		"listed": true,
+		"map": "koth_maple_ridge_event",
+		"modes": [
+			"King of the Hill"
+		],
+		"name": "Maple Ridge Event",
+		"prefix": "koth",
+		"wikiUrl": "https://wiki.teamfortress.com/wiki/Maple_Ridge_Event"
+	},
+	{
+		"added": "2020-10-01",
+		"community": true,
+		"fileUrl": "https://wiki.teamfortress.com/wiki/File:Koth_megalo.png",
+		"image": "/maps/koth_megalo.webp",
+		"imageHeight": 270,
+		"imageWidth": 480,
+		"listed": true,
+		"map": "koth_megalo",
+		"modes": [
+			"King of the Hill"
+		],
+		"name": "Megalo",
+		"prefix": "koth",
+		"wikiUrl": "https://wiki.teamfortress.com/wiki/Megalo"
+	},
+	{
+		"added": "2024-07-18",
+		"community": true,
+		"fileUrl": "https://wiki.teamfortress.com/wiki/File:Megaton.png",
+		"image": "/maps/koth_megaton.webp",
+		"imageHeight": 270,
+		"imageWidth": 480,
+		"listed": true,
+		"map": "koth_megaton",
+		"modes": [
+			"King of the Hill"
+		],
+		"name": "Megaton",
+		"prefix": "koth",
+		"wikiUrl": "https://wiki.teamfortress.com/wiki/Megaton"
+	},
+	{
+		"added": "2015-10-28",
+		"community": true,
+		"fileUrl": "https://wiki.teamfortress.com/wiki/File:Koth_moonshine_event.png",
+		"image": "/maps/koth_moonshine_event.webp",
+		"imageHeight": 270,
+		"imageWidth": 480,
+		"listed": true,
+		"map": "koth_moonshine_event",
+		"modes": [
+			"King of the Hill"
+		],
+		"name": "Moonshine Event",
+		"prefix": "koth",
+		"wikiUrl": "https://wiki.teamfortress.com/wiki/Moonshine_Event"
+	},
+	{
+		"added": "2009-08-13",
+		"community": false,
+		"fileUrl": "https://wiki.teamfortress.com/wiki/File:Nucleus.PNG",
+		"image": "/maps/koth_nucleus.webp",
+		"imageHeight": 270,
+		"imageWidth": 480,
+		"listed": true,
+		"map": "koth_nucleus",
+		"modes": [
+			"King of the Hill"
+		],
+		"name": "Nucleus",
+		"prefix": "koth",
+		"wikiUrl": "https://wiki.teamfortress.com/wiki/Nucleus_(King_of_the_Hill)"
+	},
+	{
+		"added": "2024-12-11",
+		"community": true,
+		"fileUrl": "https://wiki.teamfortress.com/wiki/File:Koth_overcast_final.png",
+		"image": "/maps/koth_overcast_final.webp",
+		"imageHeight": 270,
+		"imageWidth": 480,
+		"listed": true,
+		"map": "koth_overcast_final",
+		"modes": [
+			"King of the Hill"
+		],
+		"name": "Overcast",
+		"prefix": "koth",
+		"wikiUrl": "https://wiki.teamfortress.com/wiki/Overcast"
+	},
+	{
+		"added": "2015-10-06",
+		"community": true,
+		"fileUrl": "https://wiki.teamfortress.com/wiki/File:Koth_probed.png",
+		"image": "/maps/koth_probed.webp",
+		"imageHeight": 270,
+		"imageWidth": 480,
+		"listed": true,
+		"map": "koth_probed",
+		"modes": [
+			"King of the Hill"
+		],
+		"name": "Probed",
+		"prefix": "koth",
+		"wikiUrl": "https://wiki.teamfortress.com/wiki/Probed"
+	},
+	{
+		"added": "2023-07-12",
+		"community": true,
+		"fileUrl": "https://wiki.teamfortress.com/wiki/File:Koth_rotunda.png",
+		"image": "/maps/koth_rotunda.webp",
+		"imageHeight": 270,
+		"imageWidth": 480,
+		"listed": true,
+		"map": "koth_rotunda",
+		"modes": [
+			"King of the Hill"
+		],
+		"name": "Rotunda",
+		"prefix": "koth",
+		"wikiUrl": "https://wiki.teamfortress.com/wiki/Rotunda"
+	},
+	{
+		"added": "2009-08-13",
+		"community": false,
+		"fileUrl": "https://wiki.teamfortress.com/wiki/File:Koth_sawmill.png",
+		"image": "/maps/koth_sawmill.webp",
+		"imageHeight": 270,
+		"imageWidth": 480,
+		"listed": true,
+		"map": "koth_sawmill",
+		"modes": [
+			"King of the Hill"
+		],
+		"name": "Sawmill",
+		"prefix": "koth",
+		"wikiUrl": "https://wiki.teamfortress.com/wiki/Sawmill_(King_of_the_Hill)"
+	},
+	{
+		"added": "2022-10-05",
+		"community": true,
+		"fileUrl": "https://wiki.teamfortress.com/wiki/File:Koth_sawmill_event.png",
+		"image": "/maps/koth_sawmill_event.webp",
+		"imageHeight": 270,
+		"imageWidth": 480,
+		"listed": true,
+		"map": "koth_sawmill_event",
+		"modes": [
+			"King of the Hill"
+		],
+		"name": "Soul-Mill",
+		"prefix": "koth",
+		"wikiUrl": "https://wiki.teamfortress.com/wiki/Soul-Mill"
+	},
+	{
+		"added": "2023-07-12",
+		"community": true,
+		"fileUrl": "https://wiki.teamfortress.com/wiki/File:Koth_sharkbay.png",
+		"image": "/maps/koth_sharkbay.webp",
+		"imageHeight": 270,
+		"imageWidth": 480,
+		"listed": true,
+		"map": "koth_sharkbay",
+		"modes": [
+			"King of the Hill"
+		],
+		"name": "Sharkbay",
+		"prefix": "koth",
+		"wikiUrl": "https://wiki.teamfortress.com/wiki/Sharkbay"
+	},
+	{
+		"added": "2026-07-07",
+		"community": true,
+		"fileUrl": "https://wiki.teamfortress.com/wiki/File:Koth_shorelight.png",
+		"image": "/maps/koth_shorelight.webp",
+		"imageHeight": 270,
+		"imageWidth": 480,
+		"listed": true,
+		"map": "koth_shorelight",
+		"modes": [
+			"King of the Hill"
+		],
+		"name": "Shorelight",
+		"prefix": "koth",
+		"wikiUrl": "https://wiki.teamfortress.com/wiki/Shorelight"
+	},
+	{
+		"added": "2018-10-19",
+		"community": true,
+		"fileUrl": "https://wiki.teamfortress.com/wiki/File:Koth_slasher.png",
+		"image": "/maps/koth_slasher.webp",
+		"imageHeight": 270,
+		"imageWidth": 480,
+		"listed": true,
+		"map": "koth_slasher",
+		"modes": [
+			"King of the Hill"
+		],
+		"name": "Slasher",
+		"prefix": "koth",
+		"wikiUrl": "https://wiki.teamfortress.com/wiki/Slasher"
+	},
+	{
+		"added": "2019-10-10",
+		"community": true,
+		"fileUrl": "https://wiki.teamfortress.com/wiki/File:Koth_slaughter_event.png",
+		"image": "/maps/koth_slaughter_event.webp",
+		"imageHeight": 270,
+		"imageWidth": 480,
+		"listed": true,
+		"map": "koth_slaughter_event",
+		"modes": [
+			"King of the Hill"
+		],
+		"name": "Laughter",
+		"prefix": "koth",
+		"wikiUrl": "https://wiki.teamfortress.com/wiki/Laughter"
+	},
+	{
+		"added": "2023-10-09",
+		"community": true,
+		"fileUrl": "https://wiki.teamfortress.com/wiki/File:Koth_slime.png",
+		"image": "/maps/koth_slime.webp",
+		"imageHeight": 270,
+		"imageWidth": 480,
+		"listed": true,
+		"map": "koth_slime",
+		"modes": [
+			"King of the Hill"
+		],
+		"name": "Slime",
+		"prefix": "koth",
+		"wikiUrl": "https://wiki.teamfortress.com/wiki/Slime"
+	},
+	{
+		"added": "2023-12-07",
+		"community": true,
+		"fileUrl": "https://wiki.teamfortress.com/wiki/File:Koth_snowtower.png",
+		"image": "/maps/koth_snowtower.webp",
+		"imageHeight": 270,
+		"imageWidth": 480,
+		"listed": true,
+		"map": "koth_snowtower",
+		"modes": [
+			"King of the Hill"
+		],
+		"name": "Snowtower",
+		"prefix": "koth",
+		"wikiUrl": "https://wiki.teamfortress.com/wiki/Snowtower"
+	},
+	{
+		"added": "2015-07-02",
+		"community": true,
+		"fileUrl": "https://wiki.teamfortress.com/wiki/File:Koth_suijin.png",
+		"image": "/maps/koth_suijin.webp",
+		"imageHeight": 270,
+		"imageWidth": 480,
+		"listed": true,
+		"map": "koth_suijin",
+		"modes": [
+			"King of the Hill"
+		],
+		"name": "Suijin",
+		"prefix": "koth",
+		"wikiUrl": "https://wiki.teamfortress.com/wiki/Suijin"
+	},
+	{
+		"added": "2021-10-05",
+		"community": true,
+		"fileUrl": "https://wiki.teamfortress.com/wiki/File:Koth_synthetic_event.png",
+		"image": "/maps/koth_synthetic_event.webp",
+		"imageHeight": 270,
+		"imageWidth": 480,
+		"listed": true,
+		"map": "koth_synthetic_event",
+		"modes": [
+			"King of the Hill"
+		],
+		"name": "Sinthetic",
+		"prefix": "koth",
+		"wikiUrl": "https://wiki.teamfortress.com/wiki/Sinthetic"
+	},
+	{
+		"added": "2024-10-10",
+		"community": true,
+		"fileUrl": "https://wiki.teamfortress.com/wiki/File:Koth_toxic.png",
+		"image": "/maps/koth_toxic.webp",
+		"imageHeight": 270,
+		"imageWidth": 480,
+		"listed": true,
+		"map": "koth_toxic",
+		"modes": [
+			"King of the Hill"
+		],
+		"name": "Toxic",
+		"prefix": "koth",
+		"wikiUrl": "https://wiki.teamfortress.com/wiki/Toxic"
+	},
+	{
+		"added": "2026-10-01",
+		"community": true,
+		"fileUrl": "https://wiki.teamfortress.com/wiki/File:Koth_trainsawlaser.png",
+		"image": "/maps/koth_trainsawlaser.webp",
+		"imageHeight": 270,
+		"imageWidth": 480,
+		"listed": true,
+		"map": "koth_trainsawlaser",
+		"modes": [
+			"King of the Hill"
+		],
+		"name": "Trainsawlaser",
+		"prefix": "koth",
+		"wikiUrl": "https://wiki.teamfortress.com/wiki/Trainsawlaser"
+	},
+	{
+		"added": "2020-10-01",
+		"community": true,
+		"fileUrl": "https://wiki.teamfortress.com/wiki/File:Koth_moldergrove.png",
+		"image": "/maps/koth_undergrove_event.webp",
+		"imageHeight": 270,
+		"imageWidth": 480,
+		"listed": true,
+		"map": "koth_undergrove_event",
+		"modes": [
+			"King of the Hill"
+		],
+		"name": "Moldergrove",
+		"prefix": "koth",
+		"wikiUrl": "https://wiki.teamfortress.com/wiki/Moldergrove"
+	},
+	{
+		"added": "2009-08-13",
+		"community": false,
+		"fileUrl": "https://wiki.teamfortress.com/wiki/File:Koth_viaduct.png",
+		"image": "/maps/koth_viaduct.webp",
+		"imageHeight": 270,
+		"imageWidth": 480,
+		"listed": true,
+		"map": "koth_viaduct",
+		"modes": [
+			"King of the Hill"
+		],
+		"name": "Viaduct",
+		"prefix": "koth",
+		"wikiUrl": "https://wiki.teamfortress.com/wiki/Viaduct"
+	},
+	{
+		"added": "2011-10-27",
+		"community": false,
+		"fileUrl": "https://wiki.teamfortress.com/wiki/File:Eyeaduct_1.png",
+		"image": "/maps/koth_viaduct_event.webp",
+		"imageHeight": 270,
+		"imageWidth": 480,
+		"listed": true,
+		"map": "koth_viaduct_event",
+		"modes": [
+			"King of the Hill"
+		],
+		"name": "Eyeaduct",
+		"prefix": "koth",
+		"wikiUrl": "https://wiki.teamfortress.com/wiki/Eyeaduct"
+	},
+	{
+		"added": "2025-12-09",
+		"community": true,
+		"fileUrl": "https://wiki.teamfortress.com/wiki/File:Koth_Winter_Ridge.png",
+		"image": "/maps/koth_winter_ridge.webp",
+		"imageHeight": 270,
+		"imageWidth": 480,
+		"listed": true,
+		"map": "koth_winter_ridge",
+		"modes": [
+			"King of the Hill"
+		],
+		"name": "Winter Ridge",
+		"prefix": "koth",
+		"wikiUrl": "https://wiki.teamfortress.com/wiki/Winter_Ridge"
+	},
+	{
+		"added": "2015-08-18",
+		"community": false,
+		"fileUrl": "https://wiki.teamfortress.com/wiki/File:Pass_brickyard.png",
+		"image": "/maps/pass_brickyard.webp",
+		"imageHeight": 270,
+		"imageWidth": 480,
+		"listed": true,
+		"map": "pass_brickyard",
+		"modes": [
+			"PASS Time"
+		],
+		"name": "Brickyard",
+		"prefix": "pass",
+		"wikiUrl": "https://wiki.teamfortress.com/wiki/Brickyard"
+	},
+	{
+		"added": "2016-07-07",
+		"community": false,
+		"fileUrl": "https://wiki.teamfortress.com/wiki/File:Pass_district.png",
+		"image": "/maps/pass_district.webp",
+		"imageHeight": 270,
+		"imageWidth": 480,
+		"listed": true,
+		"map": "pass_district",
+		"modes": [
+			"PASS Time"
+		],
+		"name": "District",
+		"prefix": "pass",
+		"wikiUrl": "https://wiki.teamfortress.com/wiki/District"
+	},
+	{
+		"added": "2015-11-25",
+		"community": false,
+		"fileUrl": "https://wiki.teamfortress.com/wiki/File:Pass_timbertown.png",
+		"image": "/maps/pass_timbertown.webp",
+		"imageHeight": 270,
+		"imageWidth": 480,
+		"listed": true,
+		"map": "pass_timbertown",
+		"modes": [
+			"PASS Time"
+		],
+		"name": "Timbertown",
+		"prefix": "pass",
+		"wikiUrl": "https://wiki.teamfortress.com/wiki/Timbertown"
+	},
+	{
+		"added": "2024-07-18",
+		"community": true,
+		"fileUrl": "https://wiki.teamfortress.com/wiki/File:Pd_atom_smash.png",
+		"image": "/maps/pd_atom_smash.webp",
+		"imageHeight": 270,
+		"imageWidth": 480,
+		"listed": true,
+		"map": "pd_atom_smash",
+		"modes": [
+			"Player Destruction"
+		],
+		"name": "Atom Smash",
+		"prefix": "pd",
+		"wikiUrl": "https://wiki.teamfortress.com/wiki/Atom_Smash"
+	},
+	{
+		"added": "2024-10-10",
+		"community": true,
+		"fileUrl": "https://wiki.teamfortress.com/wiki/File:Pd_circus.png",
+		"image": "/maps/pd_circus.webp",
+		"imageHeight": 270,
+		"imageWidth": 480,
+		"listed": true,
+		"map": "pd_circus",
+		"modes": [
+			"Player Destruction"
+		],
+		"name": "Circus",
+		"prefix": "pd",
+		"wikiUrl": "https://wiki.teamfortress.com/wiki/Circus"
+	},
+	{
+		"added": "2018-10-19",
+		"community": true,
+		"fileUrl": "https://wiki.teamfortress.com/wiki/File:Pd_cursed_cove_event.png",
+		"image": "/maps/pd_cursed_cove_event.webp",
+		"imageHeight": 270,
+		"imageWidth": 480,
+		"listed": true,
+		"map": "pd_cursed_cove_event",
+		"modes": [
+			"Player Destruction"
+		],
+		"name": "Cursed Cove",
+		"prefix": "pd",
+		"wikiUrl": "https://wiki.teamfortress.com/wiki/Cursed_Cove"
+	},
+	{
+		"added": "2021-10-05",
+		"community": true,
+		"fileUrl": "https://wiki.teamfortress.com/wiki/File:Pd_farmageddon.png",
+		"image": "/maps/pd_farmageddon.webp",
+		"imageHeight": 270,
+		"imageWidth": 480,
+		"listed": true,
+		"map": "pd_farmageddon",
+		"modes": [
+			"Player Destruction"
+		],
+		"name": "Farmageddon",
+		"prefix": "pd",
+		"wikiUrl": "https://wiki.teamfortress.com/wiki/Farmageddon"
+	},
+	{
+		"added": "2023-12-07",
+		"community": true,
+		"fileUrl": "https://wiki.teamfortress.com/wiki/File:Pd_galleria.png",
+		"image": "/maps/pd_galleria.webp",
+		"imageHeight": 270,
+		"imageWidth": 480,
+		"listed": true,
+		"map": "pd_galleria",
+		"modes": [
+			"Player Destruction"
+		],
+		"name": "Galleria",
+		"prefix": "pd",
+		"wikiUrl": "https://wiki.teamfortress.com/wiki/Galleria"
+	},
+	{
+		"added": "2023-10-09",
+		"community": true,
+		"fileUrl": "https://wiki.teamfortress.com/wiki/File:Pd_mannsylvania.png",
+		"image": "/maps/pd_mannsylvania.webp",
+		"imageHeight": 270,
+		"imageWidth": 480,
+		"listed": true,
+		"map": "pd_mannsylvania",
+		"modes": [
+			"Player Destruction"
+		],
+		"name": "Mannsylvania",
+		"prefix": "pd",
+		"wikiUrl": "https://wiki.teamfortress.com/wiki/Mannsylvania"
+	},
+	{
+		"added": "2018-10-19",
+		"community": true,
+		"fileUrl": "https://wiki.teamfortress.com/wiki/File:Pd_monster_bash.png",
+		"image": "/maps/pd_monster_bash.webp",
+		"imageHeight": 270,
+		"imageWidth": 480,
+		"listed": true,
+		"map": "pd_monster_bash",
+		"modes": [
+			"Player Destruction"
+		],
+		"name": "Monster Bash",
+		"prefix": "pd",
+		"wikiUrl": "https://wiki.teamfortress.com/wiki/Monster_Bash"
+	},
+	{
+		"added": "2025-12-09",
+		"community": true,
+		"fileUrl": "https://wiki.teamfortress.com/wiki/File:Pd_nutcracker.png",
+		"image": "/maps/pd_nutcracker.webp",
+		"imageHeight": 270,
+		"imageWidth": 480,
+		"listed": true,
+		"map": "pd_nutcracker",
+		"modes": [
+			"Player Destruction"
+		],
+		"name": "Nutcracker",
+		"prefix": "pd",
+		"wikiUrl": "https://wiki.teamfortress.com/wiki/Nutcracker"
+	},
+	{
+		"added": "2016-10-21",
+		"community": true,
+		"fileUrl": "https://wiki.teamfortress.com/wiki/File:Pd_pit_of_death_event.png",
+		"image": "/maps/pd_pit_of_death_event.webp",
+		"imageHeight": 270,
+		"imageWidth": 480,
+		"listed": true,
+		"map": "pd_pit_of_death_event",
+		"modes": [
+			"Player Destruction"
+		],
+		"name": "Pit of Death",
+		"prefix": "pd",
+		"wikiUrl": "https://wiki.teamfortress.com/wiki/Pit_of_Death"
+	},
+	{
+		"added": "2023-07-12",
+		"community": true,
+		"fileUrl": "https://wiki.teamfortress.com/wiki/File:Pd_selbyen.png",
+		"image": "/maps/pd_selbyen.webp",
+		"imageHeight": 270,
+		"imageWidth": 480,
+		"listed": true,
+		"map": "pd_selbyen",
+		"modes": [
+			"Player Destruction"
+		],
+		"name": "Selbyen",
+		"prefix": "pd",
+		"wikiUrl": "https://wiki.teamfortress.com/wiki/Selbyen"
+	},
+	{
+		"added": "2020-12-03",
+		"community": true,
+		"fileUrl": "https://wiki.teamfortress.com/wiki/File:Pd_snowville_event.png",
+		"image": "/maps/pd_snowville_event.webp",
+		"imageHeight": 270,
+		"imageWidth": 480,
+		"listed": true,
+		"map": "pd_snowville_event",
+		"modes": [
+			"Player Destruction"
+		],
+		"name": "SnowVille",
+		"prefix": "pd",
+		"wikiUrl": "https://wiki.teamfortress.com/wiki/SnowVille"
+	},
+	{
+		"added": "2015-10-06",
+		"community": true,
+		"fileUrl": "https://wiki.teamfortress.com/wiki/File:Pd_watergate.png",
+		"image": "/maps/pd_watergate.webp",
+		"imageHeight": 270,
+		"imageWidth": 480,
+		"listed": true,
+		"map": "pd_watergate",
+		"modes": [
+			"Player Destruction"
+		],
+		"name": "Watergate",
+		"prefix": "pd",
+		"wikiUrl": "https://wiki.teamfortress.com/wiki/Watergate"
+	},
+	{
+		"added": "2025-07-24",
+		"community": true,
+		"fileUrl": "https://wiki.teamfortress.com/wiki/File:Pl_aquarius.png",
+		"image": "/maps/pl_aquarius.webp",
+		"imageHeight": 270,
+		"imageWidth": 480,
+		"listed": true,
+		"map": "pl_aquarius",
+		"modes": [
+			"Payload"
+		],
+		"name": "Aquarius",
+		"prefix": "pl",
+		"wikiUrl": "https://wiki.teamfortress.com/wiki/Aquarius"
+	},
+	{
+		"added": "2026-10-01",
+		"community": true,
+		"fileUrl": "https://wiki.teamfortress.com/wiki/File:Pl_aridpass_event.png",
+		"image": "/maps/pl_aridpass_event.webp",
+		"imageHeight": 270,
+		"imageWidth": 480,
+		"listed": true,
+		"map": "pl_aridpass_event",
+		"modes": [
+			"Payload"
+		],
+		"name": "Scarypass",
+		"prefix": "pl",
+		"wikiUrl": "https://wiki.teamfortress.com/wiki/Scarypass"
+	},
+	{
+		"added": "2008-08-19",
+		"community": false,
+		"fileUrl": "https://wiki.teamfortress.com/wiki/File:Plbadwater.png",
+		"image": "/maps/pl_badwater.webp",
+		"imageHeight": 270,
+		"imageWidth": 480,
+		"listed": true,
+		"map": "pl_badwater",
+		"modes": [
+			"Payload"
+		],
+		"name": "Badwater Basin",
+		"prefix": "pl",
+		"wikiUrl": "https://wiki.teamfortress.com/wiki/Badwater_Basin"
+	},
+	{
+		"added": "2011-06-23",
+		"community": false,
+		"fileUrl": "https://wiki.teamfortress.com/wiki/File:Barnblitz.PNG",
+		"image": "/maps/pl_barnblitz.webp",
+		"imageHeight": 270,
+		"imageWidth": 480,
+		"listed": true,
+		"map": "pl_barnblitz",
+		"modes": [
+			"Payload"
+		],
+		"name": "Barnblitz",
+		"prefix": "pl",
+		"wikiUrl": "https://wiki.teamfortress.com/wiki/Barnblitz"
+	},
+	{
+		"added": "2020-10-01",
+		"community": true,
+		"fileUrl": "https://wiki.teamfortress.com/wiki/File:Pl_bloodwater.png",
+		"image": "/maps/pl_bloodwater.webp",
+		"imageHeight": 270,
+		"imageWidth": 480,
+		"listed": true,
+		"map": "pl_bloodwater",
+		"modes": [
+			"Payload"
+		],
+		"name": "Bloodwater",
+		"prefix": "pl",
+		"wikiUrl": "https://wiki.teamfortress.com/wiki/Bloodwater"
+	},
+	{
+		"added": "2015-07-02",
+		"community": true,
+		"fileUrl": "https://wiki.teamfortress.com/wiki/File:Pl_Borneo.png",
+		"image": "/maps/pl_borneo.webp",
+		"imageHeight": 270,
+		"imageWidth": 480,
+		"listed": true,
+		"map": "pl_borneo",
+		"modes": [
+			"Payload"
+		],
+		"name": "Borneo",
+		"prefix": "pl",
+		"wikiUrl": "https://wiki.teamfortress.com/wiki/Borneo"
+	},
+	{
+		"added": "2021-12-02",
+		"community": true,
+		"fileUrl": "https://wiki.teamfortress.com/wiki/File:Pl_breadspace.png",
+		"image": "/maps/pl_breadspace.webp",
+		"imageHeight": 270,
+		"imageWidth": 480,
+		"listed": true,
+		"map": "pl_breadspace",
+		"modes": [
+			"Payload"
+		],
+		"name": "Bread Space",
+		"prefix": "pl",
+		"wikiUrl": "https://wiki.teamfortress.com/wiki/Bread_Space"
+	},
+	{
+		"added": "2014-07-08",
+		"community": false,
+		"fileUrl": "https://wiki.teamfortress.com/wiki/File:Pl_cactuscanyon.png",
+		"image": "/maps/pl_cactuscanyon.webp",
+		"imageHeight": 270,
+		"imageWidth": 480,
+		"listed": true,
+		"map": "pl_cactuscanyon",
+		"modes": [
+			"Payload"
+		],
+		"name": "Cactus Canyon",
+		"prefix": "pl",
+		"wikiUrl": "https://wiki.teamfortress.com/wiki/Cactus_Canyon"
+	},
+	{
+		"added": "2023-12-07",
+		"community": true,
+		"fileUrl": "https://wiki.teamfortress.com/wiki/File:Pl_camber.png",
+		"image": "/maps/pl_camber.webp",
+		"imageHeight": 270,
+		"imageWidth": 480,
+		"listed": true,
+		"map": "pl_camber",
+		"modes": [
+			"Payload"
+		],
+		"name": "Camber",
+		"prefix": "pl",
+		"wikiUrl": "https://wiki.teamfortress.com/wiki/Camber"
+	},
+	{
+		"added": "2023-07-12",
+		"community": true,
+		"fileUrl": "https://wiki.teamfortress.com/wiki/File:Pl_cashworks.png",
+		"image": "/maps/pl_cashworks.webp",
+		"imageHeight": 270,
+		"imageWidth": 480,
+		"listed": true,
+		"map": "pl_cashworks",
+		"modes": [
+			"Payload"
+		],
+		"name": "Cashworks",
+		"prefix": "pl",
+		"wikiUrl": "https://wiki.teamfortress.com/wiki/Cashworks"
+	},
+	{
+		"added": "2021-12-02",
+		"community": true,
+		"fileUrl": "https://wiki.teamfortress.com/wiki/File:Pl_chilly.png",
+		"image": "/maps/pl_chilly.webp",
+		"imageHeight": 270,
+		"imageWidth": 480,
+		"listed": true,
+		"map": "pl_chilly",
+		"modes": [
+			"Payload"
+		],
+		"name": "Chilly",
+		"prefix": "pl",
+		"wikiUrl": "https://wiki.teamfortress.com/wiki/Chilly"
+	},
+	{
+		"added": "2025-07-24",
+		"community": true,
+		"fileUrl": "https://wiki.teamfortress.com/wiki/File:Pl_citadel.png",
+		"image": "/maps/pl_citadel.webp",
+		"imageHeight": 270,
+		"imageWidth": 480,
+		"listed": true,
+		"map": "pl_citadel",
+		"modes": [
+			"Payload"
+		],
+		"name": "Citadel",
+		"prefix": "pl",
+		"wikiUrl": "https://wiki.teamfortress.com/wiki/Citadel"
+	},
+	{
+		"added": "2021-12-02",
+		"community": true,
+		"fileUrl": "https://wiki.teamfortress.com/wiki/File:Pl_coal_event.png",
+		"image": "/maps/pl_coal_event.webp",
+		"imageHeight": 270,
+		"imageWidth": 480,
+		"listed": true,
+		"map": "pl_coal_event",
+		"modes": [
+			"Payload"
+		],
+		"name": "Polar",
+		"prefix": "pl",
+		"wikiUrl": "https://wiki.teamfortress.com/wiki/Polar"
+	},
+	{
+		"added": "2023-10-09",
+		"community": true,
+		"fileUrl": "https://wiki.teamfortress.com/wiki/File:Pl_corruption.png",
+		"image": "/maps/pl_corruption.webp",
+		"imageHeight": 270,
+		"imageWidth": 480,
+		"listed": true,
+		"map": "pl_corruption",
+		"modes": [
+			"Payload"
+		],
+		"name": "Corruption",
+		"prefix": "pl",
+		"wikiUrl": "https://wiki.teamfortress.com/wiki/Corruption"
+	},
+	{
+		"added": "2024-07-18",
+		"community": true,
+		"fileUrl": "https://wiki.teamfortress.com/wiki/File:Embargo.png",
+		"image": "/maps/pl_embargo.webp",
+		"imageHeight": 270,
+		"imageWidth": 480,
+		"listed": true,
+		"map": "pl_embargo",
+		"modes": [
+			"Payload"
+		],
+		"name": "Embargo",
+		"prefix": "pl",
+		"wikiUrl": "https://wiki.teamfortress.com/wiki/Embargo"
+	},
+	{
+		"added": "2023-12-07",
+		"community": true,
+		"fileUrl": "https://wiki.teamfortress.com/wiki/File:Pl_emerge.png",
+		"image": "/maps/pl_emerge.webp",
+		"imageHeight": 270,
+		"imageWidth": 480,
+		"listed": true,
+		"map": "pl_emerge",
+		"modes": [
+			"Payload"
+		],
+		"name": "Emerge",
+		"prefix": "pl",
+		"wikiUrl": "https://wiki.teamfortress.com/wiki/Emerge"
+	},
+	{
+		"added": "2017-10-20",
+		"community": true,
+		"fileUrl": "https://wiki.teamfortress.com/wiki/File:Pl_enclosure_final.png",
+		"image": "/maps/pl_enclosure_final.webp",
+		"imageHeight": 270,
+		"imageWidth": 480,
+		"listed": true,
+		"map": "pl_enclosure_final",
+		"modes": [
+			"Payload"
+		],
+		"name": "Enclosure",
+		"prefix": "pl",
+		"wikiUrl": "https://wiki.teamfortress.com/wiki/Enclosure"
+	},
+	{
+		"added": "2016-10-21",
+		"community": true,
+		"fileUrl": "https://wiki.teamfortress.com/wiki/File:Pl_fifthcurve_event.png",
+		"image": "/maps/pl_fifthcurve_event.webp",
+		"imageHeight": 270,
+		"imageWidth": 480,
+		"listed": true,
+		"map": "pl_fifthcurve_event",
+		"modes": [
+			"Payload"
+		],
+		"name": "Brimstone",
+		"prefix": "pl",
+		"wikiUrl": "https://wiki.teamfortress.com/wiki/Brimstone_(map)"
+	},
+	{
+		"added": "2011-02-24",
+		"community": true,
+		"fileUrl": "https://wiki.teamfortress.com/wiki/File:Pl_frontier_final.png",
+		"image": "/maps/pl_frontier_final.webp",
+		"imageHeight": 270,
+		"imageWidth": 480,
+		"listed": true,
+		"map": "pl_frontier_final",
+		"modes": [
+			"Payload"
+		],
+		"name": "Frontier",
+		"prefix": "pl",
+		"wikiUrl": "https://wiki.teamfortress.com/wiki/Frontier"
+	},
+	{
+		"added": "2022-12-05",
+		"community": true,
+		"fileUrl": "https://wiki.teamfortress.com/wiki/File:Pl_frostcliff.png",
+		"image": "/maps/pl_frostcliff.webp",
+		"imageHeight": 270,
+		"imageWidth": 480,
+		"listed": true,
+		"map": "pl_frostcliff",
+		"modes": [
+			"Payload"
+		],
+		"name": "Frostcliff",
+		"prefix": "pl",
+		"wikiUrl": "https://wiki.teamfortress.com/wiki/Frostcliff"
+	},
+	{
+		"added": "2008-04-29",
+		"community": false,
+		"fileUrl": "https://wiki.teamfortress.com/wiki/File:Goldrush.png",
+		"image": "/maps/pl_goldrush.webp",
+		"imageHeight": 270,
+		"imageWidth": 480,
+		"listed": true,
+		"map": "pl_goldrush",
+		"modes": [
+			"Payload"
+		],
+		"name": "Gold Rush",
+		"prefix": "pl",
+		"wikiUrl": "https://wiki.teamfortress.com/wiki/Gold_Rush"
+	},
+	{
+		"added": "2020-10-01",
+		"community": true,
+		"fileUrl": "https://wiki.teamfortress.com/wiki/File:Pl_hasslecastle.png",
+		"image": "/maps/pl_hasslecastle.webp",
+		"imageHeight": 270,
+		"imageWidth": 480,
+		"listed": true,
+		"map": "pl_hasslecastle",
+		"modes": [
+			"Payload"
+		],
+		"name": "Hassle Castle",
+		"prefix": "pl",
+		"wikiUrl": "https://wiki.teamfortress.com/wiki/Hassle_Castle"
+	},
+	{
+		"added": "2009-05-21",
+		"community": true,
+		"fileUrl": "https://wiki.teamfortress.com/wiki/File:Plhoodoo.png",
+		"image": "/maps/pl_hoodoo_final.webp",
+		"imageHeight": 270,
+		"imageWidth": 480,
+		"listed": true,
+		"map": "pl_hoodoo_final",
+		"modes": [
+			"Payload"
+		],
+		"name": "Hoodoo",
+		"prefix": "pl",
+		"wikiUrl": "https://wiki.teamfortress.com/wiki/Hoodoo"
+	},
+	{
+		"added": "2015-10-28",
+		"community": true,
+		"fileUrl": "https://wiki.teamfortress.com/wiki/File:Pl_millstone_event.png",
+		"image": "/maps/pl_millstone_event.webp",
+		"imageHeight": 270,
+		"imageWidth": 480,
+		"listed": true,
+		"map": "pl_millstone_event",
+		"modes": [
+			"Payload"
+		],
+		"name": "Hellstone",
+		"prefix": "pl",
+		"wikiUrl": "https://wiki.teamfortress.com/wiki/Hellstone"
+	},
+	{
+		"added": "2024-07-18",
+		"community": true,
+		"fileUrl": "https://wiki.teamfortress.com/wiki/File:Odyssey.png",
+		"image": "/maps/pl_odyssey.webp",
+		"imageHeight": 270,
+		"imageWidth": 480,
+		"listed": true,
+		"map": "pl_odyssey",
+		"modes": [
+			"Payload"
+		],
+		"name": "Odyssey",
+		"prefix": "pl",
+		"wikiUrl": "https://wiki.teamfortress.com/wiki/Odyssey"
+	},
+	{
+		"added": "2024-12-11",
+		"community": true,
+		"fileUrl": "https://wiki.teamfortress.com/wiki/File:Pl_patagonia.png",
+		"image": "/maps/pl_patagonia.webp",
+		"imageHeight": 270,
+		"imageWidth": 480,
+		"listed": true,
+		"map": "pl_patagonia",
+		"modes": [
+			"Payload"
+		],
+		"name": "Patagonia",
+		"prefix": "pl",
+		"wikiUrl": "https://wiki.teamfortress.com/wiki/Patagonia"
+	},
+	{
+		"added": "2023-07-12",
+		"community": true,
+		"fileUrl": "https://wiki.teamfortress.com/wiki/File:Pl_phoenix.png",
+		"image": "/maps/pl_phoenix.webp",
+		"imageHeight": 270,
+		"imageWidth": 480,
+		"listed": true,
+		"map": "pl_phoenix",
+		"modes": [
+			"Payload"
+		],
+		"name": "Phoenix",
+		"prefix": "pl",
+		"wikiUrl": "https://wiki.teamfortress.com/wiki/Phoenix"
+	},
+	{
+		"added": "2020-12-03",
+		"community": true,
+		"fileUrl": "https://wiki.teamfortress.com/wiki/File:Pl_pier.png",
+		"image": "/maps/pl_pier.webp",
+		"imageHeight": 270,
+		"imageWidth": 480,
+		"listed": true,
+		"map": "pl_pier",
+		"modes": [
+			"Payload"
+		],
+		"name": "Pier",
+		"prefix": "pl",
+		"wikiUrl": "https://wiki.teamfortress.com/wiki/Pier"
+	},
+	{
+		"added": "2019-10-10",
+		"community": true,
+		"fileUrl": "https://wiki.teamfortress.com/wiki/File:Precipice_main.png",
+		"image": "/maps/pl_precipice_event_final.webp",
+		"imageHeight": 270,
+		"imageWidth": 480,
+		"listed": true,
+		"map": "pl_precipice_event_final",
+		"modes": [
+			"Payload"
+		],
+		"name": "Precipice",
+		"prefix": "pl",
+		"wikiUrl": "https://wiki.teamfortress.com/wiki/Precipice"
+	},
+	{
+		"added": "2026-07-07",
+		"community": true,
+		"fileUrl": "https://wiki.teamfortress.com/wiki/File:Pl_redwood.png",
+		"image": "/maps/pl_redwood.webp",
+		"imageHeight": 270,
+		"imageWidth": 480,
+		"listed": true,
+		"map": "pl_redwood",
+		"modes": [
+			"Payload"
+		],
+		"name": "Redwood",
+		"prefix": "pl",
+		"wikiUrl": "https://wiki.teamfortress.com/wiki/Redwood"
+	},
+	{
+		"added": "2018-10-19",
+		"community": true,
+		"fileUrl": "https://wiki.teamfortress.com/wiki/File:Pl_rumble_event.png",
+		"image": "/maps/pl_rumble_event.webp",
+		"imageHeight": 270,
+		"imageWidth": 480,
+		"listed": true,
+		"map": "pl_rumble_event",
+		"modes": [
+			"Payload"
+		],
+		"name": "Gravestone",
+		"prefix": "pl",
+		"wikiUrl": "https://wiki.teamfortress.com/wiki/Gravestone"
+	},
+	{
+		"added": "2022-12-05",
+		"community": true,
+		"fileUrl": "https://wiki.teamfortress.com/wiki/File:Pl_rumford_event.png",
+		"image": "/maps/pl_rumford_event.webp",
+		"imageHeight": 270,
+		"imageWidth": 480,
+		"listed": true,
+		"map": "pl_rumford_event",
+		"modes": [
+			"Payload"
+		],
+		"name": "Rumford",
+		"prefix": "pl",
+		"wikiUrl": "https://wiki.teamfortress.com/wiki/Rumford"
+	},
+	{
+		"added": "2022-10-05",
+		"community": true,
+		"fileUrl": "https://wiki.teamfortress.com/wiki/File:Pl_sludgepit_event.png",
+		"image": "/maps/pl_sludgepit_event.webp",
+		"imageHeight": 270,
+		"imageWidth": 480,
+		"listed": true,
+		"map": "pl_sludgepit_event",
+		"modes": [
+			"Payload"
+		],
+		"name": "Ghoulpit",
+		"prefix": "pl",
+		"wikiUrl": "https://wiki.teamfortress.com/wiki/Ghoulpit"
+	},
+	{
+		"added": "2015-12-17",
+		"community": true,
+		"fileUrl": "https://wiki.teamfortress.com/wiki/File:Pl_snowycoast.png",
+		"image": "/maps/pl_snowycoast.webp",
+		"imageHeight": 270,
+		"imageWidth": 480,
+		"listed": true,
+		"map": "pl_snowycoast",
+		"modes": [
+			"Payload"
+		],
+		"name": "Snowycoast",
+		"prefix": "pl",
+		"wikiUrl": "https://wiki.teamfortress.com/wiki/Snowycoast"
+	},
+	{
+		"added": "2023-10-09",
+		"community": true,
+		"fileUrl": "https://wiki.teamfortress.com/wiki/File:Pl_spineyard.png",
+		"image": "/maps/pl_spineyard.webp",
+		"imageHeight": 270,
+		"imageWidth": 480,
+		"listed": true,
+		"map": "pl_spineyard",
+		"modes": [
+			"Payload"
+		],
+		"name": "Spineyard",
+		"prefix": "pl",
+		"wikiUrl": "https://wiki.teamfortress.com/wiki/Spineyard"
+	},
+	{
+		"added": "2016-07-07",
+		"community": true,
+		"fileUrl": "https://wiki.teamfortress.com/wiki/File:Pl_swiftwater_final1.png",
+		"image": "/maps/pl_swiftwater_final1.webp",
+		"imageHeight": 270,
+		"imageWidth": 480,
+		"listed": true,
+		"map": "pl_swiftwater_final1",
+		"modes": [
+			"Payload"
+		],
+		"name": "Swiftwater",
+		"prefix": "pl",
+		"wikiUrl": "https://wiki.teamfortress.com/wiki/Swiftwater"
+	},
+	{
+		"added": "2021-10-05",
+		"community": true,
+		"fileUrl": "https://wiki.teamfortress.com/wiki/File:Pl_terror_event.png",
+		"image": "/maps/pl_terror_event.webp",
+		"imageHeight": 270,
+		"imageWidth": 480,
+		"listed": true,
+		"map": "pl_terror_event",
+		"modes": [
+			"Payload"
+		],
+		"name": "Terror",
+		"prefix": "pl",
+		"wikiUrl": "https://wiki.teamfortress.com/wiki/Terror"
+	},
+	{
+		"added": "2010-07-08",
+		"community": false,
+		"fileUrl": "https://wiki.teamfortress.com/wiki/File:PL_Thunder_Mountain.png",
+		"image": "/maps/pl_thundermountain.webp",
+		"imageHeight": 300,
+		"imageWidth": 480,
+		"listed": true,
+		"map": "pl_thundermountain",
+		"modes": [
+			"Payload"
+		],
+		"name": "Thunder Mountain",
+		"prefix": "pl",
+		"wikiUrl": "https://wiki.teamfortress.com/wiki/Thunder_Mountain"
+	},
+	{
+		"added": "2010-07-08",
+		"community": false,
+		"fileUrl": "https://wiki.teamfortress.com/wiki/File:Engineer_Update_Upward.png",
+		"image": "/maps/pl_upward.webp",
+		"imageHeight": 300,
+		"imageWidth": 480,
+		"listed": true,
+		"map": "pl_upward",
+		"modes": [
+			"Payload"
+		],
+		"name": "Upward",
+		"prefix": "pl",
+		"wikiUrl": "https://wiki.teamfortress.com/wiki/Upward"
+	},
+	{
+		"added": "2023-07-12",
+		"community": true,
+		"fileUrl": "https://wiki.teamfortress.com/wiki/File:Pl_venice.png",
+		"image": "/maps/pl_venice.webp",
+		"imageHeight": 270,
+		"imageWidth": 480,
+		"listed": true,
+		"map": "pl_venice",
+		"modes": [
+			"Payload"
+		],
+		"name": "Venice",
+		"prefix": "pl",
+		"wikiUrl": "https://wiki.teamfortress.com/wiki/Venice"
+	},
+	{
+		"added": "2020-12-03",
+		"community": true,
+		"fileUrl": "https://wiki.teamfortress.com/wiki/File:Pl_wutville_event.png",
+		"image": "/maps/pl_wutville_event.webp",
+		"imageHeight": 270,
+		"imageWidth": 480,
+		"listed": true,
+		"map": "pl_wutville_event",
+		"modes": [
+			"Payload"
+		],
+		"name": "Wutville",
+		"prefix": "pl",
+		"wikiUrl": "https://wiki.teamfortress.com/wiki/Wutville"
+	},
+	{
+		"added": "2017-10-20",
+		"community": true,
+		"fileUrl": "https://wiki.teamfortress.com/wiki/File:Plr_bananabay.png",
+		"image": "/maps/plr_bananabay.webp",
+		"imageHeight": 270,
+		"imageWidth": 480,
+		"listed": true,
+		"map": "plr_bananabay",
+		"modes": [
+			"Payload Race"
+		],
+		"name": "Banana Bay",
+		"prefix": "plr",
+		"wikiUrl": "https://wiki.teamfortress.com/wiki/Banana_Bay"
+	},
+	{
+		"added": "2024-12-11",
+		"community": true,
+		"fileUrl": "https://wiki.teamfortress.com/wiki/File:Plr_cutter.png",
+		"image": "/maps/plr_cutter.webp",
+		"imageHeight": 270,
+		"imageWidth": 480,
+		"listed": true,
+		"map": "plr_cutter",
+		"modes": [
+			"Payload Race"
+		],
+		"name": "Cutter",
+		"prefix": "plr",
+		"wikiUrl": "https://wiki.teamfortress.com/wiki/Cutter"
+	},
+	{
+		"added": "2023-12-07",
+		"community": true,
+		"fileUrl": "https://wiki.teamfortress.com/wiki/File:Plr_hacksaw.png",
+		"image": "/maps/plr_hacksaw.webp",
+		"imageHeight": 270,
+		"imageWidth": 480,
+		"listed": true,
+		"map": "plr_hacksaw",
+		"modes": [
+			"Payload Race"
+		],
+		"name": "Hacksaw",
+		"prefix": "plr",
+		"wikiUrl": "https://wiki.teamfortress.com/wiki/Hacksaw"
+	},
+	{
+		"added": "2022-10-05",
+		"community": true,
+		"fileUrl": "https://wiki.teamfortress.com/wiki/File:Plr_hacksaw_event.png",
+		"image": "/maps/plr_hacksaw_event.webp",
+		"imageHeight": 270,
+		"imageWidth": 480,
+		"listed": true,
+		"map": "plr_hacksaw_event",
+		"modes": [
+			"Payload Race"
+		],
+		"name": "Bonesaw",
+		"prefix": "plr",
+		"wikiUrl": "https://wiki.teamfortress.com/wiki/Bonesaw_(map)"
+	},
+	{
+		"added": "2010-07-08",
+		"community": false,
+		"fileUrl": "https://wiki.teamfortress.com/wiki/File:Hightower.png",
+		"image": "/maps/plr_hightower.webp",
+		"imageHeight": 270,
+		"imageWidth": 480,
+		"listed": true,
+		"map": "plr_hightower",
+		"modes": [
+			"Payload Race"
+		],
+		"name": "Hightower",
+		"prefix": "plr",
+		"wikiUrl": "https://wiki.teamfortress.com/wiki/Hightower"
+	},
+	{
+		"added": "2013-10-29",
+		"community": false,
+		"fileUrl": "https://wiki.teamfortress.com/wiki/File:Plr_hightower_event3.png",
+		"image": "/maps/plr_hightower_event.webp",
+		"imageHeight": 270,
+		"imageWidth": 480,
+		"listed": true,
+		"map": "plr_hightower_event",
+		"modes": [
+			"Payload Race"
+		],
+		"name": "Helltower",
+		"prefix": "plr",
+		"wikiUrl": "https://wiki.teamfortress.com/wiki/Helltower"
+	},
+	{
+		"added": "2025-12-09",
+		"community": true,
+		"fileUrl": "https://wiki.teamfortress.com/wiki/File:Plr_matterhorn.png",
+		"image": "/maps/plr_matterhorn.webp",
+		"imageHeight": 270,
+		"imageWidth": 480,
+		"listed": true,
+		"map": "plr_matterhorn",
+		"modes": [
+			"Payload Race"
+		],
+		"name": "Matterhorn",
+		"prefix": "plr",
+		"wikiUrl": "https://wiki.teamfortress.com/wiki/Matterhorn"
+	},
+	{
+		"added": "2011-02-24",
+		"community": true,
+		"fileUrl": "https://wiki.teamfortress.com/wiki/File:Nightfall_stage2.png",
+		"image": "/maps/plr_nightfall_final.webp",
+		"imageHeight": 270,
+		"imageWidth": 480,
+		"listed": true,
+		"map": "plr_nightfall_final",
+		"modes": [
+			"Payload Race"
+		],
+		"name": "Nightfall",
+		"prefix": "plr",
+		"wikiUrl": "https://wiki.teamfortress.com/wiki/Nightfall"
+	},
+	{
+		"added": "2009-05-21",
+		"community": false,
+		"fileUrl": "https://wiki.teamfortress.com/wiki/File:Plr_pipeline.png",
+		"image": "/maps/plr_pipeline.webp",
+		"imageHeight": 270,
+		"imageWidth": 480,
+		"listed": true,
+		"map": "plr_pipeline",
+		"modes": [
+			"Payload Race"
+		],
+		"name": "Pipeline",
+		"prefix": "plr",
+		"wikiUrl": "https://wiki.teamfortress.com/wiki/Pipeline"
+	},
+	{
+		"added": "2014-07-08",
+		"community": false,
+		"fileUrl": "https://wiki.teamfortress.com/wiki/File:Rdasteroid.png",
+		"image": "/maps/rd_asteroid.webp",
+		"imageHeight": 270,
+		"imageWidth": 480,
+		"listed": true,
+		"map": "rd_asteroid",
+		"modes": [
+			"Robot Destruction"
+		],
+		"name": "Asteroid",
+		"prefix": "rd",
+		"wikiUrl": "https://wiki.teamfortress.com/wiki/Asteroid"
+	},
+	{
+		"added": "2012-06-27",
+		"community": false,
+		"fileUrl": "https://wiki.teamfortress.com/wiki/File:Sd_doomsday_ingame_1.png",
+		"image": "/maps/sd_doomsday.webp",
+		"imageHeight": 270,
+		"imageWidth": 480,
+		"listed": true,
+		"map": "sd_doomsday",
+		"modes": [
+			"Special Delivery"
+		],
+		"name": "Doomsday",
+		"prefix": "sd",
+		"wikiUrl": "https://wiki.teamfortress.com/wiki/Doomsday"
+	},
+	{
+		"added": "2014-10-29",
+		"community": false,
+		"fileUrl": "https://wiki.teamfortress.com/wiki/File:Carnival_of_Carnage.png",
+		"image": "/maps/sd_doomsday_event.webp",
+		"imageHeight": 270,
+		"imageWidth": 480,
+		"listed": true,
+		"map": "sd_doomsday_event",
+		"modes": [
+			"Special Delivery"
+		],
+		"name": "Carnival of Carnage",
+		"prefix": "sd",
+		"wikiUrl": "https://wiki.teamfortress.com/wiki/Carnival_of_Carnage"
+	},
+	{
+		"added": "2007-10-10",
+		"community": false,
+		"fileUrl": "https://wiki.teamfortress.com/wiki/File:Tc_hydro.png",
+		"image": "/maps/tc_hydro.webp",
+		"imageHeight": 270,
+		"imageWidth": 480,
+		"listed": true,
+		"map": "tc_hydro",
+		"modes": [
+			"Territorial Control"
+		],
+		"name": "Hydro",
+		"prefix": "tc",
+		"wikiUrl": "https://wiki.teamfortress.com/wiki/Hydro"
+	},
+	{
+		"added": "2024-10-10",
+		"community": true,
+		"fileUrl": "https://wiki.teamfortress.com/wiki/File:Tow_dynamite.png",
+		"image": "/maps/tow_dynamite.webp",
+		"imageHeight": 270,
+		"imageWidth": 480,
+		"listed": true,
+		"map": "tow_dynamite",
+		"modes": [
+			"Tug of War"
+		],
+		"name": "Dynamite",
+		"prefix": "tow",
+		"wikiUrl": "https://wiki.teamfortress.com/wiki/Dynamite"
+	},
+	{
+		"added": "2023-07-12",
+		"community": true,
+		"fileUrl": "https://wiki.teamfortress.com/wiki/File:Vsh_distillery.png",
+		"image": "/maps/vsh_distillery.webp",
+		"imageHeight": 270,
+		"imageWidth": 480,
+		"listed": true,
+		"map": "vsh_distillery",
+		"modes": [
+			"Versus Saxton Hale"
+		],
+		"name": "Distillery",
+		"prefix": "vsh",
+		"wikiUrl": "https://wiki.teamfortress.com/wiki/Distillery"
+	},
+	{
+		"added": "2024-12-11",
+		"community": true,
+		"fileUrl": "https://wiki.teamfortress.com/wiki/File:Vsh_maul.png",
+		"image": "/maps/vsh_maul.webp",
+		"imageHeight": 270,
+		"imageWidth": 480,
+		"listed": true,
+		"map": "vsh_maul",
+		"modes": [
+			"Versus Saxton Hale"
+		],
+		"name": "Maul",
+		"prefix": "vsh",
+		"wikiUrl": "https://wiki.teamfortress.com/wiki/Maul_(map)"
+	},
+	{
+		"added": "2023-07-12",
+		"community": true,
+		"fileUrl": "https://wiki.teamfortress.com/wiki/File:Vsh_nucleus.png",
+		"image": "/maps/vsh_nucleus.webp",
+		"imageHeight": 270,
+		"imageWidth": 480,
+		"listed": true,
+		"map": "vsh_nucleus",
+		"modes": [
+			"Versus Saxton Hale"
+		],
+		"name": "Nucleus VSH",
+		"prefix": "vsh",
+		"wikiUrl": "https://wiki.teamfortress.com/wiki/Nucleus_VSH"
+	},
+	{
+		"added": "2024-10-10",
+		"community": true,
+		"fileUrl": "https://wiki.teamfortress.com/wiki/File:Vsh_outburst.png",
+		"image": "/maps/vsh_outburst.webp",
+		"imageHeight": 270,
+		"imageWidth": 480,
+		"listed": true,
+		"map": "vsh_outburst",
+		"modes": [
+			"Versus Saxton Hale"
+		],
+		"name": "Outburst",
+		"prefix": "vsh",
+		"wikiUrl": "https://wiki.teamfortress.com/wiki/Outburst"
+	},
+	{
+		"added": "2023-07-12",
+		"community": true,
+		"fileUrl": "https://wiki.teamfortress.com/wiki/File:Vsh_skirmish.png",
+		"image": "/maps/vsh_skirmish.webp",
+		"imageHeight": 270,
+		"imageWidth": 480,
+		"listed": true,
+		"map": "vsh_skirmish",
+		"modes": [
+			"Versus Saxton Hale"
+		],
+		"name": "Skirmish",
+		"prefix": "vsh",
+		"wikiUrl": "https://wiki.teamfortress.com/wiki/Skirmish"
+	},
+	{
+		"added": "2023-07-12",
+		"community": true,
+		"fileUrl": "https://wiki.teamfortress.com/wiki/File:Vsh_tinyrock.png",
+		"image": "/maps/vsh_tinyrock.webp",
+		"imageHeight": 270,
+		"imageWidth": 480,
+		"listed": true,
+		"map": "vsh_tinyrock",
+		"modes": [
+			"Versus Saxton Hale"
+		],
+		"name": "Tiny Rock",
+		"prefix": "vsh",
+		"wikiUrl": "https://wiki.teamfortress.com/wiki/Tiny_Rock"
+	},
+	{
+		"added": "2023-10-09",
+		"community": true,
+		"fileUrl": "https://wiki.teamfortress.com/wiki/File:Zi_atoll.png",
+		"image": "/maps/zi_atoll.webp",
+		"imageHeight": 270,
+		"imageWidth": 480,
+		"listed": true,
+		"map": "zi_atoll",
+		"modes": [
+			"Zombie Infection"
+		],
+		"name": "Atoll",
+		"prefix": "zi",
+		"wikiUrl": "https://wiki.teamfortress.com/wiki/Atoll"
+	},
+	{
+		"added": "2024-10-10",
+		"community": true,
+		"fileUrl": "https://wiki.teamfortress.com/wiki/File:Zi_blazehattan.png",
+		"image": "/maps/zi_blazehattan.webp",
+		"imageHeight": 270,
+		"imageWidth": 480,
+		"listed": true,
+		"map": "zi_blazehattan",
+		"modes": [
+			"Zombie Infection"
+		],
+		"name": "Blazehattan",
+		"prefix": "zi",
+		"wikiUrl": "https://wiki.teamfortress.com/wiki/Blazehattan"
+	},
+	{
+		"added": "2023-10-09",
+		"community": true,
+		"fileUrl": "https://wiki.teamfortress.com/wiki/File:Zi_devastation_final1.png",
+		"image": "/maps/zi_devastation_final1.webp",
+		"imageHeight": 270,
+		"imageWidth": 480,
+		"listed": true,
+		"map": "zi_devastation_final1",
+		"modes": [
+			"Zombie Infection"
+		],
+		"name": "Devastation",
+		"prefix": "zi",
+		"wikiUrl": "https://wiki.teamfortress.com/wiki/Devastation"
+	},
+	{
+		"added": "2023-10-09",
+		"community": true,
+		"fileUrl": "https://wiki.teamfortress.com/wiki/File:Zi_murky.png",
+		"image": "/maps/zi_murky.webp",
+		"imageHeight": 270,
+		"imageWidth": 480,
+		"listed": true,
+		"map": "zi_murky",
+		"modes": [
+			"Zombie Infection"
+		],
+		"name": "Murky",
+		"prefix": "zi",
+		"wikiUrl": "https://wiki.teamfortress.com/wiki/Murky"
+	},
+	{
+		"added": "2023-10-09",
+		"community": true,
+		"fileUrl": "https://wiki.teamfortress.com/wiki/File:Zi_sanitarium.png",
+		"image": "/maps/zi_sanitarium.webp",
+		"imageHeight": 270,
+		"imageWidth": 480,
+		"listed": true,
+		"map": "zi_sanitarium",
+		"modes": [
+			"Zombie Infection"
+		],
+		"name": "Sanitarium",
+		"prefix": "zi",
+		"wikiUrl": "https://wiki.teamfortress.com/wiki/Sanitarium"
+	},
+	{
+		"added": "2023-10-09",
+		"community": true,
+		"fileUrl": "https://wiki.teamfortress.com/wiki/File:Zi_woods.png",
+		"image": "/maps/zi_woods.webp",
+		"imageHeight": 270,
+		"imageWidth": 480,
+		"listed": true,
+		"map": "zi_woods",
+		"modes": [
+			"Zombie Infection"
+		],
+		"name": "Woods",
+		"prefix": "zi",
+		"wikiUrl": "https://wiki.teamfortress.com/wiki/Woods"
+	}
+]

@@ -19,43 +19,25 @@ import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 
-import { missionPopfile, readMapFiles } from "../../tools/map-files";
-import { botAttributes, missionLocals } from "./mission-locals";
 import {
-	block,
-	get,
-	getAll,
-	type Kv,
-	loadPopfile,
-	lower,
-	str,
-} from "./popfile-kv";
+	defaultMission as defaultMissionName,
+	missionPopfile,
+	readMapFiles,
+} from "../../tools/map-files";
+import { missionLabel, templateFolders } from "../../tools/mission-survey";
+import { block, getAll, type Kv, loadPopfile } from "../../tools/popfile-kv";
+import { countWave, type WaveCount } from "../../tools/popfile-waves";
+import { missionLocals } from "./mission-locals";
 
 const here = dirname(fileURLToPath(import.meta.url));
 const repo = join(here, "..", "..");
 const POPULATION = join(repo, "scripts/population");
-/** Where #base files are looked for: the missions, then the copies of TF2's
- * robot_standard, robot_giant and robot_gatebot templates the repo keeps. */
-const TEMPLATE_FOLDERS = [
-	POPULATION,
-	join(repo, "assets/_popfiles/popfiles/_tank"),
-	join(repo, "assets/_popfiles/popfiles"),
-];
 const OUT = join(here, "..", "src/data/missions.generated.json");
 
-const TIERS: Record<string, string> = {
-	adv: "adv",
-	exp: "exp",
-	int: "int",
-	norm: "norm",
-};
-
-export interface MissionWave {
-	/** Robots that must die, not counting Tanks and bosses. */
-	robots: number;
-	/** Tanks and bosses. */
-	bosses: number;
-}
+/** Robots that must die, and Tanks and bosses apart (tools/popfile-waves.ts),
+ * with every kind of robot the wave sends (scripts/mission-locals.ts), for
+ * the site's wave strip. */
+export type MissionWave = WaveCount & { kinds: string[] };
 
 export interface Mission {
 	/** The mission's name, from its file name: "Machine Massacre". */
@@ -81,70 +63,6 @@ function missionFile(mapId: string, popfile: string): string {
 	return file;
 }
 
-/** True when the spawner sends a Tank or a boss, anywhere inside it. */
-function sendsBoss(kv: Kv, templates: Map<string, Kv>): boolean {
-	for (const [key, value] of kv) {
-		const body = block(value);
-		if (!body) {
-			continue;
-		}
-		switch (lower(key)) {
-			case "tank":
-				return true;
-			case "tfbot":
-				if (botAttributes(body, templates).includes("usebosshealthbar")) {
-					return true;
-				}
-				break;
-			case "squad":
-			case "randomchoice":
-			case "mob":
-				if (sendsBoss(body, templates)) {
-					return true;
-				}
-				break;
-			default:
-				break;
-		}
-	}
-	return false;
-}
-
-function readWave(wave: Kv, templates: Map<string, Kv>): MissionWave {
-	const counts = { bosses: 0, robots: 0 };
-	for (const value of getAll(wave, "WaveSpawn")) {
-		const body = block(value);
-		if (!body || str(get(body, "Support")) !== undefined) {
-			continue;
-		}
-		const total = Math.max(0, Math.floor(Number(str(get(body, "TotalCount")) ?? 0)));
-		if (!Number.isFinite(total) || total === 0) {
-			continue;
-		}
-		if (sendsBoss(body, templates)) {
-			counts.bosses += total;
-		} else {
-			counts.robots += total;
-		}
-	}
-	return counts;
-}
-
-/** "cp_badlands_adv_machine_massacre" on cp_badlands: "Machine Massacre". */
-function missionLabel(mapId: string, popfile: string): { label: string; tier: string } {
-	const rest = popfile.startsWith(`${mapId}_`)
-		? popfile.slice(mapId.length + 1)
-		: popfile;
-	const [first = "", ...words] = rest.split("_");
-	const tier = TIERS[first] ?? "";
-	const named = tier ? words : [first, ...words];
-	const label = named
-		.filter(Boolean)
-		.map((word) => word[0]?.toUpperCase() + word.slice(1))
-		.join(" ");
-	return { label, tier };
-}
-
 const mapFiles = await readMapFiles(repo);
 
 /** Each map that runs as AOT and the mission it starts with. */
@@ -164,13 +82,17 @@ const maps = mapFiles
 	}))
 	.sort((a, b) => a.map.localeCompare(b.map));
 
-const missions: Mission[] = (await readConfig()).map(([mapId, popfile]) => {
+/** A mission's waves and robots, read from its file. mapId "" for a mission
+ * that belongs to no one map. */
+function readMission(mapId: string, popfile: string): Mission {
 	const source = missionFile(mapId, popfile);
 	const templates = new Map<string, Kv>();
-	const { schedule } = loadPopfile(TEMPLATE_FOLDERS, source, templates);
+	const { schedule } = loadPopfile(templateFolders(repo), source, templates);
 	const waves = getAll(schedule, "Wave").flatMap((wave) => {
 		const body = block(wave);
-		return body ? [readWave(body, templates)] : [];
+		return body
+			? [{ ...countWave(body, templates), kinds: missionLocals(body, templates) }]
+			: [];
 	});
 	if (waves.length === 0) {
 		throw new Error(`${mapId}: ${source} has no waves`);
@@ -183,9 +105,16 @@ const missions: Mission[] = (await readConfig()).map(([mapId, popfile]) => {
 		source,
 		waves,
 	};
-});
+}
 
-const text = `${JSON.stringify({ maps, missions }, null, "\t")}\n`;
+const missions: Mission[] = (await readConfig()).map(([mapId, popfile]) =>
+	readMission(mapId, popfile)
+);
+
+/** The mission every map without one of its own runs (aot_default_mission). */
+const defaultMission = readMission("", await defaultMissionName(repo));
+
+const text = `${JSON.stringify({ defaultMission, maps, missions }, null, "\t")}\n`;
 mkdirSync(dirname(OUT), { recursive: true });
 const before = existsSync(OUT) ? readFileSync(OUT, "utf8") : "";
 if (before !== text) {

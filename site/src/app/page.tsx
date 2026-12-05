@@ -2,6 +2,7 @@ import { AotBehind } from "@/components/aot-site/aot-behind";
 import { AotBlu } from "@/components/aot-site/aot-blu";
 import { AotBoard } from "@/components/aot-site/aot-board";
 import { AotLose } from "@/components/aot-site/aot-lose";
+import { AotMore } from "@/components/aot-site/aot-more";
 import { AotBuild } from "@/components/aot-site/aot-build";
 import { AotDialogSupport } from "@/components/aot-site/aot-dialog-support";
 import {
@@ -38,6 +39,7 @@ export default function AttackOnTeufortPage() {
 				<AotLose />
 				<AotBehind />
 				<AotBlu />
+				<AotMore />
 				<AotBoard />
 				<AotBuild />
 				<AotFinePrint />
