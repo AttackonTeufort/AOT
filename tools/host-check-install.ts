@@ -22,10 +22,40 @@ type Manifest = {
 	overwritten: string[];
 	/** The server had a console.log of its own. */
 	hadConsoleLog: boolean;
+	/** What was in each swept folder before the run (SWEPT), by folder. */
+	before: Record<string, string[]>;
 };
 
 const HOLD = "_aot_host_check_hold";
 const PLUGINS = "addons/sourcemod/plugins";
+/**
+ * Folders the plugins write to during a run: the navigation meshes AOT makes
+ * for maps that have none (nav.inc) and the map files sm_aot_spawn starts for
+ * maps that had none. What is new in them after the run is taken off; new
+ * meshes are kept in the run's output when the caller names a folder.
+ */
+const SWEPT = { configs: "addons/sourcemod/configs/aot/maps", maps: "maps" } as const;
+
+async function namesIn(folder: string): Promise<string[]> {
+	if (!existsSync(folder)) return [];
+	return (await readdir(folder, { withFileTypes: true })).filter((entry) => entry.isFile()).map((entry) => entry.name);
+}
+
+/** Takes off what the run's plugins wrote; new meshes go to keepNavs when given. */
+async function sweep(tf: string, before: Record<string, string[]>, keepNavs: string): Promise<void> {
+	for (const folder of Object.values(SWEPT)) {
+		const had = new Set(before[folder] ?? []);
+		for (const name of await namesIn(join(tf, folder))) {
+			const nav = folder === SWEPT.maps && name.endsWith(".nav");
+			if (had.has(name) || !(nav || folder === SWEPT.configs)) continue;
+			if (nav && keepNavs) {
+				await mkdir(keepNavs, { recursive: true });
+				await copyFile(join(tf, folder, name), join(keepNavs, name));
+			}
+			await rm(join(tf, folder, name), { force: true });
+		}
+	}
+}
 
 export const holdFolder = (server: string) => join(server, HOLD);
 
@@ -58,7 +88,11 @@ export async function installForCheck(server: string, files: AotFile[], alone: b
 		hadConsoleLog: existsSync(join(tf, "console.log")),
 		newDirs: [],
 		overwritten: [],
+		before: {},
 	};
+	for (const folder of Object.values(SWEPT)) {
+		manifest.before[folder] = await namesIn(join(tf, folder));
+	}
 	const newDirs = new Set<string>();
 	for (const { to } of files) {
 		if (existsSync(join(tf, to))) {
@@ -96,14 +130,19 @@ export async function installForCheck(server: string, files: AotFile[], alone: b
 	}
 }
 
-/** Undoes installForCheck. False when the server has nothing to undo. */
-export async function restoreServer(server: string): Promise<boolean> {
+/**
+ * Undoes installForCheck. False when the server has nothing to undo.
+ * keepNavs: a folder for the navigation meshes AOT made during the run.
+ */
+export async function restoreServer(server: string, keepNavs = ""): Promise<boolean> {
 	const tf = join(server, "tf");
 	const hold = holdFolder(server);
 	if (!existsSync(hold)) {
 		return false;
 	}
 	const manifest = JSON.parse(await readFile(join(hold, "manifest.json"), "utf8")) as Manifest;
+	// Before the added files go: a release's own map files are among them.
+	await sweep(tf, manifest.before ?? {}, keepNavs);
 	for (const to of manifest.added) {
 		await rm(join(tf, to), { force: true });
 	}

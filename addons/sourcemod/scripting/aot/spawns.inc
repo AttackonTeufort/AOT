@@ -119,7 +119,9 @@ void AppendAotSpawnCopies(const char[] name, ArrayList origins, ArrayList angles
 //   - "spawnbot": where the map has it. A map with none gets it at the
 //     hand-placed points of its map file ([spawns], map_file.inc) and where
 //     BLU spawns at the start of a round, so any normal map with a mission
-//     can run as AOT without hand-placed spawns;
+//     can run as AOT without hand-placed spawns. Where the spawn rooms go
+//     with a control point and belong to no team (tc_hydro), the rooms of
+//     the BLU point farthest from RED's points;
 //   - every other name the map's file places by hand: there;
 //   - every other name the mission, or another mission the map's file
 //     lists, uses: at the "spawnbot" points;
@@ -149,6 +151,13 @@ void AppendAotSpawns(const char[] mapName, const char[] popfile, const char[] pl
     ArrayList laterAngles = new ArrayList(ByteCountToCells(64));
     ArrayList laterPoints = new ArrayList(ByteCountToCells(64));
     StringMap bluePoints = new StringMap();
+    // Spawn points of no team that belong to whoever holds their control
+    // point (every spawn room on tc_hydro), with the points' places.
+    ArrayList ownerOrigins = new ArrayList(ByteCountToCells(64));
+    ArrayList ownerAngles = new ArrayList(ByteCountToCells(64));
+    ArrayList ownerPoints = new ArrayList(ByteCountToCells(64));
+    StringMap pointOrigins = new StringMap();
+    ArrayList redPoints = new ArrayList(ByteCountToCells(64));
 
     char key[64];
     char value[256];
@@ -191,6 +200,14 @@ void AppendAotSpawns(const char[] mapName, const char[] popfile, const char[] pl
             {
                 bluePoints.SetValue(targetname, 1);
             }
+            if (targetname[0] != '\0')
+            {
+                pointOrigins.SetString(targetname, origin);
+            }
+            if (defaultOwner == view_as<int>(TFTeam_Red))
+            {
+                redPoints.PushString(origin);
+            }
             continue;
         }
         if (!StrEqual(classname, "info_player_teamspawn", false))
@@ -218,6 +235,12 @@ void AppendAotSpawns(const char[] mapName, const char[] popfile, const char[] pl
                 laterPoints.PushString(controlPoint);
             }
         }
+        else if (team == 0 && controlPoint[0] != '\0' && !disabled && !placed && origin[0] != '\0' && ownerOrigins.FindString(origin) == -1)
+        {
+            ownerOrigins.PushString(origin);
+            ownerAngles.PushString(angle);
+            ownerPoints.PushString(controlPoint);
+        }
     }
     // A map with robot spawns of its own (an MvM-style map) keeps them as
     // they are. Any other map gets its hand-placed points and BLU's own
@@ -242,6 +265,10 @@ void AppendAotSpawns(const char[] mapName, const char[] popfile, const char[] pl
                 laterAngles.GetString(index, angle, sizeof(angle));
                 PushAotSpawn(homeOrigins, homeAngles, origin, angle);
             }
+        }
+        if (homeOrigins.Length == 0)
+        {
+            PickAotOwnerSpawns(ownerOrigins, ownerAngles, ownerPoints, bluePoints, pointOrigins, redPoints, homeOrigins, homeAngles);
         }
         ArrayList fromOrigins = homeOrigins;
         ArrayList fromAngles = homeAngles;
@@ -293,4 +320,85 @@ void AppendAotSpawns(const char[] mapName, const char[] popfile, const char[] pl
     delete laterAngles;
     delete laterPoints;
     delete bluePoints;
+    delete ownerOrigins;
+    delete ownerAngles;
+    delete ownerPoints;
+    delete pointOrigins;
+    delete redPoints;
+}
+
+// A map whose spawn rooms belong to no team but to whoever holds a control
+// point: the rooms of the BLU point farthest from RED's points, BLU's base
+// and not a forward room next to the mercs.
+void PickAotOwnerSpawns(ArrayList origins, ArrayList angles, ArrayList points, StringMap bluePoints, StringMap pointOrigins,
+    ArrayList redPoints, ArrayList homeOrigins, ArrayList homeAngles)
+{
+    char point[64];
+    char best[64];
+    char text[64];
+    float bestScore = -1.0;
+    int dummy;
+    for (int index = 0; index < points.Length; index++)
+    {
+        points.GetString(index, point, sizeof(point));
+        if (!bluePoints.GetValue(point, dummy) || !pointOrigins.GetString(point, text, sizeof(text)))
+        {
+            continue;
+        }
+        float at[3];
+        ParseAotOrigin(text, at);
+        // The distance to the nearest RED point.
+        float score = 1.0e9;
+        for (int red = 0; red < redPoints.Length; red++)
+        {
+            redPoints.GetString(red, text, sizeof(text));
+            float other[3];
+            ParseAotOrigin(text, other);
+            float distance = GetVectorDistance(at, other);
+            if (distance < score)
+            {
+                score = distance;
+            }
+        }
+        if (score > bestScore)
+        {
+            bestScore = score;
+            strcopy(best, sizeof(best), point);
+        }
+    }
+    if (bestScore < 0.0)
+    {
+        return;
+    }
+    char origin[64];
+    char angle[64];
+    for (int index = 0; index < points.Length; index++)
+    {
+        points.GetString(index, point, sizeof(point));
+        if (!StrEqual(point, best))
+        {
+            continue;
+        }
+        origins.GetString(index, origin, sizeof(origin));
+        angles.GetString(index, angle, sizeof(angle));
+        PushAotSpawn(homeOrigins, homeAngles, origin, angle);
+    }
+}
+
+// "x y z" from an entity's origin key.
+void ParseAotOrigin(const char[] text, float origin[3])
+{
+    int at;
+    char part[24];
+    for (int axis = 0; axis < 3; axis++)
+    {
+        origin[axis] = 0.0;
+        if (at == -1)
+        {
+            continue;
+        }
+        int next = BreakString(text[at], part, sizeof(part));
+        origin[axis] = StringToFloat(part);
+        at = next == -1 ? -1 : at + next;
+    }
 }

@@ -1,0 +1,139 @@
+#if defined _AOT_NAV_INCLUDED
+    #endinput
+#endif
+#define _AOT_NAV_INCLUDED
+
+// AOT: the navigation mesh a map needs before it can run as AOT.
+// Included from aot.sp.
+//
+// Robots walk on the map's navigation mesh (maps/<map>.nav). TF2 ships one
+// for fewer than fifty of its maps, so most stock maps, and most community
+// maps, have none. Without it the robots stand in their spawn, so a map with
+// a mission but no mesh loads as the normal map instead.
+//
+// With aot_nav_generate on, AOT makes the mesh itself the first time such a
+// map runs on an empty server: TF2's nav_generate, which is a cheat command,
+// so sv_cheats is on while it runs. It takes a few minutes, in which the
+// server does nothing else; TF2 saves the mesh and loads the map again, now
+// as AOT, and AOT puts sv_cheats back as it was. With humans on the server it
+// waits until they have left. A mesh made once stays in maps/.
+//
+// TF2 ends nav_generate with a change to the same map, and SourceMod turns
+// every such change into one to sm_nextmap when that is set (as nextmap.smx
+// sets it from the map cycle). So sm_nextmap names the current map while the
+// mesh is made, and gets its old value back when the map has loaded again.
+
+ConVar g_CvarAotNavGenerate;
+ConVar g_CvarCheats;
+ConVar g_CvarNextMap;
+// sm_nextmap before AOT pointed it at the current map.
+char g_AotNavNextMapBefore[PLATFORM_MAX_PATH];
+// The map that is loaded but has no mesh, so it runs as the normal map.
+bool g_AotNavMissing;
+float g_NextAotNavAt;
+// AOT turned sv_cheats on to make a mesh: the value to put back.
+bool g_AotNavGenerating;
+int g_AotNavCheatsBefore;
+float g_AotNavStartedAt;
+// A mesh that does not come within this many seconds is given up on, and
+// sv_cheats goes back, until the map loads again.
+#define AOT_NAV_GIVE_UP 1800.0
+
+void InitAotNav()
+{
+    g_CvarAotNavGenerate = CreateConVar("aot_nav_generate", "1", "Make the navigation mesh of an AOT map that has none, while nobody is on the server (turns sv_cheats on for those minutes)", _, true, 0.0, true, 1.0);
+    g_CvarCheats = FindConVar("sv_cheats");
+    g_CvarNextMap = FindConVar("sm_nextmap");
+}
+
+// Whether the loading map has a mesh, in maps/ or in TF2's own files. raw is
+// the name the engine loads (a Workshop map's "workshop/<name>.ugc<id>").
+bool HasAotNavMesh(const char[] raw)
+{
+    char path[PLATFORM_MAX_PATH];
+    FormatEx(path, sizeof(path), "maps/%s.nav", raw);
+    return FileExists(path, true);
+}
+
+// At OnMapInit: a mesh that AOT made has loaded the map again, so sv_cheats
+// goes back as it was. Also when the server moved on to another map.
+void FinishAotNavGenerate()
+{
+    g_AotNavMissing = false;
+    g_NextAotNavAt = 0.0;
+    if (!g_AotNavGenerating)
+    {
+        return;
+    }
+    g_AotNavGenerating = false;
+    if (g_CvarCheats != null)
+    {
+        g_CvarCheats.SetInt(g_AotNavCheatsBefore);
+    }
+    if (g_CvarNextMap != null)
+    {
+        g_CvarNextMap.SetString(g_AotNavNextMapBefore);
+    }
+}
+
+// At OnMapInit, for a map that has a mission: false when it has no mesh and
+// stays the normal map for now.
+bool CheckAotNavMesh(const char[] raw, const char[] mapName)
+{
+    if (HasAotNavMesh(raw))
+    {
+        return true;
+    }
+    g_AotNavMissing = true;
+    LogMessage("AOT: %s has no navigation mesh (maps/%s.nav), so it runs as the normal map. %s", mapName, raw,
+        g_CvarAotNavGenerate.BoolValue ? "AOT makes one once the server is empty" : "nav_generate makes one (aot_nav_generate 1 lets AOT do it)");
+    return false;
+}
+
+bool HasAotHumans()
+{
+    for (int client = 1; client <= MaxClients; client++)
+    {
+        if (IsClientConnected(client) && !IsFakeClient(client) && !IsClientSourceTV(client) && !IsClientReplay(client))
+        {
+            return true;
+        }
+    }
+    return false;
+}
+
+// On the shared tick, on a map with no mesh: makes it once nobody is on.
+void TickAotNav()
+{
+    if (!g_AotNavMissing || !AotDue(g_NextAotNavAt, 5.0))
+    {
+        return;
+    }
+    if (g_AotNavGenerating)
+    {
+        if (GetEngineTime() - g_AotNavStartedAt > AOT_NAV_GIVE_UP)
+        {
+            LogError("AOT: nav_generate on %s did not finish in %.0f minutes; the map stays normal until it loads again", g_AotMap, AOT_NAV_GIVE_UP / 60.0);
+            FinishAotNavGenerate();
+        }
+        return;
+    }
+    if (!g_CvarAotNavGenerate.BoolValue || g_CvarCheats == null || HasAotHumans())
+    {
+        return;
+    }
+    g_AotNavGenerating = true;
+    g_AotNavStartedAt = GetEngineTime();
+    g_AotNavCheatsBefore = g_CvarCheats.IntValue;
+    g_CvarCheats.SetInt(1);
+    if (g_CvarNextMap != null)
+    {
+        char current[PLATFORM_MAX_PATH];
+        GetCurrentMap(current, sizeof(current));
+        g_CvarNextMap.GetString(g_AotNavNextMapBefore, sizeof(g_AotNavNextMapBefore));
+        g_CvarNextMap.SetString(current);
+    }
+    LogMessage("AOT: making the navigation mesh of %s (nav_generate); the map loads again as AOT when it is done", g_AotMap);
+    AotTrace("nav_generate", "map=%s", g_AotMap);
+    ServerCommand("nav_generate");
+}

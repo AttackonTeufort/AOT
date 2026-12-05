@@ -8,7 +8,7 @@ description: Put AOT on a TF2 dedicated server and check that a map loads as Man
 - A TF2 dedicated server, Windows or Linux, 32 or 64 bit.
 - Metamod:Source and **SourceMod 1.12 or newer**. AOT edits the map's entity list while the map loads (`OnMapInit`), which needs SourceMod 1.12's EntityLump.
 - Nothing else. AOT uses only SourceMod's own extensions (SDKTools, SDKHooks, TF2 Tools and DHooks, all bundled with SourceMod). It has no gamedata file of its own and no third-party extension.
-- A navigation mesh for each map (`maps/<map>.nav`). TF2 ships one for every official map. A custom map needs one (`nav_generate`), or its robots cannot walk.
+- A navigation mesh for each map (`maps/<map>.nav`), or its robots cannot walk. TF2 ships one for some of its maps. AOT makes the others itself while the server is empty, a few minutes for each map, once. See [Add a map](/maps#navigation-meshes).
 
 ## Copy the files
 
@@ -23,7 +23,7 @@ tf/scripts/population/*.pop
 
 ## Check it works
 
-Change to a map whose file lists a mission. The five tour maps do:
+Change to any normal map. The five tour maps have a mission of their own:
 
 ```txt
 changelevel ctf_2fort

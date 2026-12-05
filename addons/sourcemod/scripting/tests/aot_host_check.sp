@@ -10,13 +10,17 @@
 //               robots=<spawned> moved=<left spawn> farthest=<units> mode=<n>
 // It also uses what AOT gives people who add maps and missions, and prints:
 //   [HOSTCHECK] EXTEND map=<map> missions=<listed in the map's file>
-//               first=<0|1: the first listed mission is the one that ran>
+//               first=<0|1: the first listed mission is the one that ran, or
+//                      aot_default_mission on a map that lists none>
 //               edit=<0|1: the spawn point added in AOT_OnMapEdit is on the map>
 //               saved=<0|1: sm_aot_spawn wrote its line to the map's file>
 //               refused=<0|1: sm_aot_spawn wrote nothing for coordinates
 //                        that are not numbers>
 //               intact=<0|1: after the write the file still lists its
 //                       missions, and no temporary file is left>
+// A map with no navigation mesh is first given one by AOT (its nav.inc); the
+// map loads again after that and the check starts over, after printing
+//   [HOSTCHECK] NAV map=<map> seconds=<how long the mesh took>
 //               switch=<1 switched to the second listed mission, 0 it failed,
 //                       -1 the map lists one mission> popfile=<what TF2 runs>
 // then changes to the next map, and prints "[HOSTCHECK] DONE" after the last.
@@ -30,6 +34,7 @@
 #include <tf2>
 #include <tf2_stocks>
 #include <aot>
+#include "aot_host_check/map_state.inc"
 
 #define MAPS_FILE "data/aot_host_check_maps.txt"
 // Seconds a map gets to load its mission before it is reported as not AOT.
@@ -68,6 +73,12 @@ bool g_Edited;
 int g_Loads;
 int g_Switch;
 bool g_First;
+// Missions the map's file listed when the mission loaded, before sm_aot_spawn.
+int g_StartMissions;
+// AOT is making the map's navigation mesh: the map loads again when it is
+// done, so nothing is counted until then. Not reset by that reload.
+bool g_NavMaking;
+float g_NavStartedAt;
 bool g_Seen[MAXPLAYERS + 1];
 float g_Origin[MAXPLAYERS + 1][3];
 float g_Far[MAXPLAYERS + 1];
@@ -101,6 +112,14 @@ public void OnMapStart()
     g_Loads = 0;
     g_Switch = -1;
     g_First = false;
+    g_StartMissions = 0;
+    if (g_NavMaking)
+    {
+        g_NavMaking = false;
+        char map[PLATFORM_MAX_PATH];
+        GetCurrentMap(map, sizeof(map));
+        PrintToServer("[HOSTCHECK] NAV map=%s seconds=%.0f", map, GetEngineTime() - g_NavStartedAt);
+    }
     for (int i = 0; i <= MAXPLAYERS; i++)
     {
         g_Seen[i] = false;
@@ -153,10 +172,25 @@ public void AOT_OnMapEdit(const char[] map)
     AOT_AddSpawnPoint(EDIT_SPAWN, origin, 90.0);
 }
 
+// AOT starts making a mesh on a map that has none (its nav.inc).
+public void AOT_OnTrace(const char[] kind, const char[] detail)
+{
+    if (StrEqual(kind, "nav_generate"))
+    {
+        g_NavMaking = true;
+        g_NavStartedAt = GetEngineTime();
+        PrintToServer("[HOSTCHECK] AOT is making the navigation mesh (%s)", detail);
+    }
+}
+
 public void AOT_OnMissionLoaded(const char[] map, const char[] popfile)
 {
     g_Mission = true;
     g_Loads++;
+    if (g_Loads == 1)
+    {
+        g_StartMissions = AOT_GetMapMissionCount(map);
+    }
     PrintToServer("[HOSTCHECK] mission loaded map=%s mission=%s active=%d", map, popfile, AOT_IsActive());
     // One player may start a wave, as the README tells a small server to set.
     ServerCommand("tf_mvm_min_players_to_start 1");
@@ -174,56 +208,6 @@ public void AOT_OnMissionLoaded(const char[] map, const char[] popfile)
             g_CasesChecked = true;
             ServerCommand("sm_aot_check %s", CASES_MAP);
         }
-    }
-}
-
-int CountSpawnPoints(const char[] name)
-{
-    int count;
-    int entity = -1;
-    char target[64];
-    while ((entity = FindEntityByClassname(entity, "info_player_teamspawn")) != -1)
-    {
-        GetEntPropString(entity, Prop_Data, "m_iName", target, sizeof(target));
-        count += StrEqual(target, name) ? 1 : 0;
-    }
-    return count;
-}
-
-// Whether the current map's file has a line that starts with name and holds
-// value ("" for any value).
-bool HasSpawnLine(const char[] map, const char[] name, const char[] value)
-{
-    char path[PLATFORM_MAX_PATH];
-    char line[256];
-    bool found;
-    BuildPath(Path_SM, path, sizeof(path), "configs/aot/maps/%s.ini", map);
-    File file = OpenFile(path, "r");
-    while (file != null && !found && file.ReadLine(line, sizeof(line)))
-    {
-        found = strncmp(line, name, strlen(name)) == 0 && StrContains(line, value) != -1;
-    }
-    delete file;
-    return found;
-}
-
-// After sm_aot_spawn rewrote the map's file: it still lists its missions and
-// no temporary file of the write is left.
-bool IsMapFileIntact(const char[] map)
-{
-    char path[PLATFORM_MAX_PATH];
-    BuildPath(Path_SM, path, sizeof(path), "configs/aot/maps/%s.ini.tmp", map);
-    return AOT_GetMapMissionCount(map) > 0 && !FileExists(path);
-}
-
-// The mission file TF2 itself says it runs.
-void GetRunningPopfile(char[] popfile, int maxlen)
-{
-    popfile[0] = '\0';
-    int resource = FindEntityByClassname(-1, "tf_objective_resource");
-    if (resource != -1)
-    {
-        GetEntPropString(resource, Prop_Send, "m_iszMvMPopfileName", popfile, maxlen);
     }
 }
 
@@ -301,6 +285,10 @@ public Action Timer_Tick(Handle timer)
     if (g_Done)
     {
         return Plugin_Stop;
+    }
+    if (g_NavMaking)
+    {
+        return Plugin_Continue;
     }
     g_Ticks++;
     if (!g_Mission)
@@ -386,7 +374,7 @@ Action Finish()
     // A map that lists a second mission switches to it now; the next map
     // waits a few seconds, in which TF2 loads it.
     char listed[AOT_MAX_MISSION];
-    g_First = AOT_GetMapMission(map, 0, listed, sizeof(listed)) && StrEqual(listed, mission, false);
+    g_First = RanExpectedMission(map, mission, g_StartMissions);
     if (AOT_GetMapMission(map, 1, listed, sizeof(listed)))
     {
         int loads = g_Loads;
@@ -422,7 +410,7 @@ public Action Timer_NextMap(Handle timer)
     PrintToServer("[HOSTCHECK] EXTEND map=%s missions=%d first=%d edit=%d saved=%d refused=%d intact=%d switch=%d popfile=%s",
         current, AOT_GetMapMissionCount(current), g_First, g_Edited && CountSpawnPoints(EDIT_SPAWN) > 0,
         HasSpawnLine(current, SAVED_SPAWN, "1.00 2.00 3.00 90"), !HasSpawnLine(current, REFUSED_SPAWN, ""),
-        IsMapFileIntact(current), g_Switch, popfile);
+        IsMapFileIntact(current, g_StartMissions), g_Switch, popfile);
     ArrayList list = new ArrayList(ByteCountToCells(PLATFORM_MAX_PATH));
     File maps = OpenFile(path, "r");
     while (maps != null && maps.ReadLine(line, sizeof(line)))

@@ -20,7 +20,7 @@ stateDiagram-v2
 
 | Map kind | The attackers' objective |
 | --- | --- |
-| Capture the Flag (2Fort) | Carry RED's intelligence into BLU's capture zone. A robot deploys it as it deploys a bomb, and so does a BLU human. |
+| Capture the Flag (2Fort) | Fetch RED's intelligence from RED's base and carry it into BLU's capture zone. A robot deploys it as it deploys a bomb, and so does a BLU human. While the intelligence is at home it counts as dropped, so it is not handed to a robot as it spawns, as an `mvm_` map's bomb is. |
 | Control points (Badlands, Foundry) | Capture RED's last point, at RED's end of the chain. The points before it are steps on the way. |
 | King of the Hill (Viaduct) | Own the hill until BLU's clock runs out (the map's own length, 180 seconds on Viaduct). While anybody is capturing, the clock waits at zero, as in overtime. RED taking the hill back stops it. |
 | Payload (Upward) | Push the cart to the end of its track. |
@@ -35,7 +35,8 @@ On an AOT map the objective above is the only way to end a round:
 - the map's round timers stop once their setup time is over;
 - RED's King of the Hill clock is off;
 - the map's `game_round_win` entities are removed;
-- flag captures never reach `tf_flag_caps_per_round`: they go back to zero after each capture and at each wave start.
+- flag captures never reach `tf_flag_caps_per_round`: they go back to zero after each capture and at each wave start;
+- RED's capture zones on a CTF map are off. RED's intelligence sits in one, and a robot would deploy it on the spot.
 
 ## Each wave starts from the map's own layout
 

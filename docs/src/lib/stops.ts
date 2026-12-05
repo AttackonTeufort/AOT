@@ -14,12 +14,21 @@ export type Stop = {
 	url: string;
 };
 
+type TreeNode = ReturnType<typeof source.getPageTree>["children"][number];
+
+/** The sidebar's pages in order, with a folder's pages (the API reference) in its place. */
+function flatten(nodes: TreeNode[]): TreeNode[] {
+	return nodes.flatMap((node) =>
+		node.type === "folder" ? [...(node.index ? [node.index] : []), ...flatten(node.children)] : [node],
+	);
+}
+
 export function listStops(): Stop[] {
 	const stops: Stop[] = [];
 	let group = "";
 	let groupIndex = -1;
 
-	for (const node of source.getPageTree().children) {
+	for (const node of flatten(source.getPageTree().children)) {
 		if (node.type === "separator") {
 			group = typeof node.name === "string" ? node.name : "";
 			groupIndex += 1;

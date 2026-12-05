@@ -3,6 +3,7 @@ import { createRelativeLink } from "fumadocs-ui/mdx";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 
+import { APIReference } from "@/components/api-reference";
 import JsonLd from "@/components/json-ld";
 import PageActions from "@/components/page-actions";
 import PageFooter from "@/components/page-footer";
@@ -10,10 +11,27 @@ import PageHead from "@/components/page-head";
 import { getMDXComponents } from "@/mdx-components";
 import { docsPageJsonLd } from "@/lib/json-ld";
 import { SITE_URL } from "@/lib/site";
-import { markdownPath, ogImagePath, pageAddress, source } from "@/lib/source";
+import {
+	apiPageData,
+	type DocsPage as SourcePage,
+	isWrittenPage,
+	markdownPath,
+	ogImagePath,
+	pageAddress,
+	source,
+} from "@/lib/source";
 import { listStops } from "@/lib/stops";
 
 type Props = { params: Promise<{ slug?: string[] }> };
+
+/** A written page's MDX, or an API reference page's entries from the OpenAPI file. */
+function PageBody({ page }: { page: SourcePage }) {
+	if (!isWrittenPage(page)) {
+		return <APIReference {...apiPageData(page).getOpenAPIPageProps()} />;
+	}
+	const MDX = page.data.body;
+	return <MDX components={getMDXComponents({ a: createRelativeLink(source, page) })} />;
+}
 
 export default async function Page(props: Props) {
 	const params = await props.params;
@@ -22,7 +40,8 @@ export default async function Page(props: Props) {
 		notFound();
 	}
 
-	const MDX = page.data.body;
+	const written = isWrittenPage(page);
+	const toc = written ? page.data.toc : apiPageData(page).toc;
 	const stops = listStops();
 	const at = stops.findIndex((stop) => stop.url === page.url);
 	const stop = stops[at] ?? {
@@ -48,16 +67,16 @@ export default async function Page(props: Props) {
 			    is the sticky table of contents, which Next skips, so a link
 			    clicked far down a page opened the next page far down too. */}
 			<div aria-hidden className="aot-page-top" />
-			<DocsPage footer={{ enabled: false }} toc={page.data.toc}>
+			<DocsPage footer={{ enabled: false }} full={!written} toc={toc}>
 				<PageHead home={page.url === "/"} stop={stop} />
 				<PageActions
 					markdownUrl={markdownPath(page)}
 					pageUrl={pageAddress(page)}
 				/>
-				<DocsBody data-home={page.url === "/" ? "" : undefined}>
-					<MDX components={getMDXComponents({ a: createRelativeLink(source, page) })} />
+				<DocsBody data-api={written ? undefined : ""} data-home={page.url === "/" ? "" : undefined}>
+					<PageBody page={page} />
 				</DocsBody>
-				{page.data.lastModified ? <PageLastUpdate date={page.data.lastModified} /> : null}
+				{written && page.data.lastModified ? <PageLastUpdate date={page.data.lastModified} /> : null}
 				<PageFooter next={stops[at + 1]} previous={at > 0 ? stops[at - 1] : undefined} />
 			</DocsPage>
 		</>
@@ -81,7 +100,7 @@ export async function generateMetadata(props: Props): Promise<Metadata> {
 		openGraph: {
 			description: page.data.description,
 			images: [image],
-			modifiedTime: page.data.lastModified?.toISOString(),
+			modifiedTime: isWrittenPage(page) ? page.data.lastModified?.toISOString() : undefined,
 			title: page.data.title,
 			type: "article",
 			url: pageAddress(page),

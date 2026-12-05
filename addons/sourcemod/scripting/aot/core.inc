@@ -12,6 +12,7 @@
 
 ConVar g_CvarAotEnabled;
 ConVar g_CvarAotPopfile;
+ConVar g_CvarAotDefaultMission;
 ConVar g_CvarAotMarkerInterval;
 
 GlobalForward g_AotPlanForward;
@@ -55,6 +56,13 @@ void LowerAotString(char[] text)
 bool IsAotMvmMapName(const char[] map)
 {
     return StrContains(map, "mvm_", false) == 0;
+}
+
+// Maps nobody plays a match on: the menu background, the item test room and
+// the single-player training maps. They never get the default mission.
+bool IsAotUnplayableMapName(const char[] map)
+{
+    return StrContains(map, "background", false) == 0 || StrEqual(map, "itemtest", false) || StrContains(map, "tr_", false) == 0;
 }
 
 bool IsAotMvmMap()

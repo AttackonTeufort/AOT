@@ -53,6 +53,81 @@ bool IsAotRobotGoalFlag(int flag)
     return IsAotRedIntel(flag) || (type >= 1 && type <= 3 && GetEntProp(flag, Prop_Send, "m_iTeamNum") != view_as<int>(TFTeam_Red));
 }
 
+// Mann vs. Machine hands a flag that is home to a robot that spawned less
+// than a second ago, without a touch (CTFBotFetchFlag), as an mvm_ map's
+// bomb waits in the robots' spawn. RED's intel would jump into BLU's spawn
+// room and the robots would never enter RED's base. So while it is home it
+// counts as dropped where it lies, and the robots walk to it. Held every
+// frame: a robot can spawn in the frame the intel goes home again.
+#define AOT_MAX_RED_INTEL 4
+int g_AotRedIntel[AOT_MAX_RED_INTEL];
+int g_AotRedIntelCount;
+
+// RED's intel flags of the map, found again every tick: a round restart
+// makes new ones.
+void FindAotRedIntel()
+{
+    g_AotRedIntelCount = 0;
+    if (!g_AotRuntime)
+    {
+        return;
+    }
+    int marker = GetAotMarker();
+    int flag = -1;
+    while ((flag = FindEntityByClassname(flag, "item_teamflag")) != -1 && g_AotRedIntelCount < AOT_MAX_RED_INTEL)
+    {
+        if (flag != marker && IsAotRedIntel(flag))
+        {
+            g_AotRedIntel[g_AotRedIntelCount++] = EntIndexToEntRef(flag);
+        }
+    }
+    HoldAotRedIntelDropped();
+    if (g_AotRedIntelCount > 0)
+    {
+        DisableAotRedCaptureZones();
+    }
+}
+
+// RED's capture zone on a CTF map is where RED's intel sits, and a robot
+// that picks the intel up there deploys it on the spot: the in-game check
+// saw it on 2Fort, Turbine and Foundry. RED never captures on AOT, so its
+// zones are off and the robots carry the intel to BLU's.
+void DisableAotRedCaptureZones()
+{
+    int zone = -1;
+    while ((zone = FindEntityByClassname(zone, "func_capturezone")) != -1)
+    {
+        if (GetEntProp(zone, Prop_Send, "m_iTeamNum") == view_as<int>(TFTeam_Red) && !GetEntProp(zone, Prop_Send, "m_bDisabled"))
+        {
+            AcceptEntityInput(zone, "Disable");
+            AotTrace("red_zone_off", "zone=%d", zone);
+        }
+    }
+}
+
+void HoldAotRedIntelDropped()
+{
+    for (int index = 0; index < g_AotRedIntelCount; index++)
+    {
+        int flag = EntRefToEntIndex(g_AotRedIntel[index]);
+        if (flag == INVALID_ENT_REFERENCE || GetEntProp(flag, Prop_Send, "m_bDisabled") || GetEntProp(flag, Prop_Send, "m_nFlagStatus") != 0)
+        {
+            continue;
+        }
+        SetEntProp(flag, Prop_Send, "m_nFlagStatus", AOT_FLAG_DROPPED);
+        // A dropped flag goes home when this runs out; it is home already.
+        SetEntPropFloat(flag, Prop_Send, "m_flResetTime", GetGameTime() + 3600.0);
+    }
+}
+
+public void OnGameFrame()
+{
+    if (g_AotRedIntelCount > 0 && g_AotRuntime)
+    {
+        HoldAotRedIntelDropped();
+    }
+}
+
 bool HasAotRobotGoalFlag()
 {
     int flag = -1;

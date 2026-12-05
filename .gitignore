@@ -2,3 +2,5 @@ dist/
 tools/.sourcemod-ci/
 node_modules/
 *.smx
+# Written by `bun tools/aot.ts agent-setup` on the checkout; the skills' source is skills/.
+.claude/skills/

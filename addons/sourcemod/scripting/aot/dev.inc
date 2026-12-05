@@ -79,7 +79,14 @@ public Action Command_AotMaps(int client, int args)
         missions.Clear();
         if (GetAotMapMissions(name, missions) == 0)
         {
-            AotDevPrint(client, "%s: no mission (stays a normal map)", name);
+            if (GetAotDefaultMission(name, mission, sizeof(mission)))
+            {
+                AotDevPrint(client, "%s: no mission of its own (runs the default mission %s)", name, mission);
+            }
+            else
+            {
+                AotDevPrint(client, "%s: no mission (stays a normal map)", name);
+            }
             continue;
         }
         withMission++;
@@ -93,118 +100,13 @@ public Action Command_AotMaps(int client, int args)
             AotDevPrint(client, "%s: %s, and %d more to switch to", name, mission, missions.Length - 1);
         }
     }
-    AotDevPrint(client, "%d map files in %s, %d with a mission", maps.Length, AOT_MAP_FILE_DIR, withMission);
+    AotDevPrint(client, "%d map files in %s, %d listing a mission", maps.Length, AOT_MAP_FILE_DIR, withMission);
+    if (GetAotDefaultMission("", mission, sizeof(mission)))
+    {
+        AotDevPrint(client, "Every other normal map runs the default mission %s (aot_default_mission)", mission);
+    }
     delete missions;
     delete maps;
-    return AotDevDone(client);
-}
-
-// ---- sm_aot_check ------------------------------------------------------------------
-
-// Whether the map and its navigation mesh are on this server. A Workshop map
-// is found under maps/workshop/<name>.ugc<id>, its mesh next to it. Without
-// a mesh the robots cannot walk, so a missing one is a problem on a map that
-// lists a mission. Returns how many problems it printed.
-int CheckAotMapOnServer(int client, const char[] map, bool hasMission)
-{
-    char found[PLATFORM_MAX_PATH];
-    if (StrEqual(map, g_AotMap))
-    {
-        GetCurrentMap(found, sizeof(found));
-    }
-    else
-    {
-        FindMapResult result = FindMap(map, found, sizeof(found));
-        if (result == FindMap_PossiblyAvailable)
-        {
-            AotDevPrint(client, "  map: a Workshop map not downloaded yet, so its navigation mesh cannot be checked");
-            return 0;
-        }
-        if (result == FindMap_NotFound || result == FindMap_FuzzyMatch)
-        {
-            AotDevPrint(client, "  problem: the map itself (maps/%s.bsp) is not on this server", map);
-            return 1;
-        }
-    }
-    char path[PLATFORM_MAX_PATH];
-    FormatEx(path, sizeof(path), "maps/%s.nav", found);
-    if (FileExists(path, true))
-    {
-        AotDevPrint(client, "  navigation mesh: %s", path);
-        return 0;
-    }
-    if (!hasMission)
-    {
-        AotDevPrint(client, "  navigation mesh: %s not found. Robots will need one once the map lists a mission (nav_generate makes it)", path);
-        return 0;
-    }
-    AotDevPrint(client, "  problem: navigation mesh %s not found. Robots cannot walk without one (nav_generate makes it)", path);
-    return 1;
-}
-
-public Action Command_AotCheck(int client, int args)
-{
-    char map[PLATFORM_MAX_PATH];
-    strcopy(map, sizeof(map), g_AotMap);
-    if (args >= 1)
-    {
-        char raw[PLATFORM_MAX_PATH];
-        GetCmdArg(1, raw, sizeof(raw));
-        NormalizeAotMapName(raw, map, sizeof(map));
-    }
-    ArrayList file = ReadAotMapFile(map);
-    if (file == null)
-    {
-        AotDevPrint(client, "%s has no map file (%s/%s.ini), so it stays a normal map", map, AOT_MAP_FILE_DIR, map);
-        return AotDevDone(client);
-    }
-    int spawns;
-    int removals;
-    AotIniLine line;
-    for (int index = 0; index < file.Length; index++)
-    {
-        file.GetArray(index, line);
-        spawns += IsAotMapLine(line, AOT_MAP_SECTION_SPAWNS) ? 1 : 0;
-        removals += IsAotMapLine(line, AOT_MAP_SECTION_REMOVE) ? 1 : 0;
-    }
-    delete file;
-
-    char mission[AOT_MAX_MISSION];
-    ArrayList missions = new ArrayList(ByteCountToCells(AOT_MAX_MISSION));
-    AotDevPrint(client, "%s: %s/%s.ini", map, AOT_MAP_FILE_DIR, map);
-    int missionCount = GetAotMapMissions(map, missions);
-    if (missionCount == 0)
-    {
-        AotDevPrint(client, "  missions: none, so the map stays a normal map");
-    }
-    else
-    {
-        missions.GetString(0, mission, sizeof(mission));
-        AotDevPrint(client, "  missions: %d, starts with %s", missionCount, mission);
-    }
-    delete missions;
-    AotDevPrint(client, "  spawn points placed by hand: %d", spawns);
-    AotDevPrint(client, "  removals: %d", removals);
-
-    int problemCount = CheckAotMapOnServer(client, map, missionCount > 0);
-    ArrayList problems = new ArrayList(ByteCountToCells(256));
-    FindAotMapFileProblems(map, problems);
-    char text[256];
-    for (int index = 0; index < problems.Length; index++)
-    {
-        problems.GetString(index, text, sizeof(text));
-        AotDevPrint(client, "  problem: %s", text);
-    }
-    problemCount += problems.Length;
-    delete problems;
-    if (problemCount == 0)
-    {
-        AotDevPrint(client, "%s: ok", map);
-    }
-    else
-    {
-        AotDevPrint(client, "%s: %d problems", map, problemCount);
-    }
     return AotDevDone(client);
 }
 
