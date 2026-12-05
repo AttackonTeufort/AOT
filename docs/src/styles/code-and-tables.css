@@ -1,6 +1,15 @@
 /* AOT docs styles, part 5 of 10 (see app/global.css for the house rules).
  * Code blocks and tables. */
 
+/* All code is monospaced, also outside articles: the API reference's
+ * argument names and types, the search dialog, the sidebar. */
+code,
+kbd,
+pre,
+samp {
+	font-family: var(--aot-mono);
+}
+
 /* ---------- Code blocks: a dark panel, like the "watch out" panels ---------- */
 
 .prose figure.shiki,
@@ -14,7 +23,7 @@
 
 .prose figure.shiki pre,
 .prose figure.shiki code {
-	font-family: var(--aot-text);
+	font-family: var(--aot-mono);
 	font-size: 0.86rem;
 }
 

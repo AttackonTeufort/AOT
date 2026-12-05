@@ -8,9 +8,36 @@
 //
 // A map's mission comes from, in this order: the aot_popfile override, the
 // first mission of the map's file (configs/aot/maps/<map>.ini, map_file.inc),
-// or a mission another plugin plans for the map (AOT_OnPlanMission). It is
-// chosen while the map loads, so its spawn points come with the map, and
-// loaded once the configs have run.
+// a mission another plugin plans for the map (AOT_OnPlanMission), or
+// aot_default_mission, which every other playable map runs. It is chosen
+// while the map loads, so its spawn points come with the map, and loaded once
+// the configs have run.
+
+// The mission a map with neither a listed nor a planned one runs, so any TF2
+// map, stock or not, is AOT without a map file. The robots come from where
+// BLU spawns (spawns.inc), and the mission is adapted to the map when it
+// loads (no Tank waves off payload maps). An intermediate mission, light
+// enough for small arena maps.
+#define AOT_DEFAULT_MISSION "int_big_apple_barricade"
+
+// The aot_default_mission for a map; false when it is off or the map is not
+// one people play a match on.
+bool GetAotDefaultMission(const char[] mapName, char[] popfile, int maxlen)
+{
+    popfile[0] = '\0';
+    if (g_CvarAotDefaultMission == null || IsAotUnplayableMapName(mapName))
+    {
+        return false;
+    }
+    g_CvarAotDefaultMission.GetString(popfile, maxlen);
+    TrimString(popfile);
+    if (!AOT_IsSafePopfile(popfile))
+    {
+        popfile[0] = '\0';
+        return false;
+    }
+    return true;
+}
 
 // The mission the aot_popfile override or the map's file names for a map.
 bool FindAotListedMission(const char[] mapName, char[] popfile, int maxlen)
@@ -32,7 +59,7 @@ bool FindAotListedMission(const char[] mapName, char[] popfile, int maxlen)
 bool IsAotMapName(const char[] mapName)
 {
     char popfile[AOT_MAX_MISSION];
-    return g_CvarAotEnabled.BoolValue && !IsAotMvmMapName(mapName) && FindAotListedMission(mapName, popfile, sizeof(popfile));
+    return g_CvarAotEnabled.BoolValue && !IsAotMvmMapName(mapName) && (FindAotListedMission(mapName, popfile, sizeof(popfile)) || GetAotDefaultMission(mapName, popfile, sizeof(popfile)));
 }
 
 // The mission another plugin plans for a loading map, if any.
@@ -57,9 +84,9 @@ bool AskAotPlannedMission(const char[] mapName, char[] popfile, int maxlen)
 // plugin plans to switch to. Both get their spawn points, since TF2 refuses
 // a mission whose spawn points are not part of the map ("Invalid Where
 // argument"). The map runs the listed mission, or the planned one when it
-// has none (g_AotPopfile). loadName is the file of the mission the map runs,
-// plannedLoad the file of the other one or "". False when the map has no
-// complete mission.
+// has none, or aot_default_mission when it has neither (g_AotPopfile).
+// loadName is the file of the mission the map runs, plannedLoad the file of
+// the other one or "". False when the map has no complete mission.
 bool PlanAotMission(const char[] mapName, char[] loadName, char[] plannedLoad, int maxlen)
 {
     char listedMission[AOT_MAX_MISSION];
@@ -86,11 +113,29 @@ bool PlanAotMission(const char[] mapName, char[] loadName, char[] plannedLoad, i
     }
     if (plannedLoad[0] == '\0')
     {
-        return false;
+        return PlanAotDefaultMission(mapName, loadName, maxlen);
     }
     strcopy(g_AotPopfile, sizeof(g_AotPopfile), planned);
     strcopy(loadName, maxlen, plannedLoad);
     plannedLoad[0] = '\0';
+    return true;
+}
+
+// The map runs aot_default_mission, when that is on and its file is complete.
+bool PlanAotDefaultMission(const char[] mapName, char[] loadName, int maxlen)
+{
+    char mission[AOT_MAX_MISSION];
+    if (!GetAotDefaultMission(mapName, mission, sizeof(mission)))
+    {
+        return false;
+    }
+    AOT_GetPopfileLoadName(mapName, mission, loadName, maxlen);
+    if (!AOT_ArePopfileBasesPresent(loadName))
+    {
+        LogError("AOT: %s does not run the default mission %s: its population file is incomplete", mapName, mission);
+        return false;
+    }
+    strcopy(g_AotPopfile, sizeof(g_AotPopfile), mission);
     return true;
 }
 

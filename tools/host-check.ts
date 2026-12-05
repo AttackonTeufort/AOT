@@ -42,6 +42,8 @@ import { COMPILERS, compilePlugin, run, windowsTar } from "./sourcemod";
 const BOOT_SECONDS = 900;
 /** Seconds one map gets: its load, the ready-up, wave 1 and the watch. */
 const MAP_SECONDS = 300;
+/** Seconds more a map may take when AOT makes its navigation mesh first (nav.inc). */
+const NAV_SECONDS = 900;
 const MAPS_FILE = "addons/sourcemod/data/aot_host_check_maps.txt";
 
 type Options = {
@@ -228,7 +230,10 @@ function extendProblems(map: string, extend: Extend | undefined, log: string): s
 		return ["no report on the map file and the API"];
 	}
 	const problems: string[] = [];
-	if (extend.missions < 1 || !extend.first) problems.push("the map did not start with the first mission of its map file");
+	// A map whose file lists no mission, or that has none, runs aot_default_mission.
+	if (!extend.first) {
+		problems.push(extend.missions > 0 ? "the map did not start with the first mission of its map file" : "the map did not run aot_default_mission");
+	}
 	if (!extend.edit) problems.push("the spawn point a plugin added in AOT_OnMapEdit is not on the map");
 	if (!extend.saved) problems.push("sm_aot_spawn did not write to the map file");
 	if (!extend.refused) problems.push("sm_aot_spawn saved coordinates that are not numbers");
@@ -260,7 +265,7 @@ const passed = (result: Result | undefined) =>
 
 /** Reads the console until the check is done, the server stops or time is up. */
 async function watch(log: string, maps: string[], stopped: () => string | null): Promise<string> {
-	const deadline = Date.now() + (BOOT_SECONDS + maps.length * MAP_SECONDS) * 1000;
+	const deadline = Date.now() + (BOOT_SECONDS + maps.length * (MAP_SECONDS + NAV_SECONDS)) * 1000;
 	let reported = 0;
 	for (;;) {
 		await new Promise((done) => setTimeout(done, 2000));
@@ -337,7 +342,7 @@ async function check(options: Options): Promise<boolean> {
 		// Windows lets go of the server's files a moment after it is gone.
 		await new Promise((done) => setTimeout(done, 3000));
 		if (existsSync(join(tf, "console.log"))) await copyFile(join(tf, "console.log"), join(options.out, "console.log"));
-		await restoreServer(options.server);
+		await restoreServer(options.server, join(options.out, "navs"));
 	};
 	process.once("SIGINT", () => void undo().then(() => process.exit(130)));
 	await installForCheck(options.server, files, !options.withPlugins);
@@ -358,6 +363,9 @@ async function check(options: Options): Promise<boolean> {
 	const results = readResults(log);
 	const loaded = /\[HOSTCHECK\] (sourcemod=.*)/.exec(log)?.[1];
 	if (loaded) console.log(loaded.trim());
+	for (const match of log.matchAll(/\[HOSTCHECK\] NAV map=(\S+) seconds=(\d+)/g)) {
+		console.log(`nav   ${match[1]}: AOT made its navigation mesh in ${match[2]} s`);
+	}
 	for (const map of maps.filter((name) => !results.has(name))) {
 		console.log(`FAIL  ${map}: no result`);
 	}
@@ -405,7 +413,8 @@ function reportParity(log: string): boolean {
 try {
 	const options = readArgs(process.argv.slice(2));
 	if (options.restore) {
-		console.log((await restoreServer(options.server)) ? "restored" : `nothing to restore: ${holdFolder(options.server)} is not there`);
+		const restored = await restoreServer(options.server, join(options.out, "navs"));
+		console.log(restored ? "restored" : `nothing to restore: ${holdFolder(options.server)} is not there`);
 	} else if (!(await check(options))) {
 		process.exitCode = 1;
 	}

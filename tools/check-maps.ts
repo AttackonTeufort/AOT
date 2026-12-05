@@ -15,84 +15,74 @@
 // robot templates (robot_standard.pop, robot_giant.pop, robot_gatebot.pop)
 // count as present.
 //
-// On a server the same check is the admin command sm_aot_check [map].
+// The rules are in tools/map-check.ts, which the agent tools use too. On a
+// server the same check is the admin command sm_aot_check [map].
 // tools/ci.ts runs this for the shipped files and the example pack. Exit
 // code 1 when a file has a problem.
 
-import { existsSync } from "node:fs";
-import { join, relative, resolve } from "node:path";
+import { relative, resolve } from "node:path";
 
-import { popfileBases, repoRoot, STOCK_TEMPLATES } from "./aot-files";
-import { MAP_FILE_DIR, missionPopfile, readMapFiles } from "./map-files";
-
-const POPULATION = "scripts/population";
-
-/** The #base files a population file needs, through its #base files, that are in none of the folders. */
-async function missingBases(popfile: string, folders: readonly string[], seen = new Set<string>()): Promise<string[]> {
-	const name = popfile.toLowerCase().endsWith(".pop") ? popfile : `${popfile}.pop`;
-	if (seen.has(name.toLowerCase())) {
-		return [];
-	}
-	seen.add(name.toLowerCase());
-	const folder = folders.find((candidate) => existsSync(join(candidate, name)));
-	if (folder === undefined) {
-		return STOCK_TEMPLATES.has(name.toLowerCase()) ? [] : [name];
-	}
-	const missing: string[] = [];
-	for (const base of await popfileBases(join(folder, name))) {
-		missing.push(...(await missingBases(base, folders, seen)));
-	}
-	return missing;
-}
+import { repoRoot } from "./aot-files";
+import { BUILT_IN_LIST, checkDefaultMission, checkMapFiles, shippedFilesNotBuiltIn } from "./map-check";
+import { MAP_FILE_DIR } from "./map-files";
 
 /** Checks the map files of one folder. Returns how many have a problem. */
 async function checkFolder(root: string, list: boolean): Promise<number> {
 	const label = relative(process.cwd(), root) || ".";
-	const files = await readMapFiles(root);
+	const files = await checkMapFiles(root);
 	if (files.length === 0) {
 		console.log(`${label}: no map files in ${MAP_FILE_DIR}`);
 		return 1;
 	}
-	// A pack's own missions first, then the ones AOT ships.
-	const folders = [...new Set([join(root, POPULATION), join(repoRoot, POPULATION)])];
-	let bad = 0;
-	let withMission = 0;
 	for (const file of files) {
-		const problems = [...file.problems];
-		if (file.map !== file.map.toLowerCase() || !/^[a-z0-9_.-]+$/.test(file.map)) {
-			problems.push("the file's name must be the map's name in lower case (letters, digits, _, - and .)");
-		}
-		for (const mission of file.missions) {
-			const popfile = missionPopfile(file.map, mission, folders);
-			if (popfile === null) {
-				problems.push(`mission ${mission} has no file: ${POPULATION}/${mission}.pop or the shared template is missing`);
-				continue;
-			}
-			for (const base of await missingBases(popfile, folders)) {
-				problems.push(`mission ${mission} (${popfile}) needs #base ${base}, which is neither in ${POPULATION} nor in TF2`);
-			}
-		}
-		withMission += file.missions.length > 0 ? 1 : 0;
-		if (problems.length > 0) {
-			bad++;
+		if (file.problems.length > 0) {
 			console.log(`FAIL  ${file.map}.ini`);
-			for (const problem of problems) {
+			for (const problem of file.problems) {
 				console.log(`        ${problem}`);
 			}
 		} else if (list) {
-			const missions = file.missions.length > 0 ? file.missions.join(", ") : "no mission (stays a normal map)";
-			console.log(`ok    ${file.map}.ini: ${missions}; ${file.spawns.length} spawn points, ${file.removeNames.length + file.removeClasses.length} removals`);
+			const missions = file.missions.length > 0 ? file.missions.join(", ") : "no mission of its own (runs the default mission)";
+			console.log(`ok    ${file.map}.ini: ${missions}; ${file.spawns} spawn points, ${file.removals} removals`);
 		}
 	}
-	console.log(`${label}: ${files.length} map ${files.length === 1 ? "file" : "files"}, ${withMission} with a mission, ${bad} with problems`);
+	const bad = files.filter((file) => file.problems.length > 0).length;
+	const withMission = files.filter((file) => file.missions.length > 0).length;
+	console.log(`${label}: ${files.length} map ${files.length === 1 ? "file" : "files"}, ${withMission} listing a mission, ${bad} with problems`);
 	return bad;
+}
+
+/** Says whether the default mission is complete. Returns how many problems it has. */
+async function reportDefaultMission(): Promise<number> {
+	const { mission, problems } = await checkDefaultMission();
+	for (const problem of problems) {
+		console.log(`FAIL  the default mission ${mission} ${problem}`);
+	}
+	if (problems.length === 0) {
+		console.log(`the default mission ${mission} (aot_default_mission) is complete`);
+	}
+	return problems.length;
+}
+
+/** Says whether every shipped map file is for a map built into TF2. Returns how many are not. */
+async function reportBuiltIn(): Promise<number> {
+	const { builtIn, others } = await shippedFilesNotBuiltIn();
+	for (const map of others) {
+		console.log(`FAIL  ${map}.ini is not for a map built into TF2 (${BUILT_IN_LIST}); a Workshop map's file goes in assets/_workshop-maps`);
+	}
+	if (others.length === 0) {
+		console.log(`every shipped map file is for one of the ${builtIn} maps built into TF2`);
+	}
+	return others.length;
 }
 
 async function main() {
 	const args = process.argv.slice(2);
 	const list = args.includes("--list");
 	const folders = args.filter((arg) => arg !== "--list").map((arg) => resolve(arg));
-	let bad = 0;
+	let bad = await reportDefaultMission();
+	if (folders.length === 0 || folders.includes(repoRoot)) {
+		bad += await reportBuiltIn();
+	}
 	for (const root of folders.length > 0 ? folders : [repoRoot]) {
 		bad += await checkFolder(root, list);
 	}

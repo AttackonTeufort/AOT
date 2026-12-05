@@ -28,6 +28,9 @@ export interface WavePlan {
 	bosses: number;
 	/** Robots that must die, not counting Tanks and bosses. */
 	robots: number;
+	/** Every kind of robot the wave sends: "scout", "heavy_giant",
+	 * "sentry_buster", "tank" (scripts/mission-locals.ts). */
+	kinds: string[];
 }
 
 const OBJECTIVES: Record<string, string> = {
@@ -49,6 +52,15 @@ export interface AotMapFile {
 
 /** Every map file in configs/aot/maps, by name. */
 export const AOT_MAP_FILES: readonly AotMapFile[] = generated.maps;
+
+/** The mission every map without one of its own runs (aot_default_mission):
+ * its name, tier (adv, exp, int or norm) and number of waves. */
+export const AOT_DEFAULT_MISSION = {
+	label: generated.defaultMission.label,
+	popfile: generated.defaultMission.popfile,
+	tier: generated.defaultMission.tier,
+	waves: generated.defaultMission.waves.length,
+} as const;
 
 export const AOT_ROUTES: readonly AotRouteDefinition[] = MISSIONS.map(
 	(mission) => ({

@@ -29,6 +29,30 @@ const KICKERS = [
 	"Hold on tight in",
 ];
 
+/** The line map in a scene's corner: the five stops as stations on one line,
+ * this one lit. Each station jumps to its stop. */
+function StopLine({ index }: { index: number }) {
+	return (
+		<nav aria-label={`Tour stops, stop ${index + 1} of ${STOPS.length}`} className="aot-stop__line">
+			<p aria-hidden className="aot-stop__line-head">
+				Stop {index + 1} of {STOPS.length}
+			</p>
+			<ol>
+				{STOPS.map((item, at) => (
+					<li data-at={at < index ? "past" : at === index ? "here" : "next"} key={item.id}>
+						<a aria-current={at === index ? "location" : undefined} href={`#stop-${item.id}`}>
+							<span aria-hidden className="aot-stop__line-dot">
+								{at + 1}
+							</span>
+							<span className="aot-stop__line-name">{item.name}</span>
+						</a>
+					</li>
+				))}
+			</ol>
+		</nav>
+	);
+}
+
 function Stop({ stop, index }: { stop: TourStop; index: number }) {
 	const side = index % 2 === 0 ? "left" : "right";
 	const dialog = `aot-photo-${stop.id}`;
@@ -39,7 +63,9 @@ function Stop({ stop, index }: { stop: TourStop; index: number }) {
 			data-side={side}
 			id={`stop-${stop.id}`}
 		>
-			<div className="aot-stop__frame">
+			{/* The arrival: the map itself, edge to edge, with its station
+			 * sign and the line map. The picture opens big. */}
+			<div className="aot-stop__scene">
 				<button
 					aria-label={`See ${stop.name} bigger`}
 					className="aot-stop__zoom"
@@ -49,44 +75,47 @@ function Stop({ stop, index }: { stop: TourStop; index: number }) {
 					<Image
 						alt={`${stop.name}, a ${stop.mode} map in Team Fortress 2`}
 						className="aot-stop__photo"
-						height={540}
+						height={1080}
 						loading="lazy"
-						sizes="(max-width: 860px) 92vw, 560px"
+						sizes="100vw"
 						src={stop.photo}
 						style={{ "--focus": stop.focus } as CSSProperties}
-						width={960}
+						width={1920}
 					/>
-					<svg
-						aria-hidden="true"
-						className="aot-stop__expand"
-						viewBox="0 0 24 24"
-					>
+					<svg aria-hidden="true" className="aot-stop__expand" viewBox="0 0 24 24">
 						<path d="M4 10V4h6M20 14v6h-6M4 4l6 6M20 20l-6-6" />
 					</svg>
 				</button>
+				<div className="aot-stop__plate">
+					<p className="aot-stop__kicker">{KICKERS[index % KICKERS.length]}</p>
+					<h3 className="aot-stop__title" id={`stop-${stop.id}-title`}>
+						<span aria-hidden className="aot-stop__num">
+							{index + 1}
+						</span>
+						<span className="aot-stop__name">{stop.name}</span>
+					</h3>
+				</div>
+				<StopLine index={index} />
 			</div>
 
-			<div className="aot-stop__text">
-				<p className="aot-kicker">{KICKERS[index % KICKERS.length]}</p>
-				<h3 className="aot-stop__title" id={`stop-${stop.id}-title`}>
-					<span aria-hidden className="aot-stop__num">
-						{index + 1}
-					</span>
-					<span className="aot-stop__mode" data-mode={stop.modeShort}>
-						{stop.modeShort}
-					</span>
-					<span className="aot-stop__name">{stop.name}</span>
-				</h3>
-				<p className="aot-stop__lead">{stop.lead}</p>
-				<p className="aot-stop__body">{stop.body}</p>
-				<dl className="aot-stop__notes">
-					{stop.notes.map(([term, value]) => (
-						<div key={term}>
-							<dt>{term}</dt>
-							<dd>{value}</dd>
-						</div>
-					))}
-				</dl>
+			<div className="aot-stop__info">
+				<div className="aot-stop__text">
+					<p className="aot-stop__lead">
+						<span className="aot-stop__mode" data-mode={stop.modeShort}>
+							{stop.modeShort}
+						</span>
+						{stop.lead}
+					</p>
+					<p className="aot-stop__body">{stop.body}</p>
+					<dl className="aot-stop__notes">
+						{stop.notes.map(([term, value]) => (
+							<div key={term}>
+								<dt>{term}</dt>
+								<dd>{value}</dd>
+							</div>
+						))}
+					</dl>
+				</div>
 				<AotMission stopId={stop.id} />
 			</div>
 

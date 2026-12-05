@@ -17,8 +17,33 @@ export interface StopMission {
 	difficulty: string;
 	robots: number;
 	route: AotRouteDefinition;
-	/** Robots per wave that must die, not counting Tanks and bosses. */
-	waves: { robots: number }[];
+	/** Each wave: the robots that must die (not counting Tanks and bosses),
+	 * its Tanks and bosses, and every kind of robot it sends. */
+	waves: { bosses: number; kinds: string[]; robots: number }[];
+}
+
+const CLASS_NAMES: Record<string, string> = {
+	demo: "Demoman",
+	engineer: "Engineer",
+	heavy: "Heavy",
+	medic: "Medic",
+	pyro: "Pyro",
+	scout: "Scout",
+	sentry_buster: "Sentry Buster",
+	sniper: "Sniper",
+	soldier: "Soldier",
+	spy: "Spy",
+	tank: "Tank",
+};
+
+/** A kind of robot as the wave strip shows it: its wave bar icon, whether
+ * it is a giant (TF2's red tile) and its name. "heavy_giant" is the Heavy's
+ * icon on a red tile, "Giant Heavy". */
+export function robotKind(kind: string): { giant: boolean; icon: string; name: string } {
+	const giant = kind.endsWith("_giant");
+	const icon = giant ? kind.slice(0, -"_giant".length) : kind;
+	const name = CLASS_NAMES[icon] ?? icon;
+	return { giant, icon, name: giant ? `Giant ${name}` : name };
 }
 
 const DIFFICULTY: Record<string, string> = {
@@ -35,8 +60,8 @@ export function stopMission(stopId: string): StopMission | null {
 	}
 	const plans = wavePlans(route.popfile) ?? [];
 	const waves = plans
-		.filter((plan) => plan.robots > 0)
-		.map((plan) => ({ robots: plan.robots }));
+		.filter((plan) => plan.robots > 0 || plan.bosses > 0)
+		.map((plan) => ({ bosses: plan.bosses, kinds: plan.kinds, robots: plan.robots }));
 	const tier = route.popfile.split("_")[2] ?? "";
 	return {
 		difficulty: DIFFICULTY[tier] ?? "Mission",
@@ -50,7 +75,7 @@ export const HOST_FILES: [string, string][] = [
 	["plugins/aot.smx", "The plugin, for SourceMod 1.12 or newer."],
 	[
 		"configs/aot/maps/<map>.ini",
-		"One file per map: its missions, hand-placed robot spawns, and map parts to remove.",
+		"Optional, one per map: missions of its own, hand-placed robot spawns, and map parts to remove.",
 	],
 	["cfg/sourcemod/aot.cfg", "The settings."],
 	["scripts/population/*.pop", "The missions and their shared templates."],

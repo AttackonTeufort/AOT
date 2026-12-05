@@ -1,6 +1,8 @@
 @import "tailwindcss";
 @import "fumadocs-ui/css/neutral.css";
 @import "fumadocs-ui/css/preset.css";
+/* The API reference pages (lib/openapi.ts, components/api-reference.tsx). */
+@import "fumadocs-openapi/css/preset.css";
 
 /* ==========================================================================
  * The AOT docs wear the landing page (../site, styles/aot-site): night is
@@ -30,3 +32,4 @@
 @import "../styles/sections.css";
 @import "../styles/callouts.css";
 @import "../styles/postcards.css";
+@import "../styles/api-reference.css";

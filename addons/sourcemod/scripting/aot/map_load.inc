@@ -55,7 +55,8 @@ void GetAotLumpKey(EntityLumpEntry entry, const char[] key, char[] value, int ma
 // mode", "the game has no waves"). So for a map with an AOT mission the
 // entity is added to the map's entity list before the entities are made,
 // together with the robot spawns and the map's other AOT edits.
-void AppendAotLogic(const char[] mapName)
+// raw is the name the engine loads the map by, for its navigation mesh.
+void AppendAotLogic(const char[] mapName, const char[] raw)
 {
     if (IsAotMvmMapName(mapName) || !g_CvarAotEnabled.BoolValue)
     {
@@ -66,6 +67,12 @@ void AppendAotLogic(const char[] mapName)
     char plannedLoad[AOT_MAX_MISSION];
     if (!PlanAotMission(mapName, loadName, plannedLoad, sizeof(loadName)))
     {
+        return;
+    }
+    // Robots cannot walk without a mesh (nav.inc).
+    if (!CheckAotNavMesh(raw, mapName))
+    {
+        g_AotPopfile[0] = '\0';
         return;
     }
     g_AotPlanned = true;

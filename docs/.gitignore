@@ -4,3 +4,5 @@ node_modules/
 .source/
 next-env.d.ts
 *.tsbuildinfo
+# Written by scripts/plugin-api.ts from aot.inc
+public/openapi/

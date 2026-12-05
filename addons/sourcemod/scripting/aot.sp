@@ -1,8 +1,9 @@
 // Attack on Teufort: Mann vs. Machine on normal TF2 maps.
 //
 // Drop aot.smx, configs/aot/ and the mission files in scripts/population on
-// a TF2 server with SourceMod, and every map whose file in configs/aot/maps
-// lists a mission runs as Mann vs. Machine: AOT adds the MvM logic, robot
+// a TF2 server with SourceMod, and every normal map runs as Mann vs. Machine,
+// with the mission its file in configs/aot/maps lists or else the default
+// mission (aot_default_mission): AOT adds the MvM logic, robot
 // spawns and upgrade stations while the map loads, loads the mission, and
 // looks after the robots (giants that do not fit through a door, robots stuck
 // in their spawn room, a marker to walk to on maps with no flag) and the
@@ -37,6 +38,7 @@
 #include "aot/entities.inc"
 #include "aot/map_load.inc"
 #include "aot/missions.inc"
+#include "aot/nav.inc"
 #include "aot/fit.inc"
 #include "aot/stuck_exits.inc"
 #include "aot/stuck.inc"
@@ -70,6 +72,7 @@
 #include "aot/modes.inc"
 #include "aot/natives.inc"
 #include "aot/dev.inc"
+#include "aot/dev_check.inc"
 
 public Plugin myinfo =
 {
@@ -94,8 +97,9 @@ public APLRes AskPluginLoad2(Handle myself, bool late, char[] error, int errMax)
 
 public void OnPluginStart()
 {
-    g_CvarAotEnabled = CreateConVar("aot_enabled", "1", "Run the maps whose file in configs/aot/maps lists a mission as Mann vs. Machine (read while a map loads)", FCVAR_NOTIFY);
+    g_CvarAotEnabled = CreateConVar("aot_enabled", "1", "Run normal maps as Mann vs. Machine (read while a map loads)", FCVAR_NOTIFY);
     g_CvarAotPopfile = CreateConVar("aot_popfile", "auto", "One mission for every map; auto runs each map's own (configs/aot/maps/<map>.ini)");
+    g_CvarAotDefaultMission = CreateConVar("aot_default_mission", AOT_DEFAULT_MISSION, "Mission for a map whose file lists none, or that has no file, so every normal map runs AOT; empty: such maps stay normal");
     g_CvarAotMarkerInterval = CreateConVar("aot_marker_interval", "25.0", "Seconds before the robots' marker moves to another RED player on maps with no flag", _, true, 5.0);
     CreateConVar("aot_version", AOT_VERSION, "Attack on Teufort version", FCVAR_NOTIFY | FCVAR_DONTRECORD);
     AutoExecConfig(true, "aot");
@@ -107,6 +111,7 @@ public void OnPluginStart()
     g_AotTraceForward = new GlobalForward("AOT_OnTrace", ET_Ignore, Param_String, Param_String);
 
     InitAotTank();
+    InitAotNav();
     InitAotPlayModes();
     InitAotDevCommands();
     // Loaded while a map runs: that map was not changed at load, so it stays
@@ -121,8 +126,9 @@ public void OnPluginStart()
 public void OnMapInit(const char[] mapName)
 {
     ResetAotMap();
+    FinishAotNavGenerate();
     NormalizeAotMapName(mapName, g_AotMap, sizeof(g_AotMap));
-    AppendAotLogic(g_AotMap);
+    AppendAotLogic(g_AotMap, mapName);
 }
 
 public void OnMapStart()
@@ -159,6 +165,7 @@ void ResetAotMap()
 {
     g_AotPlanned = false;
     g_AotRuntime = false;
+    g_AotRedIntelCount = 0;
     g_AotPopfile[0] = '\0';
     delete g_AotSpawnNames;
     ResetAotSpareSpawns();
@@ -168,6 +175,7 @@ void ResetAotMap()
 public Action Timer_AotTick(Handle timer)
 {
     TickAotPlayModes();
+    TickAotNav();
     if (!g_AotRuntime)
     {
         return Plugin_Continue;
@@ -175,6 +183,7 @@ public Action Timer_AotTick(Handle timer)
     TickAotSpawnPoints();
     TickAotGiantFit();
     TickAotStuckRobots();
+    FindAotRedIntel();
     TickAotMarker();
     TickAotTank();
     return Plugin_Continue;

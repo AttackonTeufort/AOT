@@ -1,20 +1,53 @@
 import { docs } from "collections/server";
-import { type InferPageType, loader } from "fumadocs-core/source";
+import { type InferPageType, loader, multiple, type PageData } from "fumadocs-core/source";
 import { lucideIconsPlugin } from "fumadocs-core/source/lucide-icons";
+import type { OpenAPIPageData } from "fumadocs-openapi/server";
 
+import { apiPageMarkdown } from "./api-text";
+import { openapi } from "./openapi";
 import { SITE_URL } from "./site";
 
 /**
- * Every docs page, at /docs/<slug> (the /docs part is next.config's basePath).
+ * The plugin API reference (lib/openapi.ts): one page per tag of the OpenAPI
+ * file, at /docs/api/natives, /docs/api/forwards and /docs/api/stocks. Their
+ * folder's title and order are in content/docs/api/meta.json.
+ */
+const apiReference = await openapi.staticSource({ baseDir: "api", meta: false, per: "tag" });
+
+/**
+ * Every docs page, at /docs/<slug> (the /docs part is next.config's basePath):
+ * the written pages (content/docs) and the API reference. page.type says which.
  * An `icon` in a page's front matter or in meta.json names a Lucide icon.
  */
-export const source = loader({
+export const source = loader(multiple({ api: apiReference, docs: docs.toFumadocsSource() }), {
 	baseUrl: "/",
-	plugins: [lucideIconsPlugin()],
-	source: docs.toFumadocsSource(),
+	plugins: [lucideIconsPlugin(), openapi.loaderPlugin()],
 });
 
 export type DocsPage = InferPageType<typeof source>;
+
+/** A page written in content/docs, as opposed to an API reference page. */
+export type WrittenPage = Extract<DocsPage, { type: "docs" }>;
+export type ApiPage = Exclude<DocsPage, WrittenPage>;
+
+export function isWrittenPage(page: DocsPage): page is WrittenPage {
+	return page.type === "docs";
+}
+
+function isOpenAPIPageData(data: PageData): data is OpenAPIPageData {
+	return "getOpenAPIPageProps" in data;
+}
+
+/**
+ * An API reference page's data. The loader types the pages of a merged
+ * source as plain PageData; the OpenAPI source fills in the rest.
+ */
+export function apiPageData(page: ApiPage): OpenAPIPageData {
+	if (!isOpenAPIPageData(page.data)) {
+		throw new Error(`${page.url} is not an API reference page`);
+	}
+	return page.data;
+}
 
 /** Where the docs are served: next.config's basePath. */
 export const DOCS_BASE = "/docs";
@@ -48,11 +81,15 @@ export function ogImagePath(page: DocsPage): string {
 	return `${DOCS_BASE}/og/${ogImageSlug(page).join("/")}`;
 }
 
-/** A page for llms.txt readers: its title, address and description, then the text. */
+/**
+ * A page for llms.txt readers: its title, address and description, then the
+ * text. An API reference page's text is made from its OpenAPI entries.
+ */
 export async function getLLMText(page: DocsPage): Promise<string> {
 	const head = [`# ${page.data.title}`, "", `Source: ${pageAddress(page)}`];
 	if (page.data.description) {
 		head.push(`Description: ${page.data.description}`);
 	}
-	return [...head, "", await page.data.getText("processed")].join("\n");
+	const body = isWrittenPage(page) ? await page.data.getText("processed") : apiPageMarkdown(apiPageData(page));
+	return [...head, "", body].join("\n");
 }

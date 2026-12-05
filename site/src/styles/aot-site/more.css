@@ -1,0 +1,422 @@
+/* ==========================================================================
+ * Attack on Teufort minisite: "Also in this update" (aot-more.tsx). A grid
+ * of feature tiles on a dark, grainy ground, like the feature lists at the
+ * foot of a Valve update page. Each tile has its own small moving picture,
+ * then a lead line, a title and a few words. Motion only with the reader's
+ * leave; without it every picture holds a good still.
+ * ========================================================================== */
+
+.aot-more {
+	color: #f1e6cc;
+}
+
+.aot-more .aot-h2 {
+	color: #f6ecd2;
+}
+
+.aot-more__intro {
+	display: grid;
+	gap: 0.2rem;
+	justify-items: center;
+	margin-bottom: clamp(2rem, 5vw, 3rem);
+	text-align: center;
+}
+
+.aot-more__grid {
+	display: grid;
+	grid-template-columns: repeat(3, minmax(0, 1fr));
+	gap: 1.1rem;
+	padding: 0;
+	margin: 0;
+	list-style: none;
+}
+
+.aot-more__grid > li {
+	display: grid;
+	grid-template-rows: 13.5rem auto;
+	overflow: hidden;
+	background: #221d1a;
+	border-radius: 14px;
+	box-shadow: 0 7px 0 rgba(0, 0, 0, 0.45);
+	rotate: var(--tilt);
+	transition: rotate 0.25s cubic-bezier(0.2, 1.4, 0.4, 1), translate 0.25s cubic-bezier(0.2, 1.4, 0.4, 1);
+}
+
+.aot-more__grid > li[data-wide] {
+	grid-column: span 2;
+}
+
+.aot-more__grid > li:hover {
+	translate: 0 -5px;
+	rotate: 0deg;
+}
+
+.aot-more__words {
+	display: grid;
+	align-content: start;
+	gap: 0.35rem;
+	padding: 1rem 1.2rem 1.3rem;
+}
+
+.aot-more__lead {
+	font-family: var(--aot-label);
+	font-size: 1rem;
+	color: var(--aot-orange);
+}
+
+.aot-more__words h3 {
+	font-family: var(--aot-display);
+	font-size: clamp(1.45rem, 2.2vw, 1.8rem);
+	font-weight: 400;
+	line-height: 1.02;
+	color: #fff6df;
+}
+
+.aot-more__words > p:last-child {
+	font-size: 0.9rem;
+	color: #c9bfa8;
+}
+
+/* ---------- Roll call: the maps rolling past ---------- */
+
+.aot-more__wall {
+	position: relative;
+	display: grid;
+	align-content: center;
+	gap: 8px;
+	overflow: hidden;
+	background: #171310;
+}
+
+.aot-more__wall-row {
+	display: flex;
+	gap: 8px;
+	width: max-content;
+}
+
+.aot-more__wall-row[data-dir="back"] {
+	margin-left: -84px;
+}
+
+.aot-more__wall img {
+	display: block;
+	width: 160px;
+	height: 90px;
+	object-fit: cover;
+	border-radius: 6px;
+}
+
+.aot-more__wall-count {
+	position: absolute;
+	bottom: 0.8rem;
+	left: 0.9rem;
+	padding: 0.35rem 0.8rem 0.3rem;
+	font-family: var(--aot-display);
+	font-size: 1.1rem;
+	line-height: 1;
+	color: #f6ecd2;
+	background: #171310;
+	border-radius: 8px;
+	box-shadow: 0 4px 0 rgba(0, 0, 0, 0.5);
+}
+
+.aot-more__wall-count b {
+	margin-right: 0.3rem;
+	font-size: 2rem;
+	font-weight: 400;
+	color: var(--aot-orange);
+}
+
+/* ---------- Road crew: a road map being drawn ---------- */
+
+.aot-more__roads {
+	position: relative;
+	overflow: hidden;
+	background: #171310;
+}
+
+.aot-more__roads img {
+	width: 100%;
+	height: 100%;
+	object-fit: cover;
+	filter: saturate(0.7) brightness(0.75);
+}
+
+/* Squares in the green of TF2's own road map editor. */
+.aot-more__mesh {
+	position: absolute;
+	inset: 0;
+	background:
+		repeating-linear-gradient(90deg, rgba(126, 232, 106, 0.75) 0 1.5px, transparent 1.5px 26px),
+		repeating-linear-gradient(0deg, rgba(126, 232, 106, 0.75) 0 1.5px, transparent 1.5px 26px),
+		rgba(126, 232, 106, 0.12);
+	clip-path: inset(0 0 0 0);
+}
+
+.aot-more__roads-tag {
+	position: absolute;
+	right: 0.8rem;
+	bottom: 0.8rem;
+	left: 0.8rem;
+	display: grid;
+	gap: 0.4rem;
+	padding: 0.5rem 0.7rem 0.6rem;
+	font-family: var(--aot-display);
+	font-size: 0.9rem;
+	line-height: 1;
+	color: #f6ecd2;
+	background: rgba(23, 19, 16, 0.9);
+	border-radius: 8px;
+}
+
+.aot-more__roads-bar {
+	display: block;
+	height: 6px;
+	overflow: hidden;
+	background: #3a332e;
+	border-radius: 3px;
+}
+
+.aot-more__roads-bar i {
+	display: block;
+	width: 100%;
+	height: 100%;
+	background: #7ee86a;
+	transform-origin: left;
+}
+
+/* ---------- Tight squeeze: a giant through a door ---------- */
+
+.aot-more__door {
+	position: relative;
+	overflow: hidden;
+	background:
+		linear-gradient(to top, #2a2420 0 18%, transparent 18%),
+		#3e4952;
+}
+
+/* BLU's steel spawn wall, its doorway framed in hazard stripes, with the
+ * dark of the spawn room behind. */
+.aot-more__door-frame {
+	position: absolute;
+	inset: 0 0 18% 0;
+	background:
+		linear-gradient(#11161b, #1c252d) 50% 100% / 26% 58% no-repeat,
+		repeating-linear-gradient(-45deg, #e7b53b 0 9px, #1b1714 9px 18px) 50% 100% / 36% 66% no-repeat,
+		repeating-linear-gradient(90deg, rgba(0, 0, 0, 0.2) 0 2px, transparent 2px 72px),
+		linear-gradient(#5b6a75, #3e4952);
+}
+
+.aot-more__door-giant {
+	position: absolute;
+	bottom: 14%;
+	left: 50%;
+	width: auto;
+	height: 86%;
+	translate: -50% 0;
+	transform-origin: 50% 100%;
+	scale: 0.52;
+	filter: drop-shadow(0 6px 0 rgba(0, 0, 0, 0.35));
+}
+
+/* The door's two posts, in front of the giant as it passes. */
+.aot-more__door-front {
+	position: absolute;
+	inset: 0 0 18% 0;
+	pointer-events: none;
+	background:
+		repeating-linear-gradient(-45deg, #e7b53b 0 9px, #1b1714 9px 18px) 32% 100% / 5% 66% no-repeat,
+		repeating-linear-gradient(-45deg, #e7b53b 0 9px, #1b1714 9px 18px) 68% 100% / 5% 66% no-repeat;
+}
+
+/* ---------- No stragglers: the one-minute clock ---------- */
+
+@property --aot-s {
+	syntax: "<integer>";
+	inherits: false;
+	initial-value: 60;
+}
+
+.aot-more__clock {
+	display: flex;
+	gap: 1.4rem;
+	align-items: center;
+	justify-content: center;
+	background:
+		radial-gradient(70% 90% at 50% 100%, #3a2f29, transparent 70%),
+		#171310;
+}
+
+.aot-more__clock-face {
+	display: grid;
+	place-items: center;
+	padding: 0.55rem 1.1rem 0.45rem;
+	background: #f1e6cc;
+	border-radius: 12px;
+	box-shadow: 0 0 0 5px #3a332e, 0 7px 0 5px rgba(0, 0, 0, 0.5);
+}
+
+.aot-more__clock-time {
+	font-family: var(--aot-display);
+	font-size: 3.2rem;
+	line-height: 1;
+	color: #2a2421;
+	counter-reset: aot-s var(--aot-s);
+}
+
+.aot-more__clock-time::before {
+	content: "1:00";
+}
+
+.aot-more__clock-bot {
+	display: grid;
+	place-items: center;
+	width: 4.2rem;
+	aspect-ratio: 1;
+	background: #c9c3b4;
+	border-radius: 10px;
+	box-shadow: 0 5px 0 rgba(0, 0, 0, 0.5);
+}
+
+.aot-more__clock-bot img {
+	width: 80%;
+	height: auto;
+}
+
+/* ---------- Bring your own: missions as tickets ---------- */
+
+.aot-more__tickets {
+	position: relative;
+	display: grid;
+	place-items: center;
+	padding: 0;
+	margin: 0;
+	list-style: none;
+	background:
+		radial-gradient(80% 90% at 50% 110%, #3d2e22, transparent 70%),
+		#171310;
+}
+
+.aot-more__tickets li {
+	position: absolute;
+	display: grid;
+	gap: 0.15rem;
+	width: 11rem;
+	padding: 0.6rem 0.8rem 0.55rem;
+	color: #2a2421;
+	background: #f1e6cc;
+	border-radius: 8px;
+	box-shadow: 0 5px 0 rgba(0, 0, 0, 0.45);
+	transform-origin: 50% 260%;
+	rotate: calc((var(--i) - 2.5) * 6deg);
+	transition: rotate 0.35s cubic-bezier(0.2, 1.4, 0.4, 1);
+}
+
+.aot-more__tickets li[data-yours] {
+	color: #1b1310;
+	background: var(--aot-orange);
+}
+
+.aot-more__tickets b {
+	font-family: var(--aot-display);
+	font-size: 1.05rem;
+	font-weight: 400;
+	line-height: 1;
+}
+
+.aot-more__tickets span {
+	font-size: 0.72rem;
+	font-weight: 700;
+	opacity: 0.75;
+}
+
+.aot-more__grid > li:hover .aot-more__tickets li {
+	rotate: calc((var(--i) - 2.5) * 10deg);
+}
+
+/* ---------- Robots helping robots: an agent at work ---------- */
+
+.aot-more__chat {
+	display: grid;
+	align-content: center;
+	gap: 0.7rem;
+	padding: 1.2rem clamp(1rem, 4vw, 2.6rem);
+	background:
+		radial-gradient(60% 80% at 80% 0%, #1f3440, transparent 70%),
+		#14191e;
+}
+
+.aot-more__chat p {
+	max-width: 30rem;
+	padding: 0.6rem 0.9rem;
+	font-size: 0.92rem;
+	line-height: 1.45;
+	border-radius: 12px;
+}
+
+.aot-more__chat [data-who="you"] {
+	justify-self: end;
+	color: #2a2421;
+	background: #f1e6cc;
+	border-bottom-right-radius: 4px;
+}
+
+.aot-more__chat [data-who="agent"] {
+	justify-self: start;
+	color: #e9f6f8;
+	background: #27495a;
+	border-bottom-left-radius: 4px;
+}
+
+/* ---------- No strings attached: the plugin's files ---------- */
+
+.aot-more__files {
+	display: grid;
+	align-content: center;
+	gap: 0.45rem;
+	padding: 1rem 1.3rem;
+	margin: 0;
+	list-style: none;
+	background: #171310;
+}
+
+.aot-more__files li {
+	display: flex;
+	gap: 0.6rem;
+	align-items: center;
+	padding: 0.45rem 0.7rem;
+	font-size: 0.85rem;
+	font-weight: 700;
+	color: #d8cdb4;
+	background: #262019;
+	border-radius: 8px;
+}
+
+.aot-more__files li:not([data-kind="folder"]) {
+	margin-left: 1.2rem;
+}
+
+.aot-more__files li::before {
+	flex: none;
+	width: 1.05rem;
+	height: 0.85rem;
+	content: "";
+	background: #e7b53b;
+	border-radius: 2px 5px 2px 2px;
+}
+
+.aot-more__files li[data-kind="file"]::before {
+	width: 0.8rem;
+	height: 1rem;
+	background: #b9b09b;
+	border-radius: 2px 6px 2px 2px;
+}
+
+.aot-more__files li[data-main] {
+	color: #1b1310;
+	background: var(--aot-orange);
+}
+
+.aot-more__files li[data-main]::before {
+	background: #1b1310;
+}

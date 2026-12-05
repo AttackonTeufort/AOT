@@ -1,0 +1,172 @@
+/* ==========================================================================
+ * Attack on Teufort minisite: "Also in this update", its motion and its
+ * narrow layouts (more.css has the tiles). Each tile's picture moves only
+ * when the reader allows motion.
+ * ========================================================================== */
+
+@media (prefers-reduced-motion: no-preference) {
+	/* The maps roll past, the second row the other way. */
+	.aot-more__wall-row {
+		animation: aot-roll 60s linear infinite;
+	}
+
+	.aot-more__wall-row[data-dir="back"] {
+		animation-direction: reverse;
+	}
+
+	.aot-more__grid > li:hover .aot-more__wall-row {
+		animation-play-state: paused;
+	}
+
+	/* The road map draws across the picture, holds, and starts over. */
+	.aot-more__mesh {
+		animation: aot-mesh 6s ease-in-out infinite;
+	}
+
+	.aot-more__roads-bar i {
+		animation: aot-load 6s ease-in-out infinite;
+	}
+
+	/* The giant walks in, ducks small through the door and grows back. */
+	.aot-more__door-giant {
+		animation: aot-squeeze 7s ease-in-out infinite;
+	}
+
+	/* A minute runs out on the clock, and the stuck robot goes. */
+	.aot-more__clock-time {
+		animation: aot-minute 8s steps(60, end) infinite;
+	}
+
+	.aot-more__clock-time::before {
+		content: "0:" counter(aot-s, decimal-leading-zero);
+	}
+
+	.aot-more__clock-bot {
+		animation: aot-gone 8s ease-in infinite;
+	}
+}
+
+@keyframes aot-roll {
+	to {
+		translate: -50% 0;
+	}
+}
+
+@keyframes aot-mesh {
+	0% {
+		clip-path: inset(0 100% 0 0);
+	}
+
+	55%,
+	88% {
+		clip-path: inset(0 0 0 0);
+		opacity: 1;
+	}
+
+	100% {
+		clip-path: inset(0 0 0 0);
+		opacity: 0;
+	}
+}
+
+@keyframes aot-load {
+	0% {
+		scale: 0 1;
+	}
+
+	55%,
+	100% {
+		scale: 1 1;
+	}
+}
+
+@keyframes aot-squeeze {
+	0% {
+		translate: -190% 0;
+		scale: 1;
+	}
+
+	30% {
+		translate: -95% 0;
+		scale: 1;
+	}
+
+	42%,
+	58% {
+		translate: -50% 0;
+		scale: 0.52;
+	}
+
+	70% {
+		translate: -5% 0;
+		scale: 1;
+	}
+
+	100% {
+		translate: 90% 0;
+		scale: 1;
+	}
+}
+
+@keyframes aot-minute {
+	from {
+		--aot-s: 59;
+	}
+
+	to {
+		--aot-s: 0;
+	}
+}
+
+@keyframes aot-gone {
+	0%,
+	92% {
+		opacity: 1;
+		scale: 1;
+		filter: none;
+	}
+
+	97% {
+		opacity: 0;
+		scale: 0.52;
+		filter: brightness(2);
+	}
+
+	100% {
+		opacity: 0;
+		scale: 0.52;
+	}
+}
+
+/* ---------- Narrow ---------- */
+
+@media (max-width: 960px) {
+	.aot-more__grid {
+		grid-template-columns: repeat(2, minmax(0, 1fr));
+	}
+
+	.aot-more__grid > li[data-wide] {
+		grid-column: 1 / -1;
+	}
+}
+
+@media (max-width: 620px) {
+	.aot-more__grid {
+		grid-template-columns: minmax(0, 1fr);
+		gap: 0.9rem;
+	}
+
+	.aot-more__grid > li {
+		grid-template-rows: 11.5rem auto;
+		rotate: 0deg;
+	}
+
+	.aot-more__wall img {
+		width: 128px;
+		height: 72px;
+	}
+
+	.aot-more__clock-time {
+		font-size: 2.6rem;
+	}
+}

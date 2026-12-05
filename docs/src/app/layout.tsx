@@ -3,6 +3,7 @@ import { RootProvider } from "fumadocs-ui/provider/next";
 import type { Metadata, Viewport } from "next";
 
 import DocsSearch from "@/components/search";
+import { API_LABELS } from "@/lib/api-labels";
 import { baseOptions } from "@/lib/layout.shared";
 import { SITE_NAME, SITE_URL } from "@/lib/site";
 import { source } from "@/lib/source";
@@ -36,7 +37,7 @@ export default function Layout({ children }: { children: React.ReactNode }) {
 	return (
 		<html lang="en" suppressHydrationWarning>
 			<body className="aot-docs flex min-h-screen flex-col">
-				<RootProvider search={{ SearchDialog: DocsSearch }}>
+				<RootProvider i18n={{ translations: API_LABELS }} search={{ SearchDialog: DocsSearch }}>
 					<DocsLayout tree={source.getPageTree()} {...baseOptions()}>
 						{children}
 					</DocsLayout>

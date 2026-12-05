@@ -17,12 +17,13 @@
 //
 // Words used below:
 //   AOT map  a map that is not an mvm_ map, with aot_enabled 1, that has a
-//            mission: the first one its map file lists, the aot_popfile
-//            override, or one a plugin names in AOT_OnPlanMission.
+//            mission: the aot_popfile override, the first one its map file
+//            lists, one a plugin names in AOT_OnPlanMission, or
+//            aot_default_mission, which every other playable map runs.
 //   map file addons/sourcemod/configs/aot/maps/<map>.ini: the missions the
 //            map can run, robot spawn points placed by hand and entities to
-//            take off the map. One file per map; a map with none stays a
-//            normal map.
+//            take off the map. One file per map; a map with none runs
+//            aot_default_mission.
 //   mission  the name a mission is known by, usually <map>_<template>. Its
 //            file is scripts/population/<mission>.pop or, when that file is
 //            missing, the shared template scripts/population/<template>.pop
@@ -59,9 +60,11 @@ native bool AOT_IsActive();
 
 /**
  * Whether a map would run as AOT with the current settings: aot_enabled is 1,
- * the map is not an mvm_ map, and its map file or the aot_popfile override
- * names a mission for it. Missions that only a plugin names in
- * AOT_OnPlanMission are not counted.
+ * the map is not an mvm_ map, and its map file, the aot_popfile override or
+ * aot_default_mission names a mission for it. With aot_default_mission set
+ * (the default) that is every playable map; AOT_GetMapMissionCount tells the
+ * maps whose file lists a mission of their own. Missions that only a plugin
+ * names in AOT_OnPlanMission are not counted.
  *
  * @param map       Map name, for example "ctf_2fort".
  * @return          True when the map has an AOT mission.
@@ -162,7 +165,8 @@ stock void AOT_AddSpawnPoint(const char[] name, const float origin[3], float yaw
  * Fired while a map loads (OnMapInit), before its entities exist, so another
  * plugin can name the mission it will switch the map to later. AOT then adds
  * that mission's spawn points with the map, which keeps them through round
- * restarts. A map with no mission of its own runs the named one.
+ * restarts. A map with no mission of its own runs the named one in place of
+ * aot_default_mission.
  *
  * @param map       Map that is loading.
  * @param popfile   Set to a mission name to plan it; empty on entry.
@@ -213,28 +217,41 @@ enum AOT_Mode
 
 /**
  * The mode in play. A change to aot_mode waits for the end of the running wave.
+ *
+ * @return          The mode in play.
  */
 native AOT_Mode AOT_GetMode();
 
 /**
  * Asks for a mode. Applied now between waves, otherwise when the running wave
  * ends (AOT_OnModeChanged fires then).
+ *
+ * @param mode      Mode to play.
  */
 native void AOT_SetMode(AOT_Mode mode);
 
 /**
  * A human (not a bot) playing on BLU, attacking with the robots.
+ *
+ * @param client    Client index.
+ * @return          True for a human on BLU.
  */
 native bool AOT_IsBluHuman(int client);
 
 /**
  * A bot the mission spawned (a robot), on either team: a mission can move
  * robots to RED.
+ *
+ * @param client    Client index.
+ * @return          True for a robot the mission spawned.
  */
 native bool AOT_IsMissionBot(int client);
 
 /**
  * Fired when the mode in play changes.
+ *
+ * @param oldMode   Mode played until now.
+ * @param newMode   Mode played from now on.
  */
 forward void AOT_OnModeChanged(AOT_Mode oldMode, AOT_Mode newMode);
 

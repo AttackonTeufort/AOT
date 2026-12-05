@@ -192,3 +192,16 @@ export function missionPopfile(map: string, mission: string, populationFolders: 
 	}
 	return null;
 }
+
+/**
+ * The mission every playable map with none of its own runs: the default of
+ * aot_default_mission, read from the plugin (scripting/aot/missions.inc).
+ */
+export async function defaultMission(root: string): Promise<string> {
+	const source = await readFile(join(root, "addons/sourcemod/scripting/aot/missions.inc"), "utf8");
+	const name = /#define\s+AOT_DEFAULT_MISSION\s+"([^"]*)"/.exec(source)?.[1];
+	if (!name) {
+		throw new Error("scripting/aot/missions.inc does not define AOT_DEFAULT_MISSION");
+	}
+	return name;
+}
