@@ -1,8 +1,10 @@
 /* ==========================================================================
  * Attack on Teufort minisite: "Five ways to lose a wave" (aot-lose.tsx).
- * Five paper stickers in a fanned row, each with an inked drawing of the
- * job the robots are after. On hover a card lifts and its drawing moves: the
- * intel runs, the flag turns BLU, the clock ticks, the cart and Tank roll.
+ * Five tilted cards, three on top and two below. Each card is a shot of its
+ * map edge to edge, fading to near-black under the words so they read on any
+ * picture. TF2's painted art for the game mode (the Tank card: the in-game
+ * Tank) stands on top of the map. On hover a card lifts and straightens, the
+ * map drifts in and the painting leans in.
  * ========================================================================== */
 
 .aot-lose {
@@ -15,23 +17,31 @@
 	color: var(--aot-ink-soft);
 }
 
+/* Three on top, two below and centred: six tracks, two per card. */
 .aot-lose__cards {
 	display: grid;
-	grid-template-columns: repeat(5, minmax(0, 1fr));
-	gap: 1rem;
+	grid-template-columns: repeat(6, minmax(0, 1fr));
+	grid-auto-rows: 1fr;
+	gap: 1.2rem;
+	max-width: 68rem;
 	padding: 0;
-	margin: 2.4rem 0 0;
+	margin: 2.4rem auto 0;
 	text-align: left;
 	list-style: none;
 }
 
 .aot-lose__cards > li {
+	position: relative;
+	z-index: 0;
 	display: grid;
-	grid-template-rows: auto auto auto 1fr;
-	gap: 0.5rem;
-	padding: 1rem 1.1rem 1.3rem;
-	color: var(--aot-paper-ink);
-	background: var(--aot-paper);
+	grid-column: span 2;
+	/* Spare height goes to the painting's row, so the words sit at the foot. */
+	grid-template-rows: 1fr auto auto auto;
+	gap: 0.45rem;
+	padding: 1rem 1.2rem 1.35rem;
+	overflow: hidden;
+	color: #f6ecd2;
+	background: #17130f;
 	border-radius: 12px;
 	box-shadow: 0 7px 0 rgba(0, 0, 0, 0.35);
 	rotate: var(--tilt);
@@ -40,42 +50,75 @@
 		translate 0.25s cubic-bezier(0.2, 1.4, 0.4, 1);
 }
 
+.aot-lose__cards > li:nth-child(4) {
+	grid-column: 2 / span 2;
+}
+
 .aot-lose__cards > li:hover {
 	translate: 0 -8px;
 	rotate: 0deg;
 }
 
-/* The drawing sits on a coloured plate, one per job. */
+/* The map, edge to edge, under everything. */
+.aot-lose__map {
+	position: absolute;
+	inset: 0;
+	z-index: -2;
+	width: 100%;
+	height: 100%;
+	object-fit: cover;
+	user-select: none;
+}
+
+/* The fade: the sky stays bright behind the painting, the ground goes
+ * near-black where the words sit. */
+.aot-lose__cards > li::after {
+	position: absolute;
+	inset: 0;
+	z-index: -1;
+	content: "";
+	background: linear-gradient(
+		to bottom,
+		rgba(23, 19, 15, 0.12) 0%,
+		rgba(23, 19, 15, 0.22) 34%,
+		rgba(23, 19, 15, 0.78) 54%,
+		rgba(23, 19, 15, 0.93) 72%,
+		rgba(23, 19, 15, 0.96) 100%
+	);
+}
+
+/* The painting stands on the map, small enough to leave the map in view; a
+ * soft shadow lifts it off the picture. The image is placed absolutely so a
+ * tall painting can never stretch its box and push the words out. */
 .aot-lose__art {
+	position: relative;
+	align-self: center;
+	height: clamp(8.5rem, 12vw, 10.5rem);
+	margin-bottom: 0.4rem;
+}
+
+.aot-lose__art img {
+	position: absolute;
+	inset: 0;
 	display: block;
 	width: 100%;
-	height: auto;
-	aspect-ratio: 6 / 5;
-	padding: 0.5rem;
-	overflow: visible;
-	background: #e9c98f;
-	border-radius: 9px;
+	height: 100%;
+	object-fit: contain;
+	user-select: none;
+	filter: drop-shadow(0 0.5rem 0.6rem rgba(0, 0, 0, 0.55));
+	transform-origin: 50% 80%;
+	scale: var(--zoom, 1);
 }
 
-[data-art="point"] .aot-lose__art {
-	background: #d7c3e8;
+/* The CTF and payload paintings are wide; zoom them into the frame. */
+[data-art="intel"],
+[data-art="cart"] {
+	--zoom: 1.15;
 }
 
-[data-art="hill"] .aot-lose__art {
-	background: #bcdcef;
-}
-
-[data-art="cart"] .aot-lose__art {
-	background: #f0b89a;
-}
-
-[data-art="tank"] .aot-lose__art {
-	background: #c9d3b8;
-}
-
-.aot-lose__flag {
-	fill: #c4433f;
-	transition: fill 0.3s;
+[data-art="tank"] .aot-lose__art img {
+	inset: 0 9%;
+	width: 82%;
 }
 
 .aot-lose__mode {
@@ -84,7 +127,7 @@
 	justify-items: start;
 	font-size: 0.8rem;
 	font-weight: 700;
-	color: #6b5a45;
+	color: #e3d4b3;
 }
 
 .aot-lose__mode span {
@@ -99,93 +142,82 @@
 
 .aot-lose__cards h3 {
 	font-family: var(--aot-display);
-	font-size: clamp(1.35rem, 2vw, 1.6rem);
+	font-size: clamp(1.35rem, 2vw, 1.7rem);
 	font-weight: 400;
 	line-height: 1.02;
+	color: #fff6df;
+	text-shadow: 0 2px 0 rgba(0, 0, 0, 0.55);
 }
 
 .aot-lose__cards > li > p:last-child {
-	font-size: 0.86rem;
-	color: #4f4234;
+	font-size: 0.88rem;
+	color: rgba(246, 236, 210, 0.86);
 }
 
 @media (prefers-reduced-motion: no-preference) {
-	.aot-lose__move,
-	.aot-lose__hand {
-		transform-box: view-box;
+	.aot-lose__map,
+	.aot-lose__art img {
+		transition: scale 0.35s cubic-bezier(0.2, 1.4, 0.4, 1), rotate 0.35s cubic-bezier(0.2, 1.4, 0.4, 1);
 	}
 
-	li:hover .aot-lose__move {
-		animation: aot-lose-roll 0.9s ease-in-out infinite alternate;
+	li:hover .aot-lose__map {
+		scale: 1.06;
 	}
 
-	[data-art="intel"]:hover .aot-lose__move {
-		animation-name: aot-lose-run;
-		animation-duration: 0.35s;
-	}
-
-	.aot-lose__hand {
-		transform-origin: 60px 34px;
-		animation: aot-lose-tick 6s steps(12) infinite;
-	}
-
-	li:hover .aot-lose__hand {
-		animation-duration: 1.2s;
-	}
-
-	li:hover .aot-lose__flag {
-		fill: var(--aot-blu);
+	li:hover .aot-lose__art img {
+		scale: calc(var(--zoom, 1) * 1.08);
+		rotate: -2deg;
 	}
 }
 
-@keyframes aot-lose-roll {
-	to {
-		translate: 10px -3px;
-	}
-}
-
-@keyframes aot-lose-run {
-	to {
-		translate: 4px -5px;
-	}
-}
-
-@keyframes aot-lose-tick {
-	to {
-		rotate: 1turn;
-	}
-}
-
-@media (max-width: 1100px) {
+/* Tablet: two and two, the last card centred. */
+@media (max-width: 860px) {
 	.aot-lose__cards {
-		grid-template-columns: repeat(3, minmax(0, 1fr));
+		grid-template-columns: repeat(4, minmax(0, 1fr));
+	}
+
+	.aot-lose__cards > li:nth-child(4) {
+		grid-column: span 2;
+	}
+
+	.aot-lose__cards > li:nth-child(5) {
+		grid-column: 2 / span 2;
 	}
 }
 
-@media (max-width: 700px) {
-	.aot-lose__cards {
-		grid-template-columns: repeat(2, minmax(0, 1fr));
-	}
-}
-
-/* On a phone each card lies flat: the drawing small on the left, the rule
- * beside it, so five cards are a short read and not five screens. */
+/* On a phone each card lies flat: the painting small on the left, the rule
+ * beside it, so five cards are a short read and not five screens. The fade
+ * runs left to right, from the painting to the words. */
 @media (max-width: 460px) {
 	.aot-lose__cards {
 		grid-template-columns: 1fr;
+		grid-auto-rows: auto;
 		gap: 0.8rem;
 	}
 
-	.aot-lose__cards > li {
+	.aot-lose__cards > li,
+	.aot-lose__cards > li:nth-child(4),
+	.aot-lose__cards > li:nth-child(5) {
+		grid-column: auto;
 		grid-template-rows: auto auto 1fr;
 		grid-template-columns: 5.6rem minmax(0, 1fr);
 		gap: 0.3rem 0.9rem;
 		padding: 0.8rem 0.9rem 1rem;
 	}
 
+	.aot-lose__cards > li::after {
+		background: linear-gradient(
+			to right,
+			rgba(23, 19, 15, 0.3) 0%,
+			rgba(23, 19, 15, 0.82) 34%,
+			rgba(23, 19, 15, 0.94) 60%
+		);
+	}
+
 	.aot-lose__art {
 		grid-row: 1 / -1;
 		align-self: start;
-		padding: 0.3rem;
+		height: 4.8rem;
+		margin-bottom: 0;
 	}
 }

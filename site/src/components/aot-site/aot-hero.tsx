@@ -20,7 +20,7 @@ export function AotHero() {
 					loading="eager"
 					preload
 					sizes="100vw"
-					src="/assets/maps/ctf_2fort.png"
+					src="/assets/maps/ctf_2fort.webp"
 				/>
 			</div>
 

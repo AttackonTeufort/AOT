@@ -132,8 +132,9 @@ export function AotBuild() {
 					Build your own tour
 				</h2>
 				<p>
-					Five stops is only the start. Every map, mission and rule AOT runs
-					is a file you can write, so any map can join the tour.
+					Five stops is only the start. Every map built into TF2 already
+					runs a standard mission, and every mission and rule is a file you
+					can write.
 				</p>
 
 				<ol className="aot-kit__tickets">

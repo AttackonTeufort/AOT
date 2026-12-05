@@ -2,7 +2,8 @@
 // that can walk out in it, in its waves or as support (Snipers, Spies, Sentry
 // Busters). Read from the mission file by scripts/missions.ts.
 
-import { block, get, getAll, type Kv, lower, str } from "./popfile-kv";
+import { block, get, type Kv, lower, str } from "../../tools/popfile-kv";
+import { botAttributes, inherited } from "../../tools/popfile-waves";
 
 /** TF2's class names in a population file, as the site's robot ids. */
 const CLASS_IDS: Record<string, string> = {
@@ -17,42 +18,6 @@ const CLASS_IDS: Record<string, string> = {
 	soldier: "soldier",
 	spy: "spy",
 };
-
-/** A TFBot's own value for a key, or the one its templates give it. */
-function inherited(
-	bot: Kv,
-	key: string,
-	templates: Map<string, Kv>,
-	depth = 0
-): string | undefined {
-	const own = str(get(bot, key));
-	if (own !== undefined) {
-		return own;
-	}
-	const name = str(get(bot, "Template"));
-	const template = name && depth < 6 ? templates.get(lower(name)) : undefined;
-	return template ? inherited(template, key, templates, depth + 1) : undefined;
-}
-
-/** Every attribute a TFBot ends up with, through its templates. */
-export function botAttributes(
-	bot: Kv,
-	templates: Map<string, Kv>,
-	depth = 0
-): string[] {
-	const name = str(get(bot, "Template"));
-	const fromTemplate =
-		name && depth < 6 && templates.has(lower(name))
-			? botAttributes(templates.get(lower(name)) as Kv, templates, depth + 1)
-			: [];
-	const events = block(get(bot, "EventChangeAttributes"));
-	const defaults = events ? (block(get(events, "Default")) ?? []) : [];
-	return [
-		...fromTemplate,
-		...getAll(bot, "Attributes").filter((v) => typeof v === "string"),
-		...getAll(defaults, "Attributes").filter((v) => typeof v === "string"),
-	].map((v) => lower(v as string));
-}
 
 function collect(kv: Kv, templates: Map<string, Kv>, found: Set<string>) {
 	for (const [key, value] of kv) {

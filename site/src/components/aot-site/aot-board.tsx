@@ -2,126 +2,265 @@
 
 import { type CSSProperties, useState } from "react";
 
-import { AOT_MAP_FILES, type AotMapFile } from "@/lib/aot-data";
+import { AOT_DEFAULT_MISSION, AOT_ROUTES } from "@/lib/aot-data";
 import { docsUrl } from "@/lib/site";
+import {
+	codeOf,
+	kindsOf,
+	mapKinds,
+	TF_WIKI_URL,
+	VANILLA_MAPS,
+	type VanillaMap,
+} from "@/lib/vanilla-maps";
 
-// "Next stops": a station departures board of every map file AOT ships. The
-// five that run a mission today are boarding; the rest already have their
-// robot spawns placed and wait for someone to write them a mission. Filter
-// by kind of map; the board shows a dozen until asked for all.
+// "Next stops": a station departures board of every map built into TF2, each
+// with its picture from the Team Fortress Wiki (lib/vanilla-maps.ts). The
+// maps with a mission written for them carry a green ticket; every other map
+// runs the default mission (AOT_DEFAULT_MISSION). Filter by kind of map, find one by name, sort
+// by newest or by name; the board shows a dozen until asked for more.
 // Styles: aot-site/board.css.
 
-const KINDS: Record<string, string> = {
-	arena: "Arena",
-	cp: "CP",
-	ctf: "CTF",
-	koth: "KOTH",
-	pl: "PL",
-};
+/** Cards shown at first, and added by each "show more". */
+const FIRST = 12;
+const MORE = 24;
 
-/** Version tails map makers add: _rc6, _b18, _final1, _v4, _a2. */
-const VERSION = /^(rc\d*\w*|b\d+\w*|final\d*|v\d+\w*|a\d+\w*)$/;
+/** The maps a tour mission is written for. */
+const OWN = new Set(AOT_ROUTES.map((route) => route.mapId));
 
-/** "cp_snakewater_final1" reads as "Snakewater". */
-function mapName(map: string): string {
-	const [, ...words] = map.split("_");
-	const kept = words.filter((word) => !VERSION.test(word));
-	return (kept.length ? kept : words)
-		.map((word) => word.charAt(0).toUpperCase() + word.slice(1))
-		.join(" ");
+const yearOf = (map: VanillaMap) => (map.added ? map.added.slice(0, 4) : "");
+
+/** The year of the newest map: its maps wear a "New" sticker. */
+const NEW_YEAR = VANILLA_MAPS.reduce(
+	(latest, map) => (yearOf(map) > latest ? yearOf(map) : latest),
+	""
+);
+
+const KINDS = mapKinds(VANILLA_MAPS);
+
+/** "Thunder Mountain" and "ctf_thundermountain" both match "thunderm". */
+const plain = (text: string) => text.toLowerCase().replace(/[^a-z0-9]/g, "");
+
+type Sort = "new" | "name";
+
+/** Maps with their own mission lead; then newest first, or by name. */
+function order(sort: Sort) {
+	return (a: VanillaMap, b: VanillaMap) =>
+		Number(OWN.has(b.map)) - Number(OWN.has(a.map)) ||
+		(sort === "new" ? (b.added ?? "").localeCompare(a.added ?? "") : 0) ||
+		a.name.localeCompare(b.name) ||
+		a.map.localeCompare(b.map);
 }
 
-const kindOf = (map: string) => map.split("_")[0] ?? "";
-
-const SHOWN = 12;
-
-function Row({ file, index }: { file: AotMapFile; index: number }) {
-	const boarding = file.missions > 0;
+function Card({ index, map }: { index: number; map: VanillaMap }) {
+	const own = OWN.has(map.map);
+	const fresh = !own && NEW_YEAR !== "" && yearOf(map) === NEW_YEAR;
 	return (
-		<li data-boarding={boarding ? "" : undefined} style={{ "--i": index } as CSSProperties}>
-			<span className="aot-board__kind">{KINDS[kindOf(file.map)] ?? "Map"}</span>
-			<span className="aot-board__name">{mapName(file.map)}</span>
-			<span className="aot-board__file">{file.map}</span>
-			<span className="aot-board__status">
-				{boarding ? "Boarding" : "Needs a mission"}
-			</span>
+		<li
+			data-own={own ? "" : undefined}
+			style={{ "--i": index % FIRST } as CSSProperties}
+		>
+			<a
+				aria-label={`${map.name}, ${map.map}${own ? ", has its own mission" : ""}. Opens the Team Fortress Wiki.`}
+				href={map.wikiUrl}
+				rel="noreferrer"
+				target="_blank"
+			>
+				{map.image ? (
+					<img
+						alt=""
+						decoding="async"
+						draggable={false}
+						height={map.imageHeight ?? undefined}
+						loading="lazy"
+						src={map.image}
+						width={map.imageWidth ?? undefined}
+					/>
+				) : null}
+				<span className="aot-board__kind">{codeOf(map)}</span>
+				{own ? (
+					<span className="aot-board__tag" data-tag="own">
+						Own mission
+					</span>
+				) : null}
+				{fresh ? (
+					<span className="aot-board__tag" data-tag="new">
+						New
+					</span>
+				) : null}
+				<span className="aot-board__label">
+					<span className="aot-board__name">{map.name}</span>
+					<span className="aot-board__file">{map.map}</span>
+					<span className="aot-board__year">{yearOf(map)}</span>
+				</span>
+			</a>
 		</li>
 	);
 }
 
 export function AotBoard() {
 	const [kind, setKind] = useState("all");
-	const [all, setAll] = useState(false);
-	const files = [...AOT_MAP_FILES]
-		.filter((file) => kind === "all" || kindOf(file.map) === kind)
-		.sort((a, b) => Number(b.missions > 0) - Number(a.missions > 0));
-	const shown = all ? files : files.slice(0, SHOWN);
-	const boarding = AOT_MAP_FILES.filter((file) => file.missions > 0).length;
-	const waiting = AOT_MAP_FILES.length - boarding;
-	const doors = AOT_MAP_FILES.reduce((sum, file) => sum + file.spawns, 0);
+	const [sort, setSort] = useState<Sort>("new");
+	const [query, setQuery] = useState("");
+	const [count, setCount] = useState(FIRST);
+
+	const wanted = plain(query);
+	const maps = VANILLA_MAPS.filter(
+		(map) =>
+			(kind === "all" || kindsOf(map).includes(kind)) &&
+			(wanted === "" ||
+				plain(map.name).includes(wanted) ||
+				plain(map.map).includes(wanted))
+	).sort(order(sort));
+	const shown = maps.slice(0, count);
+	const left = maps.length - shown.length;
+
+	const total = VANILLA_MAPS.length;
+	const own = VANILLA_MAPS.filter((map) => OWN.has(map.map)).length;
+	const fresh = VANILLA_MAPS.filter((map) => yearOf(map) === NEW_YEAR).length;
+	const kindLabel = KINDS.find((entry) => entry.key === kind)?.label;
+
+	const pick = (change: () => void) => {
+		change();
+		setCount(FIRST);
+	};
 
 	return (
 		<section aria-labelledby="board-title" className="aot-section aot-board">
 			<div className="aot-board__intro">
-				<p className="aot-kicker">Coming soon to a map near you</p>
-				<h2 className="aot-h2" id="board-title">
-					Next stops
-				</h2>
-				<p className="aot-board__lede">
-					{AOT_MAP_FILES.length} maps already have a ticket. {boarding} run a
-					mission today. The other {waiting} have their map file and wait for
-					a mission. Write one, and the map joins the tour.
-				</p>
+				<div className="aot-board__words">
+					<p className="aot-kicker">Now calling at every map</p>
+					<h2 className="aot-h2" id="board-title">
+						Next stops
+					</h2>
+					<p className="aot-board__lede">
+						Every map built into TF2 is a stop, from the 2007 originals to
+						this year's arrivals. {own} have a mission written for them.
+						The rest run {AOT_DEFAULT_MISSION.label}, {AOT_DEFAULT_MISSION.waves}{" "}
+						waves, until someone writes theirs.
+					</p>
+					<a className="aot-btn aot-btn--paper" href={docsUrl("/docs/missions")}>
+						Write a mission
+					</a>
+				</div>
 				<ul className="aot-board__stats">
 					<li>
-						<b>{boarding}</b>
-						<span>boarding now</span>
+						<b>{total}</b>
+						<span>maps on the board</span>
 					</li>
 					<li>
-						<b>{waiting}</b>
-						<span>need a mission</span>
+						<b>{own}</b>
+						<span>with their own mission</span>
 					</li>
 					<li>
-						<b>{doors}</b>
-						<span>robot doors marked</span>
+						<b>{fresh}</b>
+						<span>new in {NEW_YEAR}</span>
 					</li>
 				</ul>
-				<a className="aot-btn aot-btn--paper" href={docsUrl("/docs/missions")}>
-					Write a mission
-				</a>
 			</div>
 
 			<div className="aot-board__panel">
-				<div aria-label="Kind of map" className="aot-board__tabs" role="group">
-					{["all", ...Object.keys(KINDS)].map((key) => (
+				<div className="aot-board__bar">
+					<input
+						aria-label="Find a map by name"
+						className="aot-board__find"
+						onChange={(event) => pick(() => setQuery(event.target.value))}
+						placeholder="Find a map"
+						type="search"
+						value={query}
+					/>
+					<div aria-label="Order" className="aot-board__sort" role="group">
 						<button
-							aria-pressed={kind === key}
-							key={key}
-							onClick={() => {
-								setKind(key);
-								setAll(false);
-							}}
+							aria-pressed={sort === "new"}
+							onClick={() => pick(() => setSort("new"))}
 							type="button"
 						>
-							{key === "all" ? "All" : KINDS[key]}
+							Newest
+						</button>
+						<button
+							aria-pressed={sort === "name"}
+							onClick={() => pick(() => setSort("name"))}
+							type="button"
+						>
+							A to Z
+						</button>
+					</div>
+				</div>
+				<div aria-label="Kind of map" className="aot-board__tabs" role="group">
+					<button
+						aria-pressed={kind === "all"}
+						onClick={() => pick(() => setKind("all"))}
+						type="button"
+					>
+						All <i>{total}</i>
+					</button>
+					{KINDS.map((entry) => (
+						<button
+							aria-pressed={kind === entry.key}
+							key={entry.key}
+							onClick={() => pick(() => setKind(entry.key))}
+							title={entry.label}
+							type="button"
+						>
+							{entry.code}{" "}
+							<i>
+								{VANILLA_MAPS.filter((map) => kindsOf(map).includes(entry.key)).length}
+							</i>
 						</button>
 					))}
 				</div>
-				<p aria-hidden className="aot-board__heads">
-					<span>Kind</span>
-					<span>Destination</span>
-					<span>Status</span>
+				<p aria-live="polite" className="aot-board__count">
+					{maps.length} {maps.length === 1 ? "map" : "maps"}
+					{kindLabel ? `, ${kindLabel}` : ""}
+					{query.trim() ? `, matching "${query.trim()}"` : ""}
 				</p>
-				<ol aria-live="polite" className="aot-board__rows" key={kind}>
-					{shown.map((file, index) => (
-						<Row file={file} index={index} key={file.map} />
-					))}
-				</ol>
-				{files.length > SHOWN ? (
-					<button className="aot-board__more" onClick={() => setAll(!all)} type="button">
-						{all ? "Show fewer" : `Show all ${files.length}`}
-					</button>
-				) : null}
+				{maps.length ? (
+					<ol className="aot-board__cards" key={`${kind}-${sort}`}>
+						{shown.map((map, index) => (
+							<Card index={index} key={map.map} map={map} />
+						))}
+					</ol>
+				) : (
+					<p className="aot-board__none">
+						No map by that name. Try fewer letters, or another kind of map.
+					</p>
+				)}
+				<div className="aot-board__foot">
+					{left > 0 ? (
+						<button
+							className="aot-board__more"
+							onClick={() => setCount(count + MORE)}
+							type="button"
+						>
+							Show {Math.min(MORE, left)} more
+						</button>
+					) : null}
+					{left > MORE ? (
+						<button
+							className="aot-board__more"
+							onClick={() => setCount(maps.length)}
+							type="button"
+						>
+							Show all {maps.length}
+						</button>
+					) : null}
+					{count > FIRST && maps.length > FIRST ? (
+						<button
+							className="aot-board__more"
+							onClick={() => setCount(FIRST)}
+							type="button"
+						>
+							Show fewer
+						</button>
+					) : null}
+					<a
+						className="aot-board__credit"
+						href={TF_WIKI_URL}
+						rel="noreferrer"
+						target="_blank"
+					>
+						Map pictures from the Team Fortress Wiki
+					</a>
+				</div>
 			</div>
 		</section>
 	);
