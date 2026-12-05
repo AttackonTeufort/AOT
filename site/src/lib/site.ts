@@ -23,4 +23,4 @@ export function docsUrl(path = "/docs"): string {
 export const SITE_NAME = "Attack on Teufort";
 
 export const SITE_DESCRIPTION =
-	"Attack on Teufort: Mann vs. Machine on the TF2 maps you know. 2Fort, Badlands, Foundry, Viaduct and Upward. Add any map with one small file.";
+	"Attack on Teufort: Mann vs. Machine on the TF2 maps you know. It runs on every map built into TF2, with missions written for 2Fort, Badlands, Foundry, Viaduct and Upward.";

@@ -7,8 +7,9 @@
 // 1. Downloads the pinned SourceMod compilers once (tools/sourcemod.ts): the
 //    oldest SourceMod AOT supports and the newest one the test servers run.
 // 2. Compiles aot.sp with each, warnings as errors, and the plugins written
-//    against the public API (the examples and the in-game check plugin), so
-//    the API keeps building for the people who use it.
+//    against the public API (the examples, the in-game check plugin and the
+//    docs' API reference examples), so the API keeps building for the people
+//    who use it.
 // 3. Checks every source file (plugin, tools, site, docs) stays under the
 //    line limit, and every map
 //    file and the missions it lists (tools/check-maps.ts), for the shipped
@@ -25,7 +26,7 @@ import { createHash } from "node:crypto";
 import { mkdir, readFile, rm, writeFile } from "node:fs/promises";
 import { join, relative, resolve } from "node:path";
 
-import { aotExamplePack, aotExamplePlugins, aotScripting, aotSourceFiles, aotTestFiles, repoRoot } from "./aot-files";
+import { aotExamplePack, aotExamplePlugins, aotScripting, aotSourceFiles, aotTestFiles, aotTestIncludes, aotVersion, repoRoot } from "./aot-files";
 import { COMPILERS, type Compiler, compilePlugin, run } from "./sourcemod";
 
 /** The hand-written code of the tools, the site and the docs, which keeps the same line limit. */
@@ -68,13 +69,18 @@ async function compileTests(compiler: Compiler, out: string) {
 	}
 }
 
-async function aotVersion(): Promise<string> {
-	const source = await readFile(join(aotScripting, "aot.sp"), "utf8");
-	const version = /#define\s+AOT_VERSION\s+"([^"]+)"/.exec(source)?.[1];
-	if (!version) {
-		throw new Error("aot.sp has no AOT_VERSION");
-	}
-	return version;
+/**
+ * The examples of the docs' API reference, written from aot.inc by
+ * docs/scripts/plugin-api.ts as one plugin. Like the examples, it only has to build.
+ */
+async function compileApiSamples(compiler: Compiler, out: string) {
+	const source = join(out, "plugin-api-samples.sp");
+	process.stdout.write(run(process.execPath, ["docs/scripts/plugin-api.ts", "--samples", source]));
+	const output = join(out, "test-build.smx");
+	await compilePlugin(compiler, source, output);
+	await rm(output, { force: true });
+	await rm(source, { force: true });
+	console.log(`the docs' API examples compile with SourceMod ${compiler.version}`);
 }
 
 async function main() {
@@ -90,11 +96,12 @@ async function main() {
 		const output = join(options.out, `aot-${compiler.version}.smx`);
 		await compile(compiler, output);
 		await compileTests(compiler, options.out);
+		await compileApiSamples(compiler, options.out);
 		smx.push(output);
 	}
 
 	const sources = [
-		...[...(await aotSourceFiles()), ...aotTestFiles].map((entry) => relative(repoRoot, entry.from).replaceAll("\\", "/")),
+		...[...(await aotSourceFiles()), ...aotTestFiles, ...aotTestIncludes].map((entry) => relative(repoRoot, entry.from).replaceAll("\\", "/")),
 		...webAndToolFiles(),
 	];
 	run(process.execPath, ["tools/check-lines.ts", "--paths", ...sources]);

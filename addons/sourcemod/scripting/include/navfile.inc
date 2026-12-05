@@ -49,20 +49,23 @@ stock int ReadNavFileInt(File file)
 }
 
 // Skips bytes by reading them. Seek from the current place cannot be used:
-// on a file inside the game's VPKs it lands at the end of the file.
+// on a file inside the game's VPKs it lands at the end of the file. Whole
+// cells first: SourceMod reads those in one go, and single bytes one call
+// at a time, which on a big mesh's visibility lists ran past SourceMod's
+// time limit for a plugin call (tc_hydro, pass_brickyard).
 stock bool SkipNavFileBytes(File file, int bytes)
 {
-    int scratch[256];
-    while (bytes > 0)
+    int scratch[1024];
+    while (bytes >= 4)
     {
-        int chunk = bytes < sizeof(scratch) ? bytes : sizeof(scratch);
-        if (file.Read(scratch, chunk, 1) != chunk)
+        int cells = bytes / 4 < sizeof(scratch) ? bytes / 4 : sizeof(scratch);
+        if (file.Read(scratch, cells, 4) != cells)
         {
             return false;
         }
-        bytes -= chunk;
+        bytes -= cells * 4;
     }
-    return true;
+    return bytes == 0 || file.Read(scratch, bytes, 1) == bytes;
 }
 
 // Skips one area after its corners and links: hiding spots, encounter paths,

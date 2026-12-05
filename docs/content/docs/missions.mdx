@@ -28,6 +28,12 @@ mission = cp_gorge_adv_wormhole_wreck
 
 To run one mission on every map, set `aot_popfile` to its name. `auto`, the default, runs each map's own.
 
+## The default mission
+
+A map with no mission of its own runs `aot_default_mission`. It is `int_big_apple_barricade` unless you change it: six waves, no Tanks, and robots that all come from `spawnbot`, so it fits any map. Set the cvar to another shared template to change it for every such map, or to nothing to leave those maps as normal maps.
+
+A map picks its mission in this order: `aot_popfile`, the first mission of its map file, a mission a plugin names in `AOT_OnPlanMission`, then `aot_default_mission`.
+
 ## Spawn names
 
 Each `WaveSpawn` and `Mission` says where its robots come out with `Where`. On a normal map AOT makes those spawn points while the map loads, for every name the map's missions use. Most missions use `spawnbot`. A name nobody placed by hand gets a copy of the `spawnbot` points.
@@ -66,7 +72,8 @@ The five tour missions send no Tanks. The shared templates `adv_wormhole_wreck` 
 | cp_badlands | `cp_badlands_adv_machine_massacre` |
 | cp_foundry | `cp_foundry_adv_bone_shaker` |
 | koth_viaduct | `koth_viaduct_exp_cataclysm` |
-| pl_upward | `pl_upward_int_big_apple_barricade` |
+| pl_upward | `pl_upward_int_big_apple_barricade`, which is the shared template `int_big_apple_barricade.pop` |
+| every other map | `int_big_apple_barricade`, the default mission |
 
 The repo also keeps the original hand-made AOT templates in `assets/_popfiles/popfiles`. `bun tools/generate-popfiles.ts` copies them into `scripts/population` for a server that wants all of them.
 

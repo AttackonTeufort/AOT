@@ -34,8 +34,8 @@
 
 /* ---------- The ground and its edge ---------- */
 
-:is(.aot-tour__leg, .aot-arrive, .aot-lose, .aot-behind, .aot-blu, .aot-board, .aot-host, .aot-fine, .aot-join)::before,
-:is(.aot-tour__leg, .aot-arrive, .aot-lose, .aot-behind, .aot-blu, .aot-board, .aot-host, .aot-fine, .aot-join)::after {
+:is(.aot-tour__leg, .aot-arrive, .aot-lose, .aot-behind, .aot-blu, .aot-more, .aot-board, .aot-host, .aot-fine, .aot-join)::before,
+:is(.aot-tour__leg, .aot-arrive, .aot-lose, .aot-behind, .aot-blu, .aot-more, .aot-board, .aot-host, .aot-fine, .aot-join)::after {
 	position: absolute;
 	left: 50%;
 	z-index: -1;
@@ -46,31 +46,31 @@
 	translate: -50% 0;
 }
 
-:is(.aot-tour__leg, .aot-arrive, .aot-lose, .aot-behind, .aot-blu, .aot-board, .aot-host, .aot-fine, .aot-join)::before {
+:is(.aot-tour__leg, .aot-arrive, .aot-lose, .aot-behind, .aot-blu, .aot-more, .aot-board, .aot-host, .aot-fine, .aot-join)::before {
 	top: calc(var(--aot-leg-gap) / -2);
 	bottom: calc(var(--aot-leg-gap) / -2);
 }
 
 /* The edge: a silhouette in the ground's colour, standing on its top. */
-:is(.aot-tour__leg, .aot-arrive, .aot-lose, .aot-behind, .aot-blu, .aot-board, .aot-host, .aot-fine, .aot-join)::after {
+:is(.aot-tour__leg, .aot-arrive, .aot-lose, .aot-behind, .aot-blu, .aot-more, .aot-board, .aot-host, .aot-fine, .aot-join)::after {
 	top: calc(var(--aot-leg-gap) / -2 + 1px);
 	height: var(--aot-edge-h, 88px);
 	mask: var(--aot-edge) repeat-x left bottom / auto 100%;
 	translate: -50% -100%;
 }
 
-:is(.aot-arrive, .aot-lose, .aot-behind, .aot-blu, .aot-board, .aot-host, .aot-fine, .aot-join) {
+:is(.aot-arrive, .aot-lose, .aot-behind, .aot-blu, .aot-more, .aot-board, .aot-host, .aot-fine, .aot-join) {
 	position: relative;
 	--aot-edge-h: 34px;
 	--aot-edge: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1200 40' preserveAspectRatio='none'%3E%3Cpath d='M0 40V22L8 30L22 15L46 22L61 27L86 22L109 24L135 15L151 26L174 11L197 20L225 28L236 21L264 25L286 23L314 30L330 17L356 17L367 17L384 16L413 22L437 29L446 16L466 21L483 14L511 11L527 18L550 30L569 14L586 16L602 19L617 22L639 15L667 20L694 24L716 21L735 25L764 19L788 16L809 18L824 19L849 29L859 28L869 19L880 12L910 15L932 13L950 23L961 30L988 30L1015 30L1040 16L1048 15L1058 10L1080 15L1104 21L1127 15L1154 15L1170 30L1181 21L1189 30L1200 30V40Z'/%3E%3C/svg%3E");
 }
 
-:is(.aot-arrive, .aot-lose, .aot-behind, .aot-blu, .aot-board, .aot-host, .aot-fine, .aot-join)::before {
+:is(.aot-arrive, .aot-lose, .aot-behind, .aot-blu, .aot-more, .aot-board, .aot-host, .aot-fine, .aot-join)::before {
 	top: calc(var(--aot-sec-gap) / -2);
 	bottom: calc(var(--aot-sec-gap) / -2);
 }
 
-:is(.aot-arrive, .aot-lose, .aot-behind, .aot-blu, .aot-board, .aot-host, .aot-fine, .aot-join)::after {
+:is(.aot-arrive, .aot-lose, .aot-behind, .aot-blu, .aot-more, .aot-board, .aot-host, .aot-fine, .aot-join)::after {
 	top: calc(var(--aot-sec-gap) / -2 + 1px);
 }
 
@@ -86,10 +86,12 @@
 
 /* ---------- The tour's five grounds ----------
  * --aot-band is the ground; --aot-bg the stop's text card and --aot-bg-2 its
- * pills, a shade of the ground; --aot-panel the "watch out" panels. */
+ * pills, a shade of the ground; --aot-panel the "watch out" panels;
+ * --aot-accent the stop's colour on its station sign and line map. */
 
 .aot-tour__leg[data-chapter="2fort"] {
 	/* Teufort at dusk: BLU sky over the bridge. */
+	--aot-accent: #7fdbe4;
 	--aot-band: light-dark(#c4d6dc, #1d3b52);
 	--aot-bg: light-dark(#dbe7ea, #162f42);
 	--aot-bg-2: light-dark(#b2c9d1, #264a66);
@@ -99,6 +101,7 @@
 
 .aot-tour__leg[data-chapter="badlands"] {
 	/* Sun on the canyon rock. */
+	--aot-accent: #f0a24a;
 	--aot-band: light-dark(#eccb84, #3a2f14);
 	--aot-bg: light-dark(#f4dda6, #2c230e);
 	--aot-bg-2: light-dark(#e2bb6c, #4a3c1a);
@@ -108,6 +111,7 @@
 
 .aot-tour__leg[data-chapter="foundry"] {
 	/* The furnace glow. */
+	--aot-accent: #f2694a;
 	--aot-band: light-dark(#e9aa92, #3d1b1a);
 	--aot-bg: light-dark(#f3c7b5, #2f1413);
 	--aot-bg-2: light-dark(#dd9479, #522523);
@@ -117,6 +121,7 @@
 
 .aot-tour__leg[data-chapter="viaduct"] {
 	/* Pine and snow up on the pass. */
+	--aot-accent: #a5d67c;
 	--aot-band: light-dark(#c3d6a5, #183424);
 	--aot-bg: light-dark(#dbe7c6, #12291c);
 	--aot-bg-2: light-dark(#aec68c, #22452f);
@@ -126,6 +131,7 @@
 
 .aot-tour__leg[data-chapter="upward"] {
 	/* Night falls on the last climb. */
+	--aot-accent: #b4a8f5;
 	--aot-band: light-dark(#cbc6e2, #232444);
 	--aot-bg: light-dark(#dfdcee, #1b1c36);
 	--aot-bg-2: light-dark(#b7b0d6, #31325a);
@@ -150,6 +156,12 @@
 .aot-lose {
 	/* The rule sheet: plum, like a Mann Co. notice. */
 	--aot-band: light-dark(#e2cde0, #2c1d31);
+}
+
+.aot-more {
+	/* The back room after hours, in both looks: the feature tiles glow on
+	 * it like the screens of a Valve update page. */
+	--aot-band: #120f0d;
 }
 
 .aot-blu {
@@ -188,7 +200,7 @@
 		--aot-edge-h: 52px;
 	}
 
-	:is(.aot-arrive, .aot-lose, .aot-behind, .aot-blu, .aot-board, .aot-host, .aot-fine, .aot-join) {
+	:is(.aot-arrive, .aot-lose, .aot-behind, .aot-blu, .aot-more, .aot-board, .aot-host, .aot-fine, .aot-join) {
 		--aot-edge-h: 22px;
 	}
 }

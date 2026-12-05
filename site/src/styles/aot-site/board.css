@@ -1,26 +1,35 @@
 /* ==========================================================================
  * Attack on Teufort minisite: "Next stops" (aot-board.tsx). A station
- * departures board: near-black panel, rows of flap tiles in yellow
- * lettering (the page's display face, not a code font), boarding rows in
- * green. Rows flip in when the filter changes.
+ * departures board of every map built into TF2: a near-black panel of
+ * picture cards. Each card is the map's Team Fortress Wiki picture, with a
+ * yellow flap tile for its kind and its name over a dark fade (the page's
+ * display face, not a code font). Maps with their own mission carry a green
+ * ticket. Cards flip in when the filter changes.
  * ========================================================================== */
 
 .aot-board {
 	display: grid;
-	grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.4fr);
-	gap: 2rem 3rem;
-	align-items: start;
+	/* minmax(0, 1fr): the swipeable row of kinds on a phone must not widen
+	 * the board past the screen. */
+	grid-template-columns: minmax(0, 1fr);
+	gap: 1.8rem;
 }
 
 .aot-board__intro {
 	display: grid;
+	grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr);
+	gap: 1.5rem 3rem;
+	align-items: end;
+}
+
+.aot-board__words {
+	display: grid;
 	gap: 0.9rem;
 	justify-items: start;
-	position: sticky;
-	top: 2rem;
 }
 
 .aot-board__lede {
+	max-width: 34rem;
 	color: var(--aot-ink-soft);
 }
 
@@ -29,39 +38,44 @@
 	display: grid;
 	grid-template-columns: repeat(3, minmax(0, 1fr));
 	gap: 0.5rem;
-	width: 100%;
-	max-width: 26rem;
 	padding: 0;
-	margin: 0.3rem 0 0.4rem;
+	margin: 0;
 	list-style: none;
 }
 
 .aot-board__stats li {
 	display: grid;
 	align-content: start;
-	padding: 0.55rem 0.7rem 0.6rem;
+	padding: 0.7rem 0.8rem 0.75rem;
 	color: #d8d2c2;
 	background: #121314;
 	border-radius: 8px;
+	box-shadow: 0 5px 0 rgba(0, 0, 0, 0.4);
 }
 
 .aot-board__stats b {
 	font-family: var(--aot-display);
-	font-size: clamp(2rem, 4vw, 2.7rem);
+	font-size: clamp(2.2rem, 4.6vw, 3.4rem);
 	font-weight: 400;
 	line-height: 1;
 	color: #ffd54a;
 }
 
-.aot-board__stats li:first-child b {
+.aot-board__stats li:nth-child(2) b {
 	color: #8df27c;
 }
 
+.aot-board__stats li:nth-child(3) b {
+	color: #ff9d4d;
+}
+
 .aot-board__stats span {
-	font-size: 0.78rem;
+	font-size: 0.8rem;
+	line-height: 1.3;
 }
 
 .aot-board__panel {
+	min-width: 0;
 	padding: 1.1rem clamp(0.8rem, 2vw, 1.4rem) 1.3rem;
 	color: #ffd54a;
 	background: #121314;
@@ -69,117 +83,276 @@
 	box-shadow: 0 8px 0 rgba(0, 0, 0, 0.4);
 }
 
+/* ---------- Find, order and kind ---------- */
+
+.aot-board__bar {
+	display: flex;
+	gap: 0.6rem;
+	margin-bottom: 0.7rem;
+}
+
+.aot-board__find {
+	flex: 1;
+	min-width: 0;
+	padding: 0.5rem 0.9rem;
+	font-family: var(--aot-text);
+	font-size: 1rem;
+	color: #f6ecd2;
+	background: #26282a;
+	border: 0;
+	border-radius: 6px;
+}
+
+.aot-board__find::placeholder {
+	color: #8b8676;
+}
+
+.aot-board__sort {
+	display: flex;
+	gap: 3px;
+	padding: 3px;
+	background: #26282a;
+	border-radius: 6px;
+}
+
 .aot-board__tabs {
 	display: flex;
 	flex-wrap: wrap;
 	gap: 0.4rem;
-	margin-bottom: 1rem;
 }
 
 .aot-board__tabs button,
+.aot-board__sort button,
 .aot-board__more {
-	padding: 0.3rem 0.85rem;
+	padding: 0.3rem 0.8rem;
 	font-family: var(--aot-display);
 	font-size: 1rem;
 	color: #d8d2c2;
+	white-space: nowrap;
 	cursor: pointer;
 	background: #26282a;
 	border: 0;
 	border-radius: 6px;
 }
 
-.aot-board__tabs button[aria-pressed="true"] {
+.aot-board__sort button {
+	border-radius: 4px;
+}
+
+.aot-board__tabs i {
+	margin-left: 0.15rem;
+	font-family: var(--aot-text);
+	font-size: 0.72rem;
+	font-style: normal;
+	color: #8b8676;
+}
+
+.aot-board__tabs button:hover,
+.aot-board__sort button:hover,
+.aot-board__more:hover {
+	color: #fff;
+	background: #34373a;
+}
+
+.aot-board__tabs button[aria-pressed="true"],
+.aot-board__sort button[aria-pressed="true"] {
 	color: #121314;
 	background: #ffd54a;
 }
 
+.aot-board__tabs button[aria-pressed="true"] i {
+	color: #5c4a10;
+}
+
+.aot-board__find:focus-visible,
 .aot-board__tabs button:focus-visible,
-.aot-board__more:focus-visible {
+.aot-board__sort button:focus-visible,
+.aot-board__more:focus-visible,
+.aot-board__cards a:focus-visible,
+.aot-board__credit:focus-visible {
 	outline: 3px solid var(--aot-orange);
 	outline-offset: 2px;
 }
 
-.aot-board__heads,
-.aot-board__rows li {
-	display: grid;
-	grid-template-columns: 4.2rem minmax(0, 1fr) 9.5rem;
-	gap: 0.6rem;
-	align-items: center;
-}
-
-.aot-board__heads {
-	padding: 0 0.6rem 0.4rem;
-	font-family: var(--aot-label);
-	font-size: 0.78rem;
+.aot-board__count {
+	margin: 0.9rem 0 0.6rem;
+	font-size: 0.8rem;
 	color: #8b8676;
 }
 
-.aot-board__rows {
+/* ---------- The cards ---------- */
+
+.aot-board__cards {
 	display: grid;
-	gap: 4px;
+	grid-template-columns: repeat(4, minmax(0, 1fr));
+	gap: 0.7rem;
 	padding: 0;
 	margin: 0;
 	list-style: none;
 }
 
-.aot-board__rows li {
-	padding: 0.45rem 0.6rem;
+.aot-board__cards a {
+	position: relative;
+	display: block;
+	aspect-ratio: 16 / 10;
+	overflow: hidden;
+	color: #f6ecd2;
+	text-decoration: none;
 	background: #1d1f21;
-	border-radius: 5px;
+	border-radius: 8px;
+	box-shadow: 0 4px 0 #000;
 }
 
-/* Each cell is a flap tile. */
+.aot-board__cards img {
+	position: absolute;
+	inset: 0;
+	width: 100%;
+	height: 100%;
+	object-fit: cover;
+}
+
+/* The fade that keeps the name readable on any picture. */
+.aot-board__cards a::after {
+	position: absolute;
+	inset: 0;
+	content: "";
+	background: linear-gradient(
+		to top,
+		rgba(12, 13, 14, 0.94) 0%,
+		rgba(12, 13, 14, 0.7) 26%,
+		rgba(12, 13, 14, 0) 62%
+	);
+}
+
+/* Flap tiles in the top corners: the kind, and a ticket or sticker. */
 .aot-board__kind,
-.aot-board__status {
-	padding: 0.1rem 0.4rem;
+.aot-board__tag {
+	position: absolute;
+	top: 0.45rem;
+	z-index: 1;
+	padding: 0.05rem 0.45rem;
 	font-family: var(--aot-display);
-	font-size: 0.95rem;
-	text-align: center;
-	background: #2a2c2f;
+	font-size: 0.9rem;
+	line-height: 1.35;
 	border-radius: 4px;
 }
 
-.aot-board__name {
-	font-family: var(--aot-display);
-	font-size: 1.2rem;
-	line-height: 1.1;
-	overflow-wrap: anywhere;
+.aot-board__kind {
+	left: 0.45rem;
+	color: #ffd54a;
+	background: #121314;
 }
 
-.aot-board__file {
-	grid-column: 2;
-	grid-row: 2;
-	font-size: 0.72rem;
-	color: #8b8676;
-	overflow-wrap: anywhere;
-}
-
-.aot-board__status {
-	grid-column: 3;
-	grid-row: 1 / span 2;
-	font-size: 0.85rem;
-	color: #b9b3a2;
-}
-
-.aot-board__rows li[data-boarding] {
-	color: #8df27c;
-	background: #17261a;
-}
-
-.aot-board__rows li[data-boarding] .aot-board__status {
+.aot-board__tag {
+	right: 0.45rem;
 	color: #121314;
+}
+
+.aot-board__tag[data-tag="own"] {
 	background: #8df27c;
 }
 
-.aot-board__more {
-	display: block;
-	margin: 1rem auto 0;
+.aot-board__tag[data-tag="new"] {
+	background: #ff9d4d;
+}
+
+.aot-board__label {
+	position: absolute;
+	right: 0.65rem;
+	bottom: 0.5rem;
+	left: 0.65rem;
+	z-index: 1;
+	display: grid;
+	grid-template-columns: minmax(0, 1fr) auto;
+	column-gap: 0.5rem;
+	align-items: end;
+}
+
+.aot-board__name {
+	grid-column: 1 / -1;
+	font-family: var(--aot-display);
+	font-size: 1.4rem;
+	line-height: 1.05;
+	text-shadow: 0 2px 0 rgba(0, 0, 0, 0.6);
+	overflow-wrap: anywhere;
+}
+
+.aot-board__file,
+.aot-board__year {
+	font-size: 0.72rem;
+	line-height: 1.5;
+	color: #b9b3a2;
+}
+
+.aot-board__file {
+	overflow: hidden;
+	text-overflow: ellipsis;
+	white-space: nowrap;
+}
+
+.aot-board__cards li[data-own] a {
+	box-shadow: 0 4px 0 #3f9a35;
+}
+
+.aot-board__cards li[data-own] .aot-board__name {
+	color: #b6f7a9;
+}
+
+.aot-board__none {
+	padding: 2.5rem 1rem;
+	font-family: var(--aot-label);
+	font-size: 1.1rem;
+	color: #d8d2c2;
+	text-align: center;
+}
+
+.aot-board__foot {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 0.5rem;
+	align-items: center;
+	margin-top: 1.1rem;
+}
+
+.aot-board__credit {
+	margin-left: auto;
+	font-size: 0.78rem;
+	color: #8b8676;
+}
+
+.aot-board__credit:hover {
+	color: #d8d2c2;
+}
+
+@media (hover: hover) {
+	.aot-board__cards a:hover {
+		translate: 0 -3px;
+		box-shadow: 0 7px 0 #000;
+	}
+
+	.aot-board__cards li[data-own] a:hover {
+		box-shadow: 0 7px 0 #3f9a35;
+	}
+
+	.aot-board__cards a:hover img {
+		scale: 1.07;
+	}
 }
 
 @media (prefers-reduced-motion: no-preference) {
-	.aot-board__rows li {
+	.aot-board__cards a {
+		transition:
+			translate 0.15s ease,
+			box-shadow 0.15s ease;
+	}
+
+	.aot-board__cards img {
+		transition: scale 0.35s ease;
+	}
+
+	.aot-board__cards li {
 		animation: aot-board-flip 0.45s cubic-bezier(0.3, 1.3, 0.5, 1) both;
-		animation-delay: calc(min(var(--i), 14) * 35ms);
+		animation-delay: calc(var(--i) * 35ms);
 		transform-origin: 50% 0;
 	}
 }
@@ -192,22 +365,46 @@
 }
 
 @media (max-width: 960px) {
-	.aot-board {
+	.aot-board__intro {
 		grid-template-columns: 1fr;
 	}
 
-	.aot-board__intro {
-		position: static;
+	.aot-board__cards {
+		grid-template-columns: repeat(3, minmax(0, 1fr));
 	}
 }
 
-@media (max-width: 520px) {
-	.aot-board__heads,
-	.aot-board__rows li {
-		grid-template-columns: 3.4rem minmax(0, 1fr) 6.2rem;
+@media (max-width: 640px) {
+	.aot-board__cards {
+		grid-template-columns: repeat(2, minmax(0, 1fr));
+		gap: 0.5rem;
 	}
 
-	.aot-board__status {
-		font-size: 0.72rem;
+	/* One row of kinds to swipe through, in place of five wrapped rows. */
+	.aot-board__tabs {
+		flex-wrap: nowrap;
+		padding-bottom: 0.2rem;
+		margin-inline: calc(-1 * clamp(0.8rem, 2vw, 1.4rem));
+		padding-inline: clamp(0.8rem, 2vw, 1.4rem);
+		overflow-x: auto;
+		scrollbar-width: none;
+	}
+
+	.aot-board__name {
+		font-size: 1.1rem;
+	}
+
+	.aot-board__kind,
+	.aot-board__tag {
+		font-size: 0.78rem;
+	}
+
+	.aot-board__year {
+		display: none;
+	}
+
+	.aot-board__credit {
+		width: 100%;
+		margin-left: 0;
 	}
 }

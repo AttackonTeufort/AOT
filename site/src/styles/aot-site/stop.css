@@ -1,0 +1,354 @@
+/* ==========================================================================
+ * Attack on Teufort minisite: a tour stop (aot-tour.tsx). The route, the
+ * photo dialog and the stop's motion are in tour.css.
+ * ========================================================================== */
+
+/* ---------- A stop ----------
+ * The arrival first: the map edge to edge, torn top and bottom like a page
+ * from a guidebook, its station sign on one side and the line map on the
+ * other. Then the stop's words and its mission side by side, with the
+ * route running down between them. --aot-accent is the stop's own colour
+ * (chapters.css). */
+
+.aot-stop {
+	position: relative;
+	display: grid;
+	gap: clamp(1.6rem, 4vw, 2.6rem);
+	scroll-margin-top: 1rem;
+}
+
+.aot-stop__scene {
+	position: relative;
+	z-index: 1;
+	width: 100vw;
+	height: clamp(22rem, 64vh, 42rem);
+	margin-inline: calc(50% - 50vw);
+	overflow: hidden;
+	background: #14110f;
+	/* Torn top and bottom edges. */
+	mask:
+		url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1200 24' preserveAspectRatio='none'%3E%3Cpath d='M0 24V10L40 14L90 6L150 12L210 4L260 11L330 7L400 13L460 5L530 10L600 3L660 12L730 6L800 11L860 4L930 12L1000 6L1060 13L1130 5L1200 10V24Z'/%3E%3C/svg%3E") top / 100% 24px no-repeat,
+		linear-gradient(#000, #000) center / 100% calc(100% - 46px) no-repeat,
+		url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1200 24' preserveAspectRatio='none'%3E%3Cpath d='M0 0V14L50 9L110 17L170 10L240 19L300 12L370 18L440 9L500 16L570 11L640 20L700 12L770 17L840 9L900 18L970 11L1040 17L1100 10L1160 16L1200 12V0Z'/%3E%3C/svg%3E") bottom / 100% 24px no-repeat;
+}
+
+.aot-stop__zoom {
+	position: absolute;
+	inset: 0;
+	display: block;
+	width: 100%;
+	padding: 0;
+	cursor: zoom-in;
+	background: none;
+	border: 0;
+}
+
+.aot-stop__photo {
+	display: block;
+	width: 100%;
+	height: 100%;
+	object-fit: cover;
+	object-position: var(--focus, 50% 50%);
+}
+
+/* A soft shade at the foot of the scene and at its top corner, so the sign
+ * and the line map sit on calmer ground. Never over the middle. */
+.aot-stop__zoom::after {
+	position: absolute;
+	inset: 0;
+	pointer-events: none;
+	content: "";
+	background:
+		linear-gradient(to top, rgba(14, 11, 9, 0.55), rgba(14, 11, 9, 0) 38%),
+		linear-gradient(to bottom, rgba(14, 11, 9, 0.35), rgba(14, 11, 9, 0) 26%);
+}
+
+/* Top corner on the sign's side: the mission card covers the other foot. */
+.aot-stop__expand {
+	position: absolute;
+	top: 2.4rem;
+	left: max(1.2rem, calc(50vw - 570px + 1.2rem));
+	z-index: 1;
+	width: 2.2rem;
+	height: 2.2rem;
+	filter: drop-shadow(0 2px 0 rgba(0, 0, 0, 0.6));
+	fill: none;
+	stroke: #f6ecd2;
+	stroke-width: 2.4;
+	stroke-linecap: round;
+}
+
+.aot-stop[data-side="right"] .aot-stop__expand {
+	right: max(1.2rem, calc(50vw - 570px + 1.2rem));
+	left: auto;
+}
+
+/* The station sign: a tilted sticker over a black plate in the stop's
+ * colour, like a stop on the line. */
+.aot-stop__plate {
+	position: absolute;
+	bottom: clamp(2.4rem, 6vw, 3.6rem);
+	left: max(1.2rem, calc(50vw - 570px + 1.2rem));
+	z-index: 1;
+	display: grid;
+	justify-items: start;
+	pointer-events: none;
+}
+
+.aot-stop[data-side="right"] .aot-stop__plate {
+	right: max(1.2rem, calc(50vw - 570px + 1.2rem));
+	left: auto;
+	justify-items: end;
+}
+
+.aot-stop__kicker {
+	position: relative;
+	z-index: 1;
+	padding: 0.25rem 0.8rem 0.15rem;
+	margin: 0 0 -0.5rem 1.2rem;
+	font-family: var(--aot-display);
+	font-size: clamp(1.05rem, 2.2vw, 1.5rem);
+	line-height: 1.1;
+	color: #1b1714;
+	background: var(--aot-accent, var(--aot-cyan));
+	border-radius: 4px;
+	box-shadow: 0 4px 0 rgba(0, 0, 0, 0.45);
+	rotate: -3deg;
+}
+
+.aot-stop[data-side="right"] .aot-stop__kicker {
+	margin: 0 1.2rem -0.5rem 0;
+	rotate: 2.5deg;
+}
+
+.aot-stop__title {
+	display: flex;
+	gap: 0.6rem;
+	align-items: center;
+	padding: 0.32em 0.7em 0.3em 0.32em;
+	margin: 0;
+	font-family: var(--aot-display);
+	font-size: clamp(2.4rem, 6.4vw, 5.2rem);
+	font-weight: 400;
+	line-height: 1;
+	color: #f6ecd2;
+	text-transform: uppercase;
+	background: #1b1714;
+	border-radius: 999px;
+	box-shadow:
+		0 0 0 0.09em var(--aot-accent, var(--aot-cyan)),
+		0 0.16em 0 0.09em rgba(0, 0, 0, 0.5);
+}
+
+.aot-stop__num {
+	display: grid;
+	place-items: center;
+	width: 1.05em;
+	aspect-ratio: 1;
+	font-size: 0.78em;
+	color: #1b1714;
+	background: var(--aot-accent, var(--aot-cyan));
+	border-radius: 50%;
+}
+
+/* The line map: the five stops as stations on one line, this one lit. */
+.aot-stop__line {
+	position: absolute;
+	top: 2.4rem;
+	right: max(1.2rem, calc(50vw - 570px + 1.2rem));
+	z-index: 1;
+	padding: 0.7rem 0.9rem 0.75rem;
+	color: #f6ecd2;
+	background: rgba(20, 17, 15, 0.86);
+	border-radius: 12px;
+	box-shadow: 0 5px 0 rgba(0, 0, 0, 0.45);
+	rotate: 1.2deg;
+}
+
+.aot-stop[data-side="right"] .aot-stop__line {
+	right: auto;
+	left: max(1.2rem, calc(50vw - 570px + 1.2rem));
+	rotate: -1.2deg;
+}
+
+.aot-stop__line-head {
+	margin-bottom: 0.45rem;
+	font-family: var(--aot-display);
+	font-size: 0.85rem;
+	line-height: 1;
+	color: var(--aot-accent, var(--aot-cyan));
+	text-transform: uppercase;
+}
+
+.aot-stop__line ol {
+	position: relative;
+	display: grid;
+	grid-template-columns: repeat(5, 4.4rem);
+	padding: 0;
+	margin: 0;
+	list-style: none;
+}
+
+/* The track the stations sit on. */
+.aot-stop__line ol::before {
+	position: absolute;
+	top: 0.8rem;
+	right: 2.2rem;
+	left: 2.2rem;
+	height: 3px;
+	content: "";
+	background: repeating-linear-gradient(90deg, rgba(246, 236, 210, 0.55) 0 7px, transparent 7px 12px);
+}
+
+.aot-stop__line a {
+	position: relative;
+	display: grid;
+	gap: 0.25rem;
+	justify-items: center;
+	color: rgba(246, 236, 210, 0.7);
+	text-decoration: none;
+}
+
+.aot-stop__line-dot {
+	display: grid;
+	place-items: center;
+	width: 1.6rem;
+	aspect-ratio: 1;
+	font-family: var(--aot-display);
+	font-size: 0.85rem;
+	line-height: 1;
+	color: #f6ecd2;
+	background: #3a3430;
+	border-radius: 50%;
+	box-shadow: 0 0 0 3px #14110f;
+}
+
+.aot-stop__line [data-at="past"] .aot-stop__line-dot {
+	background: #6b625a;
+}
+
+.aot-stop__line [data-at="here"] .aot-stop__line-dot {
+	color: #1b1714;
+	background: var(--aot-accent, var(--aot-cyan));
+	scale: 1.2;
+}
+
+.aot-stop__line-name {
+	font-family: var(--aot-display);
+	font-size: 0.78rem;
+	line-height: 1;
+	white-space: nowrap;
+}
+
+.aot-stop__line [data-at="here"] .aot-stop__line-name {
+	color: #fff;
+}
+
+.aot-stop__line a:hover .aot-stop__line-name {
+	color: #fff;
+}
+
+.aot-stop__line a:focus-visible {
+	outline: 3px solid var(--aot-orange);
+	outline-offset: 3px;
+	border-radius: 6px;
+}
+
+/* The words and the mission, with the route between them. */
+.aot-stop__info {
+	position: relative;
+	z-index: 1;
+	display: grid;
+	grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+	gap: clamp(2rem, 6vw, 5rem);
+	align-items: start;
+}
+
+.aot-stop[data-side="right"] .aot-stop__text {
+	order: 2;
+}
+
+/* The words ride along beside the mission as you read down it. */
+.aot-stop__text {
+	position: sticky;
+	top: 1.5rem;
+	display: grid;
+	gap: 0.75rem;
+	padding: 1.3rem 1.5rem 1.5rem;
+	background: var(--aot-bg);
+	border-radius: 12px;
+}
+
+/* The mission card is pinned onto the foot of the scene, like a ticket on
+ * a photo. */
+.aot-stop__info .aot-mission {
+	position: relative;
+	z-index: 2;
+	margin-top: calc(-1 * clamp(6rem, 13vw, 11rem));
+}
+
+.aot-stop__lead {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 0.6rem;
+	align-items: center;
+	font-family: var(--aot-label);
+	font-size: clamp(1.2rem, 2vw, 1.45rem);
+	line-height: 1.2;
+	color: var(--aot-ink);
+}
+
+.aot-stop__mode {
+	padding: 0.3em 0.55em 0.2em;
+	font-family: var(--aot-display);
+	font-size: 0.75em;
+	line-height: 1;
+	color: #f6ecd2;
+	letter-spacing: 0.04em;
+	background: var(--aot-red);
+	border-radius: 6px;
+}
+
+.aot-stop__mode[data-mode="CP"] {
+	background: var(--aot-blu);
+}
+
+.aot-stop__mode[data-mode="KOTH"] {
+	background: #8a6a2c;
+}
+
+.aot-stop__mode[data-mode="PL"] {
+	color: #1b1310;
+	background: var(--aot-orange);
+}
+
+.aot-stop__body {
+	color: var(--aot-ink-soft);
+}
+
+.aot-stop__notes {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 0.5rem;
+	margin: 0.3rem 0 0;
+}
+
+.aot-stop__notes div {
+	display: flex;
+	gap: 0.45rem;
+	padding: 0.35rem 0.7rem;
+	font-size: 0.85rem;
+	background: var(--aot-bg-2);
+	border-radius: 999px;
+}
+
+.aot-stop__notes dt {
+	color: var(--aot-ink-soft);
+}
+
+.aot-stop__notes dd {
+	margin: 0;
+	font-weight: 700;
+	color: var(--aot-ink);
+}
+

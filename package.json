@@ -11,6 +11,9 @@
     "check:maps": "bun tools/check-maps.ts",
     "check:host": "bun tools/host-check.ts",
     "build:web": "bun tools/web.ts",
+    "aot": "bun tools/aot.ts",
+    "mcp": "bun tools/mcp.ts",
+    "test": "bun test tools",
     "generate:popfiles": "bun tools/generate-popfiles.ts"
   }
 }

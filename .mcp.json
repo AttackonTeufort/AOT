@@ -1,0 +1,9 @@
+{
+	"mcpServers": {
+		"aot": {
+			"args": ["tools/mcp.ts"],
+			"command": "bun",
+			"type": "stdio"
+		}
+	}
+}

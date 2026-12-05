@@ -21,7 +21,8 @@
 //   name = door_lightblock          ; by targetname
 //   class = func_respawnroomvisualizer          ; by class
 //
-// A map with no file, or a file with no mission, stays a normal map. A
+// A map with no file, or a file with no mission, runs aot_default_mission
+// (missions.inc). A
 // Workshop map's file is named after the map alone, without "workshop/" and
 // the ".ugc<id>" ending.
 

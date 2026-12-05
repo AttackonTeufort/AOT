@@ -8,8 +8,11 @@ import { readdir, readFile } from "node:fs/promises";
 import { join, resolve } from "node:path";
 
 import { MAP_FILE_DIR } from "./map-files";
+import { popfileBaseNames } from "./popfile-kv";
 
-export const repoRoot = resolve(import.meta.dir, "..");
+// import.meta.dirname, not Bun's own import.meta.dir: the site's type check
+// reads this file with Node's types.
+export const repoRoot = resolve(import.meta.dirname, "..");
 const sourcemod = join(repoRoot, "addons/sourcemod");
 const scripting = join(sourcemod, "scripting");
 const population = join(repoRoot, "scripts/population");
@@ -21,8 +24,7 @@ const file = (to: string): AotFile => ({ from: join(repoRoot, to), to });
 
 /** The #base files a population file names. */
 export async function popfileBases(path: string): Promise<string[]> {
-	const text = await readFile(path, "utf8");
-	return [...text.matchAll(/^\s*#base\s+"?([^"\r\n/]+?)"?\s*(?:\/\/.*)?$/gim)].map((match) => (match[1] ?? "").trim());
+	return popfileBaseNames(await readFile(path, "utf8"));
 }
 
 /**
@@ -112,7 +114,19 @@ export const aotExamplePack = join(repoRoot, "examples/map-pack");
  * part of the release.
  */
 export const aotTestFiles: AotFile[] = [file("addons/sourcemod/scripting/tests/aot_host_check.sp")];
+/** Includes of the test plugins: line-checked, not compiled on their own. */
+export const aotTestIncludes: AotFile[] = [file("addons/sourcemod/scripting/tests/aot_host_check/map_state.inc")];
 /** The release's own files: the README (install, settings, the API) and the license. */
 export const aotDocs: AotFile[] = [file("README.md"), file("LICENSE")];
 
 export const aotScripting = scripting;
+
+/** AOT's version, from aot.sp (AOT_VERSION). */
+export async function aotVersion(): Promise<string> {
+	const source = await readFile(join(scripting, "aot.sp"), "utf8");
+	const version = /#define\s+AOT_VERSION\s+"([^"]+)"/.exec(source)?.[1];
+	if (!version) {
+		throw new Error("aot.sp has no AOT_VERSION");
+	}
+	return version;
+}

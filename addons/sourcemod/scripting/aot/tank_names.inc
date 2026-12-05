@@ -9,7 +9,8 @@
 // ---- The mission's names -----------------------------------------------------------
 
 // StartingPathTrackNode, and the Target of OnBombDroppedOutput and
-// OnKilledOutput, of every Tank in the mission file.
+// OnKilledOutput, of every Tank in the mission file, and whether it has a
+// Tank at all. Tanks are not templates, so a #base file holds none.
 void ReadAotTankNames(const char[] popfile)
 {
     char path[PLATFORM_MAX_PATH];
@@ -49,6 +50,10 @@ void ReadAotTankNames(const char[] popfile)
             if (StrEqual(token, "{"))
             {
                 depth++;
+                if (StrEqual(key, "Tank", false))
+                {
+                    g_AotTankInMission = true;
+                }
                 if (StrEqual(key, "OnBombDroppedOutput", false) || StrEqual(key, "OnKilledOutput", false))
                 {
                     mode = StrEqual(key, "OnBombDroppedOutput", false) ? 1 : 2;

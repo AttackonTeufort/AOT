@@ -1,0 +1,96 @@
+---
+title: With an AI agent
+description: An MCP server, a command line tool and skills that let an AI agent add maps and missions to AOT by the plugin's own rules.
+---
+
+An AI agent can add maps and missions to AOT on its own. It gets tools that read a map's `.bsp` and apply the plugin's own rules, so it never has to guess what AOT will do. It also gets step-by-step guides for each task.
+
+| | Start it with | It gives the agent |
+| --- | --- | --- |
+| MCP server | `bun tools/mcp.ts` (stdio) | the tools, and the guides as prompts |
+| Command line | `bun tools/aot.ts help` | the same tools; add `--json` to any command |
+| Skills | `skills/` in the repo | three guides in the Agent Skills format |
+
+All three come from one list of tools, so a tool has the same name, arguments and result everywhere. On the command line, `map_survey` is `map survey` and `maps_dir` is `--maps-dir`.
+
+## Set it up
+
+In the AOT repo, the `.mcp.json` file already starts the server as `aot`. An agent that reads `.mcp.json`, such as Claude Code, asks you to allow it the first time.
+
+For a map pack of your own, run this from the AOT repo:
+
+```sh
+bun tools/aot.ts agent-setup --target <pack> --maps-dir <server>/tf/maps
+```
+
+It adds the `aot` server to the pack's `.mcp.json`, set to work on the pack, and keeps any other servers in that file. It also copies the skills into the pack's `.claude/skills`. Open the agent in the pack's folder afterwards. Run it again after an AOT update to refresh the skills.
+
+For any other MCP client, add the server by hand:
+
+```json title=".mcp.json"
+{
+  "mcpServers": {
+    "aot": {
+      "command": "bun",
+      "args": ["<aot repo>/tools/mcp.ts"],
+      "env": { "AOT_ROOT": "<pack>", "AOT_TF_MAPS": "<server>/tf/maps" }
+    }
+  }
+}
+```
+
+| Setting | Argument | What it is |
+| --- | --- | --- |
+| `AOT_ROOT` | `root` | The folder to work in, laid out like `tf/`. Default: the AOT repo. |
+| `AOT_TF_MAPS` | `maps_dir` | A TF2 `tf/maps` folder, to read each map's `.bsp`. |
+| `AOT_SERVER` | `server` | A TF2 test server's folder, for `host_check`. |
+
+## The tools
+
+**Look**
+
+- `map_survey <map>`: what AOT would do with a map, read from its `.bsp`. You get the game mode, where the robots come out and why, what they walk to, how close they start to RED, the navigation mesh, the map's file and the mission it starts with.
+- `map_entities <map>`: a map's entities with every key, by class and name. Use it to find a door's name or a spawn point's place.
+- `map_show <map>`: a map's file, what AOT reads from it, and its problems.
+- `maps_list`: every map file in the folder. Add `all` to also name the built-in maps that have no file.
+- `missions_list`: every mission in the folder and in AOT. Add `originals` to also name the old hand-made AOT templates the repo keeps.
+- `mission_survey <mission>`: each wave's robots, bosses, Tanks and money, plus the spawn names, the `#base` files and the problems.
+
+**Change**
+
+- `map_add_mission <map> <mission>`: lists a mission in the map's file. Add `first` to make it the one the map starts with.
+- `map_add_spawn <map> <name> <x> <y> <z> [yaw]`: places a robot spawn point by hand.
+- `map_add_removal <map>`: takes an entity off the map as it loads, by `name` or by `class`.
+- `map_remove_line <map>`: takes those lines back out.
+- `mission_add <source>`: copies a `.pop` file, or an original template, into the folder, with the `#base` files it needs.
+- `mission_write <name>`: writes a new mission from its text. If the text has a problem, nothing is written.
+
+**Check**
+
+- `check`: the whole folder by the plugin's rules, with no server. `ok` must be true.
+- `host_check`: the check in the game. It installs AOT and the pack on a TF2 test server that is not running, plays wave 1 on each map and puts the server back. Never point it at a live server.
+
+**Guides**
+
+- `guide [topic]`: the skills' text, for agents that cannot load skills.
+- `agent_setup`: the setup above.
+
+## The skills
+
+| Skill | Use it to |
+| --- | --- |
+| `aot-add-map` | Adapt a map: survey it, then give it a mission, spawn points or removals, then check it. |
+| `aot-add-mission` | Bring in, write or fix a mission, then list it on maps. |
+| `aot-map-pack` | Make, check and share a map pack. |
+
+Each one ends with a report that keeps what ran in the game apart from what only passed `check`.
+
+## Try it
+
+```sh
+bun tools/aot.ts map survey cp_gorge --maps-dir <server>/tf/maps
+bun tools/aot.ts map add-mission cp_gorge cp_gorge_adv_wormhole_wreck --first --root my-pack
+bun tools/aot.ts check --root my-pack
+```
+
+Add `--json` to any of them to see the result an agent reads.

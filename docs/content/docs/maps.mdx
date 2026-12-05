@@ -1,24 +1,26 @@
 ---
 title: Add a map
-description: Run AOT on any normal TF2 map with one small file, and place robot spawns by hand when the map needs them.
+description: Every normal TF2 map runs AOT from the start. Give a map one small file for a mission of its own, or to place robot spawns by hand.
 ---
 
-Everything AOT is told about a map sits in one file, named after the map. Drop the file in and the map runs as Mann vs. Machine.
+Every normal map runs as Mann vs. Machine without any file: it gets the default mission, and its robots come out of BLU's spawn room. Everything else AOT is told about a map sits in one file, named after the map.
 
 ## Give the map a file
 
-Make `addons/sourcemod/configs/aot/maps/<map>.ini` and list a mission:
+To give a map a mission of its own, make `addons/sourcemod/configs/aot/maps/<map>.ini` and list it:
 
 ```ini title="configs/aot/maps/cp_gorge.ini"
 [missions]
 mission = cp_gorge_adv_wormhole_wreck
 ```
 
-A map with no file, or a file with no mission, stays a normal map. `mvm_` maps are never changed: they are Mann vs. Machine already.
+A map with no file, or a file with no mission, runs the default mission (`aot_default_mission`, see [Missions](/missions#the-default-mission)). `mvm_` maps are never changed: they are Mann vs. Machine already. The training maps, `itemtest` and the menu's background map are left alone too.
 
 `cp_gorge_adv_wormhole_wreck` does not need a file of its own. A mission named `<map>_<template>` uses the shared template `adv_wormhole_wreck.pop` when there is no `cp_gorge_adv_wormhole_wreck.pop`. See [Missions](/missions).
 
-AOT ships files for more than 70 maps. Five of them list a mission: the tour's 2Fort, Badlands, Foundry, Viaduct and Upward. Almost all of the others hold robot spawns already placed by hand, so they only need a mission line.
+AOT ships files for 42 maps, all built into TF2. Five of them list a mission: the tour's 2Fort, Badlands, Foundry, Viaduct and Upward. Almost all of the others hold a robot spawn already placed by hand, and run the default mission until they get a mission line. The other built-in maps need no file.
+
+The old AOT also had files for 34 Workshop maps. They are not in the release. The repo keeps them as a map pack in `assets/_workshop-maps`, for a server that runs those maps.
 
 <Callout title="Workshop maps">
 A Workshop map's file is named after the map alone, without `workshop/` and the `.ugc<id>` ending.
@@ -117,6 +119,12 @@ During play it:
 - leads the robots with a marker on maps with no flag;
 - builds a route for Tanks: the payload track, or the navigation mesh to the objective.
 
-<Callout type="warn" title="Custom maps need a navigation mesh">
-Without `maps/<map>.nav` the robots cannot walk. Make one with `nav_generate` on a listen server.
+## Navigation meshes
+
+Robots walk on the map's navigation mesh, `maps/<map>.nav`. TF2 ships one for only some of its maps, and most custom maps have none.
+
+AOT makes a missing mesh itself (`aot_nav_generate 1`, the default). The first time such a map loads it runs as the normal map. Once nobody is on the server, AOT runs TF2's `nav_generate`, which takes a few minutes and needs `sv_cheats`, so AOT turns it on for that time and puts it back after. TF2 saves the mesh and loads the map again, now as AOT. The mesh stays in `maps/`, so each map does this once.
+
+<Callout type="warn" title="Make the meshes before players come">
+While a mesh is made the server does nothing else. Load each map of your rotation once on the empty server before you open it, or copy in meshes you already have. With `aot_nav_generate 0` a map with no mesh stays a normal map, and `sm_aot_check` says so.
 </Callout>

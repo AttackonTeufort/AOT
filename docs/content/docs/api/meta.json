@@ -1,0 +1,5 @@
+{
+  "title": "API reference",
+  "defaultOpen": true,
+  "pages": ["natives", "forwards", "stocks"]
+}

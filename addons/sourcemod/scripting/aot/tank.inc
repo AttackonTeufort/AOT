@@ -60,6 +60,8 @@
 char g_AotTankMap[PLATFORM_MAX_PATH];
 char g_AotTankPopfile[AOT_MAX_MISSION];
 StringMap g_AotTankStartNames;
+// The mission sends a Tank: only then is the route planned ahead of one.
+bool g_AotTankInMission;
 StringMap g_AotTankBombTargets;
 StringMap g_AotTankKilledTargets;
 // The route of this map: float[3] points, start to end. A payload route is
@@ -104,6 +106,7 @@ void SyncAotTankMap()
     strcopy(g_AotTankMap, sizeof(g_AotTankMap), g_AotMap);
     strcopy(g_AotTankPopfile, sizeof(g_AotTankPopfile), g_AotPopfile);
     g_AotTankStartNames.Clear();
+    g_AotTankInMission = false;
     g_AotTankBombTargets.Clear();
     g_AotTankKilledTargets.Clear();
     g_AotTankRoute.Clear();
@@ -146,11 +149,27 @@ public void Event_AotTankWaveBegin(Event event, const char[] name, bool dontBroa
 {
     g_AotTankDeployHandled = false;
     g_AotTankSkipLogged = false;
-    EnsureAotTankWorld();
+    EnsureAotTankWorldAhead();
 }
 
 public Action Timer_AotTankEnsure(Handle timer)
 {
-    EnsureAotTankWorld();
+    EnsureAotTankWorldAhead();
     return Plugin_Stop;
+}
+
+// The route ahead of a Tank, only for a mission that sends one: reading a big
+// navigation mesh costs time a mission without Tanks has no use for. A Tank
+// that comes anyway (a plugin's) still gets its route as it spawns.
+void EnsureAotTankWorldAhead()
+{
+    if (!IsAotTankWanted())
+    {
+        return;
+    }
+    SyncAotTankMap();
+    if (g_AotTankInMission)
+    {
+        EnsureAotTankWorld();
+    }
 }

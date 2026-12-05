@@ -2,6 +2,9 @@
 // parts stay short. Facts about the mode follow the game-modes docs page
 // (the game-modes page of the Renown docs, "AOT routes inside the pool").
 
+import { AOT_DEFAULT_MISSION } from "@/lib/aot-data";
+import { VANILLA_MAPS } from "@/lib/vanilla-maps";
+
 export const MAP_ART = "/assets/maps";
 /** Map shots from the TF2 wiki, for the maps whose repo picture is an overview. */
 export const AOT_ART = "/assets/aot";
@@ -37,7 +40,7 @@ export const STOPS: TourStop[] = [
 			["Built for", "Capture the Flag"],
 			["Tanks", "None in this mission."],
 		],
-		photo: `${MAP_ART}/ctf_2fort.png`,
+		photo: `${MAP_ART}/ctf_2fort.webp`,
 	},
 	{
 		body: "Sun, dust and a train yard in the middle. Five control points, which the robots have counted twice. They are not here for the points.",
@@ -93,18 +96,18 @@ export const STOPS: TourStop[] = [
 			["Built for", "Payload"],
 			["Tanks", "None in this mission. The track is ready for one."],
 		],
-		photo: `${MAP_ART}/pl_upward.png`,
+		photo: `${MAP_ART}/pl_upward.webp`,
 	},
 ];
 
 /** The title's letters, each with a stop's scene inside it. */
 export const TITLE_LETTERS: { letter: string; photo: string; at: string }[] = [
-	{ at: "62% 30%", letter: "T", photo: `${MAP_ART}/ctf_2fort.png` },
+	{ at: "62% 30%", letter: "T", photo: `${MAP_ART}/ctf_2fort.webp` },
 	{ at: "40% 40%", letter: "E", photo: `${AOT_ART}/badlands.webp` },
 	{ at: "50% 50%", letter: "U", photo: `${AOT_ART}/foundry.webp` },
 	{ at: "45% 35%", letter: "F", photo: `${AOT_ART}/viaduct.webp` },
-	{ at: "55% 40%", letter: "O", photo: `${MAP_ART}/pl_upward.png` },
-	{ at: "30% 40%", letter: "R", photo: `${MAP_ART}/ctf_2fort.png` },
+	{ at: "55% 40%", letter: "O", photo: `${MAP_ART}/pl_upward.webp` },
+	{ at: "30% 40%", letter: "R", photo: `${MAP_ART}/ctf_2fort.webp` },
 	{ at: "70% 45%", letter: "T", photo: `${AOT_ART}/badlands.webp` },
 ];
 
@@ -160,7 +163,7 @@ export const LOOKOUTS: Lookout[] = [
 
 export const FINE_PRINT: { q: string; a: string }[] = [
 	{
-		a: "2Fort, Badlands, Foundry, Viaduct and Upward. More maps join as they pass the AOT test suite, and you can add your own.",
+		a: `Every map built into TF2, all ${VANILLA_MAPS.length} of them. 2Fort, Badlands, Foundry, Viaduct and Upward have a mission written for them. Every other map runs ${AOT_DEFAULT_MISSION.label}, ${AOT_DEFAULT_MISSION.waves} waves, until someone writes it one.`,
 		q: "Which maps are on the tour?",
 	},
 	{
@@ -180,7 +183,11 @@ export const FINE_PRINT: { q: string; a: string }[] = [
 		q: "Where do the robots go on maps without a bomb hatch?",
 	},
 	{
-		a: "Yes. Give the map one small file that names its mission, and it joins the tour. If the robots need a better way out of BLU's spawn, stand there and save the spot with sm_aot_spawn. The docs walk you through it.",
-		q: "Can I add my own maps?",
+		a: "No. Every built-in map runs as it is, and the robots walk out of BLU's spawn room. A map only gets a file when you want a mission of its own on it, or robot spawns placed by hand: stand on the spot and save it with sm_aot_spawn. The docs walk you through it.",
+		q: "Does a map need a file to join?",
+	},
+	{
+		a: "Most TF2 maps ship without the road map the robots walk by. AOT draws it the first time such a map loads on an empty server. That takes a minute or two, and it happens once.",
+		q: "Why did a map take a minute to start the first time?",
 	},
 ];

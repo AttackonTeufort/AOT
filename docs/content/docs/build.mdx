@@ -49,11 +49,21 @@ It installs this checkout, starts the server and goes through every map whose fi
 pass  ctf_2fort: mission ctf_2fort_adv_overclock, wave 1 started, 6 of 6 robots left their spawn (farthest 2964 units)
 ```
 
-Afterwards the server's files are back as they were. `--maps ctf_2fort,pl_upward` checks only those maps, and `--pack <folder>` checks a map pack on top. A map takes about 90 seconds.
+Afterwards the server's files are back as they were. `--maps ctf_2fort,pl_upward` checks only those maps, and `--pack <folder>` checks a map pack on top. `--restore` puts the files back after a check that was cut off, and `--with-plugins` keeps the server's own plugins loaded, to check AOT next to them. A map takes about 90 seconds.
+
+A map fails when its mission did not load, wave 1 did not start, no robot left its spawn, an extension point of the API did not work, the server stopped, or AOT wrote to SourceMod's error log. The check starts the server with `sv_lan 1` and without hibernation. It has been tried on Windows (64-bit, SourceMod 1.13); on Linux it starts `srcds_run_64` or `srcds_run`.
+
+## The website
+
+The landing page and these docs live in the repo too, so the site always matches the plugin it describes. `site/` is the landing page, a static Next.js app (`bun run dev` in `site/` serves it). `docs/` is the docs. One command builds both into `dist/web` for any static host, with the landing page at `/` and the docs at `/docs/`:
+
+```txt
+bun tools/web.ts
+```
 
 ## Releases
 
-Push a tag `v<AOT_VERSION>`, the version in `aot.sp`. The release workflow builds and publishes the zip.
+Push a tag `v<AOT_VERSION>`, the version in `aot.sp`. The release workflow (`.github/workflows/release.yml`) builds and publishes the zip.
 
 ## License
 
