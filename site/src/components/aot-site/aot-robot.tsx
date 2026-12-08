@@ -7,20 +7,25 @@ import { RobotStage } from "@/components/robot-stage/robot-stage";
 
 // A robot on the Attack on Teufort page, live: the game's own model playing
 // its idle, breathing and looking about. Drag to turn it, click to spin it.
-// The cut-out render of the same model holds its place until the visitor
-// scrolls near, so three.js stays off the first load. The render also stays
+// The cut-out render of the same model, the stage's own picture of it at
+// rest, holds its place until the visitor scrolls near, so three.js stays off
+// the first load. The render also stays
 // for good where the device has no WebGL. Styles: aot-site/robots.css.
 
 /** How far ahead of the screen a robot wakes up. */
 const WAKE_MARGIN = "500px 0px";
 
 export function AotRobot({
+	box,
 	id,
 	label,
 	model,
 	still,
 	stillSize,
 }: {
+	/** The box the robot stands in, as [width, height]. The live model is as
+	 * tall as it and centred on it, and so is the robot in the render. */
+	box: [number, number];
 	id: string;
 	/** Named in the canvas label, such as "Sentry Buster". */
 	label: string;
@@ -56,9 +61,7 @@ export function AotRobot({
 		<span
 			className="aot-robot"
 			ref={ref}
-			style={
-				{ "--shape": `${stillSize[0]} / ${stillSize[1]}` } as CSSProperties
-			}
+			style={{ "--shape": `${box[0]} / ${box[1]}` } as CSSProperties}
 		>
 			<Image
 				alt=""

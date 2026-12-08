@@ -115,10 +115,16 @@ export interface Lookout {
 	/** Shown after this stop. */
 	after: string;
 	/** A cut-out render of the game's own robot model, shown until the live
-	 * model is in (or for good, without WebGL). */
+	 * model is in (or for good, without WebGL). It is the live stage's own
+	 * picture of the robot at rest: as tall as the stage, which is 124% of
+	 * the robot's box, and as wide as the robot reaches either side of the
+	 * middle. */
 	art: string;
 	/** The render's pixel size, as [width, height]. */
 	artSize: [number, number];
+	/** The box the robot stands in on the page, as [width, height]: its body.
+	 * A gun held out to the side reaches past it. */
+	box: [number, number];
 	body: string;
 	id: string;
 	kicker: string;
@@ -132,7 +138,8 @@ export const LOOKOUTS: Lookout[] = [
 		after: "2fort",
 		// The giant robot Heavy from the game model (robots/models/heavy_boss.glb).
 		art: "/assets/robots/renders/heavy_giant.webp",
-		artSize: [493, 918],
+		artSize: [698, 1062],
+		box: [493, 918],
 		body: "Huge, slow and very hard to put down, with a minigun that never needs a break. Shoot the Medic behind it first. Then run.",
 		id: "giant",
 		kicker: "Watch out for",
@@ -142,7 +149,8 @@ export const LOOKOUTS: Lookout[] = [
 	{
 		after: "badlands",
 		art: "/assets/robots/renders/sentry_buster.webp",
-		artSize: [589, 1062],
+		artSize: [532, 1028],
+		box: [589, 1062],
 		body: "It has one job, and the job is your Engineer's Sentry. You will hear it before you see it. Move the Sentry, or say goodbye to it.",
 		id: "buster",
 		kicker: "Listen for the",
@@ -152,7 +160,8 @@ export const LOOKOUTS: Lookout[] = [
 	{
 		after: "viaduct",
 		art: "/assets/robots/renders/tank.webp",
-		artSize: [956, 675],
+		artSize: [892, 682],
+		box: [956, 675],
 		body: "It comes when a mission sends one. On a payload map it rides the cart's track, and anywhere else AOT plots it a road to the objective. The five tour missions keep it in the garage.",
 		id: "tank",
 		kicker: "Stand clear of the",

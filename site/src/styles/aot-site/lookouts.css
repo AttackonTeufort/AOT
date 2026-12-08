@@ -35,6 +35,12 @@
 	margin: -5.5rem 0 -2.4rem;
 }
 
+/* A robot on foot holds its gun out to the side, past its box and toward the
+ * words: more room between the two, so the muzzle rests short of them. */
+.aot-look[data-shape="tall"] {
+	column-gap: clamp(1.6rem, 6vw, 4rem);
+}
+
 /* The Tank is wider than it is tall, so it gets a wider column and sticks out
  * of the side of the panel, not the top. */
 .aot-look[data-shape="wide"] {

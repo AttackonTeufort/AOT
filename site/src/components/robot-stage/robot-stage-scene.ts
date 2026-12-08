@@ -17,8 +17,12 @@ import { lightStage, shadeModel } from "./robot-stage-look";
 import { createRobotScan, type RobotScan } from "./robot-stage-scan";
 import { createTurnControl } from "./robot-stage-turn";
 
-/** Where the camera rests: a three-quarter view, like the game's loadout. */
-const REST_YAW = -0.42;
+/** Where the camera rests: a three-quarter view from the robot's open side,
+ * like the game's loadout. TF2's stands are bladed, left foot and shoulder
+ * forward with the weapon across the body, so the chest faces the robot's
+ * right. Seen from there the stance reads as it does in the game. Seen from
+ * the left it is a shoulder and a back, and reads as a robot bent over. */
+const REST_YAW = 0.5;
 
 export type Stage = {
 	dispose: () => void;
@@ -45,6 +49,100 @@ function posedBox(THREE: typeof Three, model: Three.Object3D): Three.Box3 {
 	return new THREE.Box3().setFromObject(model);
 }
 
+/** How many bands of height the model's outline is kept in. */
+const BANDS = 24;
+
+/** The posed model's outline as the turntable sweeps it: how far it reaches
+ * from the upright through a point, on the floor plan, in each band of its
+ * height (feet first). A box's diagonal overstates the sweep for a robot
+ * whose gun is all of its depth, and says nothing of how low the far end is. */
+function posedSweep(
+	THREE: typeof Three,
+	model: Three.Object3D,
+	box: Three.Box3,
+	axis: Three.Vector3
+): number[] {
+	const bands = new Array<number>(BANDS).fill(0);
+	const tall = Math.max(box.max.y - box.min.y, 1e-6);
+	const at = new THREE.Vector3();
+	model.traverse((child) => {
+		const mesh = child as Three.Mesh;
+		if (!mesh.isMesh) {
+			return;
+		}
+		const count = mesh.geometry.getAttribute("position").count;
+		for (let index = 0; index < count; index++) {
+			// A skinned mesh answers the vertex where its bones put it.
+			mesh.getVertexPosition(index, at).applyMatrix4(mesh.matrixWorld);
+			const band = Math.min(
+				BANDS - 1,
+				Math.max(0, Math.floor(((at.y - box.min.y) / tall) * BANDS))
+			);
+			const far = Math.hypot(at.x - axis.x, at.z - axis.z);
+			bands[band] = Math.max(bands[band] ?? 0, far);
+		}
+	});
+	return bands;
+}
+
+/** How much of the view's width the turning robot may fill. */
+const FILL = 0.97;
+
+/**
+ * Where the camera stands: how far back, and how high its eye is.
+ *
+ * Back by the robot's height, so it stands as tall as its stage says, and
+ * then only as far as its sweep needs to stay inside the view all the way
+ * round. The eye is level with the robot's middle, or higher from further
+ * back, so the feet stay near the foot of the view. It comes down where a
+ * low part reaches far toward the camera (the Tank's treads), so that part
+ * stays above the foot of the view, and the camera steps back until the top
+ * fits as well.
+ */
+function fitView(
+	tall: number,
+	sweep: readonly number[],
+	half: number,
+	halfWide: number
+): { distance: number; eye: number } {
+	const slope = Math.tan(half);
+	const step = tall / sweep.length;
+	const eyeAt = (distance: number) => {
+		let eye = Math.max(tall * 0.55, distance * slope * 0.8 + tall * 0.05);
+		sweep.forEach((far, band) => {
+			if (far > 0) {
+				eye = Math.min(eye, band * step + slope * (distance - far));
+			}
+		});
+		return eye;
+	};
+	const fits = (distance: number) => {
+		const eye = eyeAt(distance);
+		return sweep.every(
+			(far, band) =>
+				far <= 0 || (band + 1) * step - eye <= slope * (distance - far)
+		);
+	};
+	let near = (tall * 0.62) / slope;
+	for (const far of sweep) {
+		near = Math.max(near, far / (Math.sin(halfWide) * FILL));
+	}
+	if (!fits(near)) {
+		// The top fits from further back: halve the gap to where it does.
+		let far = near * 8;
+		for (let pass = 0; pass < 24; pass++) {
+			const middle = (near + far) / 2;
+			if (fits(middle)) {
+				far = middle;
+			} else {
+				near = middle;
+			}
+		}
+		near = far;
+	}
+	return { distance: near, eye: eyeAt(near) };
+}
+
 export async function createStage(
 	canvas: HTMLCanvasElement,
 	{ modelUrl, onFail, onReady, reducedMotion }: StageOptions
@@ -67,29 +165,23 @@ export async function createStage(
 	let scan: RobotScan | null = null;
 	const scanPhase = Math.random() * Math.PI * 2;
 	let disposed = false;
-	/** The model's bounds, once it is in: height, and the widest it gets
-	 * while it turns. */
-	let framed: { height: number; width: number } | null = null;
+	/** The model's bounds, once it is in: its height, and its outline as the
+	 * turntable sweeps it (posedSweep). */
+	let framed: { height: number; sweep: number[] } | null = null;
 	/** How far down the canvas the robot's eyes sit, as a share of it. */
 	let eyeLine = 0.25;
 
-	// Fit the model by its height and by its turning width, so a wide robot
-	// or the Tank stays inside a narrow stage, feet near the foot of the view.
+	// Fit the model to the canvas: fitView says where the camera stands.
 	function frame() {
 		if (!framed) {
 			return;
 		}
-		const { height: tall, width } = framed;
+		const { height: tall, sweep } = framed;
 		const half = (camera.fov * Math.PI) / 360;
 		const halfWide = Math.atan(Math.tan(half) * camera.aspect);
-		const distance = Math.max(
-			(tall * 0.62) / Math.tan(half),
-			(width * 0.5) / Math.tan(halfWide) + width * 0.3
-		);
-		const reach = distance * Math.tan(half);
-		const aim = Math.max(tall * 0.5, reach * 0.8);
-		camera.position.set(0, aim + tall * 0.05, distance);
-		camera.lookAt(0, aim, 0);
+		const { distance, eye } = fitView(tall, sweep, half, halfWide);
+		camera.position.set(0, eye, distance);
+		camera.lookAt(0, eye - tall * 0.05, 0);
 		// Where the head sits on the canvas, for the cursor's angle to it.
 		const head = idleModel?.getObjectByName("bip_head");
 		if (head) {
@@ -109,6 +201,10 @@ export async function createStage(
 			}
 			const model = gltf.scene;
 			shadeModel(THREE, model, false, true);
+			// Measure and centre the model with the turntable square, so its
+			// centre lands on the turntable's axis whichever way that rests.
+			turntable.rotation.y = 0;
+			turntable.updateMatrixWorld(true);
 			turntable.add(model);
 			idleModel = model;
 			const clip = idleClip(gltf.animations);
@@ -123,6 +219,8 @@ export async function createStage(
 			}
 			// Bounds in the loop's first frame, before the random start below.
 			const box = posedBox(THREE, model);
+			const center = box.getCenter(new THREE.Vector3());
+			const sweep = posedSweep(THREE, model, box, center);
 			if (mixer && action && clip) {
 				// Start each model somewhere in its loop, so a page of robots
 				// does not breathe in step.
@@ -130,12 +228,11 @@ export async function createStage(
 				mixer.update(0);
 			}
 			// Frame from the posed bounds, feet on the plinth.
-			const center = box.getCenter(new THREE.Vector3());
 			const size = box.getSize(new THREE.Vector3());
 			model.position.sub(new THREE.Vector3(center.x, box.min.y, center.z));
 			restY = model.position.y;
 			height = size.y;
-			framed = { height, width: Math.hypot(size.x, size.z) };
+			framed = { height, sweep };
 			resize();
 			onReady();
 		},

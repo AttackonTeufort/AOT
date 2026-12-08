@@ -76,10 +76,10 @@ function Door() {
 				alt=""
 				className="aot-more__door-giant"
 				decoding="async"
-				height={918}
+				height={1062}
 				loading="lazy"
 				src="/assets/robots/renders/heavy_giant.webp"
-				width={493}
+				width={698}
 			/>
 			<span className="aot-more__door-front" />
 		</div>

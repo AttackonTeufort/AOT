@@ -207,14 +207,17 @@
 		linear-gradient(#5b6a75, #3e4952);
 }
 
+/* The render has air above the head and under the feet (robots.css): the
+ * giant itself is 86% of the door's height and stands 14% up it, and it
+ * shrinks toward its feet, 90% of the way down the render. */
 .aot-more__door-giant {
 	position: absolute;
-	bottom: 14%;
+	bottom: 3.4%;
 	left: 50%;
 	width: auto;
-	height: 86%;
+	height: 106.6%;
 	translate: -50% 0;
-	transform-origin: 50% 100%;
+	transform-origin: 50% 90%;
 	scale: 0.52;
 	filter: drop-shadow(0 6px 0 rgba(0, 0, 0, 0.35));
 }

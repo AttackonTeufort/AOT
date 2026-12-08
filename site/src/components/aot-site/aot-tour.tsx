@@ -152,7 +152,7 @@ function LookoutPanel({ lookout, index }: { lookout: Lookout; index: number }) {
 	return (
 		<div
 			className="aot-look"
-			data-shape={lookout.artSize[0] > lookout.artSize[1] ? "wide" : "tall"}
+			data-shape={lookout.box[0] > lookout.box[1] ? "wide" : "tall"}
 			style={
 				{ "--tilt": index % 2 === 0 ? "-1.4deg" : "1.2deg" } as CSSProperties
 			}
@@ -164,6 +164,7 @@ function LookoutPanel({ lookout, index }: { lookout: Lookout; index: number }) {
 					label={lookout.name}
 					model={lookout.model}
 					still={lookout.art}
+					box={lookout.box}
 					stillSize={lookout.artSize}
 				/>
 			</div>
