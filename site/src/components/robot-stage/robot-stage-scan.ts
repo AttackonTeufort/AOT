@@ -27,9 +27,10 @@ const STAND_SPINE: [string, number][] = [
 ];
 /** The arms hang off the top of the spine; they turn back the other way. */
 const STAND_ARMS = ["bip_collar_L", "bip_collar_R"];
-/** The most a robot leans forward at rest, hips to neck, in radians: about
- * where TF2's upright stands (Heavy, Medic, Pyro, Sniper, Spy) already are. */
-const LEAN_MAX = 0.21;
+/** The most a robot leans forward at rest, hips to neck, in radians. TF2's
+ * upright stands (Heavy, Medic, Pyro, Sniper, Spy) sit between a slight
+ * lean back and about 0.13 forward, so the leaning ones come back to that. */
+const LEAN_MAX = 0.1;
 /** The most its head drops at rest, in radians. */
 const DROOP_MAX = 0.17;
 /** How far the torso turns each way, and the head beyond it, in radians. */
@@ -140,7 +141,7 @@ function standUp(
 		// Each pass turns the spine back by what is left over; the bones
 		// pivot above the hips, so it takes a few to land on LEAN_MAX.
 		let total = 0;
-		for (let pass = 0; pass < 4; pass++) {
+		for (let pass = 0; pass < 8; pass++) {
 			const from = at(pelvis);
 			const to = at(neck);
 			const over = Math.atan2(to.z - from.z, to.y - from.y) - LEAN_MAX;

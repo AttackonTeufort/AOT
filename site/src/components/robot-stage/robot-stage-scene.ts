@@ -88,7 +88,9 @@ export async function createStage(
 		);
 		const reach = distance * Math.tan(half);
 		const aim = Math.max(tall * 0.5, reach * 0.8);
-		camera.position.set(0, aim + tall * 0.05, distance);
+		// Level with the aim: a camera looking down tips a tall robot's
+		// shoulders toward the viewer and reads as a stoop.
+		camera.position.set(0, aim, distance);
 		camera.lookAt(0, aim, 0);
 		// Where the head sits on the canvas, for the cursor's angle to it.
 		const head = idleModel?.getObjectByName("bip_head");
