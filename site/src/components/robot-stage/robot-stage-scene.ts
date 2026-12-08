@@ -70,6 +70,8 @@ export async function createStage(
 	/** The model's bounds, once it is in: height, and the widest it gets
 	 * while it turns. */
 	let framed: { height: number; width: number } | null = null;
+	/** How far down the canvas the robot's eyes sit, as a share of it. */
+	let eyeLine = 0.25;
 
 	// Fit the model by its height and by its turning width, so a wide robot
 	// or the Tank stays inside a narrow stage, feet near the foot of the view.
@@ -88,6 +90,13 @@ export async function createStage(
 		const aim = Math.max(tall * 0.5, reach * 0.8);
 		camera.position.set(0, aim + tall * 0.05, distance);
 		camera.lookAt(0, aim, 0);
+		// Where the head sits on the canvas, for the cursor's angle to it.
+		const head = idleModel?.getObjectByName("bip_head");
+		if (head) {
+			camera.updateMatrixWorld();
+			const at = head.getWorldPosition(new THREE.Vector3()).project(camera);
+			eyeLine = Math.min(0.9, Math.max(0.05, (1 - at.y) / 2));
+		}
 	}
 
 	const loader = new GLTFLoader();
@@ -170,7 +179,7 @@ export async function createStage(
 			return;
 		}
 		if (!reducedMotion) {
-			const gaze = gazeAt(canvas);
+			const gaze = gazeAt(canvas, eyeLine);
 			look.weight = ease(look.weight, gaze.weight, delta, 3);
 			look.yaw = ease(look.yaw, gaze.yaw, delta, 5);
 			look.pitch = ease(look.pitch, gaze.pitch, delta, 5);

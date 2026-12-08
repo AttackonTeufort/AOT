@@ -56,9 +56,14 @@ export interface Gaze {
 const clamp = (value: number, limit: number) =>
 	Math.max(-limit, Math.min(limit, value));
 
-/** The angle from a canvas's robot to the cursor. The robot's eyes sit a
- * quarter of the way down its canvas. */
-export function gazeAt(canvas: HTMLCanvasElement): Gaze {
+/** How far the head may tip to the cursor, in radians: a glance, not a bow.
+ * The robot stands above most of the page, so down is held shortest. */
+const PITCH_DOWN = 0.12;
+const PITCH_UP = 0.2;
+
+/** The angle from a canvas's robot to the cursor. eyeLine is how far down
+ * the canvas the robot's eyes sit, as a share of its height. */
+export function gazeAt(canvas: HTMLCanvasElement, eyeLine = 0.25): Gaze {
 	listen();
 	const gone = (performance.now() - leftAt) / 1000;
 	const weight = onPage ? 1 : Math.max(0, 1 - gone / LET_GO);
@@ -70,9 +75,9 @@ export function gazeAt(canvas: HTMLCanvasElement): Gaze {
 	// page turns it about as far as a person would turn.
 	const depth = Math.max(320, window.innerWidth * 0.32);
 	const dx = x - (box.left + box.width / 2);
-	const dy = y - (box.top + box.height * 0.25);
+	const dy = y - (box.top + box.height * eyeLine);
 	return {
-		pitch: clamp(Math.atan2(dy, depth), 0.45),
+		pitch: Math.max(-PITCH_UP, Math.min(PITCH_DOWN, Math.atan2(dy, depth))),
 		weight,
 		yaw: clamp(Math.atan2(dx, depth), 1.15),
 	};
