@@ -1,3 +1,4 @@
+import { AOT_URL } from "@/lib/github-stars";
 import { docsUrl } from "@/lib/site";
 
 import { HOST_FILES } from "./aot-facts-more";
@@ -6,8 +7,8 @@ import { HOST_FILES } from "./aot-facts-more";
 // authors. Four tickets, each one way to extend AOT with a real piece of
 // what you would write (the example pack's cp_gorge.ini and
 // norm_first_contact.pop, and aot.inc's own forward), then what comes in the
-// release and the way into the docs. Snippets are set in the page's label
-// face, not a code font.
+// release and the way into the docs and the source. Snippets are set in the
+// page's label face, not a code font.
 
 type Line = string;
 
@@ -175,6 +176,9 @@ export function AotBuild() {
 					</a>
 					<a className="aot-kit__link" href={docsUrl("/docs/plugin-api")}>
 						Plugin API
+					</a>
+					<a className="aot-kit__link" href={AOT_URL} rel="noopener">
+						Source on GitHub
 					</a>
 				</div>
 			</div>

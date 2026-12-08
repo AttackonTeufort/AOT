@@ -1,6 +1,6 @@
 // The star count of AOT-DLC, the public content pack players install to see
-// AOT's robot icons and hear its sounds. AOT's own repository is private: it
-// is never linked and has no public count, so the page shows the pack's.
+// AOT's robot icons and hear its sounds. The hero shows the pack's count; the
+// plugin's own source (AOT_URL) is linked from the kit in aot-build.tsx.
 //
 // The count is read once, when the site is built (the site is static files),
 // so visitors' browsers never call GitHub and no token is involved. A failed
@@ -8,6 +8,9 @@
 
 export const DLC_REPO = "AttackonTeufort/AOT-DLC";
 export const DLC_URL = `https://github.com/${DLC_REPO}`;
+
+/** The plugin's source: this repository. */
+export const AOT_URL = "https://github.com/AttackonTeufort/AOT";
 
 export async function getDlcStars(): Promise<number | null> {
 	try {

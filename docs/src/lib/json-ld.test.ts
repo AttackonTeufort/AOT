@@ -21,7 +21,7 @@ test("describes the page as a TechArticle with its breadcrumb", () => {
 	expect(article?.mainEntityOfPage).toBe(page.url);
 	expect(article?.image).toEqual([page.image]);
 	expect(article && "dateModified" in article).toBe(false);
-	// The source repo is private: no link to it anywhere in the page's data.
+	// The docs pages carry no GitHub link in their structured data.
 	expect(JSON.stringify(nodes)).not.toContain("github.com");
 	const crumbs = nodes[3]?.itemListElement as Array<Record<string, unknown>>;
 	expect(crumbs.at(-1)).toEqual({ "@type": "ListItem", item: page.url, name: page.title, position: 3 });
