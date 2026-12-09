@@ -24,7 +24,7 @@ stateDiagram-v2
 | Control points (Badlands, Foundry) | Capture RED's last point, at RED's end of the chain. The points before it are steps on the way. |
 | King of the Hill (Viaduct) | Own the hill until BLU's clock runs out (the map's own length, 180 seconds on Viaduct). While anybody is capturing, the clock waits at zero, as in overtime. RED taking the hill back stops it. |
 | Payload (Upward) | Push the cart to the end of its track. |
-| A Tank, on any AOT map | Reach the end of its route and deploy its bomb. |
+| A Tank, on payload maps only | Reach the end of the cart's track and deploy its bomb. |
 | `mvm_` maps | Deploy the bomb in the hatch. These maps keep all their own rules. |
 
 ## A wave, from spawn to the bomb
@@ -71,13 +71,13 @@ flowchart LR
     p1["BLU's spawn room"] --> p2["The points, one after<br/>another, toward RED"] --> p3["RED's last point:<br/>capture it"]
     k1["BLU's spawn room"] --> k2["The hill, locked for the<br/>map's unlock time"] --> k3["Own the hill until<br/>BLU's clock runs out"]
     y1["BLU's spawn room"] --> y2["Push the cart<br/>along its track"] --> y3["The end of the track"]
-    t1["A Tank's spawn"] --> t2["The payload track, or a route<br/>on the navigation mesh"] --> t3["The end of its route:<br/>deploy its bomb"]
+    t1["A Tank's spawn"] --> t2["Roll along the<br/>cart's track"] --> t3["The end of the track:<br/>deploy its bomb"]
     m1["The robots' spawn,<br/>handed the bomb"] --> m2["The hatch:<br/>deploy the bomb"]
     c0(["Capture the Flag<br/>2Fort"]) ~~~ c1
     p0(["Control points<br/>Badlands, Foundry"]) ~~~ p1
     k0(["King of the Hill<br/>Viaduct"]) ~~~ k1
     y0(["Payload<br/>Upward"]) ~~~ y1
-    t0(["A Tank<br/>any AOT map"]) ~~~ t1
+    t0(["A Tank<br/>payload maps only"]) ~~~ t1
     m0(["mvm_ maps"]) ~~~ m1
     classDef kind fill:#2a2421,stroke:#2a2421,color:#f6ecd2
     classDef blu fill:#36607b,stroke:#36607b,color:#fff3e2

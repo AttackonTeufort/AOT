@@ -207,7 +207,7 @@ WaveSchedule
 		{
 			Name "Giant Armored Force Scout"
 			Class Scout
-			ClassIcon scout_fan_armoured
+			ClassIcon scout_fan_giant
 			Health 3000
 			Attributes MiniBoss
 			Item "The Force-a-Nature"
@@ -1558,7 +1558,7 @@ WaveSchedule
 			{
 				Name "Gravitron"
 				Class Heavy
-				ClassIcon	heavy_grapple
+				ClassIcon	heavy_giant
 				Skill Expert
 				Attributes MiniBoss
 				Attributes UseBossHealthBar

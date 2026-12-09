@@ -91,10 +91,10 @@ export const LOSE_RULES: LoseRule[] = [
 	},
 	{
 		art: "tank",
-		body: "A Tank reaches the end of its road and drops its bomb, on any AOT map a mission sends one to.",
-		mode: "Any map",
+		body: "A Tank rolls the cart's track to the end and drops its bomb. Tanks come only to payload maps.",
+		mode: "PL",
 		title: "A Tank gets home",
-		where: "Wherever it rolls",
+		where: "Payload maps only",
 	},
 ];
 

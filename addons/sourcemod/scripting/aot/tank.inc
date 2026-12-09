@@ -12,19 +12,17 @@
 // the node the mission names (StartingPathTrackNode), walks each node's
 // "next" and plays its deploy animation at the end, which fires the
 // mission's OnBombDroppedOutput. A normal map has no such chain, so AOT
-// makes one, of its own nodes, before a Tank can spawn:
-//   - Payload: the cart's own track, from the team_train_watcher's start
-//     node to its goal node, the branch that reaches the goal. The track is
-//     copied, not used: the Tank fires every node's OnPass (CTFTankBoss
-//     calls InputPass on each node it reaches), and on the cart's own nodes
-//     that would run the map's cart logic. Disabled nodes and switched
-//     branches of the map never stop a copy.
-//   - Every other map: a route over the map's navigation mesh (the .nav file
-//     the game ships, read here) from the robots' spawn to the objective:
-//     RED's intel on a CTF map, else the control point nearest RED's spawn.
+// makes one, of its own nodes, before a Tank can spawn. Tanks run only on
+// payload maps (owner, 1 Dec 2026), so the chain is the cart's own track,
+// from the team_train_watcher's start node to its goal node, the branch that
+// reaches the goal. The track is copied, not used: the Tank fires every
+// node's OnPass (CTFTankBoss calls InputPass on each node it reaches), and on
+// the cart's own nodes that would run the map's cart logic. Disabled nodes
+// and switched branches of the map never stop a copy.
 // Every StartingPathTrackNode name the mission uses becomes a node at the
-// start of that chain. A map with no route keeps its Tanks out: each one is
-// removed as it spawns, with one log line, and the wave goes on without it.
+// start of that chain. A map with no route (every map that is not payload)
+// keeps its Tanks out: each one is removed as it spawns, with one log line,
+// and the wave goes on without it.
 //
 // The relays a mission names for its Tanks (OnBombDroppedOutput,
 // OnKilledOutput, usually boss_deploy_relay and boss_dead_relay) are MvM map
@@ -47,10 +45,6 @@
 // The Tank counts a node as reached within 20 units; nodes closer than this
 // to the one before add nothing.
 #define AOT_TANK_NODE_SPACING 48.0
-// Highest step a Tank route may take between two nav areas.
-#define AOT_TANK_MAX_RISE 45.0
-// A route must end this close to the objective (2D) to be used.
-#define AOT_TANK_GOAL_REACH 400.0
 // Seconds without progress before a Tank is moved on to its next node.
 #define AOT_TANK_STUCK_AFTER 20.0
 // Seconds a Tank may sit at the end of its route before BLU is given the
@@ -158,9 +152,8 @@ public Action Timer_AotTankEnsure(Handle timer)
     return Plugin_Stop;
 }
 
-// The route ahead of a Tank, only for a mission that sends one: reading a big
-// navigation mesh costs time a mission without Tanks has no use for. A Tank
-// that comes anyway (a plugin's) still gets its route as it spawns.
+// The route ahead of a Tank, only for a mission that sends one. A Tank that
+// comes anyway (a plugin's) still gets its route as it spawns.
 void EnsureAotTankWorldAhead()
 {
     if (!IsAotTankWanted())

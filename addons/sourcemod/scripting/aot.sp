@@ -46,8 +46,6 @@
 #include "aot/tank_names.inc"
 #include "aot/tank_chain.inc"
 #include "aot/tank_route.inc"
-#include "aot/tank_nav.inc"
-#include "aot/tank_nav_route.inc"
 #include "aot/tank_live.inc"
 #include "aot/humans.inc"
 #include "aot/bomb_pickup.inc"

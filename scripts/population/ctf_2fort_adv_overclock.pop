@@ -194,7 +194,7 @@ population
                         {
                                 Template        T_TFBot_Giant_Demoman
                                 Attributes AlwaysCrit
-                                ClassIcon        demo_spammer
+                                ClassIcon        demo_giant
                         }
                 }
                 WaveSpawn
@@ -213,7 +213,7 @@ population
                                 TFBot
                                 {
                                         Template        T_TFBot_Giant_Demoman
-                                        ClassIcon        demo_spammer_giant
+                                        ClassIcon        demo_giant
                                 }
                                 TFBot
                                 {
@@ -336,7 +336,7 @@ population
                         TFBot
                         {
                                 Template        T_TFBot_heavy_heal_on_kill_tanker
-                                ClassIcon        heavy_healonkill
+                                ClassIcon        heavy
                         }
                 }
                 WaveSpawn
@@ -361,7 +361,7 @@ population
                                         Health        1000
                                         Name        "Armored Quick-Fix Medic"
                                         Item "The Quick-Fix"
-                                        ClassIcon medic_quickfix_armored
+                                        ClassIcon medic
                                         Scale        1.4
                                         ItemAttributes
                                         {
@@ -380,7 +380,7 @@ population
                                         Health        1000
                                         Name        "Armored Quick-Fix Medic"
                                         Item "The Quick-Fix"
-                                        ClassIcon medic_quickfix_armored
+                                        ClassIcon medic
                                         Scale        1.4
                                         ItemAttributes
                                         {
@@ -696,7 +696,7 @@ population
                                 Class        Soldier
                                 Name        "Alien Tech Soldier"
                                 Item        "the cow mangler 5000"
-                                ClassIcon        soldier_mangler
+                                ClassIcon        soldier
                                 ItemAttributes
                                 {
                                         ItemName        "the cow mangler 5000"
@@ -718,7 +718,7 @@ population
                         TFBot
                         {
                                 Template        T_TFBot_ScorchShot_FastShot
-                                ClassIcon        pyro_scorch
+                                ClassIcon        pyro_flare
                         }
                 }
                 WaveSpawn
@@ -1054,7 +1054,7 @@ population
                                 Class        Soldier
                                 Name        "Rapid Fire Buff Soldier"
                                 Item        "The Buff Banner"
-                                ClassIcon        soldier_buff_spammer
+                                ClassIcon        soldier_buff
                                 Attributes SpawnWithFullCharge
                                 Item "Upgradeable TF_WEAPON_ROCKETLAUNCHEr"
                                 Skill        Normal
@@ -1084,7 +1084,7 @@ population
                                 Class        Sniper
                                 Name        "Hyped Crocodile Slayer"
                                 Health        450
-                                ClassIcon        sniper_bushwacka
+                                ClassIcon        sniper
                                 Item        "The Bushwacka"
                                 Scale        1.3
                                 Skill        Expert
@@ -1535,7 +1535,7 @@ population
                                 Scale        1.9
                                 Name        "Chrysus"
                                 Skill        Expert
-                                ClassIcon soldier_burstfire_giant
+                                ClassIcon soldier_burstfire
                                 Attributes MiniBoss
                                 Attributes UseBossHealthBar
                                 Attributes HoldFireUntilFullReload

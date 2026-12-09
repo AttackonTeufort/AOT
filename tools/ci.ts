@@ -108,7 +108,7 @@ async function main() {
 	console.log(`${sources.length} source files (plugin, tools, site and docs) are under the line limit`);
 	process.stdout.write(run(process.execPath, ["tools/check-maps.ts", repoRoot, aotExamplePack]));
 	run(process.execPath, ["test", "tools"]);
-	console.log("the map file reader's tests pass (tools/map-files.test.ts)");
+	console.log("the tools' tests pass (bun test tools: map files, BSP, agent tools, wave icons TF2 ships)");
 
 	const release = join(options.out, `aot-${version}`);
 	run(process.execPath, ["tools/package.ts", "--smx", smx[0] as string, "--out", release, "--zip"]);

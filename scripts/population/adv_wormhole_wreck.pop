@@ -1430,7 +1430,7 @@ WaveSchedule
 			{
 				Name "The Wormhole Bomber"
 				Class Demoman
-				ClassIcon demo_clusterbomb
+				ClassIcon demo_giant
 				Skill Expert
 				Attributes MiniBoss
 				//Attributes AlwaysCrit

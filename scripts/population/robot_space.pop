@@ -16,7 +16,7 @@ WaveSchedule
 		{
 			Name "Cola Scout"
 			Class Scout
-			ClassIcon scout_cola
+			ClassIcon scout
 			Item "The Bolt Boy"
 			Item "The Soda Popper"
 			Item "Crit-a-Cola"
@@ -62,7 +62,7 @@ WaveSchedule
 			Template SpaceSoldier
 			Item "The Righteous Bison"
 			WeaponRestrictions SecondaryOnly
-			ClassIcon soldier_bison
+			ClassIcon soldier
 		}
 		SpaceSoldier_Charged
 		{
@@ -133,7 +133,7 @@ WaveSchedule
 		SpaceSoldier_Giant_Stun
 		{
 			Class Soldier
-			ClassIcon soldier_stun_giant
+			ClassIcon soldier_libertylauncher_giant
 			Name "Giant Supernova Soldier"
 			Item "The Liberty Launcher"
 			Item "Jumper's Jeepcap"
@@ -271,7 +271,7 @@ WaveSchedule
 		{
 			Name "Foof Soldier"
 			Class Soldier
-			ClassIcon soldier_airstrike
+			ClassIcon soldier
 			Item "The Air Strike"
 			Item "The B.A.S.E. Jumper"
 			Item "Captain Space Mann"
@@ -287,7 +287,7 @@ WaveSchedule
 		SpacePyro
 		{
 			Name "Space Pyro"
-			ClassIcon pyro_phlog
+			ClassIcon pyro
 			Skill Normal
 			Class Pyro
 			Item "The Phlogistinator"
@@ -310,7 +310,7 @@ WaveSchedule
 		{
 			Template SpacePyro_Flare
 			Name "Superflare Pyro"
-			ClassIcon pyro_rocketflare 
+			ClassIcon pyro_flare 
 			Skill Expert
 			Item "The Flare Gun"
 			ItemAttributes
@@ -369,7 +369,7 @@ WaveSchedule
 		{
 			Template SpaceDemo
 			Name "Bottomless Bomber"
-			ClassIcon demo_spammer
+			ClassIcon demo
 			Skill Hard
 			Attributes HoldFireUntilFullReload
 			ItemAttributes
@@ -399,7 +399,7 @@ WaveSchedule
 		{
 			Class Demoman
 			Name "Superbomb Demoman"
-			ClassIcon demo_nuke
+			ClassIcon demo
 			Skill Normal
 			Item "The Cyborg Stunt Helmet"
 			Item "The Iron Bomber"
@@ -442,7 +442,7 @@ WaveSchedule
 		SpacePirate
 		{
 			Class Demoman
-			ClassIcon demo_loosecannon
+			ClassIcon demo
 			Skill Normal
 			Name "Space Pirate"
 			Item "The Buccaneer's Bicorne"
@@ -468,7 +468,7 @@ WaveSchedule
 		{
 			Name "Wealthy Space Pirate"
 			Template SpacePirate_Melee
-			ClassIcon drunk
+			ClassIcon demoknight
 			Skill Expert
 			ItemAttributes
 			{
@@ -577,7 +577,7 @@ WaveSchedule
 		{
 			Name "Frozen Heavy"
 			Class Heavy
-			ClassIcon heavy_natascha_ver2
+			ClassIcon heavy
 			Skill Normal
 			Item "The Eliminators Safeguard"
 			Item "Natascha"
@@ -622,7 +622,7 @@ WaveSchedule
 		{
 			Template SpaceHeavy_Shotgun
 			Name "Burst Shotgun Heavy"
-			ClassIcon heavy_shotgun_burst
+			ClassIcon heavy_shotgun
 			Skill Expert
 			ItemAttributes
 			{
@@ -722,7 +722,7 @@ WaveSchedule
 		{
 			Template SpaceHeavy_Giant_Shotgun
 			Name "Giant Burst Shotgun Heavy"
-			ClassIcon heavy_shotgun_burst
+			ClassIcon heavy_shotgun
 			ItemAttributes
 			{
 				ItemName "TF_WEAPON_SHOTGUN_HWG"
@@ -765,7 +765,7 @@ WaveSchedule
 			Name "Heavy Rockets Guy"
 			Class Heavy
 			Skill Hard
-			ClassIcon heavy_rocket_hyper
+			ClassIcon heavy_shotgun
 			Item "Heavy Hair"			
 			WeaponRestrictions SecondaryOnly
 			ItemAttributes
@@ -838,7 +838,7 @@ WaveSchedule
 		{
 			Class Medic
 			Name "Flicker Medic"
-			ClassIcon medic_battery
+			ClassIcon medic_uber
 			Item "The Weather Master"
 			Skill Expert
 			Attributes SpawnWithFullCharge
@@ -909,7 +909,7 @@ WaveSchedule
 			Template SpaceMedic
 			Name "Big Bang Blocking Medic"
 			Skill Expert
-			ClassIcon medic_blast
+			ClassIcon medic
 			Item "The Vaccinator"
 			Attributes SpawnWithFullCharge
 			Attributes VaccinatorBlast
@@ -933,7 +933,7 @@ WaveSchedule
 			Template SpaceMedic
 			Name "Lead Liquefier Medic"
 			Skill Expert
-			ClassIcon medic_bullet
+			ClassIcon medic
 			Item "The Vaccinator"
 			Attributes SpawnWithFullCharge
 			Attributes VaccinatorBullets
@@ -1015,7 +1015,7 @@ WaveSchedule
 		{
 			Template SpaceSniper_Bow
 			Name "Brutal Bowman"
-			ClassIcon sniper_huntsman_bleed
+			ClassIcon sniper_bow
 			ItemAttributes
 			{
 				ItemName "Ol' Snaggletooth"

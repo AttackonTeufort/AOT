@@ -14,6 +14,8 @@ void PlanAotTankRoute()
     g_AotTankRoutePayload = false;
     strcopy(g_AotTankRouteKind, sizeof(g_AotTankRouteKind), "none");
     char reason[128];
+    // Tanks run only on payload maps, along the cart's track (owner, 1 Dec
+    // 2026). Every other map has no route, so its Tanks are kept out.
     if (FindEntityByClassname(-1, "team_train_watcher") != -1)
     {
         g_AotTankRoutePayload = true;
@@ -22,9 +24,9 @@ void PlanAotTankRoute()
             strcopy(g_AotTankRouteKind, sizeof(g_AotTankRouteKind), "payload");
         }
     }
-    else if (PlanAotTankNavRoute(reason, sizeof(reason)))
+    else
     {
-        strcopy(g_AotTankRouteKind, sizeof(g_AotTankRouteKind), "nav");
+        strcopy(reason, sizeof(reason), "not a payload map");
     }
     if (g_AotTankRoute.Length < 2)
     {
@@ -39,8 +41,8 @@ void PlanAotTankRoute()
     g_AotTankRoute.GetArray(0, start, 3);
     g_AotTankRoute.GetArray(g_AotTankRoute.Length - 1, end, 3);
     float length = GetAotTankRouteLength();
-    LogMessage("AOT: Tank route on %s from the %s: %d nodes, %.0f units, %.0f %.0f %.0f to %.0f %.0f %.0f",
-        g_AotMap, g_AotTankRoutePayload ? "cart's track" : "navigation mesh", g_AotTankRoute.Length, length, start[0], start[1], start[2], end[0], end[1], end[2]);
+    LogMessage("AOT: Tank route on %s along the cart's track: %d nodes, %.0f units, %.0f %.0f %.0f to %.0f %.0f %.0f",
+        g_AotMap, g_AotTankRoute.Length, length, start[0], start[1], start[2], end[0], end[1], end[2]);
     AotTrace("aot_tank_route", "kind=%s nodes=%d length=%.0f sx=%.0f sy=%.0f sz=%.0f ex=%.0f ey=%.0f ez=%.0f",
         g_AotTankRouteKind, g_AotTankRoute.Length, length, start[0], start[1], start[2], end[0], end[1], end[2]);
 }

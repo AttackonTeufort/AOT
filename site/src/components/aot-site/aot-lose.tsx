@@ -18,13 +18,14 @@ const ART: Record<LoseRule["art"], string> = {
 	tank: "tank",
 };
 
-/** The map behind each card: the tour stop where that rule bites. */
+/** The map behind each card: the tour stop where that rule bites. No tour
+ * mission sends a Tank, so its card shows another payload map. */
 const MAP: Record<LoseRule["art"], string> = {
 	cart: "pl_upward",
 	hill: "koth_viaduct",
 	intel: "ctf_2fort",
 	point: "cp_badlands",
-	tank: "cp_foundry",
+	tank: "pl_badwater",
 };
 
 export function AotLose() {

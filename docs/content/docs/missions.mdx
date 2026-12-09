@@ -60,9 +60,9 @@ TF2 crashes on the next round start when a mission file or one of its `#base` fi
 
 ## Tanks
 
-A Tank needs a route. On a payload map it follows the cart's track. On other maps AOT builds a route over the navigation mesh to the objective. `sm_aot_tank_route` shows the route on the current map.
+Tanks come only to payload maps. A Tank follows the cart's track there. On every other map AOT removes each Tank as it spawns, and the wave goes on without it. `sm_aot_tank_route` shows the route on the current map.
 
-The five tour missions send no Tanks. The shared templates `adv_wormhole_wreck` and `exp_outworld_oppression` do, so a map that uses one of them gets Tanks.
+The five tour missions send no Tanks. The shared templates `adv_wormhole_wreck` and `exp_outworld_oppression` do, so a payload map that uses one of them gets Tanks.
 
 ## The shipped missions
 

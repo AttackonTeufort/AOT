@@ -180,7 +180,7 @@ export const FINE_PRINT: { q: string; a: string }[] = [
 		q: "Can I bring my own missions?",
 	},
 	{
-		a: "When a mission sends one. On a payload map the Tank follows the cart's track, and on any other map AOT plots its road. None of the five tour missions sends one.",
+		a: "No, only payload maps, and only when the mission sends one. The Tank follows the cart's track. On every other map AOT keeps Tanks out. None of the five tour missions sends one.",
 		q: "Do Tanks come to every map?",
 	},
 	{

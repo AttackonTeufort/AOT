@@ -74,7 +74,7 @@ WaveSchedule
 		{
 			Class Heavyweapons
 			Name "Heal-on-Kill Heavy"
-			ClassIcon heavy_healonkill
+			ClassIcon heavy
 			Skill Hard
 			Health 600
 			WeaponRestrictions PrimaryOnly
