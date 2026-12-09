@@ -1,0 +1,62 @@
+---
+title: Reading the HUD
+description: The wave panel and the credits panel, what each part means, between waves and during a wave.
+---
+
+AOT uses TF2's own Mann vs. Machine HUD. Your health, ammo and class panels stay where they always are. Two panels are added: the wave panel at the top of the screen and the credits panel at the bottom left.
+
+![The HUD on 2Fort before wave 4 of ctf_2fort_adv_overclock: the wave panel at the top, the credits at the bottom left](/assets/hud/screen.webp)
+
+The pictures on this page are drawn from TF2's own HUD files (the layouts, fonts, colours and icons the game ships), at 1920 x 1080, over a picture of 2Fort. They are not screenshots of a match. The robots in them are those of wave 4 of `ctf_2fort_adv_overclock`.
+
+## The wave panel between waves
+
+Before a wave starts, the panel lists every robot in it.
+
+![The wave panel before wave 4: five kinds of giant on red, four kinds of robot on tan, then the support robots](/assets/hud/wave-between.webp)
+
+| Part | What it means |
+| --- | --- |
+| **Wave 4 / 6** | The wave you are about to play, out of the mission's waves. |
+| **The bar** | The robots left in the wave. Before a wave it is full. |
+| **Red icons** | Giants. They come first in the list. |
+| **Tan icons** | Ordinary robots. |
+| **The number under an icon** | How many of that robot the wave sends. Wave 4 sends 120 in all. |
+| **A blue frame round an icon** | That robot always fires crits. |
+| **Support**, after the line | Robots that keep coming for the whole wave. They have no number, and the bar does not count them. |
+
+Sentry Busters are not in the list. Their icon shows only while one is on its way.
+
+## The wave panel during a wave
+
+Once the wave starts the list closes and only the bar stays. It shrinks as you destroy the robots it counts.
+
+![The wave panel during wave 4, with about two thirds of the robots left](/assets/hud/wave-during.webp)
+
+Some icons come back while they matter:
+
+- **Spies** in the wave: their icon shows under the bar, with no number, and flashes red and tan.
+- **Mission robots**, such as a Sentry Buster: the icon shows while one is on its way. A Sentry Buster, Spy or Engineer icon flashes red and tan.
+- **Support robots the mission limits**: the icon shows while they are in play.
+
+![The wave panel during wave 4 with a Sentry Buster on its way](/assets/hud/wave-sentry-buster.webp)
+
+To keep the whole list on screen during a wave, type this in TF2's console:
+
+```txt
+cl_mvm_wave_status_visible_during_wave 1
+```
+
+## The credits panel
+
+![The credits panel with the $1500 the mission starts with](/assets/hud/credits.webp)
+
+The credits panel at the bottom left shows the money you have to spend at an upgrade station. `ctf_2fort_adv_overclock` starts everybody with $1500 (`StartingCurrency` in the mission's file, see [Add a mission](/missions)). The panel stays up while you are dead.
+
+TF2 shows this panel to RED only. A [BLU human](/blu) has the same money but no panel: the upgrade station shows how much you have.
+
+## Messages from AOT
+
+When AOT finds no objective for the robots to go for, it leads them to a RED player instead, every 25 seconds by default (`aot_marker_interval`, see [Settings](/settings)). The player they are sent after hears a sound and sees this in the hint box:
+
+> The robots are coming for you
