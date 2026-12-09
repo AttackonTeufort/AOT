@@ -27,6 +27,66 @@ stateDiagram-v2
 | A Tank, on any AOT map | Reach the end of its route and deploy its bomb. |
 | `mvm_` maps | Deploy the bomb in the hatch. These maps keep all their own rules. |
 
+## A wave, from spawn to the bomb
+
+What one attacker does in a wave, robot or BLU human. The times are TF2's own defaults (see [the bomb and the intelligence](/blu#the-bomb-and-the-intelligence)).
+
+```mermaid
+flowchart TD
+    S["Spawns in BLU's spawn room,<br/>invulnerable and unable to attack there"] --> K{"What does the map<br/>give the attackers?"}
+    K -- "an mvm_ map" --> B["Handed the bomb as it spawns"]
+    K -- "2Fort" --> I["Walks to RED's base and<br/>picks up RED's intelligence"]
+    K -- "points, a hill or a cart" --> M["Heads for the objective<br/>(AOT leads robots with a marker)"]
+    B --> C["Carries it<br/>Level 1 after 5 s<br/>Level 2 after 15 s more<br/>Level 3 after 15 s more"]
+    I --> C
+    C -- "the carrier dies" --> D["The flag drops<br/>The next attacker who<br/>walks over it picks it up"]
+    D --> C
+    C --> Z["Walks into BLU's capture zone<br/>(the hatch on an mvm_ map)"]
+    Z --> A["Deploy animation, 1.9 s"]
+    M --> O["Completes the objective"]
+    A --> L["BLU wins the round:<br/>RED loses the wave"]
+    O --> L
+    L --> R["TF2 restarts the round<br/>and the same wave starts over"]
+    classDef blu fill:#36607b,stroke:#36607b,color:#fff3e2
+    classDef bomb fill:#e8853d,stroke:#e8853d,color:#1b1310
+    classDef red fill:#c4433f,stroke:#c4433f,color:#fff3e2
+    class S blu
+    class B,I,C,Z,A bomb
+    class L,R red
+```
+
+At any point RED can still win the wave by destroying every robot in it.
+
+## The attackers' route on each kind of map
+
+Sketches, not to scale: where the attackers start and where the table above sends them.
+
+```mermaid
+---
+config:
+  look: handDrawn
+---
+flowchart LR
+    c1["BLU's spawn room"] --> c2["RED's base:<br/>take the intelligence"] --> c3["BLU's capture zone:<br/>deploy it"]
+    p1["BLU's spawn room"] --> p2["The points, one after<br/>another, toward RED"] --> p3["RED's last point:<br/>capture it"]
+    k1["BLU's spawn room"] --> k2["The hill, locked for the<br/>map's unlock time"] --> k3["Own the hill until<br/>BLU's clock runs out"]
+    y1["BLU's spawn room"] --> y2["Push the cart<br/>along its track"] --> y3["The end of the track"]
+    t1["A Tank's spawn"] --> t2["The payload track, or a route<br/>on the navigation mesh"] --> t3["The end of its route:<br/>deploy its bomb"]
+    m1["The robots' spawn,<br/>handed the bomb"] --> m2["The hatch:<br/>deploy the bomb"]
+    c0(["Capture the Flag<br/>2Fort"]) ~~~ c1
+    p0(["Control points<br/>Badlands, Foundry"]) ~~~ p1
+    k0(["King of the Hill<br/>Viaduct"]) ~~~ k1
+    y0(["Payload<br/>Upward"]) ~~~ y1
+    t0(["A Tank<br/>any AOT map"]) ~~~ t1
+    m0(["mvm_ maps"]) ~~~ m1
+    classDef kind fill:#2a2421,stroke:#2a2421,color:#f6ecd2
+    classDef blu fill:#36607b,stroke:#36607b,color:#fff3e2
+    classDef goal fill:#c4433f,stroke:#c4433f,color:#fff3e2
+    class c0,p0,k0,y0,t0,m0 kind
+    class c1,p1,k1,y1,t1,m1 blu
+    class c3,p3,k3,y3,t3,m2 goal
+```
+
 ## The map's own win rules are off
 
 On an AOT map the objective above is the only way to end a round:

@@ -4,10 +4,14 @@
 /* All code is monospaced, also outside articles: the API reference's
  * argument names and types, the search dialog, the sidebar. */
 code,
-kbd,
 pre,
 samp {
 	font-family: var(--aot-mono);
+}
+
+/* Key hints (the search box's Ctrl K) are keys, not code: the text face. */
+kbd {
+	font-family: var(--aot-text);
 }
 
 /* ---------- Code blocks: a dark panel, like the "watch out" panels ---------- */

@@ -191,9 +191,46 @@
 }
 
 /* A ```mermaid diagram (components/mermaid.tsx), centred in the column. */
+.aot-mermaid-figure {
+	margin: 1.5rem 0;
+}
+
+/* A diagram sits on a soft sand panel, no border; a wide one scrolls
+ * sideways on a phone so its labels keep a readable size. */
 .aot-mermaid {
 	display: flex;
 	justify-content: center;
-	margin: 1.5rem 0;
+	padding: 1.25rem 1rem;
 	overflow-x: auto;
+	background: var(--aot-bg-2);
+	border-radius: 14px;
+}
+
+.aot-mermaid svg {
+	flex: none;
+	height: auto;
+}
+
+.aot-mermaid-hint {
+	display: none;
+	margin-top: 0.5rem;
+	font-size: 0.8125rem;
+	color: var(--aot-ink-soft);
+	text-align: center;
+}
+
+@media (max-width: 640px) {
+	.aot-mermaid {
+		justify-content: flex-start;
+	}
+
+	/* Drawn at most 680px wide, so 15px labels stay about 12px. */
+	.aot-mermaid svg {
+		width: min(var(--aot-diagram-width, 680px), 680px);
+		max-width: none !important;
+	}
+
+	.aot-mermaid-hint {
+		display: block;
+	}
 }
