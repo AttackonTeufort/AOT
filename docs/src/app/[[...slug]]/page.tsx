@@ -97,7 +97,10 @@ export async function generateMetadata(props: Props): Promise<Metadata> {
 	}
 	const image = { height: 630, url: `${SITE_URL}${ogImagePath(page)}`, width: 1200 };
 	return {
-		alternates: { types: { "text/markdown": `${SITE_URL}${markdownPath(page)}` } },
+		alternates: {
+			canonical: pageAddress(page),
+			types: { "text/markdown": `${SITE_URL}${markdownPath(page)}` },
+		},
 		description: page.data.description,
 		openGraph: {
 			description: page.data.description,

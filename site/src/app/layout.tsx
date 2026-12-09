@@ -1,10 +1,12 @@
 import type { Metadata, Viewport } from "next";
 
+import { jsonLdScript, landingJsonLd, SHARE_IMAGE } from "@/lib/seo";
 import { SITE_DESCRIPTION, SITE_NAME, SITE_URL } from "@/lib/site";
 
 import "../styles/base.css";
 
 export const metadata: Metadata = {
+	alternates: { canonical: "/" },
 	applicationName: SITE_NAME,
 	description: SITE_DESCRIPTION,
 	icons: {
@@ -25,7 +27,7 @@ export const metadata: Metadata = {
 			{
 				alt: SITE_NAME,
 				height: 630,
-				url: "/assets/aot/logo/aot-og.png",
+				url: SHARE_IMAGE,
 				width: 1200,
 			},
 		],
@@ -57,7 +59,14 @@ export default function RootLayout({
 }: Readonly<{ children: React.ReactNode }>) {
 	return (
 		<html lang="en">
-			<body>{children}</body>
+			<body>
+				{children}
+				<script
+					// biome-ignore lint/security/noDangerouslySetInnerHtml: JSON built at build time from the site's own constants
+					dangerouslySetInnerHTML={{ __html: jsonLdScript(landingJsonLd()) }}
+					type="application/ld+json"
+				/>
+			</body>
 		</html>
 	);
 }

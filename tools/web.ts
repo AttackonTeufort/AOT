@@ -87,6 +87,10 @@ async function main() {
 		await cp(join(docsOut, name), join(options.out, name));
 	}
 	need(join(options.out, "docs", "llms.mdx", "install.md"), "the Markdown copy of /docs/install/");
+	// What search engines look for: robots.txt names both sitemaps.
+	need(join(options.out, "robots.txt"), "robots.txt (site/src/app/robots.ts)");
+	need(join(options.out, "sitemap.xml"), "the landing page's sitemap (site/src/app/sitemap.ts)");
+	need(join(options.out, "docs", "sitemap.xml"), "the docs' sitemap (docs/src/app/sitemap.ts)");
 	console.log(`web: ${options.out} (landing page at /, docs at /docs/)`);
 }
 
