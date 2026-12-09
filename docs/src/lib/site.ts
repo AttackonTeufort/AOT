@@ -12,8 +12,8 @@ export const LANDING_URL = process.env.NEXT_PUBLIC_LANDING_URL ?? "/";
 
 export const SITE_NAME = "Attack on Teufort";
 
-// No link to the source repo: it is private, so readers signed out of GitHub
-// would get a 404. The docs link only to addresses anyone can open.
+// The docs link only to addresses anyone can open: the landing page and the
+// public AOT-DLC content pack (lib/github-stars.ts).
 
 /** Where the docs are served: next.config's basePath. */
 export const DOCS_BASE = "/docs";
