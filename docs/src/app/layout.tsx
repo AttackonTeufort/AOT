@@ -2,6 +2,9 @@ import { DocsLayout } from "fumadocs-ui/layouts/docs";
 import { RootProvider } from "fumadocs-ui/provider/next";
 import type { Metadata, Viewport } from "next";
 
+import { buildIdFromEnv, freshBuildScript } from "@web/fresh-build";
+import { fetchStars } from "@web/github";
+
 import DocsSearch from "@/components/search";
 import { API_LABELS } from "@/lib/api-labels";
 import { baseOptions } from "@/lib/layout.shared";
@@ -33,12 +36,19 @@ export const viewport: Viewport = {
 	],
 };
 
-export default function Layout({ children }: { children: React.ReactNode }) {
+export default async function Layout({ children }: { children: React.ReactNode }) {
+	const stars = await fetchStars(fetch, "aot-docs-build");
 	return (
 		<html lang="en" suppressHydrationWarning>
+			<head>
+				<script
+					// biome-ignore lint/security/noDangerouslySetInnerHtml: the site's own code with the build id (../web/fresh-build.ts)
+					dangerouslySetInnerHTML={{ __html: freshBuildScript(buildIdFromEnv(process.env)) }}
+				/>
+			</head>
 			<body className="aot-docs flex min-h-screen flex-col">
 				<RootProvider i18n={{ translations: API_LABELS }} search={{ SearchDialog: DocsSearch }}>
-					<DocsLayout tree={source.getPageTree()} {...baseOptions()}>
+					<DocsLayout tree={source.getPageTree()} {...baseOptions(stars)}>
 						{children}
 					</DocsLayout>
 				</RootProvider>

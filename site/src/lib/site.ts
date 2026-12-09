@@ -24,3 +24,6 @@ export const SITE_NAME = "Attack on Teufort";
 
 export const SITE_DESCRIPTION =
 	"Attack on Teufort: Mann vs. Machine on the TF2 maps you know. It runs on every map built into TF2, with missions written for 2Fort, Badlands, Foundry, Viaduct and Upward.";
+
+/** AOT-DLC, the public content pack of robot icons and sounds (2021), named in the structured data. */
+export const DLC_URL = "https://github.com/AttackonTeufort/AOT-DLC";

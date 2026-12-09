@@ -1,7 +1,7 @@
-/* The content pack's GitHub link at the top right of the hero's content,
- * level with "renown.tf presents": a small cream tag like the postcards,
- * with the pack's star count. On phones it sits in the flow, centred above
- * that line. */
+/* The GitHub button (components/github-button.tsx) at the top right of the
+ * hero's content, level with "renown.tf presents": a small cream tag like the
+ * postcards, with the mark, a star and the repository's star count. On phones
+ * it sits in the flow, centred above that line. */
 .aot-stars {
 	position: absolute;
 	top: 0;

@@ -1,4 +1,9 @@
+import { fileURLToPath } from "node:url";
+
 import type { NextConfig } from "next";
+
+/** The repository: the site uses code it shares with the docs (../web). */
+const repoRoot = fileURLToPath(new URL("..", import.meta.url));
 
 // The site is plain files (out/), so any static host serves it: aot.titan.tf,
 // GitHub Pages, a server owner's own web root. No Node server, no image
@@ -6,9 +11,11 @@ import type { NextConfig } from "next";
 const config: NextConfig = {
 	images: { unoptimized: true },
 	output: "export",
+	outputFileTracingRoot: repoRoot,
 	poweredByHeader: false,
 	reactStrictMode: true,
 	trailingSlash: true,
+	turbopack: { root: repoRoot },
 };
 
 export default config;

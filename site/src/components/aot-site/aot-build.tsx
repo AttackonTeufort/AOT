@@ -1,4 +1,4 @@
-import { AOT_URL } from "@/lib/github-stars";
+import { AOT_URL } from "@web/github";
 import { docsUrl } from "@/lib/site";
 
 import { HOST_FILES } from "./aot-facts-more";

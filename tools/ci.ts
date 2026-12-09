@@ -13,7 +13,7 @@
 // 3. Checks every source file (plugin, tools, site, docs) stays under the
 //    line limit, and every map
 //    file and the missions it lists (tools/check-maps.ts), for the shipped
-//    maps and the example map pack, and runs the reader's tests (bun test tools).
+//    maps and the example map pack, and runs the reader's and the web's tests (bun test tools web).
 // 4. With --tag: checks the tag names the version in aot.sp (AOT_VERSION).
 // 5. Packages the release (tools/package.ts) with the aot.smx of the
 //    oldest compiler, as <out>/aot-<version>.zip with a .sha256 next to it.
@@ -31,7 +31,7 @@ import { COMPILERS, type Compiler, compilePlugin, run } from "./sourcemod";
 
 /** The hand-written code of the tools, the site and the docs, which keeps the same line limit. */
 function webAndToolFiles(): string[] {
-	const glob = new Bun.Glob("{tools,site/src,site/scripts,docs/src,docs/scripts}/**/*.{ts,tsx,css,mjs}");
+	const glob = new Bun.Glob("{tools,web,site/src,site/scripts,docs/src,docs/scripts}/**/*.{ts,tsx,css,mjs}");
 	return [...glob.scanSync({ cwd: repoRoot })]
 		.map((path) => path.replaceAll("\\", "/"))
 		.filter((path) => !path.includes("/node_modules/") && !path.includes("/.sourcemod-ci/"));
@@ -105,10 +105,10 @@ async function main() {
 		...webAndToolFiles(),
 	];
 	run(process.execPath, ["tools/check-lines.ts", "--paths", ...sources]);
-	console.log(`${sources.length} source files (plugin, tools, site and docs) are under the line limit`);
+	console.log(`${sources.length} source files (plugin, tools, web, site and docs) are under the line limit`);
 	process.stdout.write(run(process.execPath, ["tools/check-maps.ts", repoRoot, aotExamplePack]));
-	run(process.execPath, ["test", "tools"]);
-	console.log("the tools' tests pass (bun test tools: map files, BSP, agent tools, wave icons TF2 ships)");
+	run(process.execPath, ["test", "tools", "web"]);
+	console.log("the tools' and web tests pass (bun test tools web: map files, BSP, agent tools, wave icons TF2 ships, fresh build, GitHub button)");
 
 	const release = join(options.out, `aot-${version}`);
 	run(process.execPath, ["tools/package.ts", "--smx", smx[0] as string, "--out", release, "--zip"]);

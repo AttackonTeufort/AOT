@@ -13,7 +13,7 @@
     "build:web": "bun tools/web.ts",
     "aot": "bun tools/aot.ts",
     "mcp": "bun tools/mcp.ts",
-    "test": "bun test tools",
+    "test": "bun test tools web",
     "generate:popfiles": "bun tools/generate-popfiles.ts"
   }
 }

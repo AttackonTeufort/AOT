@@ -57,9 +57,9 @@
 	}
 }
 
-/* ---------- The landing's "AOT DLC" tag, at the top of the sidebar ---------- */
+/* ---------- The GitHub button (mark, star, count), as on the landing, at the top of the sidebar ---------- */
 
-.aot-dlc-tag {
+.aot-github-tag {
 	display: inline-flex;
 	gap: 0.5rem;
 	align-items: center;
@@ -81,33 +81,33 @@
 		background 0.15s ease;
 }
 
-.dark .aot-dlc-tag {
+.dark .aot-github-tag {
 	box-shadow: 0 4px 0 rgba(0, 0, 0, 0.45);
 }
 
-#nd-sidebar a.aot-dlc-tag,
-#nd-sidebar-mobile a.aot-dlc-tag {
+#nd-sidebar a.aot-github-tag,
+#nd-sidebar-mobile a.aot-github-tag {
 	color: #2a2421;
 }
 
-.aot-dlc-tag:hover {
+.aot-github-tag:hover {
 	color: #1b1310;
 	background: var(--aot-orange);
 	translate: 0 -2px;
 }
 
-.aot-dlc-tag:focus-visible {
+.aot-github-tag:focus-visible {
 	outline: 3px solid var(--aot-orange);
 	outline-offset: 3px;
 }
 
-.aot-dlc-tag__mark {
+.aot-github-tag__mark {
 	width: 1.05rem;
 	height: 1.05rem;
 	flex: none;
 }
 
-.aot-dlc-tag__count {
+.aot-github-tag__count {
 	display: inline-flex;
 	gap: 0.25rem;
 	align-items: center;
@@ -116,7 +116,7 @@
 }
 
 @media (forced-colors: active) {
-	.aot-dlc-tag {
+	.aot-github-tag {
 		border: 1px solid LinkText;
 	}
 }
@@ -174,7 +174,7 @@
 
 @media (prefers-reduced-motion: reduce) {
 	.aot-foot__card,
-	.aot-dlc-tag,
+	.aot-github-tag,
 	.aot-tour-card {
 		transition: none;
 	}

@@ -1,6 +1,8 @@
 dist/
 tools/.sourcemod-ci/
 node_modules/
+# Next writes here when the root of a build is the repository (site/next.config.ts, docs/next.config.mjs).
+.next/
 *.smx
 # Written by `bun tools/aot.ts agent-setup` on the checkout; the skills' source is skills/.
 .claude/skills/

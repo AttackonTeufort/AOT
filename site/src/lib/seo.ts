@@ -2,8 +2,9 @@
 // (schema.org) and where the site's sitemaps are. The docs describe their own
 // pages (../docs/src/lib/json-ld.ts) under the same organization id.
 
-import { AOT_URL, DLC_URL } from "./github-stars";
-import { DOCS_URL, SITE_DESCRIPTION, SITE_NAME, SITE_URL } from "./site";
+import { AOT_URL } from "@web/github";
+
+import { DLC_URL, DOCS_URL, SITE_DESCRIPTION, SITE_NAME, SITE_URL } from "./site";
 
 /** The share picture, also the page's picture in its structured data. */
 export const SHARE_IMAGE = "/assets/aot/logo/aot-og.png";

@@ -162,7 +162,7 @@ export const LOOKOUTS: Lookout[] = [
 		art: "/assets/robots/renders/tank.webp",
 		artSize: [842, 682],
 		box: [956, 675],
-		body: "It comes when a mission sends one. On a payload map it rides the cart's track, and anywhere else AOT plots it a road to the objective. The five tour missions keep it in the garage.",
+		body: "It comes only to payload maps, when a mission sends one, and rides the cart's track to the end. On every other map AOT keeps Tanks out. The five tour missions keep it in the garage.",
 		id: "tank",
 		kicker: "Stand clear of the",
 		model: "/assets/robots/models/tank.glb",

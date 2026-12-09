@@ -1,6 +1,11 @@
+import { fileURLToPath } from "node:url";
+
 import { createMDX } from "fumadocs-mdx/next";
 
 const withMDX = createMDX();
+
+/** The repository: the docs use code they share with the landing page (../web). */
+const repoRoot = fileURLToPath(new URL("..", import.meta.url));
 
 /*
  * The docs are plain files (out/) served under /docs, next to the landing
@@ -14,9 +19,11 @@ const config = {
 	basePath: "/docs",
 	images: { unoptimized: true },
 	output: "export",
+	outputFileTracingRoot: repoRoot,
 	poweredByHeader: false,
 	reactStrictMode: true,
 	trailingSlash: true,
+	turbopack: { root: repoRoot },
 };
 
 export default withMDX(config);

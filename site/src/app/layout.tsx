@@ -1,5 +1,7 @@
 import type { Metadata, Viewport } from "next";
 
+import { buildIdFromEnv, freshBuildScript } from "@web/fresh-build";
+
 import { jsonLdScript, landingJsonLd, SHARE_IMAGE } from "@/lib/seo";
 import { SITE_DESCRIPTION, SITE_NAME, SITE_URL } from "@/lib/site";
 
@@ -59,6 +61,12 @@ export default function RootLayout({
 }: Readonly<{ children: React.ReactNode }>) {
 	return (
 		<html lang="en">
+			<head>
+				<script
+					// biome-ignore lint/security/noDangerouslySetInnerHtml: the site's own code with the build id (../web/fresh-build.ts)
+					dangerouslySetInnerHTML={{ __html: freshBuildScript(buildIdFromEnv(process.env)) }}
+				/>
+			</head>
 			<body>
 				{children}
 				<script

@@ -9,15 +9,20 @@
 // 2. Copies site/out to <out> and docs/out to <out>/docs, so the landing
 //    page's "/docs/..." links and the docs' own links all resolve on one host.
 // 3. Copies the docs' llms.txt and llms-full.txt to <out> as well.
-// 4. Checks the result: both index pages are there, the docs pages the
-//    landing page links to exist, and the landing page has no docs/ folder or
-//    llms files of its own that the docs would overwrite.
+// 4. Writes /version.json, the id of this build, which open pages poll to
+//    load the new deploy by themselves (web/fresh-build.ts). Both builds get
+//    the same id through AOT_BUILD_ID: the one given, else the commit and the
+//    time.
+// 5. Checks the result: both index pages are there and carry the build id,
+//    the docs pages the landing page links to exist, and the landing page has
+//    no docs/ folder or llms files of its own that the docs would overwrite.
 
 import { spawnSync } from "node:child_process";
 import { existsSync } from "node:fs";
-import { cp, mkdir, rm } from "node:fs/promises";
+import { cp, mkdir, readFile, rm, writeFile } from "node:fs/promises";
 import { join, resolve } from "node:path";
 
+import { buildIdFromEnv, DEV_BUILD } from "../web/fresh-build";
 import { repoRoot } from "./aot-files";
 
 const SITE = join(repoRoot, "site");
@@ -42,10 +47,29 @@ function readArgs(argv: readonly string[]) {
 	return options;
 }
 
+/**
+ * This build's id: AOT_BUILD_ID when it is given, else the commit (when this
+ * is a git checkout; the PC builder uses GitHub's tarball) and the time.
+ */
+function buildId(): string {
+	const given = buildIdFromEnv(process.env);
+	if (given !== DEV_BUILD) {
+		return given;
+	}
+	const git = spawnSync("git", ["rev-parse", "--short=12", "HEAD"], { cwd: repoRoot, encoding: "utf8" });
+	const commit = git.status === 0 ? git.stdout.trim() : "";
+	const time = new Date().toISOString().replace(/[-:]/g, "").replace(/\.\d+Z$/, "Z");
+	return /^[0-9a-f]{7,40}$/.test(commit) ? `${commit}-${time}` : `build-${time}`;
+}
+
 /** Runs "bun run build" in a folder, with its output on the console. */
-function build(folder: string) {
-	console.log(`building ${folder}`);
-	const result = spawnSync(process.execPath, ["run", "build"], { cwd: folder, stdio: "inherit" });
+function build(folder: string, id: string) {
+	console.log(`building ${folder} (build ${id})`);
+	const result = spawnSync(process.execPath, ["run", "build"], {
+		cwd: folder,
+		env: { ...process.env, AOT_BUILD_ID: id },
+		stdio: "inherit",
+	});
 	if (result.status !== 0) {
 		throw new Error(`bun run build failed in ${folder}`);
 	}
@@ -57,11 +81,18 @@ function need(path: string, what: string) {
 	}
 }
 
+/** The build id written into a built page (web/fresh-build.ts), or "dev". */
+async function pageBuild(page: string): Promise<string> {
+	const match = /\(window,"([\w.-]{1,80})",/.exec(await readFile(page, "utf8"));
+	return match?.[1] ?? DEV_BUILD;
+}
+
 async function main() {
 	const options = readArgs(process.argv.slice(2));
+	const id = buildId();
 	if (options.build) {
-		build(SITE);
-		build(DOCS);
+		build(SITE, id);
+		build(DOCS, id);
 	}
 	const siteOut = join(SITE, "out");
 	const docsOut = join(DOCS, "out");
@@ -91,7 +122,16 @@ async function main() {
 	need(join(options.out, "robots.txt"), "robots.txt (site/src/app/robots.ts)");
 	need(join(options.out, "sitemap.xml"), "the landing page's sitemap (site/src/app/sitemap.ts)");
 	need(join(options.out, "docs", "sitemap.xml"), "the docs' sitemap (docs/src/app/sitemap.ts)");
-	console.log(`web: ${options.out} (landing page at /, docs at /docs/)`);
+	// The build id, polled by open pages. With --no-build, the pages' own id.
+	const built = options.build ? id : await pageBuild(join(options.out, "index.html"));
+	for (const page of [join(options.out, "index.html"), join(options.out, "docs", "index.html")]) {
+		if (built !== DEV_BUILD && !(await readFile(page, "utf8")).includes(JSON.stringify(built))) {
+			throw new Error(`${page} was not built as ${built}; build the landing and docs together with this tool`);
+		}
+	}
+	await writeFile(join(options.out, "version.json"), `${JSON.stringify({ build: built })}
+`);
+	console.log(`web: ${options.out} (landing page at /, docs at /docs/, build ${built})`);
 }
 
 try {
