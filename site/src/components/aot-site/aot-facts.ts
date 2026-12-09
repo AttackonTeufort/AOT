@@ -160,7 +160,7 @@ export const LOOKOUTS: Lookout[] = [
 	{
 		after: "viaduct",
 		art: "/assets/robots/renders/tank.webp",
-		artSize: [892, 682],
+		artSize: [842, 682],
 		box: [956, 675],
 		body: "It comes when a mission sends one. On a payload map it rides the cart's track, and anywhere else AOT plots it a road to the objective. The five tour missions keep it in the garage.",
 		id: "tank",
