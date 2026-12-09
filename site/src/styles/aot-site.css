@@ -1,6 +1,9 @@
 /* The Attack on Teufort landing page (app/page.tsx). Partials in
- * styles/aot-site/, in cascade order. */
+ * styles/aot-site/, in cascade order. The springs and fold-outs come first,
+ * so the partials can use them. */
 
+@import "./springs.css";
+@import "./fold-outs.css";
 @import "./aot-site/base-and-hero.css";
 @import "./aot-site/hero-cards.css";
 @import "./aot-site/hero-stars.css";
