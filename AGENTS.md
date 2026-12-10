@@ -17,7 +17,7 @@ Reading a map needs its `.bsp`: pass `maps_dir` or set `AOT_TF_MAPS` to a TF2 `t
 ## Rules
 
 - Every normal TF2 map already runs AOT (the default mission, robots from BLU's spawn points). Make a map file only for a mission of its own, hand-placed spawns or removals.
-- Shipped map files are for maps built into TF2 only. A Workshop map's file goes in a map pack (`assets/_workshop-maps` keeps the old ones).
+- Shipped map files are for maps built into TF2 and the Workshop maps on AOT's list (`site/src/data/workshop-maps.json`, checked by `bun tools/workshop-maps.ts`). A map Valve added to TF2 never goes on that list. Any other Workshop map's file goes in a map pack (`assets/_workshop-maps` keeps the old ones).
 - `host_check` takes over a TF2 test server: never point it at a live server, and run `host_check --restore` if a check was cut off.
 - Report what ran in the game separately from what only passed `check`.
 

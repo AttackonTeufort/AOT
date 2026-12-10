@@ -46,7 +46,7 @@ const check: Operation = {
 		const notBuiltIn = isCheckout(root) ? (await shippedFilesNotBuiltIn()).others : [];
 		const problems = [
 			...defaults.problems.map((problem) => `the default mission ${defaults.mission} ${problem}`),
-			...notBuiltIn.map((map) => `${map}.ini is not for a map built into TF2: a Workshop map's file goes in assets/_workshop-maps`),
+			...notBuiltIn.map((map) => `${map}.ini is for neither a map built into TF2 nor a Workshop map on AOT's list: put it in a map pack`),
 			...mapFiles.flatMap((file) => file.problems.map((problem) => `${file.map}.ini: ${problem}`)),
 			...missions.flatMap((mission) => mission.problems.map((problem) => `${mission.name}.pop: ${problem}`)),
 		];

@@ -14,6 +14,7 @@
 //   addons/sourcemod/scripting/aot.sp, aot/*.inc, include/aot.inc, include/aot_popfiles.inc
 //   addons/sourcemod/scripting/examples/*.sp
 //   cfg/sourcemod/aot.cfg
+//   cfg/aot_workshop_maps.cfg, cfg/mapcycle_aot_workshop.txt
 //   scripts/population/<the missions and their #base files>
 //   README.md, LICENSE
 // AOT needs no gamedata and no extension beyond SourceMod's own (SDKTools,

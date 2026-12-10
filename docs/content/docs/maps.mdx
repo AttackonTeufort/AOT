@@ -18,13 +18,9 @@ A map with no file, or a file with no mission, runs the default mission (`aot_de
 
 `cp_gorge_adv_wormhole_wreck` does not need a file of its own. A mission named `<map>_<template>` uses the shared template `adv_wormhole_wreck.pop` when there is no `cp_gorge_adv_wormhole_wreck.pop`. See [Add a mission](/missions).
 
-AOT ships files for 42 maps, all built into TF2. Five of them list a mission: the tour's 2Fort, Badlands, Foundry, Viaduct and Upward. Almost all of the others hold a robot spawn already placed by hand, and run the default mission until they get a mission line. The other built-in maps need no file.
+AOT ships files for 55 maps: 42 built into TF2 and 13 [Workshop maps](#workshop-maps). Five of them list a mission: the tour's 2Fort, Badlands, Foundry, Viaduct and Upward. Almost all of the others hold a robot spawn already placed by hand, and run the default mission until they get a mission line. The other built-in maps need no file.
 
-The old AOT also had files for 34 Workshop maps. They are not in the release. The repo keeps them as a map pack in `assets/_workshop-maps`, for a server that runs those maps.
-
-<Callout title="Workshop maps">
 A Workshop map's file is named after the map alone, without `workshop/` and the `.ugc<id>` ending.
-</Callout>
 
 ## Load it
 
@@ -118,6 +114,115 @@ During play it:
 - removes a robot that stood in its spawn room for a minute, so the wave can end;
 - leads the robots with a marker on maps with no flag;
 - builds a route for Tanks along the payload track, and keeps Tanks out of every map that is not payload.
+
+## Workshop maps
+
+AOT runs on any Workshop map the same way as on a built-in one. The release also comes with a list of well-known community maps that are not in TF2, so a server can run them without looking any up. To have the server download them and keep them current, add one line to `server.cfg`:
+
+```txt title="cfg/server.cfg"
+exec aot_workshop_maps
+```
+
+That is about 3 GB of maps. Change to one with `changelevel workshop/<id>`, or use the map cycle of all of them:
+
+```txt title="cfg/server.cfg"
+mapcyclefile mapcycle_aot_workshop.txt
+```
+
+Each map runs the default mission until its file lists another. None has a navigation mesh, so AOT makes one the first time the map loads (see below).
+
+{/* workshop-maps:start (bun tools/workshop-maps.ts --write) */}
+
+The 80 maps:
+
+| Map | File | Mode | Workshop |
+| --- | --- | --- | --- |
+| Abyss | `cp_abyss_b162` | Control Point | [702844658](https://steamcommunity.com/sharedfiles/filedetails/?id=702844658) |
+| Alloy | `cp_alloy_rc3` | Control Point | [592805587](https://steamcommunity.com/sharedfiles/filedetails/?id=592805587) |
+| Argentan | `cp_argentan` | Control Point | [751853118](https://steamcommunity.com/sharedfiles/filedetails/?id=751853118) |
+| Cabrakan | `cp_cabrakan_rc4` | Control Point | [736951789](https://steamcommunity.com/sharedfiles/filedetails/?id=736951789) |
+| Carthage | `cp_carthage_b1` | Control Point | [736586537](https://steamcommunity.com/sharedfiles/filedetails/?id=736586537) |
+| Coilblaze | `cp_coilblaze_rc8` | Control Point | [1272700588](https://steamcommunity.com/sharedfiles/filedetails/?id=1272700588) |
+| CP Convoy | `cp_convoy` | Control Point | [486029412](https://steamcommunity.com/sharedfiles/filedetails/?id=486029412) |
+| Daytrip | `cp_daytrip_rc4` | Control Point | [775688428](https://steamcommunity.com/sharedfiles/filedetails/?id=775688428) |
+| Edifice | `cp_edifice_rc1` | Control Point | [454774252](https://steamcommunity.com/sharedfiles/filedetails/?id=454774252) |
+| Firewatch | `cp_firewatch_b4` | Control Point | [830157693](https://steamcommunity.com/sharedfiles/filedetails/?id=830157693) |
+| Freeflow | `cp_freeflow_b2` | Control Point | [864934789](https://steamcommunity.com/sharedfiles/filedetails/?id=864934789) |
+| Glassworks | `cp_glassworks_rc7a` | Control Point | [454118349](https://steamcommunity.com/sharedfiles/filedetails/?id=454118349) |
+| Grotto | `cp_grotto` | Control Point | [873114048](https://steamcommunity.com/sharedfiles/filedetails/?id=873114048) |
+| Hazyfort | `cp_hazyfort_rc6` | Control Point | [1365963729](https://steamcommunity.com/sharedfiles/filedetails/?id=1365963729) |
+| Heart of the Oak | `cp_hoto_b13` | Control Point | [962571666](https://steamcommunity.com/sharedfiles/filedetails/?id=962571666) |
+| Intrusion | `cp_intrusion_b4` | Control Point | [1426735351](https://steamcommunity.com/sharedfiles/filedetails/?id=1426735351) |
+| Jaddou | `cp_jaddou_rc8` | Control Point | [838528717](https://steamcommunity.com/sharedfiles/filedetails/?id=838528717) |
+| Logjam | `cp_logjam_rc12` | Control Point | [454812035](https://steamcommunity.com/sharedfiles/filedetails/?id=454812035) |
+| Mist | `cp_mist_rc1e` | Control Point | [1686816800](https://steamcommunity.com/sharedfiles/filedetails/?id=1686816800) |
+| Orange X3 | `cp_orange_x3` | Control Point | [454299390](https://steamcommunity.com/sharedfiles/filedetails/?id=454299390) |
+| Pride Rock | `cp_priderock_rc1` | Control Point | [854220622](https://steamcommunity.com/sharedfiles/filedetails/?id=854220622) |
+| Propaganda | `cp_propaganda_b18` | Control Point | [1603743849](https://steamcommunity.com/sharedfiles/filedetails/?id=1603743849) |
+| Snowcrystal | `cp_snowcrystal_rc8` | Control Point | [504542186](https://steamcommunity.com/sharedfiles/filedetails/?id=504542186) |
+| Snowlodge | `cp_snowlodge_b5` | Control Point | [558352341](https://steamcommunity.com/sharedfiles/filedetails/?id=558352341) |
+| Sultry | `cp_sultry_b8a` | Control Point | [2775471508](https://steamcommunity.com/sharedfiles/filedetails/?id=2775471508) |
+| Tidal | `cp_tidal_v4` | Control Point | [570869131](https://steamcommunity.com/sharedfiles/filedetails/?id=570869131) |
+| Whiterock | `cp_whiterock_rc2` | Control Point | [611739229](https://steamcommunity.com/sharedfiles/filedetails/?id=611739229) |
+| Aerospace | `ctf_aerospace_b4` | Capture the Flag | [696554453](https://steamcommunity.com/sharedfiles/filedetails/?id=696554453) |
+| Bombtown | `ctf_bombtown_a5` | Capture the Flag | [732379555](https://steamcommunity.com/sharedfiles/filedetails/?id=732379555) |
+| Collision Route | `ctf_collisionroutev1f` | Capture the Flag | [733950177](https://steamcommunity.com/sharedfiles/filedetails/?id=733950177) |
+| CTF Convoy | `ctf_convoy_v2` | Capture the Flag | [483740681](https://steamcommunity.com/sharedfiles/filedetails/?id=483740681) |
+| Discover | `ctf_discover_b59` | Capture the Flag | [936149990](https://steamcommunity.com/sharedfiles/filedetails/?id=936149990) |
+| Hospital | `ctf_hospital_final` | Capture the Flag | [880241344](https://steamcommunity.com/sharedfiles/filedetails/?id=880241344) |
+| Security | `ctf_security_v2` | Capture the Flag | [491281037](https://steamcommunity.com/sharedfiles/filedetails/?id=491281037) |
+| Ahau | `koth_ahau_rc2` | King of the Hill | [844556164](https://steamcommunity.com/sharedfiles/filedetails/?id=844556164) |
+| Ashville | `koth_ashville_final1` | King of the Hill | [2130459942](https://steamcommunity.com/sharedfiles/filedetails/?id=2130459942) |
+| Avalanche | `koth_avalanche_rc13` | King of the Hill | [747296123](https://steamcommunity.com/sharedfiles/filedetails/?id=747296123) |
+| Brine | `koth_brine_rc3a` | King of the Hill | [2965195337](https://steamcommunity.com/sharedfiles/filedetails/?id=2965195337) |
+| Chasm | `koth_chasm_b1` | King of the Hill | [454131968](https://steamcommunity.com/sharedfiles/filedetails/?id=454131968) |
+| Churchtown | `koth_churchtown_a1` | King of the Hill | [731413263](https://steamcommunity.com/sharedfiles/filedetails/?id=731413263) |
+| Clearcut | `koth_clearcut_b17` | King of the Hill | [3326497822](https://steamcommunity.com/sharedfiles/filedetails/?id=3326497822) |
+| Coalplant | `koth_coalplant_b8` | King of the Hill | [454125056](https://steamcommunity.com/sharedfiles/filedetails/?id=454125056) |
+| Dewm | `koth_dewm_rc1` | King of the Hill | [873248180](https://steamcommunity.com/sharedfiles/filedetails/?id=873248180) |
+| Eros | `koth_eros_rc2` | King of the Hill | [723738998](https://steamcommunity.com/sharedfiles/filedetails/?id=723738998) |
+| Frostline | `koth_frostline_b1` | King of the Hill | [773072205](https://steamcommunity.com/sharedfiles/filedetails/?id=773072205) |
+| Hellpit | `koth_hellpit_b3` | King of the Hill | [525847413](https://steamcommunity.com/sharedfiles/filedetails/?id=525847413) |
+| Jamram | `koth_jamram_rc2b` | King of the Hill | [2964065613](https://steamcommunity.com/sharedfiles/filedetails/?id=2964065613) |
+| Luftangriff | `koth_luftangriff_b5a` | King of the Hill | [1130780387](https://steamcommunity.com/sharedfiles/filedetails/?id=1130780387) |
+| Mars | `koth_mars` | King of the Hill | [822985349](https://steamcommunity.com/sharedfiles/filedetails/?id=822985349) |
+| Occult | `koth_occult_rc5` | King of the Hill | [468770640](https://steamcommunity.com/sharedfiles/filedetails/?id=468770640) |
+| Orbit | `koth_orbit_final` | King of the Hill | [903729916](https://steamcommunity.com/sharedfiles/filedetails/?id=903729916) |
+| Sekhmet | `koth_sekhmet_b4` | King of the Hill | [630617124](https://steamcommunity.com/sharedfiles/filedetails/?id=630617124) |
+| Stallone | `koth_stallone_b2` | King of the Hill | [482258894](https://steamcommunity.com/sharedfiles/filedetails/?id=482258894) |
+| Trenchfoot | `koth_trenchfoot_ab1` | King of the Hill | [731436616](https://steamcommunity.com/sharedfiles/filedetails/?id=731436616) |
+| Warmfront | `koth_warmfront_a11` | King of the Hill | [1107802293](https://steamcommunity.com/sharedfiles/filedetails/?id=1107802293) |
+| Warmtic | `koth_warmtic_f10` | King of the Hill | [2443241140](https://steamcommunity.com/sharedfiles/filedetails/?id=2443241140) |
+| Wubwubwub | `koth_wubwubwub_remix_vip` | King of the Hill | [454155669](https://steamcommunity.com/sharedfiles/filedetails/?id=454155669) |
+| Angkor | `pl_angkor_rc2` | Payload | [454686689](https://steamcommunity.com/sharedfiles/filedetails/?id=454686689) |
+| Champany | `pl_champany_a5` | Payload | [740689910](https://steamcommunity.com/sharedfiles/filedetails/?id=740689910) |
+| Clifftop | `pl_clifftop_b3` | Payload | [565392839](https://steamcommunity.com/sharedfiles/filedetails/?id=565392839) |
+| Corrode | `pl_corrode_rc2` | Payload | [546577989](https://steamcommunity.com/sharedfiles/filedetails/?id=546577989) |
+| Effigy | `pl_effigy_rc2` | Payload | [543841027](https://steamcommunity.com/sharedfiles/filedetails/?id=543841027) |
+| Eruption | `pl_eruption_b16c` | Payload | [2969573312](https://steamcommunity.com/sharedfiles/filedetails/?id=2969573312) |
+| Escarpment | `pl_escarpment_rc1` | Payload | [454194336](https://steamcommunity.com/sharedfiles/filedetails/?id=454194336) |
+| Frostward | `pl_frostward` | Payload | [577236574](https://steamcommunity.com/sharedfiles/filedetails/?id=577236574) |
+| Haywire | `pl_haywire_rc5` | Payload | [1308849071](https://steamcommunity.com/sharedfiles/filedetails/?id=1308849071) |
+| Humidity | `pl_humidity_rc5` | Payload | [971228749](https://steamcommunity.com/sharedfiles/filedetails/?id=971228749) |
+| Hydropower | `pl_hydropower_event` | Payload | [525367913](https://steamcommunity.com/sharedfiles/filedetails/?id=525367913) |
+| Mesaworks | `pl_mesaworks_final1` | Payload | [529340378](https://steamcommunity.com/sharedfiles/filedetails/?id=529340378) |
+| Moonbase | `pl_moonbase_rc3` | Payload | [601801525](https://steamcommunity.com/sharedfiles/filedetails/?id=601801525) |
+| Mountainside | `pl_mountainside_rc2` | Payload | [633361054](https://steamcommunity.com/sharedfiles/filedetails/?id=633361054) |
+| Oasis | `pl_oasis_rc3` | Payload | [1366095901](https://steamcommunity.com/sharedfiles/filedetails/?id=1366095901) |
+| Ququmannz | `pl_ququmannz_rc2` | Payload | [841291955](https://steamcommunity.com/sharedfiles/filedetails/?id=841291955) |
+| Rocket Ravine | `pl_rocketravine_b6` | Payload | [550974850](https://steamcommunity.com/sharedfiles/filedetails/?id=550974850) |
+| Shoreleave | `pl_shoreleave_rc2` | Payload | [1238849347](https://steamcommunity.com/sharedfiles/filedetails/?id=1238849347) |
+| Subzero | `pl_subzero_a1` | Payload | [456678994](https://steamcommunity.com/sharedfiles/filedetails/?id=456678994) |
+| Vigil | `pl_vigil_rc10` | Payload | [1266210012](https://steamcommunity.com/sharedfiles/filedetails/?id=1266210012) |
+| Fishladder | `plr_fishladder3` | Payload Race | [739905351](https://steamcommunity.com/sharedfiles/filedetails/?id=739905351) |
+| Hierarch | `plr_hierarch_rc2b` | Payload Race | [662284779](https://steamcommunity.com/sharedfiles/filedetails/?id=662284779) |
+| Yuno | `plr_yuno_rc1` | Payload Race | [682704531](https://steamcommunity.com/sharedfiles/filedetails/?id=682704531) |
+
+{/* workshop-maps:end */}
+
+A map Valve adds to TF2 comes off this list, so no map is here twice: the build fails on a list entry that is a built-in map by file name or by name, and `bun tools/workshop-maps.ts --online` asks Steam that each item is still a TF2 map and the Team Fortress Wiki that no built-in map came from it.
+
+The old AOT had map files for 21 more Workshop maps, in versions the Workshop no longer serves or that are in TF2 now. The repo keeps them as a map pack in `assets/_workshop-maps`.
 
 ## Navigation meshes
 
