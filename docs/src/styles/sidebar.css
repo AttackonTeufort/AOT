@@ -13,12 +13,8 @@
 	background: var(--color-fd-overlay);
 }
 
-.aot-nav-title {
-	display: inline-flex;
-	gap: 0.55rem;
-	align-items: center;
-}
-
+/* The tower in the header (components/site-header.tsx), one colour: black
+ * by day, white by night. */
 .aot-nav-mark {
 	flex: none;
 	width: 30px;
@@ -29,34 +25,6 @@
 
 .dark .aot-nav-mark {
 	background: #fff;
-}
-
-.aot-nav-title > span {
-	display: inline-flex;
-	gap: 0.45rem;
-	align-items: center;
-}
-
-.aot-nav-title b {
-	font-family: var(--aot-display);
-	font-size: 1.15rem;
-	font-weight: 400;
-	line-height: 1;
-	letter-spacing: 0.01em;
-}
-
-/* "Docs" is a sticker, like the landing page's "Major update". */
-.aot-nav-title small {
-	padding: 0.2rem 0.45rem 0.1rem;
-	font-family: var(--aot-display);
-	font-size: 0.78rem;
-	line-height: 1;
-	color: #1b1310;
-	text-transform: uppercase;
-	background: var(--aot-orange);
-	border-radius: 4px;
-	box-shadow: 0 2px 0 #a8501f;
-	rotate: -4deg;
 }
 
 #nd-sidebar,

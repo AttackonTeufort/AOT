@@ -1,9 +1,11 @@
 ---
-title: Install
-description: Put AOT on a TF2 dedicated server and check that a map loads as Mann vs. Machine.
+title: Host a server
+description: Put AOT on your TF2 dedicated server, check that a map loads as Mann vs. Machine, and play your first wave.
 ---
 
-## What you need
+AOT is one SourceMod plugin for a TF2 dedicated server.
+
+## Check what you need
 
 - A TF2 dedicated server, Windows or Linux, 32 or 64 bit.
 - Metamod:Source and **SourceMod 1.12 or newer**.
@@ -11,7 +13,7 @@ description: Put AOT on a TF2 dedicated server and check that a map loads as Man
 
 ## Copy the files
 
-Copy the release folder into your server's `tf/` folder:
+Copy the AOT release into your server's `tf/` folder. [Build from source](/build) writes the release zip with one command. It holds:
 
 ```txt
 tf/addons/sourcemod/plugins/aot.smx
@@ -20,7 +22,7 @@ tf/cfg/sourcemod/aot.cfg
 tf/scripts/population/*.pop
 ```
 
-## Check it works
+## Load a map
 
 Change to any normal map. The five tour maps have a mission of their own:
 
@@ -37,10 +39,22 @@ AOT: ctf_2fort runs mission ctf_2fort_adv_overclock (file ctf_2fort_adv_overcloc
 
 `sm_aot_check` in the server console says what AOT read from the map's file, and what is wrong with it. See [Add a map](/maps).
 
-<Callout title="A wave waits for three ready players">
-TF2 starts a wave only once `tf_mvm_min_players_to_start` players (3 by default) are on RED and ready. To test alone, set `tf_mvm_min_players_to_start 1` in `server.cfg`.
-</Callout>
+## Play a test wave
+
+TF2 starts a wave only once `tf_mvm_min_players_to_start` players (3 by default) are on RED and ready. To test alone, set this in `server.cfg`:
+
+```txt
+tf_mvm_min_players_to_start 1
+```
+
+Join RED, press F4 and the first wave starts. See [Play a wave](/waves).
 
 <Callout type="warn" title="Remove Stripper:Source configs for normal maps">
 Stripper configs that rename BLU's spawn points on normal maps fight AOT's own map edits. AOT logs an error when `Stripper.smx` is loaded.
 </Callout>
+
+## Next
+
+- [Change the settings](/settings): the cvars in `cfg/sourcemod/aot.cfg`.
+- [Add a map](/maps) and [Add a mission](/missions).
+- [Troubleshooting](/troubleshooting) if a map does not load as Mann vs. Machine.

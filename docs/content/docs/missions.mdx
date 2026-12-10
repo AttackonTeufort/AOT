@@ -1,46 +1,13 @@
 ---
-title: Missions
-description: How AOT finds a mission's .pop file, how one template serves many maps, and the checks that keep a broken mission off your server.
+title: Add a mission
+description: Write a mission as a TF2 population file, let one template serve many maps, and check it before it reaches your server.
 ---
 
-A mission is a normal TF2 Mann vs. Machine population file (`.pop`), the same format Valve's `mvm_` maps use. Anything a popfile can do, an AOT mission can do.
+A mission is a normal TF2 Mann vs. Machine population file (`.pop`), the same format Valve's `mvm_` maps use. Anything a popfile can do, an AOT mission can do, including the money everyone starts with (`StartingCurrency`, see [Upgrade at the station](/upgrades#where-the-credits-come-from)).
 
-## How AOT finds the file
+## Write the file
 
-A map's file lists the missions the map can run (see [Add a map](/maps)). Missions are named `<map>_<template>`, for example `ctf_2fort_adv_overclock`, with letters, digits, `_` and `-` only. AOT loads:
-
-1. `scripts/population/<map>_<template>.pop`, a mission made for that map, when it exists;
-2. otherwise the shared template `scripts/population/<template>.pop`.
-
-So one template can serve every map. Write `adv_wormhole_wreck.pop` once, then list it in as many map files as you like. Make a map its own copy only when it needs different waves.
-
-## More than one mission on a map
-
-A map file can list several missions. The first is the one the map starts with. The others can be switched to while the map runs:
-
-```ini title="configs/aot/maps/cp_gorge.ini"
-[missions]
-mission = cp_gorge_norm_first_contact
-mission = cp_gorge_adv_wormhole_wreck
-```
-
-`sm_aot_missions` lists them, and `sm_aot_mission <name>` switches to one. A plugin does the same with `AOT_LoadMission`.
-
-To run one mission on every map, set `aot_popfile` to its name. `auto`, the default, runs each map's own.
-
-## The default mission
-
-A map with no mission of its own runs `aot_default_mission`. It is `int_big_apple_barricade` unless you change it: six waves, no Tanks, and robots that all come from `spawnbot`, so it fits any map. Set the cvar to another shared template to change it for every such map, or to nothing to leave those maps as normal maps.
-
-A map picks its mission in this order: `aot_popfile`, the first mission of its map file, a mission a plugin names in `AOT_OnPlanMission`, then `aot_default_mission`.
-
-## Spawn names
-
-Each `WaveSpawn` and `Mission` says where its robots come out with `Where`. On a normal map AOT makes those spawn points while the map loads, for every name the map's missions use. Most missions use `spawnbot`. A name nobody placed by hand gets a copy of the `spawnbot` points.
-
-## Base files
-
-A mission can share templates with `#base`:
+Put it in `scripts/population/`. A mission can share robot templates with `#base`:
 
 ```txt title="scripts/population/ctf_2fort_adv_overclock.pop"
 #base robot_aot_overclock.pop
@@ -54,9 +21,40 @@ population
 
 AOT follows `#base` up to 4 levels deep.
 
-## The safety check
+Each `WaveSpawn` and `Mission` says where its robots come out with `Where`. On a normal map AOT makes those spawn points while the map loads, for every name the map's missions use. Most missions use `spawnbot`. A name nobody placed by hand gets a copy of the `spawnbot` points.
+
+## Name it
+
+Missions are named `<map>_<template>`, for example `ctf_2fort_adv_overclock`, with letters, digits, `_` and `-` only. AOT loads:
+
+1. `scripts/population/<map>_<template>.pop`, a mission made for that map, when it exists;
+2. otherwise the shared template `scripts/population/<template>.pop`.
+
+So one template can serve every map. Write `adv_wormhole_wreck.pop` once, then list it in as many map files as you like. Make a map its own copy only when it needs different waves.
+
+## List it in the map's file
+
+A map's file lists the missions the map can run (see [Add a map](/maps)). The first is the one the map starts with. The others can be switched to while the map runs:
+
+```ini title="configs/aot/maps/cp_gorge.ini"
+[missions]
+mission = cp_gorge_norm_first_contact
+mission = cp_gorge_adv_wormhole_wreck
+```
+
+`sm_aot_missions` lists them, and `sm_aot_mission <name>` switches to one.
+
+To run one mission on every map, set `aot_popfile` to its name. `auto`, the default, runs each map's own.
+
+## Check it
 
 TF2 crashes on the next round start when a mission file or one of its `#base` files is missing. So before it loads a mission, AOT checks that every file exists. Templates inside the game's own files, such as `robot_standard.pop` and `robot_giant.pop`, count as present. If one is missing, AOT leaves the map a normal map and logs which file is missing. `sm_aot_check` and `bun tools/check-maps.ts` find the same problem before the map loads.
+
+## The default mission
+
+A map with no mission of its own runs `aot_default_mission`. It is `int_big_apple_barricade` unless you change it: six waves, no Tanks, and robots that all come from `spawnbot`, so it fits any map. Set the cvar to another shared template to change it for every such map, or to nothing to leave those maps as normal maps.
+
+A map picks its mission in this order: `aot_popfile`, the first mission of its map file, a mission a plugin names in `AOT_OnPlanMission`, then `aot_default_mission`.
 
 ## Tanks
 
@@ -77,6 +75,4 @@ The five tour missions send no Tanks. The shared templates `adv_wormhole_wreck` 
 
 The repo also keeps the original hand-made AOT templates in `assets/_popfiles/popfiles`. `bun tools/generate-popfiles.ts` copies them into `scripts/population` for a server that wants all of them.
 
-## Switching missions from a plugin
-
-A plugin can read a map's missions with `AOT_GetMapMissionCount` and `AOT_GetMapMission`, change the mission mid-map with `AOT_LoadMission`, and name a mission ahead of time with `AOT_OnPlanMission` so its spawn points come with the map. See [Plugin API](/plugin-api).
+A plugin can also read a map's missions and switch them. See [Plugin API](/plugin-api).

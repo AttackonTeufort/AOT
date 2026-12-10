@@ -1,21 +1,21 @@
 {
   "title": "Attack on Teufort",
   "pages": [
-    "---Get started---",
     "index",
+    "---Play---",
+    "join",
+    "waves",
+    "hud",
+    "upgrades",
+    "blu",
+    "---Host---",
     "install",
     "settings",
-    "---Build on AOT---",
     "maps",
     "missions",
-    "agents",
-    "plugin-api",
-    "api",
-    "---How it plays---",
-    "waves",
-    "blu",
-    "hud",
-    "---Work on AOT---",
-    "build"
+    "---Help---",
+    "troubleshooting",
+    "faq",
+    "developers"
   ]
 }

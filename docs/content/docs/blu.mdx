@@ -1,53 +1,56 @@
 ---
-title: Humans on BLU
-description: In mixed mode a player can attack with the robots instead of defending. How joining works, what a BLU human can and cannot do, and the bomb.
+title: Play on BLU
+description: Attack with the robots instead of defending. How to join BLU, what you can and cannot do there, and how to carry the bomb.
 ---
 
-In `mixed` mode, the default, each human picks RED or BLU. This works on every Mann vs. Machine map, AOT maps and `mvm_` maps alike. In `defend` mode humans play RED only, as in TF2's own MvM.
+On most AOT servers you can pick BLU and attack with the robots. This works on every Mann vs. Machine map, AOT maps and `mvm_` maps alike. A server that keeps humans on RED (`aot_mode defend`) says so when you try.
 
-## Settings
+## Join BLU
 
-| Cvar | Default | What it does |
-| --- | --- | --- |
-| `aot_mode` | `mixed` | `mixed` or `defend`. A change made during a wave waits for the end of that wave. |
-| `aot_blu_humans_max` | `4` | Most humans on BLU at once. Lowered between waves, the last players who joined BLU go back to RED. |
-| `aot_red_humans_min` | `1` | Humans who must stay on RED (at least 1). BLU takes a human only while RED keeps this many. |
-| `aot_blu_respawn_time` | `5` | Seconds a dead BLU human waits to respawn. |
+Type `!blu` in chat, press the team menu's BLU button, or type `jointeam blue` in the console. `!red` takes you back.
 
-## Joining
+You stay where you are, and the chat says why, when:
 
-Use the team menu's BLU button, `jointeam blue`, or `!blu` in chat. `!red` goes back. When BLU is full, when RED would drop below `aot_red_humans_min`, or in `defend` mode, the player stays where they are and the chat says why.
+- BLU is full (4 humans by default).
+- RED would be left with too few humans (1 by default).
+- The server keeps humans on RED.
 
 RED is never left without a defender: when the last human leaves RED during a wave, the player who joined BLU last moves to RED at once.
 
-## What a BLU human does
+## What you do on BLU
 
-- Spawns in the robots' spawn room, invulnerable there and unable to attack, as robots leaving it are.
-- Respawns `aot_blu_respawn_time` seconds after dying, and with every BLU human when a wave begins and when RED wins one.
-- Buys upgrades at BLU's resupply cabinets on AOT maps, and anywhere in BLU's spawn room on `mvm_` maps.
-- Has RED's money: every credit RED picks up is paid to BLU humans too. A lost wave takes back what RED picked up in it, from everyone.
-- Takes health kits and ammo packs, which TF2 keeps from robots.
-- Takes a robot's place in the wave's count of attackers.
+- You spawn in the robots' spawn room, invulnerable there and unable to attack, as robots leaving it are.
+- You respawn 5 seconds after dying by default, and with every BLU human when a wave begins and when RED wins one.
+- You buy upgrades at BLU's resupply cabinets on AOT maps, and anywhere in BLU's spawn room on `mvm_` maps. See [Upgrade at the station](/upgrades).
+- You have RED's money: every credit RED picks up is paid to you too. A lost wave takes back what RED picked up in it, from everyone.
+- You take health kits and ammo packs. Your primary, secondary and metal ammo never runs out, as for robots; ammo packs still refill throwables and the Sandman's ball.
+- You take a robot's place in the wave's count of attackers.
 
-## What a BLU human cannot do
+## What you cannot do on BLU
 
 - Ready up. RED starts the wave, as in MvM.
-- Pick up cash. It is RED's money, and BLU humans already get their share.
+- Pick up cash. It is RED's money, and you already get your share.
 - Fight between waves. BLU humans and RED cannot hurt each other then, and nobody captures.
-- Keep buildings on another team. An Engineer's buildings go when the player leaves BLU.
-
-Ammo stays infinite on BLU, as for robots. Ammo packs still refill what TF2 does count, such as throwables and the Sandman's ball.
-
-Humans on BLU need SourceMod's own `sdktools.games` offsets. If they are missing on a server, BLU stays closed to humans and the error log says why.
+- Keep buildings on another team. An Engineer's buildings go when you leave BLU.
 
 ## The bomb and the intelligence
 
-A BLU human carries and deploys the attackers' flag as a robot does: the bomb on `mvm_` maps, RED's intelligence on 2Fort. Maps with no carried flag have nothing to carry.
+You carry and deploy the attackers' flag as a robot does: the bomb on `mvm_` maps, RED's intelligence on 2Fort. Maps with no carried flag have nothing to carry.
 
-- **Picking it up**: during a wave, by walking over it.
-- **Carrier levels**: the longer a BLU human carries it, the stronger they get, on TF2's own robot timers. Level 1 gives nearby BLU players the defense buff, level 2 adds health regeneration, level 3 adds crits. A giant carrier starts at the top level.
-- **Deploying**: walk into BLU's capture zone. After TF2's deploy delay the player plays the robot deploy animation, then the zone captures and RED loses the wave.
-- **A deploy stops** when the player leaves the zone, is pushed away, dies, changes class or team, loses the flag, or the wave ends.
+1. **Pick it up** during a wave by walking over it.
+2. **Carry it.** The longer you hold it, the stronger you get, on TF2's own robot timers. Level 1 gives nearby BLU players the defense buff, level 2 adds health regeneration, level 3 adds crits. A giant carrier starts at the top level.
+3. **Deploy it** by walking into BLU's capture zone. After TF2's deploy delay you play the robot deploy animation, then the zone captures and RED loses the wave.
+
+A deploy stops when you leave the zone, are pushed away, die, change class or team, lose the flag, or the wave ends.
+
+## For server hosts
+
+| Cvar | Default | What it does |
+| --- | --- | --- |
+| `aot_mode` | `mixed` | `mixed` lets each human pick RED or BLU. `defend` keeps humans on RED, as in TF2's own MvM. A change made during a wave waits for the end of that wave. |
+| `aot_blu_humans_max` | `4` | Most humans on BLU at once. Lowered between waves, the last players who joined BLU go back to RED. |
+| `aot_red_humans_min` | `1` | Humans who must stay on RED (at least 1). BLU takes a human only while RED keeps this many. |
+| `aot_blu_respawn_time` | `5` | Seconds a dead BLU human waits to respawn. |
 
 Carrying the bomb uses TF2's own MvM cvars, so one setting tunes humans and robots alike. They are cheat cvars, so set them with SourceMod's `sm_cvar`:
 
@@ -60,3 +63,5 @@ Carrying the bomb uses TF2's own MvM cvars, so one setting tunes humans and robo
 | `tf_mvm_bot_flag_carrier_movement_penalty` | `0.5` | Walking speed while carrying (not for giants). |
 | `tf_deploying_bomb_delay_time` | `0` | Seconds standing in the zone before the deploy animation. |
 | `tf_deploying_bomb_time` | `1.9` | Seconds of the deploy animation before the capture. |
+
+If BLU stays closed to humans on every map, see [Troubleshooting](/troubleshooting#blu-is-closed-to-humans).

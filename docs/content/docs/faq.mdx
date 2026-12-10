@@ -1,0 +1,44 @@
+---
+title: FAQ
+description: Short answers about maps, missions, Tanks, BLU, Renown and hosting.
+---
+
+## Playing
+
+**Which maps can I play?**
+Every map built into TF2, all 227 of them. 2Fort, Badlands, Foundry, Viaduct and Upward have a mission written for them. Every other map runs the default mission, Big Apple Barricade, six waves. See [Add a map](/maps).
+
+**Can I play with the robots instead of against them?**
+Yes, on most servers: type `!blu` in chat. Up to four humans can play on BLU by default, and RED always keeps at least one. See [Play on BLU](/blu).
+
+**Where do the robots go on maps without a bomb hatch?**
+On 2Fort they go for RED's intelligence, the way they go for the hatch at a depot. On maps with no flag, a marker leads them to a RED player while the wave runs, and that player sees "The robots are coming for you". See [Play a wave](/waves).
+
+**Do Tanks come to every map?**
+No, only to payload maps, and only when the mission sends one. The Tank follows the cart's track. On every other map AOT keeps Tanks out. None of the five tour missions sends one.
+
+**What if a robot gets stuck in its spawn room?**
+A giant too wide for a spawn room door shrinks until it fits and grows back outside. A robot still in its spawn room after about a minute is removed so the wave can end.
+
+**Why did a map take a few minutes to start the first time?**
+Most TF2 maps ship without a navigation mesh, the map the robots walk by. AOT makes it the first time such a map loads on an empty server. That happens once for each map.
+
+## Hosting
+
+**Do I need Renown to run AOT?**
+No. Any TF2 dedicated server with SourceMod 1.12 or newer can run it. [Renown](https://renown.tf) runs AOT as its Missions and Expedition game mode, and adds matchmaking, progression and contracts on top. See [Host a server](/install).
+
+**Does a map need a file?**
+No. Every built-in map runs as it is, and the robots walk out of BLU's spawn room. A map only gets a file when you want a mission of its own on it, or robot spawns placed by hand: stand on the spot and save it with `sm_aot_spawn`. See [Add a map](/maps).
+
+**Can I bring my own missions?**
+Yes. Any Mann vs. Machine population file works, Valve's or your own. List it in a map's file and AOT fits it to the map as it loads. See [Add a mission](/missions).
+
+**Can I test a wave alone?**
+Yes. TF2 waits for 3 ready players by default. Set `tf_mvm_min_players_to_start 1` in `server.cfg`.
+
+**What does `mvm_` mean for AOT?**
+Valve's own Mann vs. Machine maps are never changed: they are Mann vs. Machine already. In `mixed` mode humans can still join BLU there.
+
+**Can I change AOT and share it?**
+Yes. AOT is under the GNU General Public License v3.0 or later, as SourceMod plugins are. You may host, change and share it; a changed version you share stays under the same license, with its source.

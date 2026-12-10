@@ -25,6 +25,7 @@
 @import "../styles/tokens.css";
 @import "../styles/layout.css";
 @import "../styles/sidebar.css";
+@import "../styles/site-header.css";
 @import "../styles/article.css";
 @import "../styles/code-and-tables.css";
 @import "../styles/cards.css";

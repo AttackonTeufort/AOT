@@ -1,0 +1,61 @@
+---
+title: Troubleshooting
+description: What to check when a map loads as a normal map, a wave will not start, BLU stays closed, or robots stay in their spawn room.
+---
+
+AOT writes what it does to the server log, each line starting with `AOT`. Errors also go to SourceMod's error log. Start there: the line usually names the problem and the fix.
+
+## A map loads as a normal map
+
+The log says why. Look for the line with the map's name:
+
+| The log says | What to do |
+| --- | --- |
+| `has no navigation mesh (maps/<map>.nav), so it runs as the normal map` | Leave the server empty for a few minutes. AOT makes the mesh with `nav_generate` while nobody is on, with `sv_cheats` on for those minutes, then loads the map again as AOT. It happens once for each map. With `aot_nav_generate 0`, make the mesh yourself. See [Add a map](/maps#navigation-meshes). |
+| `nav_generate on <map> did not finish in 30 minutes` | The map stays normal until it loads again. Make the mesh yourself with `nav_generate` if it keeps failing. |
+| `does not load mission <name>: its population file is incomplete` | The `.pop` file or one of its `#base` files is missing. The line before it, `Popfile check: ... is missing`, names the file. See [Add a mission](/missions#check-it). |
+| `does not run the default mission <name>: its population file is incomplete` | The same, for `aot_default_mission`. |
+
+No line at all for the map? Then AOT left it alone on purpose:
+
+- `aot_enabled` is `0`. It is read while a map loads, so set it and change map.
+- The map is an `mvm_` map, which is Mann vs. Machine already.
+- The map is a training map (`tr_`), `itemtest` or a menu background map.
+- The map has no mission and `aot_default_mission` is empty.
+
+`sm_aot_check <map>` in the server console says what AOT reads from a map's file, and what is wrong with it.
+
+## The wave does not start
+
+- TF2 needs `tf_mvm_min_players_to_start` players on RED and ready, 3 by default. Set it to `1` to test alone.
+- Only RED readies up. A BLU human who presses F4 is told how many RED players are ready instead, for example `[AOT] RED readies up and starts the wave: 1 of 3 RED players are ready.`
+
+## BLU is closed to humans
+
+When `!blu` is refused, the chat says why:
+
+| The chat says | Why |
+| --- | --- |
+| `Humans defend on RED here (aot_mode defend).` | The server keeps humans on RED. Set `aot_mode mixed`. |
+| `BLU is full: 4 of 4 humans.` | `aot_blu_humans_max` humans are on BLU already. |
+| `At least 1 human(s) must stay on RED; BLU opens when RED has more.` | `aot_red_humans_min` humans must stay on RED. |
+| `BLU is closed to humans on this server (see the server's error log).` | See below. |
+| `!blu works on Mann vs. Machine maps only.` | The map is running as a normal map. See the first section. |
+
+If the error log says `SourceMod's sdktools.games gamedata is missing; humans cannot join BLU`, or that `sdktools.games` has no offset for this game, reinstall or update SourceMod. AOT needs those offsets to keep the missions' robot commands from reaching human players, and closes BLU without them.
+
+If it says `BLU humans get no money from RED's credits`, BLU humans can still play, but without money.
+
+## Robots stay in their spawn room
+
+AOT handles this itself. A giant too wide for a spawn room door shrinks until it fits and grows back outside. A robot that stands still in its spawn room is moved out, and one still there after about a minute is removed so the wave can end. Each of these writes a line to the log, with the robot's position.
+
+If the robots never leave on a map, check its navigation mesh, or place robot spawns by hand with `sm_aot_spawn`. See [Add a map](/maps).
+
+## No Tank comes
+
+Tanks come only to payload maps, and only when the mission sends one. On a payload map with no track AOT can follow, the log says `has no Tank route; the wave's Tank is left out`. `sm_aot_tank_route` shows the route on the current map.
+
+## Stripper:Source is loaded
+
+The error log says `Stripper.smx is still loaded`. Stripper configs that rename BLU's spawn points on normal maps fight AOT's own map edits. Remove `addons/sourcemod/plugins/Stripper.smx` and `configs/stripper`.

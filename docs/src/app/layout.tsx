@@ -1,13 +1,12 @@
-import { DocsLayout } from "fumadocs-ui/layouts/docs";
 import { RootProvider } from "fumadocs-ui/provider/next";
 import type { Metadata, Viewport } from "next";
 
 import { buildIdFromEnv, freshBuildScript } from "@web/fresh-build";
 import { fetchStars } from "@web/github";
 
+import { DocsShell } from "@/components/docs-shell";
 import DocsSearch from "@/components/search";
 import { API_LABELS } from "@/lib/api-labels";
-import { baseOptions } from "@/lib/layout.shared";
 import { SITE_NAME, SITE_URL } from "@/lib/site";
 import { source } from "@/lib/source";
 
@@ -15,7 +14,7 @@ import "./global.css";
 
 export const metadata: Metadata = {
 	description:
-		"How to host Attack on Teufort, add maps and missions, and build plugins on its API.",
+		"How to play Attack on Teufort, host it on your TF2 server, and add maps and missions.",
 	icons: {
 		apple: "/docs/assets/logo/aot-avatar-180.png",
 		icon: [
@@ -48,9 +47,9 @@ export default async function Layout({ children }: { children: React.ReactNode }
 			</head>
 			<body className="aot-docs flex min-h-screen flex-col">
 				<RootProvider i18n={{ translations: API_LABELS }} search={{ SearchDialog: DocsSearch }}>
-					<DocsLayout tree={source.getPageTree()} {...baseOptions(stars)}>
+					<DocsShell stars={stars} tree={source.getPageTree()}>
 						{children}
-					</DocsLayout>
+					</DocsShell>
 				</RootProvider>
 			</body>
 		</html>

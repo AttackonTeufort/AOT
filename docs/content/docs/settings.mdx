@@ -1,5 +1,5 @@
 ---
-title: Settings
+title: Change the settings
 description: AOT's cvars in cfg/sourcemod/aot.cfg, its admin commands, and the TF2 settings that still apply.
 ---
 
@@ -14,7 +14,7 @@ They live in `cfg/sourcemod/aot.cfg`.
 | `aot_default_mission` | `int_big_apple_barricade` | The mission for a map whose [map file](/maps) lists none, or that has no file, so every normal map runs AOT. Empty: such maps stay normal maps. |
 | `aot_nav_generate` | `1` | Make the navigation mesh of a map that has none, while nobody is on the server. It takes a few minutes for each map, once, and `sv_cheats` is on for those minutes. `0`: such a map stays a normal map until you make its mesh. |
 | `aot_marker_interval` | `25` | On maps with no flag (control points, King of the Hill, Payload) the robots walk to an invisible marker on a RED player. Seconds before it moves to another player. |
-| `aot_mode` | `mixed` | `mixed`: each human picks RED or BLU. `defend`: humans play RED only, as in TF2's own MvM. See [Humans on BLU](/blu). |
+| `aot_mode` | `mixed` | `mixed`: each human picks RED or BLU. `defend`: humans play RED only, as in TF2's own MvM. See [Play on BLU](/blu). |
 | `aot_blu_humans_max` | `4` | Most humans on BLU at once. |
 | `aot_red_humans_min` | `1` | Humans who must stay on RED (at least 1). |
 | `aot_blu_respawn_time` | `5` | Seconds a dead BLU human waits to respawn. |
@@ -36,4 +36,4 @@ For people who add maps and missions. The answers go to the console of whoever a
 
 They still apply. The one most servers change is `tf_mvm_min_players_to_start` (3 by default): a wave starts only once that many players are on RED and ready.
 
-The bomb carrier's levels and the deploy timing use TF2's own cvars, for robots and BLU humans alike. See [Humans on BLU](/blu#the-bomb-and-the-intelligence).
+The bomb carrier's levels and the deploy timing use TF2's own cvars, for robots and BLU humans alike. See [Play on BLU](/blu#for-server-hosts).

@@ -111,8 +111,10 @@
 	display: inline-flex;
 	gap: 0.25rem;
 	align-items: center;
-	padding-left: 0.5rem;
-	border-left: 1px solid rgba(42, 36, 33, 0.25);
+	padding: 0.2rem 0.4rem 0.15rem;
+	margin: -0.2rem -0.35rem -0.15rem 0;
+	background: rgba(42, 36, 33, 0.1);
+	border-radius: 999px;
 }
 
 @media (forced-colors: active) {

@@ -1,0 +1,5 @@
+{
+  "title": "For developers",
+  "defaultOpen": false,
+  "pages": ["../agents", "../plugin-api", "../api", "../build"]
+}

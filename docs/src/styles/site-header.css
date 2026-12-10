@@ -1,0 +1,334 @@
+/* AOT docs styles: the floating header (components/site-header.tsx).
+ *
+ * A bar inset from the window edges, as on the Ryu and Backstage docs, in
+ * the landing page's dress: cream paper by day, slate by night, a rounded
+ * card with the landing's hard offset shadow. Solid fills, no blur or
+ * glass. The docs grid starts below it through Fumadocs' banner offset. */
+
+:root {
+	--aot-bar-inset: 12px;
+	--aot-bar-height: 60px;
+	--fd-banner-height: calc(var(--aot-bar-height) + var(--aot-bar-inset) * 2);
+	--aot-bar-fill: var(--aot-paper);
+	--aot-bar-chip: rgba(42, 36, 33, 0.08);
+}
+
+.dark {
+	--aot-bar-fill: var(--aot-panel);
+	--aot-bar-chip: rgba(241, 230, 204, 0.1);
+}
+
+/* The page column starts below the bar, and anchors land clear of it. */
+#nd-page {
+	margin-top: var(--fd-banner-height);
+}
+
+html {
+	scroll-padding-top: calc(var(--fd-banner-height) + 16px);
+}
+
+/* Search lives in the bar on wide screens; the sidebar keeps its page tree. */
+@media (min-width: 768px) {
+	#nd-sidebar [data-search-full] {
+		display: none;
+	}
+}
+
+/* GitHub is in the bar on wide screens and in the phone's drawer below it. */
+#nd-sidebar .aot-github-tag {
+	display: none;
+}
+
+.aot-bar {
+	position: fixed;
+	inset: 0 0 auto;
+	z-index: 40;
+	padding: var(--aot-bar-inset);
+	color: var(--aot-ink);
+	pointer-events: none;
+}
+
+/* A short fade of the page colour under the bar, so text scrolling past it
+ * stays quiet. */
+.aot-bar::before {
+	position: absolute;
+	inset: 0 0 auto;
+	z-index: -1;
+	height: calc(var(--fd-banner-height) + 6px);
+	pointer-events: none;
+	content: "";
+	background: linear-gradient(to bottom, var(--aot-bg) 55%, transparent);
+}
+
+.aot-bar__inner {
+	display: flex;
+	gap: 4px;
+	align-items: center;
+	width: min(calc(var(--fd-layout-width, 97rem) - var(--aot-bar-inset) * 2), 100%);
+	height: var(--aot-bar-height);
+	padding-inline: 16px 10px;
+	margin-inline: auto;
+	background: var(--aot-bar-fill);
+	border-radius: 16px;
+	box-shadow: var(--aot-hard);
+	pointer-events: auto;
+}
+
+/* ---------- The tower, the name and the "Docs" sticker ---------- */
+
+.aot-bar__brand {
+	display: inline-flex;
+	flex: none;
+	gap: 0.55rem;
+	align-items: center;
+	margin-right: 18px;
+	color: inherit;
+	text-decoration: none;
+}
+
+.aot-bar__brand b {
+	font-family: var(--aot-display);
+	font-size: 1.2rem;
+	font-weight: 400;
+	line-height: 1;
+	letter-spacing: 0.01em;
+	white-space: nowrap;
+}
+
+/* "Docs" is a sticker, like the landing page's "Major update". */
+.aot-bar__brand small {
+	padding: 0.2rem 0.45rem 0.1rem;
+	font-family: var(--aot-display);
+	font-size: 0.78rem;
+	line-height: 1;
+	color: #1b1310;
+	text-transform: uppercase;
+	background: var(--aot-orange);
+	border-radius: 4px;
+	box-shadow: 0 2px 0 #a8501f;
+	rotate: -4deg;
+	transition: rotate 0.18s ease;
+}
+
+.aot-bar__brand:hover small {
+	rotate: 3deg;
+}
+
+/* ---------- The landing page's parts ---------- */
+
+.aot-bar__links {
+	display: flex;
+	gap: 2px;
+}
+
+.aot-bar__links a {
+	padding: 9px 12px 7px;
+	font-family: var(--aot-label);
+	font-size: 1.02rem;
+	line-height: 1;
+	color: var(--aot-ink-soft);
+	text-decoration: none;
+	white-space: nowrap;
+	border-radius: 9px;
+	transition:
+		color 0.15s ease,
+		background-color 0.15s ease;
+}
+
+.aot-bar__links a:hover {
+	color: var(--aot-ink);
+	background: var(--aot-bar-chip);
+}
+
+.aot-bar__spacer {
+	flex: 1;
+}
+
+/* ---------- Search, the light switch and the drawer button ---------- */
+
+.aot-bar .aot-bar-search {
+	width: 200px;
+	height: 38px;
+	padding-inline: 12px 6px;
+	margin-right: 4px;
+	font-size: 0.85rem;
+	color: var(--aot-ink-soft);
+	background: var(--aot-bg);
+	border: 0;
+	border-radius: 10px;
+}
+
+.aot-bar .aot-bar-search:hover {
+	color: var(--aot-ink);
+	background: var(--aot-bg);
+}
+
+.aot-bar .aot-bar-search kbd {
+	border: 0;
+	background: var(--aot-bar-chip);
+}
+
+.aot-bar .aot-bar-icon {
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	min-width: 38px;
+	height: 38px;
+	padding: 0 10px;
+	color: var(--aot-ink-soft);
+	cursor: pointer;
+	background: transparent;
+	border: 0;
+	border-radius: 10px;
+	transition:
+		color 0.15s ease,
+		background-color 0.15s ease;
+}
+
+.aot-bar .aot-bar-icon:hover {
+	color: var(--aot-ink);
+	background: var(--aot-bar-chip);
+}
+
+.aot-bar .aot-bar-icon svg {
+	width: 18px;
+	height: 18px;
+}
+
+/* ---------- GitHub and "Play on Renown" ---------- */
+
+.aot-bar__github {
+	display: inline-flex;
+	margin-left: 4px;
+}
+
+/* The landing's GitHub button, on the sand by day so it reads on the cream
+ * bar; it keeps its cream on the slate bar by night. */
+.aot-bar .aot-github-tag {
+	margin: 0;
+	background: var(--aot-bg);
+	box-shadow: var(--aot-hard-sm);
+}
+
+.dark .aot-bar .aot-github-tag {
+	background: #f6ecd2;
+}
+
+.aot-bar .aot-github-tag:hover {
+	background: var(--aot-orange);
+}
+
+/* The landing's green "go" button, at the size of the bar. */
+.aot-bar__play {
+	display: inline-flex;
+	flex: none;
+	align-items: center;
+	min-height: 38px;
+	padding: 0.35rem 0.95rem 0.2rem;
+	margin-left: 10px;
+	font-family: var(--aot-display);
+	font-size: 1.02rem;
+	line-height: 1;
+	color: #fff;
+	text-decoration: none;
+	white-space: nowrap;
+	background: var(--aot-green);
+	border-radius: 9px;
+	box-shadow: 0 4px 0 #4c6b22;
+	transition: translate 0.15s ease;
+}
+
+.aot-bar__play:hover {
+	translate: 0 -2px;
+}
+
+.aot-bar__play:active {
+	translate: 0 3px;
+	box-shadow: 0 1px 0 #4c6b22;
+}
+
+.aot-bar__phone {
+	display: none;
+}
+
+/* ---------- Narrower screens ---------- */
+
+@media (max-width: 1180px) {
+	.aot-bar .aot-bar-search {
+		width: 150px;
+	}
+}
+
+@media (max-width: 1060px) {
+	.aot-bar__links {
+		display: none;
+	}
+}
+
+/* Below Fumadocs' md breakpoint the sidebar is a drawer: its button and the
+ * search button join the bar, and GitHub moves into the drawer. */
+@media (max-width: 767px) {
+	.aot-bar__inner {
+		gap: 2px;
+		padding-inline: 14px 6px;
+	}
+
+	.aot-bar__wide,
+	.aot-bar__github {
+		display: none;
+	}
+
+	.aot-bar__phone {
+		display: inline-flex;
+	}
+}
+
+/* Phones: the bar sits closer to the edges, and "Play on Renown" makes room
+ * for the drawer button. */
+@media (max-width: 520px) {
+	:root {
+		--aot-bar-inset: 8px;
+		--aot-bar-height: 54px;
+	}
+
+	.aot-bar__brand {
+		margin-right: 4px;
+	}
+
+	.aot-bar__brand b {
+		font-size: 1.05rem;
+	}
+
+	.aot-bar__play {
+		display: none;
+	}
+}
+
+/* Phones under 430px wide drop the "Docs" sticker so the drawer button
+ * fits; the smallest keep the name, search and the drawer, and the light
+ * switch follows the system there. */
+@media (max-width: 430px) {
+	.aot-bar__brand small {
+		display: none;
+	}
+}
+
+@media (max-width: 360px) {
+	.aot-bar .aot-bar-lights {
+		display: none;
+	}
+}
+
+@media (prefers-reduced-motion: reduce) {
+	.aot-bar__brand small,
+	.aot-bar__play,
+	.aot-bar__links a {
+		transition: none;
+	}
+}
+
+@media (forced-colors: active) {
+	.aot-bar__inner {
+		border: 1px solid CanvasText;
+	}
+}

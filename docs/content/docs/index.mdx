@@ -1,27 +1,36 @@
 ---
-title: Welcome to Teufort
-description: Attack on Teufort runs Mann vs. Machine on normal TF2 maps. These docs cover hosting it, adding maps and missions, and building on it.
+title: Getting started
+description: Attack on Teufort runs Mann vs. Machine on normal TF2 maps. How to play it, and how to put it on your own server.
 ---
 
-Attack on Teufort (AOT) turns a normal TF2 map into a Mann vs. Machine mission. Robots come out of BLU's spawn, RED defends, and players buy upgrades at RED's resupply cabinets. 2Fort, Badlands, Foundry, Viaduct and Upward ship ready to play, and any other map can join with one small file.
+Attack on Teufort (AOT) turns a normal TF2 map into a Mann vs. Machine mission. Robots come out of BLU's spawn, RED defends, and everyone buys upgrades at RED's resupply cabinets. Every one of the 227 maps built into TF2 runs a wave mission. 2Fort, Badlands, Foundry, Viaduct and Upward have missions written for them.
 
-AOT is one SourceMod plugin, `aot.smx`, plus one small file per map and the mission files.
+Players join with TF2 alone. To host it, a TF2 dedicated server needs one SourceMod plugin, `aot.smx`, and its files.
 
-## Where to start
+## Play
 
 <Cards>
-  <Card title="Install" href="/install" description="Put AOT on a TF2 server and check it loads." />
-  <Card title="Settings" href="/settings" description="The cvars, and the TF2 settings most servers change." />
-  <Card title="Add a map" href="/maps" description="One small file per map: its missions, and hand-placed spawns when it needs them." />
-  <Card title="Missions" href="/missions" description="How AOT finds a mission file, and how one template serves every map." />
-  <Card title="Plugin API" href="/plugin-api" description="aot.inc: natives and forwards for plugins built on top of AOT." />
-  <Card title="Build from source" href="/build" description="Compile aot.smx and make a release." />
+  <Card title="Join a game" href="/join" description="Find a server, pick a side and ready up." />
+  <Card title="Play a wave" href="/waves" description="What the robots go for on each kind of map, and how a wave is won or lost." />
+  <Card title="Read the HUD" href="/hud" description="The wave panel and your credits, between waves and during one." />
+  <Card title="Upgrade at the station" href="/upgrades" description="Where the upgrade stations are, and where your money comes from." />
+  <Card title="Play on BLU" href="/blu" description="Walk out with the robots and carry the bomb yourself." />
 </Cards>
 
-## The three ways to extend AOT
+## Host
 
-| You want to | Use | Page |
-| --- | --- | --- |
-| Run AOT on another map | A map file, `configs/aot/maps/<map>.ini` | [Add a map](/maps) |
-| Give a map a new mission | A `.pop` file in `scripts/population`, listed in the map's file | [Missions](/missions) |
-| Change how AOT behaves from your own plugin | `scripting/include/aot.inc` | [Plugin API](/plugin-api) |
+<Cards>
+  <Card title="Host a server" href="/install" description="Put AOT on a TF2 server and check that a map loads as Mann vs. Machine." />
+  <Card title="Change the settings" href="/settings" description="AOT's cvars, the admin commands, and the TF2 settings most servers change." />
+  <Card title="Add a map" href="/maps" description="Give a map a mission of its own, or robot spawns placed by hand." />
+  <Card title="Add a mission" href="/missions" description="Bring any Mann vs. Machine mission file, or one template for many maps." />
+</Cards>
+
+## Stuck?
+
+<Cards>
+  <Card title="Troubleshooting" href="/troubleshooting" description="A map stays normal, a wave will not start, BLU will not take you." />
+  <Card title="FAQ" href="/faq" description="Which maps, Tanks, Renown, and the other questions people ask." />
+</Cards>
+
+Writing a plugin on top of AOT, building it from source, or letting an AI agent add maps? Open **For developers** at the end of the menu.

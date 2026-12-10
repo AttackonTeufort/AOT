@@ -1,0 +1,41 @@
+---
+title: Upgrade at the station
+description: Where the upgrade stations are on a normal map, how to buy, and where your credits come from.
+---
+
+A normal TF2 map has no upgrade station, so AOT puts one on every RED resupply cabinet while the map loads. The upgrade menu and its prices are TF2's own Mann vs. Machine ones.
+
+## Find a station
+
+| You play | On an AOT map | On an `mvm_` map |
+| --- | --- | --- |
+| RED | Every RED resupply cabinet | The map's own stations |
+| BLU | Every BLU resupply cabinet | Anywhere in BLU's spawn room |
+
+A map that already has an upgrade station of its own keeps it, and AOT adds none. If the map loaded while the server kept humans on RED (`aot_mode defend`), BLU's cabinets get no station; should the server open BLU later, BLU humans buy anywhere in BLU's spawn room.
+
+## Buy an upgrade
+
+1. Walk into the resupply cabinet. The upgrade menu opens, as at a station on an `mvm_` map.
+2. Pick an upgrade for your class or one of your weapons. Each one costs credits.
+3. Walk away to close the menu.
+
+Your credits are on the [credits panel](/hud#the-credits-panel) at the bottom left of the screen. A BLU human has no panel: the menu shows how much you have.
+
+## Where the credits come from
+
+Everyone starts a mission with the same money, from the mission's file:
+
+| Map | Mission | Starting credits |
+| --- | --- | --- |
+| 2Fort | `ctf_2fort_adv_overclock` | $1500 |
+| Badlands | `cp_badlands_adv_machine_massacre` | $400 |
+| Foundry | `cp_foundry_adv_bone_shaker` | $1200 |
+| Viaduct | `koth_viaduct_exp_cataclysm` | $400 |
+| Upward, and every map on the default mission | `int_big_apple_barricade` | $1300 |
+
+After that, every credit RED picks up during a wave is everyone's: the robots drop cash, and what one RED player picks up is paid to each player. [BLU humans](/blu) get the same money, though they cannot pick up cash themselves.
+
+## If the wave is lost
+
+A lost wave takes back the credits picked up in it, from everyone. The upgrades bought since that wave began are undone and their money comes back, so the wave starts over with the money and upgrades you had before it.
