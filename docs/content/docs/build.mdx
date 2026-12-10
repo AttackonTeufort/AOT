@@ -37,7 +37,7 @@ The repo is laid out like a server's `tf/` folder, so a checkout can be copied s
 
 ## Check it on a server
 
-A build shows that AOT compiles. That a wave really runs is shown in the game. Point the check at a stopped test server, never a live one:
+To check that waves run in the game, point the check at a stopped test server, never a live one:
 
 ```txt
 bun tools/host-check.ts --server <srcds folder>
@@ -61,7 +61,7 @@ A map fails when its mission did not load, wave 1 did not start, no robot left i
 
 ## The website
 
-The landing page and these docs live in the repo too, so the site always matches the plugin it describes. `site/` is the landing page, a static Next.js app (`bun run dev` in `site/` serves it). `docs/` is the docs. One command builds both into `dist/web` for any static host, with the landing page at `/` and the docs at `/docs/`:
+The landing page and these docs live in the repo too. `site/` is the landing page, a static Next.js app (`bun run dev` in `site/` serves it). `docs/` is the docs. One command builds both into `dist/web` for any static host, with the landing page at `/` and the docs at `/docs/`:
 
 ```txt
 bun tools/web.ts
@@ -73,4 +73,4 @@ Push a tag `v<AOT_VERSION>`, the version in `aot.sp`. The release workflow (`.gi
 
 ## License
 
-GNU General Public License v3.0 or later, as SourceMod plugins are. You may host, change and share AOT. A changed version you share stays under the same license, with its source.
+GNU General Public License v3.0 or later. You may host, change and share AOT. A changed version you share stays under the same license, with its source.

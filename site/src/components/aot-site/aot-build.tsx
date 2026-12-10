@@ -133,8 +133,7 @@ export function AotBuild() {
 					Build your own tour
 				</h2>
 				<p>
-					Five stops is only the start. Every map built into TF2 already
-					runs a standard mission, and every mission and rule is a file you
+					Every map built into TF2 runs a standard mission, and every mission and rule is a file you
 					can write.
 				</p>
 

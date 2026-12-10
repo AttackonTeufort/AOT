@@ -153,7 +153,7 @@ interface Feature {
 const FEATURES: Feature[] = [
 	{
 		art: Wall,
-		body: `All ${VANILLA_MAPS.length} maps built into TF2 run AOT the moment they load, the newest included. Five have a mission written for them. The rest run ${AOT_DEFAULT_MISSION.label}, ${AOT_DEFAULT_MISSION.waves} waves, until someone writes theirs.`,
+		body: `All ${VANILLA_MAPS.length} maps built into TF2 run AOT. Five have a mission written for them. The rest run ${AOT_DEFAULT_MISSION.label}, ${AOT_DEFAULT_MISSION.waves} waves, until someone writes theirs.`,
 		id: "every-map",
 		lead: "Roll call",
 		title: "Every map, from day one",
@@ -168,14 +168,14 @@ const FEATURES: Feature[] = [
 	},
 	{
 		art: Door,
-		body: "A giant too wide for a spawn room door shrinks until it fits, then grows back outside. The wave keeps moving.",
+		body: "A giant too wide for a spawn room door shrinks until it fits, then grows back outside.",
 		id: "doors",
 		lead: "Tight squeeze",
 		title: "Giants fit through doors",
 	},
 	{
 		art: Clock,
-		body: "A robot still in its spawn room after a minute is removed, so the wave can end. Nobody waits on a robot that never came out.",
+		body: "A robot still in its spawn room after a minute is removed, so the wave can end.",
 		id: "stragglers",
 		lead: "No stragglers",
 		title: "Stuck robots get cleared",
@@ -197,9 +197,9 @@ const FEATURES: Feature[] = [
 	},
 	{
 		art: Files,
-		body: "AOT is one plugin for SourceMod 1.12 or newer. Any server can run it, no Renown needed, and every setting lives in one file.",
+		body: "AOT is one plugin for SourceMod 1.12 or newer. Every setting lives in one file.",
 		id: "stock",
-		lead: "No strings attached",
+		lead: "Travels light",
 		title: "Runs on stock SourceMod",
 	},
 ];

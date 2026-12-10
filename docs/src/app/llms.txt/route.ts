@@ -15,7 +15,7 @@ export function GET() {
 	const lines = [
 		`# ${SITE_NAME}`,
 		"",
-		"> Attack on Teufort runs Mann vs. Machine on normal TF2 maps: a standalone SourceMod plugin. These docs cover hosting it, adding maps and missions, and building on its plugin API.",
+		"> Attack on Teufort runs Mann vs. Machine on normal TF2 maps, as one SourceMod plugin. These docs cover hosting it, adding maps and missions, and building on its plugin API.",
 		"",
 		`- Website: ${SITE_URL}/`,
 		`- Docs: ${SITE_URL}${DOCS_BASE}/`,

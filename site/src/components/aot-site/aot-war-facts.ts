@@ -15,14 +15,14 @@ export interface RigStep {
 
 export const RIG_STEPS: RigStep[] = [
 	{
-		body: "AOT turns on Mann vs. Machine while the map loads, before TF2 decides what kind of map it is. The waves are there from the first second.",
+		body: "AOT turns on Mann vs. Machine while the map loads, before TF2 decides what kind of map it is.",
 		id: "switch",
 		pin: [340, 66],
 		tag: "As the map loads",
 		title: "Flip the switch",
 	},
 	{
-		body: "Robots walk out of BLU's spawn room, or from the spots a map maker saved with one command. Nobody edits the map.",
+		body: "Robots walk out of BLU's spawn room, or from the spots a map maker saved with one command.",
 		id: "door",
 		pin: [153, 212],
 		tag: "BLU's spawn",
@@ -36,7 +36,7 @@ export const RIG_STEPS: RigStep[] = [
 		title: "Give them a target",
 	},
 	{
-		body: "Every RED resupply cabinet becomes an upgrade station. Spend your cash without a walk back to a Mann Co. depot.",
+		body: "Every RED resupply cabinet becomes an upgrade station.",
 		id: "shop",
 		pin: [720, 212],
 		tag: "Resupply",

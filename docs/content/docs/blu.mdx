@@ -36,9 +36,9 @@ RED is never left without a defender: when the last human leaves RED during a wa
 - Fight between waves. BLU humans and RED cannot hurt each other then, and nobody captures.
 - Keep buildings on another team. An Engineer's buildings go when the player leaves BLU.
 
-Ammo stays infinite on BLU, as for robots. TF2 never takes primary, secondary or metal ammo from MvM attackers, and that rule follows the team, not "is a bot". Counting ammo the other way would mean hooking every weapon's own ammo use, which SourceMod ships no gamedata for, and guessing it from buttons gets weapons wrong. Ammo packs still refill what TF2 does count, such as throwables and the Sandman's ball.
+Ammo stays infinite on BLU, as for robots. Ammo packs still refill what TF2 does count, such as throwables and the Sandman's ball.
 
-Missions fire `ChangeBotAttributes` at their robots, and TF2 treats every living BLU player as a robot then, which would crash the server with a human among them. AOT hooks that input, through SourceMod's own `sdktools.games` offsets with DHooks, so it only reaches the robots. If those offsets are missing on a server, BLU stays closed to humans and the error log says why.
+Humans on BLU need SourceMod's own `sdktools.games` offsets. If they are missing on a server, BLU stays closed to humans and the error log says why.
 
 ## The bomb and the intelligence
 
@@ -49,7 +49,7 @@ A BLU human carries and deploys the attackers' flag as a robot does: the bomb on
 - **Deploying**: walk into BLU's capture zone. After TF2's deploy delay the player plays the robot deploy animation, then the zone captures and RED loses the wave.
 - **A deploy stops** when the player leaves the zone, is pushed away, dies, changes class or team, loses the flag, or the wave ends.
 
-AOT adds no cvar for this. It reads TF2's own MvM cvars, so one setting tunes humans and robots alike. They are cheat cvars, so set them with SourceMod's `sm_cvar`:
+Carrying the bomb uses TF2's own MvM cvars, so one setting tunes humans and robots alike. They are cheat cvars, so set them with SourceMod's `sm_cvar`:
 
 | Cvar | TF2 default | What it does |
 | --- | --- | --- |

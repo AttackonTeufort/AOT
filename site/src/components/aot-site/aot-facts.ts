@@ -192,7 +192,7 @@ export const FINE_PRINT: { q: string; a: string }[] = [
 		q: "Where do the robots go on maps without a bomb hatch?",
 	},
 	{
-		a: "No. Every built-in map runs as it is, and the robots walk out of BLU's spawn room. A map only gets a file when you want a mission of its own on it, or robot spawns placed by hand: stand on the spot and save it with sm_aot_spawn. The docs walk you through it.",
+		a: "No. Every built-in map runs as it is, and the robots walk out of BLU's spawn room. A map only gets a file when you want a mission of its own on it, or robot spawns placed by hand: stand on the spot and save it with sm_aot_spawn.",
 		q: "Does a map need a file to join?",
 	},
 	{

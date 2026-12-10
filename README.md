@@ -10,7 +10,7 @@
 <h1 align="center">Attack on Teufort</h1>
 
 <p align="center">
-  Mann vs. Machine on every map built into TF2. One SourceMod plugin turns 2Fort, Badlands, Viaduct and the rest into robot waves, with no database, no web service and no other plugin.
+  Mann vs. Machine on every TF2 map. 2Fort, Badlands, Viaduct and more, as robot waves.
 </p>
 
 <p align="center">
@@ -25,10 +25,10 @@
 
 Mann vs. Machine only runs on its own `mvm_` maps. AOT brings it to the maps players already know: robots come out of BLU's spawn, RED defends, and everyone buys upgrades at RED's resupply cabinets. Each kind of map gets its own way to lose a wave, so the intel, the last point, the hill or the cart are what the robots go for.
 
-- **Every built-in map**: all 227 maps built into TF2 run a wave mission out of the box. 2Fort, Badlands, Foundry, Viaduct and Upward have missions written for them.
-- **One plugin**: `aot.smx` on stock SourceMod. No extension, gamedata or database of its own.
+- **Every built-in map**: all 227 maps built into TF2 run a wave mission. 2Fort, Badlands, Foundry, Viaduct and Upward have missions written for them.
+- **One plugin**: `aot.smx`, on SourceMod 1.12 or newer.
 - **Humans on BLU**: up to four players can walk out with the robots and carry the bomb themselves.
-- **Extend it without forking**: a map is one small file, a mission is any MvM population file, and other plugins build on `aot.inc`.
+- **Extend it**: a map is one small file, a mission is any MvM population file, and other plugins build on `aot.inc`.
 - **Made for agents too**: an MCP server, a command line tool and skills let an AI agent add maps and missions by the plugin's own rules.
 
 ## Get started
@@ -82,14 +82,14 @@ With [Bun](https://bun.sh), one command downloads the SourceMod compilers AOT su
 bun tools/ci.ts
 ```
 
-A build shows that AOT compiles. To see waves really run, point the in-game check at a stopped test server, never a live one: `bun tools/host-check.ts --server <srcds folder>`. More in [Build from source](https://aot.titan.tf/docs/build/).
+To check that waves run, point the in-game check at a stopped test server, never a live one: `bun tools/host-check.ts --server <srcds folder>`. More in [Build from source](https://aot.titan.tf/docs/build/).
 
 ## Built on AOT
 
-[Renown](https://renown.tf) runs AOT as its Missions and Expedition game mode. It uses this repo as is, through the plugin API, and adds matchmaking, progression and contracts on top.
+[Renown](https://renown.tf) runs AOT as its Missions and Expedition game mode, and adds matchmaking, progression and contracts through the plugin API.
 
 ## License
 
-GNU General Public License v3.0 or later ([`LICENSE`](./LICENSE)), as SourceMod plugins are. You may host, change and share AOT; a changed version you share stays under the same license, with its source.
+GNU General Public License v3.0 or later ([`LICENSE`](./LICENSE)). You may host, change and share AOT; a changed version you share stays under the same license, with its source.
 
 Attack on Teufort is a fan project and is not affiliated with Valve Corporation. Team Fortress and its art are trademarks of Valve Corporation.

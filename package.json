@@ -1,7 +1,7 @@
 {
   "name": "attack-on-teufort",
   "private": true,
-  "description": "Mann vs. Machine on normal TF2 maps: a standalone SourceMod plugin.",
+  "description": "Mann vs. Machine on every TF2 map, as one SourceMod plugin.",
   "license": "GPL-3.0-or-later",
   "type": "module",
   "scripts": {
