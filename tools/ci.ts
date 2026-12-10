@@ -13,7 +13,9 @@
 // 3. Checks every source file (plugin, tools, site, docs) stays under the
 //    line limit, and every map
 //    file and the missions it lists (tools/check-maps.ts), for the shipped
-//    maps and the example map pack, and runs the reader's and the web's tests (bun test tools web).
+//    maps and the example map pack, and that no Workshop map on AOT's list
+//    is built into TF2 (tools/workshop-maps.ts), and runs the reader's and
+//    the web's tests (bun test tools web).
 // 4. With --tag: checks the tag names the version in aot.sp (AOT_VERSION).
 // 5. Packages the release (tools/package.ts) with the aot.smx of the
 //    oldest compiler, as <out>/aot-<version>.zip with a .sha256 next to it.
@@ -107,6 +109,7 @@ async function main() {
 	run(process.execPath, ["tools/check-lines.ts", "--paths", ...sources]);
 	console.log(`${sources.length} source files (plugin, tools, web, site and docs) are under the line limit`);
 	process.stdout.write(run(process.execPath, ["tools/check-maps.ts", repoRoot, aotExamplePack]));
+	process.stdout.write(run(process.execPath, ["tools/workshop-maps.ts"]));
 	run(process.execPath, ["test", "tools", "web"]);
 	console.log("the tools' and web tests pass (bun test tools web: map files, BSP, agent tools, wave icons TF2 ships, fresh build, GitHub button)");
 

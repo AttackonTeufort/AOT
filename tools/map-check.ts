@@ -13,6 +13,7 @@ import { defaultMission, type MapFile, missionPopfile, readMapFiles } from "./ma
 import { findMissingBases, POPULATION_DIR, shippedFolders } from "./mission-survey";
 import { loadPopfile } from "./popfile-kv";
 import { waitProblems } from "./popfile-waves";
+import { workshopMapNames } from "./workshop-list";
 
 /** The list of maps built into TF2 that the site keeps (site/scripts/vanilla-maps.ts). */
 export const BUILT_IN_LIST = "site/src/data/vanilla-maps.json";
@@ -82,11 +83,13 @@ export async function builtInMaps(): Promise<Set<string>> {
 }
 
 /**
- * The map files AOT ships that are not for a map built into TF2: files for
- * Workshop maps live in assets/_workshop-maps, outside the release.
+ * The map files AOT ships that are for neither a map built into TF2 nor a
+ * Workshop map on AOT's list (tools/workshop-list.ts). Files for other
+ * Workshop maps go in a map pack, as assets/_workshop-maps.
  */
-export async function shippedFilesNotBuiltIn(): Promise<{ builtIn: number; others: string[] }> {
+export async function shippedFilesNotBuiltIn(): Promise<{ builtIn: number; others: string[]; workshop: number }> {
 	const builtIn = await builtInMaps();
-	const others = (await readMapFiles(repoRoot)).map((file) => file.map).filter((map) => !builtIn.has(map));
-	return { builtIn: builtIn.size, others };
+	const workshop = await workshopMapNames(repoRoot);
+	const others = (await readMapFiles(repoRoot)).map((file) => file.map).filter((map) => !builtIn.has(map) && !workshop.has(map));
+	return { builtIn: builtIn.size, others, workshop: workshop.size };
 }

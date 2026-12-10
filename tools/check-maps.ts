@@ -25,6 +25,7 @@ import { relative, resolve } from "node:path";
 import { repoRoot } from "./aot-files";
 import { BUILT_IN_LIST, checkDefaultMission, checkMapFiles, shippedFilesNotBuiltIn } from "./map-check";
 import { MAP_FILE_DIR } from "./map-files";
+import { WORKSHOP_LIST } from "./workshop-list";
 
 /** Checks the map files of one folder. Returns how many have a problem. */
 async function checkFolder(root: string, list: boolean): Promise<number> {
@@ -63,14 +64,14 @@ async function reportDefaultMission(): Promise<number> {
 	return problems.length;
 }
 
-/** Says whether every shipped map file is for a map built into TF2. Returns how many are not. */
+/** Says whether every shipped map file is for a built-in map or a listed Workshop map. Returns how many are not. */
 async function reportBuiltIn(): Promise<number> {
-	const { builtIn, others } = await shippedFilesNotBuiltIn();
+	const { builtIn, others, workshop } = await shippedFilesNotBuiltIn();
 	for (const map of others) {
-		console.log(`FAIL  ${map}.ini is not for a map built into TF2 (${BUILT_IN_LIST}); a Workshop map's file goes in assets/_workshop-maps`);
+		console.log(`FAIL  ${map}.ini is for neither a map built into TF2 (${BUILT_IN_LIST}) nor a Workshop map on ${WORKSHOP_LIST}; put it in a map pack`);
 	}
 	if (others.length === 0) {
-		console.log(`every shipped map file is for one of the ${builtIn} maps built into TF2`);
+		console.log(`every shipped map file is for one of the ${builtIn} maps built into TF2 or the ${workshop} Workshop maps`);
 	}
 	return others.length;
 }

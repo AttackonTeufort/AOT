@@ -66,9 +66,9 @@ export const STOCK_TEMPLATES = new Set([
 	"robot_gatebot.pop",
 ]);
 
-/** What the server runs: the map files, the autoexec config and the missions. */
+/** What the server runs: the map files, the autoexec config, the Workshop map configs and the missions. */
 export async function aotRuntimeFiles(): Promise<AotFile[]> {
-	const files = [file("cfg/sourcemod/aot.cfg")];
+	const files = [file("cfg/sourcemod/aot.cfg"), file("cfg/aot_workshop_maps.cfg"), file("cfg/mapcycle_aot_workshop.txt")];
 	for (const name of (await readdir(join(repoRoot, MAP_FILE_DIR))).sort()) {
 		if (name.endsWith(".ini")) {
 			files.push(file(`${MAP_FILE_DIR}/${name}`));
