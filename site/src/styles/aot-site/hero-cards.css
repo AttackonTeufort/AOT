@@ -99,8 +99,8 @@
 	.aot-cards li {
 		--drop: calc(var(--i) * var(--i) * 5px);
 
-		width: 22vw;
-		margin-inline: -2.2vw;
+		width: 20vw;
+		margin-inline: -0.6vw;
 	}
 
 	.aot-card {
