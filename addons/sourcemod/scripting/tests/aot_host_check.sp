@@ -18,6 +18,8 @@
 //                        that are not numbers>
 //               intact=<0|1: after the write the file still lists its
 //                       missions, and no temporary file is left>
+// After the watch it prints the robot icons of every wave of the mission
+// ([HOSTCHECK] ICONS, aot_host_check/wave_icons.inc).
 // A map with no navigation mesh is first given one by AOT (its nav.inc); the
 // map loads again after that and the check starts over, after printing
 //   [HOSTCHECK] NAV map=<map> seconds=<how long the mesh took>
@@ -35,6 +37,7 @@
 #include <tf2_stocks>
 #include <aot>
 #include "aot_host_check/map_state.inc"
+#include "aot_host_check/wave_icons.inc"
 
 #define MAPS_FILE "data/aot_host_check_maps.txt"
 // Seconds a map gets to load its mission before it is reported as not AOT.
@@ -371,10 +374,18 @@ Action Finish()
     AOT_GetMission(mission, sizeof(mission));
     PrintToServer("[HOSTCHECK] RESULT map=%s active=%d mission=%s wave=%d robots=%d moved=%d farthest=%.0f mode=%d",
         map, AOT_IsActive(), mission, g_Wave, g_Spawned, moved, farthest, view_as<int>(AOT_GetMode()));
-    // A map that lists a second mission switches to it now; the next map
-    // waits a few seconds, in which TF2 loads it.
-    char listed[AOT_MAX_MISSION];
     g_First = RanExpectedMission(map, mission, g_StartMissions);
+    StartWaveIcons();
+    return Plugin_Stop;
+}
+
+// After the icons of the last wave. A map that lists a second mission
+// switches to it now; the next map waits a few seconds, in which TF2 loads it.
+void LeaveMap()
+{
+    char map[PLATFORM_MAX_PATH];
+    char listed[AOT_MAX_MISSION];
+    GetCurrentMap(map, sizeof(map));
     if (AOT_GetMapMission(map, 1, listed, sizeof(listed)))
     {
         int loads = g_Loads;
@@ -386,7 +397,6 @@ Action Finish()
         KickClient(standIn);
     }
     CreateTimer(6.0, Timer_NextMap, _, TIMER_FLAG_NO_MAPCHANGE);
-    return Plugin_Stop;
 }
 
 // The map after the current one in the list; the first one when the current

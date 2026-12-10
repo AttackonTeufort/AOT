@@ -3,6 +3,8 @@
 // wave 1 started and the robots left their spawn, and whether what AOT gives
 // people who add maps and missions works there: the map file, the admin
 // commands, a plugin's map edit and a switch to the map's second mission.
+// It also reads the robot icons TF2 sends for every wave of the mission and
+// fails a map that names one TF2 does not ship (tools/host-check-icons.ts).
 //
 //   bun tools/host-check.ts --server <srcds folder> [--maps ctf_2fort,pl_upward]
 //       [--pack <folder>] [--release <zip or folder>] [--port 27155]
@@ -35,6 +37,7 @@ import { join, relative, resolve } from "node:path";
 import { type AotFile, repoRoot } from "./aot-files";
 import { CASES_MAP, CASES_TEXT, expectedProblemLines, pluginProblemLines } from "./map-file-cases";
 import { MAP_FILE_DIR, readMapFiles } from "./map-files";
+import { iconProblems, iconSummary, readWaveIcons } from "./host-check-icons";
 import { holdFolder, installForCheck, restoreServer } from "./host-check-install";
 import { COMPILERS, compilePlugin, run, windowsTar } from "./sourcemod";
 
@@ -382,6 +385,17 @@ async function check(options: Options): Promise<boolean> {
 				: `pass  ${map}, map file and API: ${extend?.missions} listed, sm_aot_check ok, a plugin's spawn point kept, sm_aot_spawn saved and refused bad input${switched}`
 		);
 	}
+	const icons = readWaveIcons(log);
+	let iconsFailed = false;
+	for (const map of maps.filter((name) => results.get(name)?.active)) {
+		const problems = iconProblems(icons.get(map));
+		iconsFailed ||= problems.length > 0;
+		console.log(
+			problems.length > 0
+				? `FAIL  ${map}, wave panel: ${problems.join("; ")}`
+				: `pass  ${map}, wave panel: ${iconSummary(icons.get(map) ?? [])}`
+		);
+	}
 	const parityFailed = !reportParity(log);
 	if (failure) console.log(`FAIL  ${failure}`);
 	const ownErrors = errors.filter((line) => /aot(_host_check)?\.smx/.test(line));
@@ -390,7 +404,7 @@ async function check(options: Options): Promise<boolean> {
 		for (const line of errors.slice(0, 20)) console.log(`  ${line}`);
 	}
 	console.log(`console log: ${relative(process.cwd(), join(options.out, "console.log"))}; the server's files are back as they were`);
-	return !failure && !extendFailed && !parityFailed && ownErrors.length === 0 && maps.every((map) => passed(results.get(map)));
+	return !failure && !extendFailed && !iconsFailed && !parityFailed && ownErrors.length === 0 && maps.every((map) => passed(results.get(map)));
 }
 
 /** Whether the plugin found problems in the cases file on the same lines as tools/map-files.ts. */

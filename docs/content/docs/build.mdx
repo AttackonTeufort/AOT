@@ -49,9 +49,15 @@ It installs this checkout, starts the server and goes through every map whose fi
 pass  ctf_2fort: mission ctf_2fort_adv_overclock, wave 1 started, 6 of 6 robots left their spawn (farthest 2964 units)
 ```
 
+Then it steps through every wave of the mission and reads the robot icons the server sends to the wave panel. An icon TF2 does not ship would draw as a purple and black checkerboard:
+
+```txt
+pass  ctf_2fort, wave panel: 6 waves of ctf_2fort_adv_overclock, 34 robot icons, all of them TF2's own
+```
+
 Afterwards the server's files are back as they were. `--maps ctf_2fort,pl_upward` checks only those maps, and `--pack <folder>` checks a map pack on top. `--restore` puts the files back after a check that was cut off, and `--with-plugins` keeps the server's own plugins loaded, to check AOT next to them. A map takes about 90 seconds.
 
-A map fails when its mission did not load, wave 1 did not start, no robot left its spawn, an extension point of the API did not work, the server stopped, or AOT wrote to SourceMod's error log. The check starts the server with `sv_lan 1` and without hibernation. It has been tried on Windows (64-bit, SourceMod 1.13); on Linux it starts `srcds_run_64` or `srcds_run`.
+A map fails when its mission did not load, wave 1 did not start, no robot left its spawn, a wave names a robot icon TF2 does not ship, an extension point of the API did not work, the server stopped, or AOT wrote to SourceMod's error log. The check starts the server with `sv_lan 1` and without hibernation. It has been tried on Windows (64-bit, SourceMod 1.13); on Linux it starts `srcds_run_64` or `srcds_run`.
 
 ## The website
 
