@@ -259,6 +259,19 @@
 }
 
 @media (max-width: 700px) {
+	/* A phone is tall and narrow: the count sits at the top of the screen
+	 * and the march stands on the stops at the bottom, instead of one small
+	 * block floating mid-screen with empty photo above and below it. */
+	.aot-wave__stage {
+		grid-template-rows: auto 1fr auto;
+		align-content: stretch;
+		padding-top: clamp(2rem, 6vh, 3rem);
+	}
+
+	.aot-wave__maps {
+		mask-image: linear-gradient(transparent, #000 7%, #000 82%, transparent);
+	}
+
 	.aot-wave__ranks {
 		--h: min(30svh, 40vw);
 	}
