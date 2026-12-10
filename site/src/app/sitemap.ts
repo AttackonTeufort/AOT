@@ -10,5 +10,7 @@ export const dynamic = "force-static";
  * their own pages in /docs/sitemap.xml; robots.txt names both.
  */
 export default function sitemap(): MetadataRoute.Sitemap {
-	return [{ url: HOME_URL }];
+	return [
+		{ changeFrequency: "weekly", lastModified: new Date(), priority: 1, url: HOME_URL },
+	];
 }

@@ -3,7 +3,7 @@ import type { Metadata, Viewport } from "next";
 import { buildIdFromEnv, freshBuildScript } from "@web/fresh-build";
 
 import { jsonLdScript, landingJsonLd, SHARE_IMAGE } from "@/lib/seo";
-import { SITE_DESCRIPTION, SITE_NAME, SITE_URL } from "@/lib/site";
+import { SITE_DESCRIPTION, SITE_NAME, SITE_TITLE, SITE_URL } from "@/lib/site";
 
 import "../styles/base.css";
 
@@ -27,7 +27,7 @@ export const metadata: Metadata = {
 		description: SITE_DESCRIPTION,
 		images: [
 			{
-				alt: SITE_NAME,
+				alt: "Attack on Teufort: Mann vs. Machine robots on TF2's maps",
 				height: 630,
 				url: SHARE_IMAGE,
 				width: 1200,
@@ -35,15 +35,15 @@ export const metadata: Metadata = {
 		],
 		locale: "en_US",
 		siteName: SITE_NAME,
-		title: SITE_NAME,
+		title: SITE_TITLE,
 		type: "website",
 		url: "/",
 	},
-	title: { default: SITE_NAME, template: `%s | ${SITE_NAME}` },
+	title: { default: SITE_TITLE, template: `%s | ${SITE_NAME}` },
 	twitter: {
 		card: "summary_large_image",
 		description: SITE_DESCRIPTION,
-		title: SITE_NAME,
+		title: SITE_TITLE,
 	},
 };
 

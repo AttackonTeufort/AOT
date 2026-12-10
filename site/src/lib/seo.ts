@@ -4,7 +4,14 @@
 
 import { AOT_URL } from "@web/github";
 
-import { DLC_URL, DOCS_URL, SITE_DESCRIPTION, SITE_NAME, SITE_URL } from "./site";
+import {
+	DLC_URL,
+	DOCS_URL,
+	SITE_DESCRIPTION,
+	SITE_NAME,
+	SITE_TITLE,
+	SITE_URL,
+} from "./site";
 
 /** The share picture, also the page's picture in its structured data. */
 export const SHARE_IMAGE = "/assets/aot/logo/aot-og.png";
@@ -18,10 +25,24 @@ export const DOCS_SITEMAP_URL = `${DOCS_URL || SITE_URL}/docs/sitemap.xml`;
 /** This page's sitemap (src/app/sitemap.ts). */
 export const SITEMAP_URL = `${SITE_URL}/sitemap.xml`;
 
+/** The square mark, the organization's logo in search results. */
+export const LOGO_IMAGE = "/assets/aot/logo/aot-mark-512.png";
+
 const ORGANIZATION_ID = `${HOME_URL}#organization`;
 const WEBSITE_ID = `${HOME_URL}#website`;
+const GAME_ID = `${HOME_URL}#game`;
 
-/** The landing page as schema.org data: the project, the site and the page. */
+/** Team Fortress 2, the game AOT runs in. */
+const TF2 = {
+	"@type": "VideoGame",
+	name: "Team Fortress 2",
+	sameAs: [
+		"https://store.steampowered.com/app/440/Team_Fortress_2/",
+		"https://en.wikipedia.org/wiki/Team_Fortress_2",
+	],
+};
+
+/** The landing page as schema.org data: the project, the game mode, the site and the page. */
 export function landingJsonLd() {
 	return {
 		"@context": "https://schema.org",
@@ -29,8 +50,33 @@ export function landingJsonLd() {
 			{
 				"@id": ORGANIZATION_ID,
 				"@type": "Organization",
+				logo: {
+					"@type": "ImageObject",
+					height: 512,
+					url: `${SITE_URL}${LOGO_IMAGE}`,
+					width: 512,
+				},
 				name: SITE_NAME,
 				sameAs: [AOT_URL, DLC_URL],
+				url: HOME_URL,
+			},
+			{
+				"@id": GAME_ID,
+				"@type": "VideoGame",
+				applicationCategory: "GameApplication",
+				author: { "@id": ORGANIZATION_ID },
+				description: SITE_DESCRIPTION,
+				gamePlatform: "PC",
+				genre: ["Tower defense", "Cooperative shooter"],
+				image: `${SITE_URL}${SHARE_IMAGE}`,
+				isBasedOn: TF2,
+				license: "https://www.gnu.org/licenses/gpl-3.0.html",
+				name: SITE_NAME,
+				offers: { "@type": "Offer", price: "0", priceCurrency: "USD" },
+				operatingSystem: "Windows, Linux",
+				playMode: "CoOp",
+				publisher: { "@id": ORGANIZATION_ID },
+				sameAs: [AOT_URL],
 				url: HOME_URL,
 			},
 			{
@@ -45,11 +91,11 @@ export function landingJsonLd() {
 			{
 				"@id": `${HOME_URL}#webpage`,
 				"@type": "WebPage",
-				about: { "@id": ORGANIZATION_ID },
+				about: { "@id": GAME_ID },
 				description: SITE_DESCRIPTION,
 				inLanguage: "en",
 				isPartOf: { "@id": WEBSITE_ID },
-				name: SITE_NAME,
+				name: SITE_TITLE,
 				primaryImageOfPage: `${SITE_URL}${SHARE_IMAGE}`,
 				url: HOME_URL,
 			},

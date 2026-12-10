@@ -12,6 +12,7 @@ import {
 } from "@/components/aot-site/aot-extras";
 import { AotHero } from "@/components/aot-site/aot-hero";
 import { AotLocals } from "@/components/aot-site/aot-locals";
+import { AotMotionGate } from "@/components/aot-site/aot-motion-gate";
 import { AotTour } from "@/components/aot-site/aot-tour";
 import { AotWave } from "@/components/aot-site/aot-wave";
 
@@ -49,6 +50,7 @@ export default function AttackOnTeufortPage() {
 			</main>
 			<AotFooter />
 			<AotDialogSupport />
+			<AotMotionGate />
 		</div>
 	);
 }

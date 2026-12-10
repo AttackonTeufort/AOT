@@ -331,6 +331,10 @@
 	grid-area: 1 / 1;
 }
 
+.aot-title__shade::before {
+	content: attr(data-letter);
+}
+
 .aot-title__shade {
 	color: #2a1d16;
 	-webkit-text-stroke: 0.13em #f6ecd2;
