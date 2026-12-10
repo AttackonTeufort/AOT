@@ -16,7 +16,7 @@
 <p align="center">
   <a href="https://aot.titan.tf/docs/"><img src="https://shieldcn.dev/badge/Docs-aot.titan.tf%2Fdocs-E8853D.svg?logo=readthedocs&logoColor=white" alt="Docs" /></a>&nbsp;
   <a href="https://aot.titan.tf/docs/install/"><img src="https://shieldcn.dev/badge/SourceMod-1.12%2B-5B8F8A.svg" alt="SourceMod 1.12 or newer" /></a>&nbsp;
-  <a href="https://aot.titan.tf/docs/maps/"><img src="https://shieldcn.dev/badge/Maps-227%20built--in-5885A2.svg" alt="227 built-in maps" /></a>&nbsp;
+  <a href="https://aot.titan.tf/docs/maps/"><img src="https://shieldcn.dev/badge/Maps-232%20built--in-5885A2.svg" alt="232 built-in maps" /></a>&nbsp;
   <a href="https://renown.tf"><img src="https://shieldcn.dev/badge/Play%20it%20on-Renown-852A28.svg" alt="Play it on Renown" /></a>&nbsp;
   <a href="./LICENSE"><img src="https://shieldcn.dev/badge/License-GPL--3.0-C4433F.svg?logo=gnu&logoColor=white" alt="GPL-3.0 or later" /></a>
 </p>
@@ -25,7 +25,7 @@
 
 Mann vs. Machine only runs on its own `mvm_` maps. AOT brings it to the maps players already know: robots come out of BLU's spawn, RED defends, and everyone buys upgrades at RED's resupply cabinets. Each kind of map gets its own way to lose a wave, so the intel, the last point, the hill or the cart are what the robots go for.
 
-- **Every built-in map**: all 227 maps built into TF2 run a wave mission. 2Fort, Badlands, Foundry, Viaduct and Upward have missions written for them.
+- **Every built-in map**: all 232 maps built into TF2 run a wave mission. 2Fort, Badlands, Foundry, Viaduct and Upward have missions written for them.
 - **One plugin**: `aot.smx`, on SourceMod 1.12 or newer.
 - **Humans on BLU**: up to four players can walk out with the robots and carry the bomb themselves.
 - **Extend it**: a map is one small file, a mission is any MvM population file, and other plugins build on `aot.inc`.

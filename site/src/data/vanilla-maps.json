@@ -899,6 +899,22 @@
 		"wikiUrl": "https://wiki.teamfortress.com/wiki/Mountain_Lab"
 	},
 	{
+		"added": "2026-12-08",
+		"community": true,
+		"fileUrl": "https://wiki.teamfortress.com/wiki/File:Cp_outpost.png",
+		"image": "/maps/cp_outpost.webp",
+		"imageHeight": 270,
+		"imageWidth": 480,
+		"listed": true,
+		"map": "cp_outpost",
+		"modes": [
+			"Attack/Defend"
+		],
+		"name": "Outpost",
+		"prefix": "cp",
+		"wikiUrl": "https://wiki.teamfortress.com/wiki/Outpost"
+	},
+	{
 		"added": "2024-07-18",
 		"community": true,
 		"fileUrl": "https://wiki.teamfortress.com/wiki/File:Cp_overgrown.png",
@@ -1733,6 +1749,22 @@
 		"wikiUrl": "https://wiki.teamfortress.com/wiki/Cascade"
 	},
 	{
+		"added": "2026-12-08",
+		"community": true,
+		"fileUrl": "https://wiki.teamfortress.com/wiki/File:Koth_databank_snowy.png",
+		"image": "/maps/koth_databank_snowy.webp",
+		"imageHeight": 270,
+		"imageWidth": 480,
+		"listed": true,
+		"map": "koth_databank_snowy",
+		"modes": [
+			"King of the Hill"
+		],
+		"name": "Snowbank",
+		"prefix": "koth",
+		"wikiUrl": "https://wiki.teamfortress.com/wiki/Snowbank"
+	},
+	{
 		"added": "2025-07-24",
 		"community": true,
 		"fileUrl": "https://wiki.teamfortress.com/wiki/File:Koth_demolition.png",
@@ -1779,6 +1811,22 @@
 		"name": "Dusker",
 		"prefix": "koth",
 		"wikiUrl": "https://wiki.teamfortress.com/wiki/Dusker"
+	},
+	{
+		"added": "2026-12-08",
+		"community": true,
+		"fileUrl": "https://wiki.teamfortress.com/wiki/File:Koth_fjord.png",
+		"image": "/maps/koth_fjord.webp",
+		"imageHeight": 270,
+		"imageWidth": 480,
+		"listed": true,
+		"map": "koth_fjord",
+		"modes": [
+			"King of the Hill"
+		],
+		"name": "Fjord",
+		"prefix": "koth",
+		"wikiUrl": "https://wiki.teamfortress.com/wiki/Fjord"
 	},
 	{
 		"added": "2009-10-29",
@@ -2981,6 +3029,22 @@
 		"wikiUrl": "https://wiki.teamfortress.com/wiki/Patagonia"
 	},
 	{
+		"added": "2026-12-08",
+		"community": true,
+		"fileUrl": "https://wiki.teamfortress.com/wiki/File:Pl_permafrost.png",
+		"image": "/maps/pl_permafrost.webp",
+		"imageHeight": 270,
+		"imageWidth": 480,
+		"listed": true,
+		"map": "pl_permafrost",
+		"modes": [
+			"Payload"
+		],
+		"name": "Permafrost",
+		"prefix": "pl",
+		"wikiUrl": "https://wiki.teamfortress.com/wiki/Permafrost"
+	},
+	{
 		"added": "2023-07-12",
 		"community": true,
 		"fileUrl": "https://wiki.teamfortress.com/wiki/File:Pl_phoenix.png",
@@ -3075,6 +3139,22 @@
 		"name": "Rumford",
 		"prefix": "pl",
 		"wikiUrl": "https://wiki.teamfortress.com/wiki/Rumford"
+	},
+	{
+		"added": "2026-12-08",
+		"community": true,
+		"fileUrl": "https://wiki.teamfortress.com/wiki/File:Pl_sawtooth.png",
+		"image": "/maps/pl_sawtooth.webp",
+		"imageHeight": 270,
+		"imageWidth": 480,
+		"listed": true,
+		"map": "pl_sawtooth",
+		"modes": [
+			"Payload"
+		],
+		"name": "Sawtooth",
+		"prefix": "pl",
+		"wikiUrl": "https://wiki.teamfortress.com/wiki/Sawtooth"
 	},
 	{
 		"added": "2022-10-05",
