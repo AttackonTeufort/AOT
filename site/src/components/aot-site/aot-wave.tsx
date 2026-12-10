@@ -1,6 +1,6 @@
 import type { CSSProperties } from "react";
 
-import { STOPS } from "./aot-facts";
+import { cardPhoto, STOPS } from "./aot-facts";
 import { stopMission } from "./aot-facts-more";
 import { LOCALS } from "./aot-locals-facts";
 
@@ -111,7 +111,7 @@ export function AotWave() {
 							height={360}
 							key={stop.id}
 							loading="lazy"
-							src={stop.photo}
+							src={cardPhoto(stop.photo)}
 							style={{ "--j": index, "--focus": stop.focus } as CSSProperties}
 							width={640}
 						/>
