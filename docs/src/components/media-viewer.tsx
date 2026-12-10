@@ -2,7 +2,7 @@
 
 import * as Lightbox from "@ramka/react/lightbox";
 import { ChevronLeft, ChevronRight, X, ZoomIn, ZoomOut } from "lucide-react";
-import type { ComponentProps, ReactNode } from "react";
+import { type ComponentProps, type ReactNode, type SyntheticEvent, useCallback, useState } from "react";
 
 /*
  * The full-screen viewer for pictures and video in the docs, built on ramka
@@ -63,25 +63,81 @@ function pauseVideos() {
 	}
 }
 
+interface Size {
+	width: number;
+	height: number;
+}
+
+function validSize(width?: number, height?: number): Size | undefined {
+	return width && height && width > 0 && height > 0 ? { height, width } : undefined;
+}
+
+/** The box ramka lays out. The stored size wins; without one, the file's own
+ * size once it loads (cached images fire no load event, so the ref checks
+ * `complete` too). Never a made-up shape, so a picture is never stretched. */
+function useMediaSize(item: MediaItem) {
+	const stored = validSize(item.width, item.height);
+	const [natural, setNatural] = useState<Size | undefined>(undefined);
+	const read = useCallback((img: HTMLImageElement) => {
+		const found = validSize(img.naturalWidth, img.naturalHeight);
+		if (found) {
+			setNatural(found);
+		}
+	}, []);
+	const imgRef = useCallback(
+		(img: HTMLImageElement | null) => {
+			if (!stored && img?.complete) {
+				read(img);
+			}
+		},
+		[stored, read],
+	);
+	return {
+		imgRef,
+		onImgLoad: (event: SyntheticEvent<HTMLImageElement>) => {
+			if (!stored) {
+				read(event.currentTarget);
+			}
+		},
+		onVideoMeta: (event: SyntheticEvent<HTMLVideoElement>) => {
+			const video = event.currentTarget;
+			if (!stored) {
+				setNatural(validSize(video.videoWidth, video.videoHeight));
+			}
+		},
+		size: stored ?? natural,
+	};
+}
+
 function MediaSlide({ item, index, total }: { item: MediaItem; index: number; total: number }) {
 	const isVideo = item.kind === "video";
+	const { size, imgRef, onImgLoad, onVideoMeta } = useMediaSize(item);
 	const media = isVideo ? (
-		<Lightbox.Media className="mv-media" height={item.height} width={item.width}>
+		<Lightbox.Media className="mv-media" height={size?.height} width={size?.width}>
 			{/* biome-ignore lint/a11y/useMediaCaption: the docs' videos have no spoken words */}
 			<video
 				controls
-				height={item.height}
+				height={size?.height}
+				onLoadedMetadata={onVideoMeta}
 				playsInline
 				poster={item.poster}
 				preload="metadata"
 				src={item.src}
-				width={item.width}
+				width={size?.width}
 			/>
 		</Lightbox.Media>
 	) : (
-		<Lightbox.Media className="mv-media" height={item.height} width={item.width}>
+		<Lightbox.Media className="mv-media" height={size?.height} width={size?.width}>
 			{/* biome-ignore lint/performance/noImgElement: the viewer needs the plain img for zoom and the morph */}
-			<img alt={item.alt} draggable={false} height={item.height} src={item.src} width={item.width} />
+			<img
+				alt={item.alt}
+				draggable={false}
+				height={size?.height}
+				onLoad={onImgLoad}
+				ref={imgRef}
+				src={item.src}
+				width={size?.width}
+			/>
 		</Lightbox.Media>
 	);
 

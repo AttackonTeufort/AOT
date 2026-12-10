@@ -53,12 +53,13 @@
 	outline-offset: 2px;
 }
 
-/* Backdrop: the page's dark at 93%, no blur. Pulling to close fades it. */
+/* Backdrop: the page's darkest surface, fully solid, no blur, so nothing
+ * ghosts through behind the caption. Pulling to close fades it. */
 .mv-backdrop {
 	position: fixed;
 	inset: 0;
 	z-index: 1000;
-	background: color-mix(in srgb, var(--mv-backdrop) 93%, transparent);
+	background: var(--mv-backdrop);
 	opacity: 0;
 	transition: opacity var(--lightbox-pull-snap-duration, var(--mv-fade))
 		var(--lightbox-pull-snap-easing, var(--mv-ease));
@@ -129,6 +130,12 @@
 .mv-media {
 	overflow: hidden;
 	border-radius: var(--mv-radius);
+}
+
+/* contain: a safety net so a wrong stored size letterboxes, never stretches. */
+.mv-media img,
+.mv-media video {
+	object-fit: contain;
 }
 
 .mv-media img {
