@@ -6,3 +6,25 @@ node_modules/
 *.smx
 # Written by `bun tools/aot.ts agent-setup` on the checkout; the skills' source is skills/.
 .claude/skills/
+# Local agent state: the repo's own agent tools are .mcp.json, skills/ and tools/agent/
+/.agents/
+/.claude/
+/.codex/
+/.cursor/
+/.windsurf/
+/.github/copilot*
+# Agent notes, reports and evidence dumps belong in the task, not the repo
+/TRAIN*
+/WAVE*
+/PLAN*
+/HANDOFF*
+/NOTES*
+/STATUS*
+*-report.md
+evidence/
+screenshots/
+# Merge and editor leftovers
+*.log
+*.bak
+*.orig
+*.rej

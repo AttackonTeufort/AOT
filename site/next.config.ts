@@ -9,6 +9,8 @@ const repoRoot = fileURLToPath(new URL("..", import.meta.url));
 // GitHub Pages, a server owner's own web root. No Node server, no image
 // optimizer: pictures ship at the size they are in public/.
 const config: NextConfig = {
+	// No AGENTS.md written into this folder by next dev.
+	agentRules: false,
 	images: { unoptimized: true },
 	output: "export",
 	outputFileTracingRoot: repoRoot,
