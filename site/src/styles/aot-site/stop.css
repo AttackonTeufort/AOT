@@ -1,6 +1,7 @@
 /* ==========================================================================
- * Attack on Teufort minisite: a tour stop (aot-tour.tsx). The route, the
- * photo dialog and the stop's motion are in tour.css.
+ * Attack on Teufort minisite: a tour stop (aot-tour.tsx). The route and
+ * the stop's motion are in tour.css; the full-screen viewer the photo opens
+ * in is media-viewer.css.
  * ========================================================================== */
 
 /* ---------- A stop ----------

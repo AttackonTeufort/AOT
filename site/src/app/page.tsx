@@ -4,7 +4,6 @@ import { AotBoard } from "@/components/aot-site/aot-board";
 import { AotLose } from "@/components/aot-site/aot-lose";
 import { AotMore } from "@/components/aot-site/aot-more";
 import { AotBuild } from "@/components/aot-site/aot-build";
-import { AotDialogSupport } from "@/components/aot-site/aot-dialog-support";
 import {
 	AotFinePrint,
 	AotFooter,
@@ -12,6 +11,7 @@ import {
 } from "@/components/aot-site/aot-extras";
 import { AotHero } from "@/components/aot-site/aot-hero";
 import { AotLocals } from "@/components/aot-site/aot-locals";
+import { AotNoDrag } from "@/components/aot-site/aot-no-drag";
 import { AotTour } from "@/components/aot-site/aot-tour";
 import { AotWave } from "@/components/aot-site/aot-wave";
 
@@ -48,7 +48,7 @@ export default function AttackOnTeufortPage() {
 				<AotJoin />
 			</main>
 			<AotFooter />
-			<AotDialogSupport />
+			<AotNoDrag />
 		</div>
 	);
 }

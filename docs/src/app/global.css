@@ -34,3 +34,5 @@
 @import "../styles/callouts.css";
 @import "../styles/postcards.css";
 @import "../styles/api-reference.css";
+/* The full-screen viewer for a page's pictures (components/media-viewer.tsx). */
+@import "../styles/media-viewer.css";

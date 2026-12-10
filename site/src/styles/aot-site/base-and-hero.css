@@ -95,7 +95,7 @@
 
 /* The page reads like a poster: no text selection, no dragging pictures off
  * it. Form fields stay selectable. Firefox ignores user-drag, so
- * aot-dialog-support.tsx also stops drags that start on a picture. */
+ * aot-no-drag.tsx also stops drags that start on a picture. */
 .aot {
 	-webkit-user-select: none;
 	user-select: none;
