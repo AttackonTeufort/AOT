@@ -7,8 +7,9 @@ import { AGENT_DIALOG, AGENT_MODES } from "./aot-agent-facts";
 // "Onboard your agent": a dialog with two jobs to hand to an AI agent,
 // "Install for me" and "Dev with it". Each is a prompt to copy and paste into
 // the agent (the words are in aot-agent-facts.ts). The hero's button opens it
-// with an invoker command, like the tour's photo dialogs (aot-tour.tsx), and
-// aot-dialog-support.tsx fills in for browsers without them.
+// with an invoker command (commandfor/command), and a click outside closes it
+// (closedby="any"). Where a browser has neither yet, the effect below fills
+// them in for this dialog only. Its look lives in styles/aot-site/agent.css.
 
 /** The Close button's invoker command, as plain attributes. */
 const CLOSE = { command: "close", commandfor: AGENT_DIALOG } as Record<string, string>;
@@ -59,6 +60,43 @@ export function AotAgentDialog() {
 		return () => window.clearTimeout(timer);
 	}, [copied]);
 
+	// Invoker commands and closedby="any" for browsers without them.
+	useEffect(() => {
+		const box = dialog.current;
+		const hasCommands = "command" in HTMLButtonElement.prototype;
+		const hasClosedBy = "closedBy" in HTMLDialogElement.prototype;
+		if (!box || (hasCommands && hasClosedBy)) {
+			return;
+		}
+		const onClick = (event: MouseEvent) => {
+			const target = event.target instanceof Element ? event.target : null;
+			const invoker = target?.closest<HTMLButtonElement>(`button[commandfor="${AGENT_DIALOG}"]`);
+			if (invoker && !hasCommands) {
+				const command = invoker.getAttribute("command");
+				if (command === "show-modal" && !box.open) {
+					box.showModal();
+				} else if (command === "close") {
+					box.close();
+				}
+				return;
+			}
+			// A click on the backdrop lands on the dialog itself, outside its box.
+			if (!hasClosedBy && target === box) {
+				const rect = box.getBoundingClientRect();
+				const out =
+					event.clientX < rect.left ||
+					event.clientX > rect.right ||
+					event.clientY < rect.top ||
+					event.clientY > rect.bottom;
+				if (out) {
+					box.close();
+				}
+			}
+		};
+		document.addEventListener("click", onClick);
+		return () => document.removeEventListener("click", onClick);
+	}, []);
+
 	const pick = (id: typeof modeId) => {
 		setModeId(id);
 		setCopied("no");
@@ -94,15 +132,15 @@ export function AotAgentDialog() {
 	return (
 		<dialog
 			aria-labelledby={`${AGENT_DIALOG}-title`}
-			className="aot-pop aot-agent"
+			className="aot-agent"
 			closedby="any"
 			id={AGENT_DIALOG}
 			ref={dialog}
 		>
-			<h2 className="aot-pop__title" id={`${AGENT_DIALOG}-title`}>
+			<h2 className="aot-agent__title" id={`${AGENT_DIALOG}-title`}>
 				Onboard your agent
 			</h2>
-			<button className="aot-pop__close" type="button" {...CLOSE}>
+			<button className="aot-agent__close" type="button" {...CLOSE}>
 				Close
 			</button>
 			<p className="aot-agent__lede">Pick a job, copy the prompt and paste it into your AI agent.</p>
