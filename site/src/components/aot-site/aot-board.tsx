@@ -4,6 +4,7 @@ import { type CSSProperties, useState } from "react";
 
 import { AOT_DEFAULT_MISSION, AOT_ROUTES } from "@/lib/aot-data";
 import { docsUrl } from "@/lib/site";
+import { AotCount } from "./aot-count";
 import {
 	codeOf,
 	kindsOf,
@@ -144,15 +145,21 @@ export function AotBoard() {
 				</div>
 				<ul className="aot-board__stats">
 					<li>
-						<b>{total}</b>
+						<b>
+							<AotCount value={total} />
+						</b>
 						<span>maps on the board</span>
 					</li>
 					<li>
-						<b>{own}</b>
+						<b>
+							<AotCount value={own} />
+						</b>
 						<span>with their own mission</span>
 					</li>
 					<li>
-						<b>{fresh}</b>
+						<b>
+							<AotCount value={fresh} />
+						</b>
 						<span>new in {NEW_YEAR}</span>
 					</li>
 				</ul>

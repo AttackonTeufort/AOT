@@ -1,5 +1,6 @@
 import type { CSSProperties } from "react";
 
+import { AotCount } from "./aot-count";
 import { robotKind, stopMission } from "./aot-facts-more";
 
 // A stop's mission, drawn like the game's own wave screen: the mission's
@@ -39,7 +40,7 @@ export function AotMission({ stopId }: { stopId: string }) {
 							data-last={last ? "" : undefined}
 							// biome-ignore lint/suspicious/noArrayIndexKey: waves are in order
 							key={index}
-							style={{ "--w": wave.robots / most } as CSSProperties}
+							style={{ "--n": index, "--w": wave.robots / most } as CSSProperties}
 						>
 							<span aria-hidden className="aot-mission__wave">
 								{index + 1}
@@ -66,7 +67,7 @@ export function AotMission({ stopId }: { stopId: string }) {
 								<i />
 							</span>
 							<span aria-hidden className="aot-mission__count">
-								{wave.robots > 0 ? wave.robots : "Boss"}
+								{wave.robots > 0 ? <AotCount value={wave.robots} /> : "Boss"}
 							</span>
 							<span className="aot-sr">
 								Wave {index + 1}

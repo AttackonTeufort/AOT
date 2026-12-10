@@ -1,0 +1,383 @@
+/* ==========================================================================
+ * Attack on Teufort minisite: how the page moves on scroll (the still
+ * layout of the new pieces: wave.css).
+ *
+ * One motion language, shared with Machine Attacks:
+ *  - scroll-driven CSS animations only (animation-timeline), so the motion
+ *    runs off the main thread and the page scrolls natively: nothing is
+ *    pinned by script, nothing takes over the wheel or the finger;
+ *  - transform and opacity only, linear where scroll scrubs it, the stamp
+ *    overshoot (cubic-bezier(0.2, 1.4, 0.4, 1)) where something lands;
+ *  - staggers come from an index custom property (--i, --j, --m, --n);
+ *  - numbers count up through a registered integer, over the real number,
+ *    which holds the width;
+ *  - with reduced motion, or a browser without scroll-driven animation, the
+ *    page is the finished picture: everything where it ends up, no counting.
+ * ========================================================================== */
+
+@property --aot-n {
+	syntax: "<integer>";
+	inherits: true;
+	initial-value: 0;
+}
+
+@property --aot-k {
+	syntax: "<integer>";
+	inherits: true;
+	initial-value: 0;
+}
+
+@counter-style aot-pad3 {
+	system: extends decimal;
+	pad: 3 "0";
+}
+
+/* ---------- Keyframes ---------- */
+
+/* Something lands: dropped from above and a little large, then set down
+ * with the stamp overshoot. */
+@keyframes aot-stamp {
+	from {
+		opacity: 0;
+		transform: translateY(-0.3em) scale(1.3);
+	}
+}
+
+@keyframes aot-slap {
+	from {
+		opacity: 0;
+		transform: scale(1.7) rotate(-10deg);
+	}
+}
+
+@keyframes aot-deal {
+	from {
+		opacity: 0;
+		transform: translateY(5rem) rotate(calc(var(--i) * -7deg));
+	}
+}
+
+/* The header's layers on scroll: the photo lags and slowly closes in, the
+ * title drifts back, the robots come forward, the postcards fan out. */
+@keyframes aot-hero-sky {
+	to {
+		transform: translateY(28vh) scale(1.12);
+	}
+}
+
+@keyframes aot-hero-title {
+	to {
+		opacity: 0.25;
+		transform: translateY(16vh) scale(0.94);
+	}
+}
+
+@keyframes aot-hero-drift {
+	to {
+		opacity: 0.4;
+		transform: translateY(9vh);
+	}
+}
+
+@keyframes aot-hero-robot {
+	to {
+		transform: translateY(-8vh) scale(1.1);
+	}
+}
+
+@keyframes aot-hero-robot-back {
+	to {
+		transform: translateY(4vh) scale(1.04);
+	}
+}
+
+@keyframes aot-hero-fan {
+	to {
+		transform: translateX(calc(var(--i) * 2.2vw)) rotate(calc(var(--i) * 2.5deg));
+	}
+}
+
+/* A robot marches in from the left: steady steps, a bob and a sway on each,
+ * and it plants its feet at the end. */
+@keyframes aot-march {
+	0% {
+		transform: translateX(-110vw) translateY(0) rotate(-1.5deg);
+	}
+	12.5% {
+		transform: translateX(-96.25vw) translateY(-3%) rotate(1.5deg);
+	}
+	25% {
+		transform: translateX(-82.5vw) translateY(0) rotate(-1.5deg);
+	}
+	37.5% {
+		transform: translateX(-68.75vw) translateY(-3%) rotate(1.5deg);
+	}
+	50% {
+		transform: translateX(-55vw) translateY(0) rotate(-1.5deg);
+	}
+	62.5% {
+		transform: translateX(-41.25vw) translateY(-3%) rotate(1.5deg);
+	}
+	75% {
+		transform: translateX(-27.5vw) translateY(0) rotate(-1.5deg);
+	}
+	87.5% {
+		transform: translateX(-13.75vw) translateY(-3%) rotate(1.5deg);
+	}
+	100% {
+		transform: none;
+	}
+}
+
+/* The count runs through each stop's running total in turn. */
+@keyframes aot-wave-count {
+	0% {
+		--aot-n: 0;
+	}
+	20% {
+		--aot-n: var(--c1);
+	}
+	40% {
+		--aot-n: var(--c2);
+	}
+	60% {
+		--aot-n: var(--c3);
+	}
+	80% {
+		--aot-n: var(--c4);
+	}
+	100% {
+		--aot-n: var(--c5);
+	}
+}
+
+@keyframes aot-count {
+	from {
+		--aot-n: 0;
+	}
+	to {
+		--aot-n: var(--c);
+	}
+}
+
+@keyframes aot-fade-in {
+	from {
+		opacity: 0;
+	}
+}
+
+@keyframes aot-stop-on {
+	from {
+		opacity: 0.35;
+		transform: translateY(0.6rem) scale(0.94);
+	}
+}
+
+@keyframes aot-rise {
+	from {
+		opacity: 0;
+		transform: translateY(1.6rem);
+	}
+}
+
+@keyframes aot-row-in {
+	from {
+		opacity: 0;
+		transform: translateX(-1.4rem);
+	}
+}
+
+@keyframes aot-tile-in {
+	from {
+		opacity: 0;
+		transform: translateY(1.4rem) scale(0.92);
+	}
+}
+
+/* ---------- Motion, opt-in ---------- */
+
+@media (prefers-reduced-motion: no-preference) {
+	/* On load: the title's letters stamp down one by one, the sticker is
+	 * slapped on, the postcards are dealt. Time-based, once. */
+	.aot-title__small,
+	.aot-title__letter {
+		animation: aot-stamp 0.5s cubic-bezier(0.2, 1.4, 0.4, 1) both;
+	}
+
+	.aot-title__letter {
+		animation-delay: calc(0.12s + var(--i) * 0.055s);
+	}
+
+	.aot-sticker {
+		animation: aot-slap 0.45s cubic-bezier(0.2, 1.4, 0.4, 1) 0.85s both;
+	}
+
+	.aot-card {
+		animation: aot-deal 0.6s cubic-bezier(0.2, 1.25, 0.4, 1) both;
+		animation-delay: calc(0.35s + (var(--i) + 2) * 0.08s);
+	}
+
+	@supports ((animation-timeline: view()) and (animation-range: entry)) {
+		/* ----- Header layers on scroll ----- */
+		.aot-hero__photo,
+		.aot-title,
+		.aot-hero__dek,
+		.aot-hero__robot,
+		.aot-cards ol > li {
+			animation-timing-function: linear;
+			animation-fill-mode: both;
+			animation-timeline: scroll(root);
+			animation-range: 0 100svh;
+		}
+
+		.aot-hero__photo {
+			animation-name: aot-hero-sky;
+		}
+
+		.aot-title {
+			animation-name: aot-hero-title;
+		}
+
+		.aot-hero__dek {
+			animation-name: aot-hero-drift;
+		}
+
+		.aot-hero__robot {
+			animation-name: aot-hero-robot;
+		}
+
+		.aot-hero__robot:is([data-spot="left-back"], [data-spot="right-back"]) {
+			animation-name: aot-hero-robot-back;
+		}
+
+		.aot-cards ol > li {
+			animation-name: aot-hero-fan;
+		}
+
+		/* ----- The march: the section holds still while it scrolls ----- */
+		.aot-wave {
+			height: 250svh;
+			view-timeline: --aot-wave;
+		}
+
+		.aot-wave__stage {
+			position: sticky;
+			top: 0;
+			height: 100svh;
+			min-height: 0;
+		}
+
+		/* Front rank first, front of the column first, then the giants. */
+		.aot-wave__robot {
+			animation: aot-march linear both;
+			animation-timeline: --aot-wave;
+			animation-range: contain calc(var(--m) * 3.6%) contain
+				calc(30% + var(--m) * 3.6%);
+			will-change: transform;
+		}
+
+		/* The count, the stops and the maps share one clock: a fifth of the
+		 * way each, from 8% to 88% of the hold. */
+		.aot-wave__num > span:first-child {
+			visibility: hidden;
+		}
+
+		.aot-wave__count {
+			position: absolute;
+			inset: 0;
+			display: block;
+			--aot-k: round(down, var(--aot-n) / 1000, 1);
+
+			animation: aot-wave-count linear both;
+			animation-timeline: --aot-wave;
+			animation-range: contain 8% contain 88%;
+		}
+
+		.aot-wave__count > span {
+			counter-reset: aot-k var(--aot-k) aot-r
+				calc(var(--aot-n) - var(--aot-k) * 1000);
+		}
+
+		.aot-wave__count > span::after {
+			content: counter(aot-k) "," counter(aot-r, aot-pad3);
+		}
+
+		@container style(--aot-k: 0) {
+			.aot-wave__count > span::after {
+				content: counter(aot-r);
+			}
+		}
+
+		.aot-wave__maps img:not(:first-child) {
+			opacity: 1;
+			animation: aot-fade-in linear both;
+			animation-timeline: --aot-wave;
+			animation-range: contain calc(8% + var(--j) * 16%) contain
+				calc(12% + var(--j) * 16%);
+		}
+
+		.aot-wave__stops li {
+			animation: aot-stop-on cubic-bezier(0.2, 1.4, 0.4, 1) both;
+			animation-timeline: --aot-wave;
+			animation-range: contain calc(8% + var(--j) * 16%) contain
+				calc(14% + var(--j) * 16%);
+		}
+
+		/* ----- Counting up anywhere on the page ----- */
+		.aot-count > span {
+			visibility: hidden;
+		}
+
+		.aot-count::after {
+			position: absolute;
+			inset: 0;
+			counter-reset: aot-c var(--aot-n);
+			content: counter(aot-c);
+			text-align: inherit;
+			animation: aot-count ease-out both;
+			animation-timeline: view();
+			animation-range: entry 20% cover 45%;
+		}
+
+		/* ----- The tour's missions: each wave's row slides in ----- */
+		.aot-mission__waves {
+			view-timeline: --aot-waves;
+		}
+
+		.aot-mission__waves li {
+			animation: aot-row-in ease-out both;
+			animation-timeline: --aot-waves;
+			animation-range: entry calc(var(--n) * 7%) entry
+				calc(45% + var(--n) * 7%);
+		}
+
+		.aot-mission__count .aot-count::after {
+			animation-timeline: --aot-waves;
+			animation-range: entry calc(var(--n) * 7%) entry
+				calc(70% + var(--n) * 7%);
+		}
+
+		/* ----- Headings rise into place ----- */
+		.aot-section :is(.aot-kicker, .aot-h2) {
+			animation: aot-rise ease-out both;
+			animation-timeline: view();
+			animation-range: entry 0% entry 80%;
+		}
+
+		/* ----- The board's numbers land one after another ----- */
+		.aot-board__stats li {
+			animation: aot-tile-in cubic-bezier(0.2, 1.4, 0.4, 1) both;
+			animation-timeline: view();
+			animation-range: entry calc(10% + var(--s, 0) * 15%) entry
+				calc(70% + var(--s, 0) * 15%);
+		}
+
+		.aot-board__stats li:nth-child(2) {
+			--s: 1;
+		}
+
+		.aot-board__stats li:nth-child(3) {
+			--s: 2;
+		}
+	}
+}

@@ -13,6 +13,7 @@ import {
 import { AotHero } from "@/components/aot-site/aot-hero";
 import { AotLocals } from "@/components/aot-site/aot-locals";
 import { AotTour } from "@/components/aot-site/aot-tour";
+import { AotWave } from "@/components/aot-site/aot-wave";
 
 import "../styles/aot-site.css";
 
@@ -34,6 +35,7 @@ export default function AttackOnTeufortPage() {
 				<AotHero />
 			</header>
 			<main>
+				<AotWave />
 				<AotTour />
 				<AotLocals />
 				<AotLose />
