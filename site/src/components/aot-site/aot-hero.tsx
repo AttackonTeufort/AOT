@@ -27,6 +27,11 @@ const HERO_PHOTO = "/assets/maps/ctf_2fort.webp";
 const HERO_PHOTO_TALL = "/assets/maps/ctf_2fort-tall.webp";
 const TALL_SCREEN = "(max-width: 900px) and (max-aspect-ratio: 3/4)";
 const WIDE_SCREEN = "not all and (max-width: 900px) and (max-aspect-ratio: 3/4)";
+/** Where wave.css hides the flank robots. */
+const ROBOTS_HIDDEN = "(max-width: 1100px)";
+/** A 1x1 see-through GIF, for a picture source that should fetch nothing. */
+const EMPTY_PIXEL =
+	"data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7";
 
 export async function AotHero() {
 	// One preload per screen shape, so a phone never fetches the wide photo.
@@ -54,20 +59,25 @@ export async function AotHero() {
 			</div>
 
 			{/* Robots on the flanks of the postcards, a layer between the photo
-			    and the words that moves at its own speed on scroll. */}
+			    and the words that moves at its own speed on scroll. Screens up
+			    to 1100px wide hide them (wave.css), so there the picture's
+			    source is an empty pixel and the files never download. The
+			    Giant Heavy is the largest paint on wide screens: high priority. */}
 			<div aria-hidden className="aot-hero__robots">
 				{HERO_ROBOTS.map((robot) => (
-					<img
-						alt=""
-						className="aot-hero__robot"
-						data-spot={robot.spot}
-						decoding="async"
-						fetchPriority="low"
-						height={robot.height}
-						key={robot.spot}
-						src={`/assets/robots/march/${robot.art}.webp`}
-						width={robot.width}
-					/>
+					<picture key={robot.spot}>
+						<source media={ROBOTS_HIDDEN} srcSet={EMPTY_PIXEL} />
+						<img
+							alt=""
+							className="aot-hero__robot"
+							data-spot={robot.spot}
+							decoding="async"
+							fetchPriority={robot.spot === "left" ? "high" : "low"}
+							height={robot.height}
+							src={`/assets/robots/march/${robot.art}.webp`}
+							width={robot.width}
+						/>
+					</picture>
 				))}
 			</div>
 

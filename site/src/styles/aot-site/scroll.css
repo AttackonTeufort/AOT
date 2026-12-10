@@ -168,7 +168,6 @@
 
 @keyframes aot-stop-on {
 	from {
-		opacity: 0.35;
 		transform: translateY(0.6rem) scale(0.94);
 	}
 }

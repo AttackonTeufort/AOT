@@ -11,6 +11,9 @@ const repoRoot = fileURLToPath(new URL("..", import.meta.url));
 const config: NextConfig = {
 	// No AGENTS.md written into this folder by next dev.
 	agentRules: false,
+	// The page's styles go into the HTML as <style>, not a stylesheet link:
+	// a phone paints after one download instead of two in a row.
+	experimental: { inlineCss: true },
 	images: { unoptimized: true },
 	output: "export",
 	outputFileTracingRoot: repoRoot,

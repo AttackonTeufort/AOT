@@ -60,8 +60,9 @@ function Card({ index, map }: { index: number; map: VanillaMap }) {
 			data-own={own ? "" : undefined}
 			style={{ "--i": index % FIRST } as CSSProperties}
 		>
+			{/* The link's name is its own words (kind, sticker, name, file,
+			    year), so what a voice user reads off the card is what it answers to. */}
 			<a
-				aria-label={`${map.name}, ${map.map}${own ? ", has its own mission" : ""}. Opens the Team Fortress Wiki.`}
 				href={map.wikiUrl}
 				rel="noreferrer"
 				target="_blank"
@@ -93,6 +94,7 @@ function Card({ index, map }: { index: number; map: VanillaMap }) {
 					<span className="aot-board__file">{map.map}</span>
 					<span className="aot-board__year">{yearOf(map)}</span>
 				</span>
+				<span className="aot-sr">Opens the Team Fortress Wiki.</span>
 			</a>
 		</li>
 	);

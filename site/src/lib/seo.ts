@@ -96,7 +96,7 @@ export function landingJsonLd() {
 				inLanguage: "en",
 				isPartOf: { "@id": WEBSITE_ID },
 				name: SITE_TITLE,
-				primaryImageOfPage: `${SITE_URL}${SHARE_IMAGE}`,
+				primaryImageOfPage: { "@type": "ImageObject", url: `${SITE_URL}${SHARE_IMAGE}` },
 				url: HOME_URL,
 			},
 		],
