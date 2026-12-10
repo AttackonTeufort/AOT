@@ -12,6 +12,12 @@ export const AOT_ART = "/assets/aot";
 // The site is static files with no image optimizer: pictures ship at the
 // size they are in public/, so there is no quality or width to set.
 
+/** A stop photo's small copy (540 tall, "-card.webp" beside it) for the
+ * header's postcards and title letters, which never show the full size. */
+export function cardPhoto(photo: string): string {
+	return photo.replace(/\.webp$/, "-card.webp");
+}
+
 export interface TourStop {
 	body: string;
 	/** Where the photo's best part is, for crops. */

@@ -2,7 +2,7 @@
 
 // A robot in 3D: the game's own model playing its idle, breathing and
 // looking about. Drag to turn it, click to spin it once. three.js loads only
-// here, once the stage is on screen. Until the model is ready, or when the
+// here, once the stage is within a screen of the view. Until the model is ready, or when the
 // device has no WebGL, the still render shows. The scene is
 // robot-stage-scene.ts.
 
@@ -33,10 +33,35 @@ export function RobotStage({
 	const canvasRef = useRef<HTMLCanvasElement>(null);
 	const stageRef = useRef<Stage | null>(null);
 	const [state, setState] = useState<"loading" | "ready" | "failed">("loading");
+	const [near, setNear] = useState(false);
+
+	// three.js and the model cost seconds of a phone's time: start them only
+	// when the stage comes within a screen of the view.
+	useEffect(() => {
+		const canvas = canvasRef.current;
+		if (!canvas || near) {
+			return;
+		}
+		if (typeof IntersectionObserver === "undefined") {
+			setNear(true);
+			return;
+		}
+		const observer = new IntersectionObserver(
+			([entry]) => {
+				if (entry?.isIntersecting) {
+					setNear(true);
+					observer.disconnect();
+				}
+			},
+			{ rootMargin: "100% 0px" }
+		);
+		observer.observe(canvas);
+		return () => observer.disconnect();
+	}, [near]);
 
 	useEffect(() => {
 		const canvas = canvasRef.current;
-		if (!canvas) {
+		if (!canvas || !near) {
 			return;
 		}
 		if (!hasWebGL()) {
@@ -64,7 +89,7 @@ export function RobotStage({
 			stageRef.current?.dispose();
 			stageRef.current = null;
 		};
-	}, [modelUrl]);
+	}, [modelUrl, near]);
 
 	return (
 		<span className={`${className} is-${state}`}>

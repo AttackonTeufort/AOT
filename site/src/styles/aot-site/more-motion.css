@@ -46,6 +46,22 @@
 	}
 }
 
+/* Loops hold still while their part of the page is out of view
+ * (components/aot-site/aot-motion-gate.tsx marks it data-away). */
+.aot > main > [data-away]
+	:is(
+		.aot-more__wall-row,
+		.aot-more__mesh,
+		.aot-more__roads-bar i,
+		.aot-more__door-giant,
+		.aot-more__clock-time,
+		.aot-more__clock-bot,
+		.aot-bomb__icon,
+		.aot-bp__pin
+	) {
+	animation-play-state: paused;
+}
+
 @keyframes aot-roll {
 	to {
 		translate: -50% 0;

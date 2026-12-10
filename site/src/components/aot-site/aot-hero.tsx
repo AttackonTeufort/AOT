@@ -1,11 +1,12 @@
 import Image from "next/image";
 import type { CSSProperties } from "react";
+import { preload } from "react-dom";
 
 import { fetchStars } from "@web/github";
 
 import { GithubButton } from "@/components/github-button";
 import { RENOWN_URL } from "@/lib/renown-data";
-import { STOPS, TITLE_LETTERS } from "./aot-facts";
+import { cardPhoto, STOPS, TITLE_LETTERS } from "./aot-facts";
 
 // The header of the Attack on Teufort page: a postcard title whose letters
 // each hold a scene from one of the tour's maps, a "major update" sticker,
@@ -22,21 +23,34 @@ const HERO_ROBOTS = [
 	{ art: "sentry_buster", height: 640, spot: "right", width: 360 },
 ] as const;
 
+const HERO_PHOTO = "/assets/maps/ctf_2fort.webp";
+const HERO_PHOTO_TALL = "/assets/maps/ctf_2fort-tall.webp";
+const TALL_SCREEN = "(max-width: 900px) and (max-aspect-ratio: 3/4)";
+const WIDE_SCREEN = "not all and (max-width: 900px) and (max-aspect-ratio: 3/4)";
+
 export async function AotHero() {
+	// One preload per screen shape, so a phone never fetches the wide photo.
+	preload(HERO_PHOTO_TALL, { as: "image", fetchPriority: "high", media: TALL_SCREEN });
+	preload(HERO_PHOTO, { as: "image", fetchPriority: "high", media: WIDE_SCREEN });
 	const stars = await fetchStars(fetch, "aot-site-build");
 	return (
 		<div className="aot-hero">
+			{/* The page's largest paint: tall screens get the part of the photo
+			    they show (ctf_2fort-tall.webp, a 720x900 cut), at a third the bytes. */}
 			<div aria-hidden className="aot-hero__sky">
-				<Image
-					alt=""
-					className="aot-hero__photo"
-					fetchPriority="high"
-					fill
-					loading="eager"
-					preload
-					sizes="100vw"
-					src="/assets/maps/ctf_2fort.webp"
-				/>
+				<picture>
+					<source media={TALL_SCREEN} srcSet={HERO_PHOTO_TALL} />
+					<img
+						alt=""
+						className="aot-hero__photo"
+						decoding="async"
+						fetchPriority="high"
+						height={900}
+						src={HERO_PHOTO}
+						style={{ height: "100%", inset: 0, position: "absolute", width: "100%" }}
+						width={1600}
+					/>
+				</picture>
 			</div>
 
 			{/* Robots on the flanks of the postcards, a layer between the photo
@@ -66,7 +80,7 @@ export async function AotHero() {
 					presents
 				</p>
 				<h1 className="aot-title">
-					<span className="aot-title__small">Attack on</span>
+					<span className="aot-title__small">Attack on</span>{" "}
 					{/* Each letter is two layers: a cream outline with a hard
 					    shadow behind, and the scene clipped to the glyph in front. */}
 					<span className="aot-title__big">
@@ -79,13 +93,17 @@ export async function AotHero() {
 									{
 										"--at": item.at,
 										"--i": index,
-										"--img": `url("${item.photo}")`,
+										"--img": `url("${cardPhoto(item.photo)}")`,
 									} as CSSProperties
 								}
 							>
-								<span aria-hidden className="aot-title__shade">
-									{item.letter}
-								</span>
+								{/* The outline draws its letter from CSS (::before), so
+								    search engines and copy read the title once. */}
+								<span
+									aria-hidden
+									className="aot-title__shade"
+									data-letter={item.letter}
+								/>
 								<span className="aot-title__fill">{item.letter}</span>
 							</span>
 						))}
@@ -105,10 +123,11 @@ export async function AotHero() {
 									<Image
 										alt=""
 										className="aot-card__photo"
+										fetchPriority="low"
 										height={360}
 										loading="eager"
 										sizes="(max-width: 700px) 240px, 600px"
-										src={stop.photo}
+										src={cardPhoto(stop.photo)}
 										style={{ "--focus": stop.focus } as CSSProperties}
 										width={220}
 									/>

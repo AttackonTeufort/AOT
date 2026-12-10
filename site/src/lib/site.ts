@@ -22,6 +22,9 @@ export function docsUrl(path = "/docs"): string {
 
 export const SITE_NAME = "Attack on Teufort";
 
+/** The landing page's title in search results and shares: the name and what it is. */
+export const SITE_TITLE = `${SITE_NAME}: Mann vs. Machine on every TF2 map`;
+
 export const SITE_DESCRIPTION =
 	"Attack on Teufort: Mann vs. Machine on every TF2 map, with missions written for 2Fort, Badlands, Foundry, Viaduct and Upward.";
 
