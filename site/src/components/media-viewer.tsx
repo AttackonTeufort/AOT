@@ -235,7 +235,12 @@ export function MediaViewer({
 								className="mv-thumbs"
 							>
 								{items.map((item, index) => (
-									<Lightbox.Thumbnail className="mv-thumb" index={index} key={item.id}>
+									<Lightbox.Thumbnail
+										aria-label={`${item.alt} (${index + 1} of ${items.length})`}
+										className="mv-thumb"
+										index={index}
+										key={item.id}
+									>
 										{/* biome-ignore lint/performance/noImgElement: a small thumbnail */}
 										<img
 											alt=""

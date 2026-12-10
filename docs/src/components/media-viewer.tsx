@@ -166,7 +166,12 @@ export function MediaViewer({ items, children }: { items: MediaItem[]; children:
 						{items.length >= THUMBNAIL_MIN ? (
 							<Lightbox.ThumbnailGroup aria-label={LABELS.thumbnails} className="mv-thumbs">
 								{items.map((item, index) => (
-									<Lightbox.Thumbnail className="mv-thumb" index={index} key={item.id}>
+									<Lightbox.Thumbnail
+										aria-label={`${item.alt} (${index + 1} of ${items.length})`}
+										className="mv-thumb"
+										index={index}
+										key={item.id}
+									>
 										{/* biome-ignore lint/performance/noImgElement: a small thumbnail */}
 										<img alt="" draggable={false} src={item.thumb ?? item.poster ?? item.src} />
 									</Lightbox.Thumbnail>
