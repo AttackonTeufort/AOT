@@ -9,8 +9,7 @@ import type { ComponentProps, ReactNode } from "react";
  * (@ramka/react). The same viewer as the landing page's
  * (site/src/components/media-viewer.tsx): the docs are their own app with
  * their own packages, so they keep their own copy, with lucide icons as the
- * rest of the docs. Look: Shared/ramka-lightbox/LOOK.md; styles in
- * styles/media-viewer.css.
+ * rest of the docs. Styles in styles/media-viewer.css.
  *
  * - <MediaViewer items> wraps the triggers of one gallery and renders the
  *   viewer. Videos play with the browser's own controls and pause on close.

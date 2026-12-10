@@ -2,7 +2,7 @@
 
 /**
  * The one full-screen viewer for pictures and video on the site, built on
- * ramka (@ramka/react). Look: Shared/ramka-lightbox/LOOK.md.
+ * ramka (@ramka/react).
  *
  * - <MediaViewer items> wraps the triggers of one gallery and renders the
  *   viewer. Videos play with the browser's own controls and pause on close.

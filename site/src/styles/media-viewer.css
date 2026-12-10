@@ -1,7 +1,7 @@
 /* ==========================================================================
- * The full-screen viewer (components/media-viewer.tsx, ramka). Rules:
- * Shared/ramka-lightbox/LOOK.md. The viewer is portalled to <body>, outside
- * .aot, so its four tokens are the page's own values written out here.
+ * The full-screen viewer (components/media-viewer.tsx, ramka). It is
+ * portalled to <body>, outside .aot, so its four tokens are the page's own
+ * values written out here.
  * ========================================================================== */
 
 .mv-portal,

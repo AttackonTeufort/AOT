@@ -1,6 +1,6 @@
 /* AOT docs styles: the full-screen viewer (components/media-viewer.tsx,
  * ramka), the same look as the landing page's (site/src/styles/
- * media-viewer.css). Rules: Shared/ramka-lightbox/LOOK.md. */
+ * media-viewer.css). */
 
 .mv-portal,
 .mv-trigger {
