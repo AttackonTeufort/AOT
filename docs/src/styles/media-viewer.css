@@ -11,7 +11,8 @@
 	--mv-accent: var(--aot-orange);
 	/* The docs' reading font. */
 	--mv-font: var(--aot-text);
-	/* The radius fumadocs gives a page's pictures (rounded-lg). */
+	/* The radius fumadocs gives a page's pictures (rounded-lg); 0 in the
+	 * viewer on a phone (below). */
 	--mv-radius: var(--radius-lg, 0.5rem);
 	--mv-ease: cubic-bezier(0.16, 1, 0.3, 1);
 	--mv-fade: 240ms;
@@ -340,10 +341,13 @@
 	outline-offset: 2px;
 }
 
-/* Phone: the picture edge to edge, 44px taps, no arrows, no thumbnails. */
+/* Phone: the picture edge to edge and square cornered (a radius there reads
+ * as a crop against the screen's edges), 44px taps, no arrows, no
+ * thumbnails. The picture in the page keeps its rounded corners. */
 @media (max-width: 767px) {
 	.mv-portal {
 		--mv-inset: 0px;
+		--mv-radius: 0px;
 	}
 
 	.mv-control {
