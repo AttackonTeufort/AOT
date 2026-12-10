@@ -1,6 +1,6 @@
 "use client";
 
-import { AOT_URL, followStars, GITHUB_MARK_PATH, starsLabel, starsText } from "@web/github";
+import { AOT_URL, followStars, GITHUB_MARK_BOX, GITHUB_MARK_PATH, starsLabel, starsText } from "@web/github";
 import { useEffect, useState } from "react";
 
 // The hero's GitHub button, in the row of buttons under the title: the mark,
@@ -20,8 +20,8 @@ export function GithubButton({ stars: built }: { stars: number | null }) {
 			target="_blank"
 			title="Attack on Teufort on GitHub"
 		>
-			<svg aria-hidden className="aot-hero__icon" fill="currentColor" viewBox="0 0 16 16">
-				<path d={GITHUB_MARK_PATH} />
+			<svg aria-hidden className="aot-hero__icon" fill="currentColor" viewBox={GITHUB_MARK_BOX}>
+				<path clipRule="evenodd" d={GITHUB_MARK_PATH} fillRule="evenodd" />
 			</svg>
 			<span className="aot-stars__word">GitHub</span>
 			<span className="aot-hero__chip">

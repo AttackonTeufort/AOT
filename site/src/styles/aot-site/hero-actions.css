@@ -50,6 +50,43 @@
 	height: 1.15em;
 }
 
+/* The agents on "Onboard your agent": svgl's marks of Claude, OpenAI, Gemini
+ * and Cursor on round chips that overlap like a hand of cards. Each chip has
+ * a rim in the button's own colour, so the rim follows the hover. */
+.aot-hero__actions .aot-onboard {
+	--aot-onboard-fill: #f6ecd2;
+}
+
+.aot-hero__actions .aot-onboard:hover {
+	--aot-onboard-fill: var(--aot-orange);
+}
+
+.aot-agents {
+	display: inline-flex;
+	flex: none;
+	align-items: center;
+}
+
+.aot-agents__chip {
+	display: grid;
+	place-items: center;
+	width: 1.7rem;
+	height: 1.7rem;
+	background: #fffdf7;
+	border-radius: 50%;
+	box-shadow: 0 0 0 2px var(--aot-onboard-fill);
+}
+
+.aot-agents__chip + .aot-agents__chip {
+	margin-left: -0.45rem;
+}
+
+.aot-agents__chip img {
+	width: 1rem;
+	height: 1rem;
+	object-fit: contain;
+}
+
 /* The version beside Install and the star count beside GitHub: a darker
  * patch of the button's own colour. */
 .aot-hero__chip {
@@ -74,6 +111,10 @@
 			translate 0.15s ease,
 			box-shadow 0.15s ease,
 			background 0.15s ease;
+	}
+
+	.aot-agents__chip {
+		transition: box-shadow 0.15s ease;
 	}
 }
 
@@ -106,16 +147,31 @@
 	}
 }
 
-/* Narrow phones: GitHub is its mark and the count, so the agent's words fit
- * on one line; on the narrowest the agent drops its picture too. */
+/* Narrow phones: GitHub is its mark and the count and the agents' chips sit
+ * closer, so the agent's words fit on one line; on the narrowest the chips
+ * go too. */
 @media (max-width: 480px) {
 	.aot-stars__word {
 		display: none;
 	}
+
+	.aot-agents__chip {
+		width: 1.35rem;
+		height: 1.35rem;
+	}
+
+	.aot-agents__chip + .aot-agents__chip {
+		margin-left: -0.55rem;
+	}
+
+	.aot-agents__chip img {
+		width: 0.8rem;
+		height: 0.8rem;
+	}
 }
 
 @media (max-width: 380px) {
-	.aot-onboard .aot-hero__icon {
+	.aot-agents {
 		display: none;
 	}
 

@@ -9,15 +9,15 @@ import { GithubButton } from "@/components/github-button";
 import { InstallButton } from "@/components/install-button";
 import { RENOWN_URL } from "@/lib/renown-data";
 import { AotAgentDialog } from "./aot-agent";
-import { AGENT_DIALOG } from "./aot-agent-facts";
+import { AGENT_DIALOG, AGENT_LOGOS } from "./aot-agent-facts";
 import { cardPhoto, STOPS, TITLE_LETTERS } from "./aot-facts";
 
 // The header of the Attack on Teufort page: a postcard title whose letters
 // each hold a scene from one of the tour's maps, a "major update" sticker,
 // a row of buttons and a fan of postcards, one per stop, that jump down to
 // that stop. The buttons: Install (the latest release's zip, drawn only once
-// a release exists: components/install-button.tsx), "Onboard your agent" (a
-// dialog with prompts to paste into an AI agent: aot-agent.tsx) and GitHub
+// a release exists: components/install-button.tsx), "Onboard your agent" (the
+// agents' marks, and a dialog with prompts to paste into one: aot-agent.tsx) and GitHub
 // with the repository's star count (components/github-button.tsx). The
 // release and the count are read at build, then live on the open page.
 
@@ -140,13 +140,13 @@ export async function AotHero() {
 				<div className="aot-hero__actions">
 					<InstallButton release={release} />
 					<button className="aot-btn aot-onboard" type="button" {...OPEN_AGENT}>
-						<svg aria-hidden className="aot-hero__icon" fill="currentColor" viewBox="0 0 24 24">
-							<path
-								clipRule="evenodd"
-								d="M10.75 1.5h2.5V5H18a3 3 0 0 1 3 3v9.5a3 3 0 0 1-3 3H6a3 3 0 0 1-3-3V8a3 3 0 0 1 3-3h4.75V1.5ZM8.5 9.5a2 2 0 1 0 0 4 2 2 0 0 0 0-4Zm7 0a2 2 0 1 0 0 4 2 2 0 0 0 0-4ZM8 15.25V17h8v-1.75H8Z"
-								fillRule="evenodd"
-							/>
-						</svg>
+						<span aria-hidden className="aot-agents">
+							{AGENT_LOGOS.map((logo) => (
+								<span className="aot-agents__chip" key={logo.file}>
+									<img alt="" decoding="async" height={16} src={`/assets/logos/${logo.file}.svg`} width={16} />
+								</span>
+							))}
+						</span>
 						Onboard your agent
 					</button>
 					<GithubButton stars={stars} />

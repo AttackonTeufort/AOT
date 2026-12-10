@@ -11,6 +11,20 @@ import { docsUrl, SITE_URL } from "@/lib/site";
 /** The dialog's id, for the button that opens it. */
 export const AGENT_DIALOG = "aot-agent";
 
+/**
+ * The agents a visitor is likely to paste a prompt into, shown on the
+ * button. The marks are svgl.app's (github.com/pheralb/svgl, static/library:
+ * claude-ai-icon, openai, gemini and cursor_light, as of 11 Dec 2026), kept
+ * in public/assets/logos so the page never waits on another site. Each mark
+ * belongs to its company.
+ */
+export const AGENT_LOGOS = [
+	{ file: "claude", name: "Claude" },
+	{ file: "openai", name: "OpenAI" },
+	{ file: "gemini", name: "Gemini" },
+	{ file: "cursor", name: "Cursor" },
+] as const;
+
 export type AgentMode = {
 	/** What the agent ends up doing, in short lines under the prompt. */
 	does: string[];
