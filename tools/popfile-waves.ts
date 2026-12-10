@@ -2,7 +2,7 @@
 // mission reader both show it: the robots that must die, and Tanks and bosses
 // apart. Used by tools/mission-survey.ts and site/scripts/missions.ts.
 
-import { block, get, getAll, type Kv, lower, str } from "./popfile-kv";
+import { block, blocks, get, getAll, type Kv, lower, str } from "./popfile-kv";
 
 /** How deep a robot's Template may point at another template. */
 const TEMPLATE_DEPTH = 6;
@@ -87,4 +87,43 @@ export function countWave(wave: Kv, templates: Map<string, Kv>): WaveCount {
 		}
 	}
 	return counts;
+}
+
+/** A WaveSpawn that sends robots until the wave ends: Support, but not Support Limited. */
+const isUnlimitedSupport = (waveSpawn: Kv) => {
+	const support = str(get(waveSpawn, "Support"));
+	return support !== undefined && support !== "0" && lower(support) !== "limited";
+};
+
+/**
+ * What TF2 would get wrong in a schedule's WaitForAllDead and WaitForAllSpawned,
+ * one line each. TF2 matches the name, in any case, against every WaveSpawn of
+ * the wave, the waiting one too: a WaveSpawn that waits on its own name, or on
+ * a group with an unlimited Support WaveSpawn in it, never starts, and one that
+ * waits on a name no WaveSpawn has does not wait at all.
+ */
+export function waitProblems(schedule: Kv): string[] {
+	const problems: string[] = [];
+	blocks(schedule, "Wave").forEach((wave, index) => {
+		const spawns = blocks(wave, "WaveSpawn");
+		for (const spawn of spawns) {
+			const own = lower(str(get(spawn, "Name")) ?? "");
+			for (const key of ["WaitForAllDead", "WaitForAllSpawned"]) {
+				const target = str(get(spawn, key));
+				if (target === undefined || target === "") {
+					continue;
+				}
+				const group = spawns.filter((other) => lower(str(get(other, "Name")) ?? "") === lower(target));
+				const where = `wave ${index + 1}, WaveSpawn ${own === "" ? "without a Name" : `"${own}"`}`;
+				if (group.length === 0) {
+					problems.push(`${where}: ${key} "${target}" names no WaveSpawn of the wave, so it does not wait`);
+				} else if (own === lower(target)) {
+					problems.push(`${where}: ${key} "${target}" is its own Name, so it never starts`);
+				} else if (group.some(isUnlimitedSupport)) {
+					problems.push(`${where}: ${key} "${target}" includes a Support WaveSpawn that never ends, so it never starts`);
+				}
+			}
+		}
+	});
+	return problems;
 }

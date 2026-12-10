@@ -84,6 +84,33 @@ bool HasAotRobotRoomAt(int client, const float origin[3], float scale, float mar
     return !TR_DidHit() && !TR_StartSolid();
 }
 
+// Sentry Busters do not wait. TF2 makes a buster blow up where it stands as
+// soon as it gets stuck, after about two seconds, so a buster wedged in a
+// spawn room door went off there, long before AOT_FIT_AFTER, and hurt nobody.
+// A buster is shrunk the moment it is seen in its spawn room and does not grow
+// back: grown back in a corridor it could wedge and go off again. Its blast
+// does not depend on its size.
+bool IsAotSentryBuster(int client)
+{
+    char model[PLATFORM_MAX_PATH];
+    GetClientModel(client, model, sizeof(model));
+    return StrContains(model, "bot_sentry_buster", false) != -1;
+}
+
+void FitAotSentryBuster(int client)
+{
+    float scale = GetEntPropFloat(client, Prop_Send, "m_flModelScale");
+    if (scale <= g_AotFitSteps[0] + 0.01)
+    {
+        return;
+    }
+    g_AotFitScale[client] = scale;
+    g_AotFitStep[client] = 1;
+    g_AotFitRegrown[client] = true;
+    SetAotRobotScale(client, g_AotFitSteps[0]);
+    AotTrace("buster_fit", "client=%d from=%.2f to=%.2f", client, scale, g_AotFitSteps[0]);
+}
+
 void ResetAotFit(int client, int userid)
 {
     g_AotFitUser[client] = userid;
@@ -136,6 +163,10 @@ void TickAotGiantFit()
             continue;
         }
         g_AotFitOutsideAt[client] = 0.0;
+        if (g_AotFitScale[client] <= 0.0 && IsAotSentryBuster(client))
+        {
+            FitAotSentryBuster(client);
+        }
         if (g_AotFitAnchorAt[client] <= 0.0 || GetVectorDistance(origin, g_AotFitAnchor[client]) > AOT_FIT_RADIUS)
         {
             g_AotFitAnchor[client] = origin;

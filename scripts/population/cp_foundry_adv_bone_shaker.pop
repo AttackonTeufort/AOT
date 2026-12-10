@@ -305,7 +305,7 @@ WaveSchedule
 		}
 		WaveSpawn //WAVE 01c: 30 total, 10 active, Soldier  (WAITFORALLDEAD "WAVE01A")
 		{
-			Name "wave01cd"
+			Name "wave01c"
 			WaitForAllDead "wave01a"
 			Where spawnbot
 			TotalCount 30
@@ -693,9 +693,9 @@ WaveSchedule
 				BehaviorModifiers push
 			}
 		}
-		WaveSpawn //WAVE 04d: 15 total, 10 active, Soldier (Always crit, late start, Support)
+		WaveSpawn //WAVE 04c: 15 total, 10 active, Soldier (Always crit, late start)
 		{
-			Name "wave04d"
+			Name "wave04c"
 			Where spawnbot
 			TotalCount 15
 			MaxActive 10
@@ -718,12 +718,12 @@ WaveSchedule
 		}
 		WaveSpawn //WAVE 04e: [GIANT] 2 total, 1 active, Super Scout (WAITFORALLDEAD "WAVE04C")
 		{
-			Name "wave04d"
+			Name "wave04e"
 			Where spawnbot
 			TotalCount 2
 			MaxActive 1
 			SpawnCount 1
-			WaitForAllDead "wave04d"
+			WaitForAllDead "wave04c"
 			WaitBeforeStarting 20
 			WaitBetweenSpawns 0
 			TotalCurrency 150	

@@ -204,7 +204,7 @@ WaveSchedule
 			TFBot
 			{
 				Class Soldier
-				Skill Easy
+				Skill Normal
 				WeaponRestrictions PrimaryOnly
 			}
 		}
@@ -223,7 +223,7 @@ WaveSchedule
 			TFBot
 			{
 				Class Pyro
-				Skill Easy
+				Skill Normal
 				WeaponRestrictions PrimaryOnly
 			}
 		}
@@ -246,35 +246,35 @@ WaveSchedule
 				TFBot
 				{
 					Class Soldier
-					Skill Easy
+					Skill Normal
 					WeaponRestrictions PrimaryOnly
 				}
 
 				TFBot
 				{
 					Class Soldier
-					Skill Easy
+					Skill Normal
 					WeaponRestrictions PrimaryOnly
 				}
 
 				TFBot
 				{
 					Class Soldier
-					Skill Easy
+					Skill Normal
 					WeaponRestrictions PrimaryOnly
 				}
 
 				TFBot
 				{
 					Class Soldier
-					Skill Easy
+					Skill Normal
 					WeaponRestrictions PrimaryOnly
 				}
 				
 				TFBot
 				{
 					Template T_TFBot_Soldier_Buff_Banner
-					Skill Easy
+					Skill Normal
 				}
 			}
 		}
@@ -319,19 +319,19 @@ WaveSchedule
 				TFBot
 				{
 					Class Heavyweapons
-					Skill Easy
+					Skill Normal
 					WeaponRestrictions PrimaryOnly
 				}
 				TFBot
 				{
 					Class Soldier
-					Skill Easy
+					Skill Normal
 					WeaponRestrictions PrimaryOnly
 				}
 				TFBot
 				{
 					Class Soldier
-					Skill Easy
+					Skill Normal
 					WeaponRestrictions PrimaryOnly
 				}
 			}
@@ -357,7 +357,7 @@ WaveSchedule
 				TFBot
 				{
 					Class Heavyweapons
-					Skill Easy
+					Skill Normal
 					WeaponRestrictions PrimaryOnly
 				}
 				
@@ -386,7 +386,7 @@ WaveSchedule
 				TFBot
 				{
 					Class Heavyweapons
-					Skill Easy
+					Skill Normal
 					WeaponRestrictions PrimaryOnly
 				}
 				
@@ -415,7 +415,7 @@ WaveSchedule
 				TFBot
 				{
 					Class Heavyweapons
-					Skill Easy
+					Skill Normal
 					WeaponRestrictions PrimaryOnly
 				}
 				
@@ -442,7 +442,7 @@ WaveSchedule
 			TFBot
 			{
 				Class Pyro
-				Skill Easy
+				Skill Normal
 				WeaponRestrictions PrimaryOnly
 			}
 		}
@@ -504,7 +504,7 @@ WaveSchedule
 			TFBot
 			{
 				Class Pyro
-				Skill Easy
+				Skill Normal
 				WeaponRestrictions PrimaryOnly
 			}
 		}
@@ -565,7 +565,7 @@ WaveSchedule
 			// TFBot
 			// {
 				// Class Pyro
-				// Skill Easy
+				// Skill Normal
 				// WeaponRestrictions PrimaryOnly
 			// }
 		// }
@@ -609,9 +609,50 @@ WaveSchedule
 			Action Trigger
 		}
 		
-		WaveSpawn
+		// AOT: giants in place of Valve's two 18000 HP Tanks, which do not run on this map.
+		WaveSpawn // Giant Burst Demoman + Giant Medic
 		{
-			TotalCurrency 500
+			TotalCurrency 200
+			
+			Where spawnbot
+			TotalCount 2
+			SpawnCount 2
+			MaxActive 2
+			WaitBeforeStarting 0
+			
+			Squad
+			{
+				TFBot
+				{
+					Template T_TFBot_Giant_Demo_Burst
+				}
+				
+				TFBot
+				{
+					Template T_TFBot_Giant_Medic
+				}
+			}
+		}
+		
+		WaveSpawn // Giant Rapid Fire Demomen
+		{
+			TotalCurrency 200
+			
+			Where spawnbot
+			TotalCount 3
+			SpawnCount 1
+			MaxActive 2
+			WaitBetweenSpawns 20
+			WaitBeforeStarting 20
+			
+			TFBot
+			{
+				Template T_TFBot_Giant_Demo_RapidFire
+			}
+		}
+				WaveSpawn
+		{
+			TotalCurrency 100
 			
 			Where spawnbot
 			TotalCount 16
@@ -623,7 +664,7 @@ WaveSchedule
 			TFBot
 			{
 				Class Demoman
-				Skill Easy
+				Skill Normal
 			}
 		}
 		
@@ -641,7 +682,7 @@ WaveSchedule
 			TFBot
 			{
 				Class Pyro
-				Skill Easy
+				Skill Normal
 			}
 		}
 	}
@@ -690,14 +731,14 @@ WaveSchedule
 				TFBot
 				{
 					Class Soldier
-					Skill Easy
+					Skill Normal
 					WeaponRestrictions PrimaryOnly
 				}
 				
 				TFBot
 				{
 					Class Soldier
-					Skill Easy
+					Skill Normal
 					WeaponRestrictions PrimaryOnly
 				}
 
@@ -749,7 +790,7 @@ WaveSchedule
 			TFBot
 			{
 				Class Scout
-				Skill Easy
+				Skill Normal
 				WeaponRestrictions PrimaryOnly
 			}
 		}
@@ -791,21 +832,21 @@ WaveSchedule
 				TFBot
 				{
 					Class Soldier
-					Skill Easy
+					Skill Normal
 					WeaponRestrictions PrimaryOnly
 				}
 
 				TFBot
 				{
 					Class Soldier
-					Skill Easy
+					Skill Normal
 					WeaponRestrictions PrimaryOnly
 				}
 
 				TFBot
 				{
 					Class Soldier
-					Skill Easy
+					Skill Normal
 					WeaponRestrictions PrimaryOnly
 				}
 				
@@ -969,7 +1010,7 @@ WaveSchedule
 			TFBot
 			{
 				Class Pyro
-				Skill Easy
+				Skill Normal
 			}
 		}
 	}
@@ -995,9 +1036,47 @@ WaveSchedule
 	
 		// BEGIN STAGE 1
 		
-		WaveSpawn
+		// AOT: giants in place of Valve's two 18000 HP Tanks, which do not run on this map.
+		WaveSpawn // Giant Shotgun Heavies
 		{
-			TotalCurrency 350
+			TotalCurrency 150
+			
+			Name "stage1"
+			
+			Where spawnbot
+			TotalCount 2
+			SpawnCount 1
+			MaxActive 2
+			WaitBetweenSpawns 15
+			WaitBeforeStarting 0
+			
+			TFBot
+			{
+				Template T_TFBot_Giant_Heavyweapons_Shotgun
+			}
+		}
+		
+		WaveSpawn // Giant Crit Soldiers
+		{
+			TotalCurrency 150
+			
+			Name "stage1"
+			
+			Where spawnbot
+			TotalCount 2
+			SpawnCount 1
+			MaxActive 2
+			WaitBetweenSpawns 25
+			WaitBeforeStarting 10
+			
+			TFBot
+			{
+				Template T_TFBot_Giant_Soldier_Crit
+			}
+		}
+				WaveSpawn
+		{
+			TotalCurrency 50
 			
 			Name "stage1"
 			
@@ -1126,7 +1205,7 @@ WaveSchedule
 		
 		WaveSpawn
 		{
-			TotalCurrency 250
+			TotalCurrency 50
 			
 			Name "stage2b"
 			WaitForAllSpawned "stage2"
@@ -1164,6 +1243,26 @@ WaveSchedule
 				{
 					Template T_TFBot_Medic
 				}
+			}
+		}
+		
+		// BEGIN STAGE 3
+		// AOT: a boss in place of Valve's two 20000 HP Tanks, which do not run on this map.
+		WaveSpawn // Chief Atomic Soldier
+		{
+			TotalCurrency 200
+			
+			WaitForAllSpawned "stage2b"
+			
+			Where spawnbot
+			TotalCount 1
+			SpawnCount 1
+			MaxActive 1
+			WaitBeforeStarting 25
+			
+			TFBot
+			{
+				Template T_TFBot_Chief_Soldier_Atomic
 			}
 		}
 	}
