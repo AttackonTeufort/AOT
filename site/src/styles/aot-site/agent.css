@@ -1,0 +1,195 @@
+/* "Onboard your agent" (components/aot-site/aot-agent.tsx): the dialog the
+ * hero's button opens. It is one of the page's .aot-pop dialogs (tour.css):
+ * the same cream card, shadow, backdrop and way in and out. Inside: two tabs,
+ * the prompt to copy, the copy button, what the agent does and the guide. */
+.aot-agent {
+	width: min(640px, 94vw);
+	padding: 1.1rem 1.1rem 1.25rem;
+	overflow-y: auto;
+	font-family: var(--aot-text);
+	line-height: 1.5;
+	text-align: left;
+}
+
+.aot-agent[open] {
+	gap: 0.9rem 1rem;
+}
+
+.aot-agent > * {
+	grid-column: 1 / -1;
+	min-width: 0;
+}
+
+.aot-agent > .aot-pop__title {
+	grid-column: 1;
+	padding-left: 0;
+	font-size: clamp(1.6rem, 5vw, 2.1rem);
+	font-weight: 400;
+}
+
+.aot-agent > .aot-pop__close {
+	grid-column: 2;
+}
+
+.aot-agent__lede {
+	margin: -0.35rem 0 0;
+	font-size: 0.95rem;
+	color: #5c4b3a;
+}
+
+/* The two jobs: a darker tray, the picked one a dark tile. */
+.aot-agent__tabs {
+	display: grid;
+	grid-template-columns: 1fr 1fr;
+	gap: 6px;
+	padding: 6px;
+	background: #e6d5ad;
+	border-radius: 12px;
+}
+
+.aot-agent__tab {
+	min-height: 3rem;
+	padding: 0.5rem 0.6rem 0.4rem;
+	font-family: var(--aot-display);
+	font-size: 1.3rem;
+	line-height: 1;
+	color: #2a2421;
+	cursor: pointer;
+	background: transparent;
+	border: 0;
+	border-radius: 8px;
+}
+
+.aot-agent__tab:hover {
+	background: rgba(42, 36, 33, 0.1);
+}
+
+.aot-agent__tab[aria-selected="true"] {
+	color: #f6ecd2;
+	background: #2a2421;
+	box-shadow: 0 3px 0 rgba(0, 0, 0, 0.35);
+}
+
+.aot-agent__panel {
+	display: grid;
+	gap: 0.8rem;
+}
+
+.aot-agent__panel > * {
+	min-width: 0;
+	margin: 0;
+}
+
+.aot-agent__lead {
+	font-size: 1rem;
+	text-wrap: pretty;
+}
+
+/* The prompt: plain words on a darker patch, and the one place on the page
+ * where text can be selected. */
+.aot-agent__prompt {
+	max-height: min(15rem, 30dvh);
+	padding: 0.85rem 1rem;
+	overflow-y: auto;
+	overscroll-behavior: contain;
+	font-size: 0.82rem;
+	line-height: 1.55;
+	overflow-wrap: anywhere;
+	white-space: pre-wrap;
+	-webkit-user-select: text;
+	user-select: text;
+	background: #e9dab4;
+	border-radius: 10px;
+	scrollbar-color: rgba(42, 36, 33, 0.45) transparent;
+	scrollbar-width: thin;
+}
+
+.aot-agent__copy {
+	width: 100%;
+	cursor: pointer;
+	border: 0;
+}
+
+.aot-agent__copy[data-copied="yes"] {
+	color: #f6ecd2;
+	background: #2a2421;
+	box-shadow: 0 5px 0 rgba(0, 0, 0, 0.45);
+}
+
+.aot-agent__copy[data-copied="failed"] {
+	color: #fff;
+	background: var(--aot-red);
+	box-shadow: 0 5px 0 var(--aot-red-dark);
+}
+
+/* What the agent does: short lines, each behind a green tick. */
+.aot-agent__does {
+	display: grid;
+	grid-template-columns: 1fr 1fr;
+	gap: 0.35rem 1.25rem;
+	padding: 0;
+	font-size: 0.85rem;
+	list-style: none;
+}
+
+.aot-agent__does li {
+	position: relative;
+	padding-left: 1.4rem;
+}
+
+.aot-agent__does li::before {
+	position: absolute;
+	top: 0.3em;
+	left: 0.15rem;
+	width: 0.42rem;
+	height: 0.72rem;
+	content: "";
+	box-shadow: inset -3px -3px 0 var(--aot-green-dark);
+	rotate: 45deg;
+}
+
+.aot-agent__guide {
+	justify-self: start;
+	font-family: var(--aot-label);
+	font-size: 1.05rem;
+	color: #2a2421;
+	text-underline-offset: 3px;
+}
+
+.aot-agent__guide:hover {
+	color: #a8501c;
+}
+
+.aot-agent :is(button, a, .aot-agent__prompt):focus-visible {
+	outline: 3px solid var(--aot-orange);
+	outline-offset: 2px;
+}
+
+@media (max-width: 560px) {
+	.aot-agent {
+		padding: 0.9rem 0.85rem 1rem;
+	}
+
+	.aot-agent__tab {
+		font-size: 1.1rem;
+	}
+
+	.aot-agent__does {
+		grid-template-columns: 1fr;
+	}
+
+	.aot-agent__copy {
+		padding-inline: 0.8rem;
+		font-size: 1.15rem;
+	}
+}
+
+@media (forced-colors: active) {
+	.aot-agent__tab[aria-selected="true"] {
+		border: 2px solid Highlight;
+	}
+
+	.aot-agent__prompt {
+		border: 1px solid CanvasText;
+	}
+}

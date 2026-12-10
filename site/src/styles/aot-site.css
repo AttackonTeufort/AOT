@@ -6,9 +6,10 @@
 @import "./fold-outs.css";
 @import "./aot-site/base-and-hero.css";
 @import "./aot-site/hero-cards.css";
-@import "./aot-site/hero-stars.css";
+@import "./aot-site/hero-actions.css";
 @import "./aot-site/stop.css";
 @import "./aot-site/tour.css";
+@import "./aot-site/agent.css";
 @import "./aot-site/robots.css";
 @import "./aot-site/lookouts.css";
 @import "./aot-site/extras.css";

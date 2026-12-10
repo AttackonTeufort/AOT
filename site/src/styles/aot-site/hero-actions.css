@@ -1,0 +1,131 @@
+/* The row of buttons in the hero, between the line under the title and the
+ * postcards: Install (components/install-button.tsx, drawn only once AOT has
+ * a release), "Onboard your agent" (opens the dialog in agent.css) and GitHub
+ * with the star count (components/github-button.tsx). They stand on the
+ * photo, which is dark in both themes, so their colours are fixed like the
+ * postcards'. */
+.aot-hero__actions {
+	position: relative;
+	z-index: 3;
+	display: flex;
+	flex-wrap: wrap;
+	gap: 0.9rem;
+	align-items: stretch;
+	justify-content: center;
+	margin-top: 1.7rem;
+}
+
+.aot-hero__actions .aot-btn {
+	gap: 0.6rem;
+	padding: 0.65rem 1.25rem 0.55rem;
+	line-height: 1;
+	white-space: nowrap;
+	cursor: pointer;
+	border: 0;
+}
+
+.aot-hero__actions :is(.aot-onboard, .aot-stars) {
+	color: #2a2421;
+	background: #f6ecd2;
+	box-shadow: 0 5px 0 rgba(0, 0, 0, 0.45);
+}
+
+.aot-hero__actions :is(.aot-onboard, .aot-stars):hover {
+	color: #1b1310;
+	background: var(--aot-orange);
+}
+
+.aot-hero__actions .aot-btn:active {
+	box-shadow: 0 2px 0 rgba(0, 0, 0, 0.45);
+}
+
+.aot-hero__actions .aot-btn:focus-visible {
+	outline: 3px solid var(--aot-cyan);
+	outline-offset: 3px;
+}
+
+.aot-hero__icon {
+	flex: none;
+	width: 1.15em;
+	height: 1.15em;
+}
+
+/* The version beside Install and the star count beside GitHub: a darker
+ * patch of the button's own colour. */
+.aot-hero__chip {
+	display: inline-flex;
+	gap: 0.25rem;
+	align-items: center;
+	padding: 0.3rem 0.5rem 0.2rem;
+	font-family: var(--aot-label);
+	font-size: 0.95rem;
+	line-height: 1;
+	background: rgba(27, 19, 16, 0.14);
+	border-radius: 6px;
+}
+
+.aot-install .aot-hero__chip {
+	background: rgba(20, 32, 6, 0.3);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+	.aot-hero__actions .aot-btn {
+		transition:
+			translate 0.15s ease,
+			box-shadow 0.15s ease,
+			background 0.15s ease;
+	}
+}
+
+/* Phones: one block as wide as the two lines in it. Install on a line of its
+ * own, then the agent with GitHub beside it. */
+@media (max-width: 700px) {
+	.aot-hero__actions {
+		display: grid;
+		grid-template-columns: 1fr auto;
+		gap: 0.7rem 0.6rem;
+		width: min(100%, 25rem);
+		margin-top: 1.4rem;
+	}
+
+	.aot-hero__actions .aot-btn {
+		gap: 0.45rem;
+		min-width: 0;
+		min-height: 2.9rem;
+		padding: 0.55rem 0.8rem 0.45rem;
+		font-size: 1.05rem;
+	}
+
+	.aot-hero__actions .aot-install {
+		grid-column: 1 / -1;
+	}
+
+	.aot-hero__chip {
+		padding: 0.25rem 0.4rem 0.15rem;
+		font-size: 0.85rem;
+	}
+}
+
+/* Narrow phones: GitHub is its mark and the count, so the agent's words fit
+ * on one line; on the narrowest the agent drops its picture too. */
+@media (max-width: 480px) {
+	.aot-stars__word {
+		display: none;
+	}
+}
+
+@media (max-width: 380px) {
+	.aot-onboard .aot-hero__icon {
+		display: none;
+	}
+
+	.aot-hero__actions .aot-onboard {
+		white-space: normal;
+	}
+}
+
+@media (forced-colors: active) {
+	.aot-hero__actions .aot-btn {
+		border: 1px solid ButtonText;
+	}
+}

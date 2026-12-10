@@ -3,16 +3,26 @@ import type { CSSProperties } from "react";
 import { preload } from "react-dom";
 
 import { fetchStars } from "@web/github";
+import { fetchRelease } from "@web/release";
 
 import { GithubButton } from "@/components/github-button";
+import { InstallButton } from "@/components/install-button";
 import { RENOWN_URL } from "@/lib/renown-data";
+import { AotAgentDialog } from "./aot-agent";
+import { AGENT_DIALOG } from "./aot-agent-facts";
 import { cardPhoto, STOPS, TITLE_LETTERS } from "./aot-facts";
 
 // The header of the Attack on Teufort page: a postcard title whose letters
 // each hold a scene from one of the tour's maps, a "major update" sticker,
-// a fan of postcards, one per stop, that jump down to that stop, and in the
-// corner the GitHub button with the repository's star count (read at build,
-// then live on the open page: components/github-button.tsx).
+// a row of buttons and a fan of postcards, one per stop, that jump down to
+// that stop. The buttons: Install (the latest release's zip, drawn only once
+// a release exists: components/install-button.tsx), "Onboard your agent" (a
+// dialog with prompts to paste into an AI agent: aot-agent.tsx) and GitHub
+// with the repository's star count (components/github-button.tsx). The
+// release and the count are read at build, then live on the open page.
+
+/** Opens the "Onboard your agent" dialog: an invoker command, as plain attributes. */
+const OPEN_AGENT = { command: "show-modal", commandfor: AGENT_DIALOG } as Record<string, string>;
 
 /** The flank robots: a Giant Heavy and a Soldier on the left, a Sentry Buster
  * and a Demoman on the right, the giants in front. Sizes of the cut-outs. */
@@ -37,7 +47,10 @@ export async function AotHero() {
 	// One preload per screen shape, so a phone never fetches the wide photo.
 	preload(HERO_PHOTO_TALL, { as: "image", fetchPriority: "high", media: TALL_SCREEN });
 	preload(HERO_PHOTO, { as: "image", fetchPriority: "high", media: WIDE_SCREEN });
-	const stars = await fetchStars(fetch, "aot-site-build");
+	const [stars, release] = await Promise.all([
+		fetchStars(fetch, "aot-site-build"),
+		fetchRelease(fetch, "aot-site-build"),
+	]);
 	return (
 		<div className="aot-hero">
 			{/* The page's largest paint: tall screens get the part of the photo
@@ -82,7 +95,6 @@ export async function AotHero() {
 			</div>
 
 			<div className="aot-hero__inner">
-				<GithubButton stars={stars} />
 				<p className="aot-hero__pre">
 					<a href={RENOWN_URL} rel="noopener">
 						renown.tf
@@ -125,6 +137,21 @@ export async function AotHero() {
 					a whole lot of robots.
 				</p>
 
+				<div className="aot-hero__actions">
+					<InstallButton release={release} />
+					<button className="aot-btn aot-onboard" type="button" {...OPEN_AGENT}>
+						<svg aria-hidden className="aot-hero__icon" fill="currentColor" viewBox="0 0 24 24">
+							<path
+								clipRule="evenodd"
+								d="M10.75 1.5h2.5V5H18a3 3 0 0 1 3 3v9.5a3 3 0 0 1-3 3H6a3 3 0 0 1-3-3V8a3 3 0 0 1 3-3h4.75V1.5ZM8.5 9.5a2 2 0 1 0 0 4 2 2 0 0 0 0-4Zm7 0a2 2 0 1 0 0 4 2 2 0 0 0 0-4ZM8 15.25V17h8v-1.75H8Z"
+								fillRule="evenodd"
+							/>
+						</svg>
+						Onboard your agent
+					</button>
+					<GithubButton stars={stars} />
+				</div>
+
 				<nav aria-label="Tour stops" className="aot-cards">
 					<ol>
 						{STOPS.map((stop, index) => (
@@ -134,12 +161,12 @@ export async function AotHero() {
 										alt=""
 										className="aot-card__photo"
 										fetchPriority="low"
-										height={360}
+										height={240}
 										loading="eager"
 										sizes="(max-width: 700px) 240px, 600px"
 										src={cardPhoto(stop.photo)}
 										style={{ "--focus": stop.focus } as CSSProperties}
-										width={220}
+										width={300}
 									/>
 									<span className="aot-card__num">{index + 1}</span>
 									<span className="aot-card__name">{stop.name}</span>
@@ -150,6 +177,7 @@ export async function AotHero() {
 					</ol>
 				</nav>
 			</div>
+			<AotAgentDialog />
 		</div>
 	);
 }

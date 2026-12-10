@@ -21,8 +21,8 @@
 	--tilt: calc(var(--i) * 5deg);
 	--drop: calc(var(--i) * var(--i) * 7px);
 
-	width: clamp(104px, 18vw, 200px);
-	margin-inline: clamp(-14px, -1.5vw, -4px);
+	width: clamp(104px, 21vw, 236px);
+	margin-inline: clamp(-10px, -1vw, -6px);
 	rotate: var(--tilt);
 	translate: 0 var(--drop);
 }
@@ -49,7 +49,7 @@
 	display: block;
 	width: 100%;
 	height: auto;
-	aspect-ratio: 11 / 17;
+	aspect-ratio: 5 / 4;
 	object-fit: cover;
 	object-position: var(--focus, 50% 50%);
 	border-radius: 7px;
@@ -99,12 +99,16 @@
 	.aot-cards li {
 		--drop: calc(var(--i) * var(--i) * 5px);
 
-		width: 19vw;
-		margin-inline: -0.5vw;
+		width: 22vw;
+		margin-inline: -2.2vw;
 	}
 
 	.aot-card {
 		padding: 5px;
+	}
+
+	.aot-card__photo {
+		aspect-ratio: 1 / 1;
 	}
 
 	.aot-card__num {
