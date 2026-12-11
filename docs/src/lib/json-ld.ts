@@ -39,6 +39,15 @@ export function docsPageJsonLd(page: JsonLdPage): JsonLdData {
 	if (page.lastModified) {
 		article.dateModified = page.lastModified.toISOString();
 	}
+	// The docs home is the "Docs" step itself, so its trail ends there.
+	const docsUrl = `${SITE_URL}${DOCS_BASE}/`;
+	const crumbs: JsonLdData[] = [
+		{ "@type": "ListItem", item: `${SITE_URL}/`, name: SITE_NAME, position: 1 },
+		{ "@type": "ListItem", item: docsUrl, name: "Docs", position: 2 },
+	];
+	if (page.url !== docsUrl) {
+		crumbs.push({ "@type": "ListItem", item: page.url, name: page.title, position: 3 });
+	}
 	return {
 		"@context": "https://schema.org",
 		"@graph": [
@@ -58,11 +67,7 @@ export function docsPageJsonLd(page: JsonLdPage): JsonLdData {
 			article,
 			{
 				"@type": "BreadcrumbList",
-				itemListElement: [
-					{ "@type": "ListItem", item: `${SITE_URL}/`, name: SITE_NAME, position: 1 },
-					{ "@type": "ListItem", item: `${SITE_URL}${DOCS_BASE}/`, name: "Docs", position: 2 },
-					{ "@type": "ListItem", item: page.url, name: page.title, position: 3 },
-				],
+				itemListElement: crumbs,
 			},
 		],
 	};
