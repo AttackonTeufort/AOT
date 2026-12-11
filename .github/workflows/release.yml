@@ -1,6 +1,7 @@
 name: Release
 
-# Publishes an AOT release. Bump AOT_VERSION in aot.sp, then push a tag
+# Publishes an AOT release. Bump AOT_VERSION in aot.sp, write its section in
+# CHANGELOG.md (the release notes), then push a tag
 # v<that version> (for example v1.1.0). tools/ci.ts refuses a tag that does
 # not match AOT_VERSION, so a release never ships a plugin reporting another
 # version. Like build.yml, it runs only while this repo is public.
@@ -24,24 +25,29 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with:
-          # The release notes list the changes since the last v tag.
+          # Full history and tags.
           fetch-depth: 0
       - uses: oven-sh/setup-bun@v2
         with:
           bun-version: 1.3.14
       - name: Build, check and package AOT
         run: bun tools/ci.ts --tag "$GITHUB_REF_NAME" --out dist
+      # The notes are the version's section of CHANGELOG.md, written by hand
+      # for server owners, not a list of commits. No section, no release.
       - name: Write release notes
         run: |
-          previous=$(git describe --tags --abbrev=0 --match 'v*' "$GITHUB_REF_NAME^" 2>/dev/null || true)
-          range=${previous:+$previous..}$GITHUB_REF_NAME
+          version=${GITHUB_REF_NAME#v}
+          awk -v head="## $version" '$0 == head { on = 1; next } on && /^## / { exit } on' CHANGELOG.md > dist/changes.md
+          if ! grep -q '[^[:space:]]' dist/changes.md; then
+            echo "::error file=CHANGELOG.md::No '## $version' section in CHANGELOG.md. Write the release notes there first."
+            exit 1
+          fi
           {
-            echo "Attack on Teufort ${GITHUB_REF_NAME#v}: Mann vs. Machine on normal TF2 maps."
+            cat dist/changes.md
             echo
-            echo "Install: unzip into your server's tf/ folder (see README.md in the zip). Needs SourceMod 1.12 or newer."
+            echo "### Install"
             echo
-            echo "Changes${previous:+ since $previous}:"
-            git log --no-merges --format='- %s' "$range" -- addons cfg scripts
+            echo "Download \`aot-$version.zip\` below and unzip it into your server's \`tf/\` folder. Needs Metamod:Source and SourceMod 1.12 or newer. Full guide: https://aot.titan.tf/docs/install/"
           } > dist/release-notes.md
       - name: Publish the release
         env:

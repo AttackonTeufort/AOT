@@ -1,0 +1,40 @@
+# Changelog
+
+What changed in each Attack on Teufort release, for server owners. Each section is that release's notes on GitHub.
+
+## 1.1.0
+
+Every mission now runs on every map, and giants stop getting stuck on railings, in gaps and on slopes.
+
+### New
+
+- **Every mission on every map.** Any map can run any of 150 missions: 120 of AOT's and 30 of TF2's own Mann vs. Machine missions. 4 more are made for one map and run only there.
+- **Pick the mission in game.** Players type `!mission` to open the list and vote between waves. Admins switch at once with `sm_aot_mission <name>`. Turn the vote off with `aot_mission_vote 0`.
+- **More humans on BLU.** The cap of four is gone: BLU takes humans as long as at least one stays on RED. Set `aot_blu_humans_max` for a cap, `aot_red_humans_min` for more on RED.
+- **For plugin authors.** `aot.inc` can now list the mission catalogue and check which missions a map can run.
+
+### Fixed
+
+- **Giants stuck out on the map.** A giant that keeps walking but gets nowhere for 3 seconds shrinks one size (1.75, then 1.3, then normal) and grows back once it is past that spot. This also works on slopes, where giants used to slide back and never count as stuck.
+- **Robots stuck in their spawn room.** In our tests robots spent about half as long stuck in spawn as in 1.0.0.
+- **Robots chasing a player they cannot reach.** On maps with nothing to capture, robots go for a RED player out on the map before one hiding in spawn.
+- **No upgrade station at pl_upward's first RED spawn.** Resupply cabinets that serve both teams now get an upgrade station too.
+- **11 broken mission files** fixed, including the seven `666_wrath` files, `adv_sketchy_swing`, `adv_gamblers_gambit` and `adv_aerial_stupidity`.
+
+### Upgrading from 1.0.0
+
+Unzip over your server's `tf/` folder and change map. If you edited `cfg/sourcemod/aot.cfg`, keep your copy: settings it does not list (the new `aot_mission_vote` and `aot_mission_vote_percent`) use their defaults. To keep BLU at four humans, add `aot_blu_humans_max "4"`.
+
+## 1.0.0
+
+The first release of Attack on Teufort as one standalone SourceMod plugin: Mann vs. Machine on normal TF2 maps.
+
+- **Every built-in map.** All 232 maps built into TF2 run a wave mission. 2Fort, Badlands, Foundry, Viaduct and Upward have missions written for them.
+- **Workshop favourites.** 80 well-known community maps come listed, with one config line that downloads them.
+- **Each kind of map has its own way to lose a wave.** The robots go for the intel, the last point, the hill or the cart.
+- **Tanks only on payload maps**, where they follow the cart's track.
+- **Giants fit through spawn doors.** A giant stuck in its spawn room shrinks until it gets out, then grows back. Sentry Busters are made normal size so they fit too.
+- **Humans on BLU.** Up to four players can walk out with the robots and carry the bomb.
+- **Extend it.** A map is one small file, a mission is any MvM population file, and other plugins build on `aot.inc`. An MCP server, a command line tool and skills let an AI agent add maps and missions.
+
+Needs a TF2 dedicated server with Metamod:Source and SourceMod 1.12 or newer.
