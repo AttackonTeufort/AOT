@@ -35,6 +35,16 @@
 #define AOT_FIELD_WALKING 0.8
 #define AOT_FIELD_BLOCKED_SPEED 30.0
 #define AOT_FIELD_HOPS 3
+// Giants. A giant wedged between two walls (players' screenshot: a Giant
+// Heavy in a gap on pl_upward) jumps and turns while it tries to get out, so
+// it seldom passes the walking test above, and it was never shrunk out on the
+// map. Shrinking only makes it smaller for a while and moves it nowhere, so a
+// giant gets it sooner and on less: it has not got AOT_FIELD_RADIUS away in
+// AOT_FIELD_GIANT_AFTER seconds, and walked without moving for this share of
+// the time. A giant fighting still moves (a Giant Heavy firing walks at about
+// 55); one standing on purpose (capturing a point, deploying) does not walk.
+#define AOT_FIELD_GIANT_AFTER 3.0
+#define AOT_FIELD_GIANT_WALKING 0.4
 // Where a robot may be put: this far from it, at most, and in front of it.
 #define AOT_FIELD_HOP_NEAR 64.0
 #define AOT_FIELD_HOP_FAR 512.0
@@ -104,6 +114,29 @@ void AnchorAotField(int client, const float origin[3], float now)
     g_AotFieldWalking[client] = 0;
 }
 
+// A giant that can still be made smaller (fit.inc).
+bool CanAotRobotShrink(int client)
+{
+    return GetEntPropFloat(client, Prop_Send, "m_flModelScale") > g_AotFitSteps[sizeof(g_AotFitSteps) - 1] + 0.01;
+}
+
+// Whether a robot that has not got away from its anchor is stuck: a giant on
+// the giants' rule, any other robot on the walking test.
+bool IsAotFieldRobotStuck(int client, float waited)
+{
+    float ticks = float(g_AotFieldTicks[client]);
+    float walking = float(g_AotFieldWalking[client]);
+    if (ticks <= 0.0)
+    {
+        return false;
+    }
+    if (CanAotRobotShrink(client))
+    {
+        return waited >= AOT_FIELD_GIANT_AFTER && walking >= AOT_FIELD_GIANT_WALKING * ticks;
+    }
+    return waited >= AOT_FIELD_AFTER && walking >= AOT_FIELD_WALKING * ticks;
+}
+
 // Standing still on purpose, or held where it is by the game.
 bool IsAotRobotHeld(int client)
 {
@@ -141,8 +174,7 @@ void TickAotFieldRobots()
             AnchorAotField(client, origin, now);
             continue;
         }
-        if (now - g_AotFieldAnchorAt[client] < AOT_FIELD_AFTER || g_AotFieldTicks[client] == 0
-            || float(g_AotFieldWalking[client]) < AOT_FIELD_WALKING * float(g_AotFieldTicks[client]))
+        if (!IsAotFieldRobotStuck(client, now - g_AotFieldAnchorAt[client]))
         {
             continue;
         }

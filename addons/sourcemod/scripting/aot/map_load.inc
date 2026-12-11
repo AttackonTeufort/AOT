@@ -129,9 +129,12 @@ void AppendAotUpgradeStations(const char[] mapName)
         GetAotLumpKey(existing, "origin", origin, sizeof(origin));
         GetAotLumpKey(existing, "angles", angles, sizeof(angles));
         delete existing;
+        // A cabinet for any team (TeamNum 0) is RED's too: pl_upward's first
+        // RED spawn room has one, and players found no upgrade station there.
         int cabinetTeam = StringToInt(team);
         bool forBlu = cabinetTeam == view_as<int>(TFTeam_Blue);
-        if (!StrEqual(classname, "func_regenerate", false) || model[0] != '*' || (cabinetTeam != view_as<int>(TFTeam_Red) && !(forBlu && blu)))
+        bool forRed = cabinetTeam == view_as<int>(TFTeam_Red) || cabinetTeam == view_as<int>(TFTeam_Unassigned);
+        if (!StrEqual(classname, "func_regenerate", false) || model[0] != '*' || !(forRed || (forBlu && blu)))
         {
             continue;
         }
