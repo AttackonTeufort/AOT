@@ -244,33 +244,34 @@ void RemoveAotMarker()
     g_AotMarkerGoalIndex = -1;
 }
 
-// A living RED player for the robots to walk to: a human when there is one.
+// A living RED player for the robots to walk to: one out on the map before
+// one in a spawn room, which the robots cannot enter (a marker there left
+// them standing in their own spawn room on rd_asteroid and cp_steel), and a
+// human before a bot.
 int FindAotMarkerTarget()
 {
-    int players[MAXPLAYERS + 1];
-    int bots[MAXPLAYERS + 1];
-    int playerCount;
-    int botCount;
+    // 0: human outside, 1: bot outside, 2: human in a spawn room, 3: bot in one.
+    int found[4][MAXPLAYERS + 1];
+    int counts[4];
     for (int client = 1; client <= MaxClients; client++)
     {
         if (!IsClientInGame(client) || GetClientTeam(client) != view_as<int>(TFTeam_Red) || !IsPlayerAlive(client))
         {
             continue;
         }
-        if (IsFakeClient(client))
-        {
-            bots[botCount++] = client;
-        }
-        else
-        {
-            players[playerCount++] = client;
-        }
+        float origin[3];
+        GetClientAbsOrigin(client, origin);
+        int rank = (IsAotInRespawnRoom(origin) ? 2 : 0) + (IsFakeClient(client) ? 1 : 0);
+        found[rank][counts[rank]++] = client;
     }
-    if (playerCount > 0)
+    for (int rank = 0; rank < 4; rank++)
     {
-        return players[GetRandomInt(0, playerCount - 1)];
+        if (counts[rank] > 0)
+        {
+            return found[rank][GetRandomInt(0, counts[rank] - 1)];
+        }
     }
-    return botCount > 0 ? bots[GetRandomInt(0, botCount - 1)] : -1;
+    return -1;
 }
 
 void MoveAotMarker()
