@@ -212,7 +212,7 @@ function startServer(server: string, port: number, map: string, onExit: (code: n
 	};
 }
 
-type Result = { active: boolean; farthest: number; mission: string; moved: number; robots: number; wave: boolean };
+type Result = { active: boolean; farthest: number; mission: string; moved: number; robots: number; wave: boolean; won: boolean };
 
 /** What the check plugin found of the map file, the map edit and the mission switch (its EXTEND line). */
 type Extend = {
@@ -272,7 +272,7 @@ function extendProblems(map: string, extend: Extend | undefined, log: string, mi
 function readResults(log: string): Map<string, Result> {
 	const results = new Map<string, Result>();
 	const pattern =
-		/\[HOSTCHECK\] RESULT map=(\S+) active=(\d) mission=(\S*) wave=(\d) robots=(\d+) moved=(\d+) farthest=(\d+)/g;
+		/\[HOSTCHECK\] RESULT map=(\S+) active=(\d) mission=(\S*) wave=(\d) robots=(\d+) moved=(\d+) farthest=(\d+)(?: mode=\d+ won=(\d))?/g;
 	for (const match of log.matchAll(pattern)) {
 		results.set(match[1] as string, {
 			active: match[2] === "1",
@@ -281,13 +281,16 @@ function readResults(log: string): Map<string, Result> {
 			moved: Number(match[6]),
 			robots: Number(match[5]),
 			wave: match[4] === "1",
+			won: match[8] === "1",
 		});
 	}
 	return results;
 }
 
+// Robots that took an objective got out of their spawn, even when the round
+// restarted and the ones measured last stand in it again.
 const passed = (result: Result | undefined) =>
-	result !== undefined && result.active && result.wave && result.robots > 0 && result.moved > 0;
+	result !== undefined && result.active && result.wave && result.robots > 0 && (result.moved > 0 || result.won);
 
 /** Reads the console until the check is done, the server stops or time is up. */
 async function watch(log: string, maps: string[], stopped: () => string | null, extraSeconds: number): Promise<string> {
@@ -299,7 +302,7 @@ async function watch(log: string, maps: string[], stopped: () => string | null, 
 		const results = readResults(text);
 		for (const [map, result] of [...results].slice(reported)) {
 			console.log(
-				`${passed(result) ? "pass" : "FAIL"}  ${map}: mission ${result.mission || "none"}, wave 1 ${result.wave ? "started" : "did not start"}, ${result.moved} of ${result.robots} robots left their spawn (farthest ${result.farthest} units)`
+				`${passed(result) ? "pass" : "FAIL"}  ${map}: mission ${result.mission || "none"}, wave 1 ${result.wave ? "started" : "did not start"}, ${result.moved} of ${result.robots} robots left their spawn (farthest ${result.farthest} units)${result.won ? ", the robots took an objective" : ""}`
 			);
 		}
 		reported = results.size;

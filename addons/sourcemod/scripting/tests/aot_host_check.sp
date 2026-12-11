@@ -8,6 +8,7 @@
 // for 45 seconds and prints one line:
 //   [HOSTCHECK] RESULT map=<map> active=<0|1> mission=<name> wave=<0|1>
 //               robots=<spawned> moved=<left spawn> farthest=<units> mode=<n>
+//               won=<0|1: the robots took an objective in the watch>
 // It also uses what AOT gives people who add maps and missions, and prints:
 //   [HOSTCHECK] EXTEND map=<map> missions=<listed in the map's file>
 //               first=<0|1: the first listed mission is the one that ran, or
@@ -41,6 +42,7 @@
 #include "aot_host_check/map_state.inc"
 #include "aot_host_check/wave_icons.inc"
 #include "aot_host_check/sweep.inc"
+#include "aot_host_check/robots.inc"
 
 #define MAPS_FILE "data/aot_host_check_maps.txt"
 // Seconds a map gets to load its mission before it is reported as not AOT.
@@ -67,7 +69,6 @@ int g_StandIn;
 int g_Ticks;
 int g_MissionTicks;
 int g_WaveTicks;
-int g_Spawned;
 bool g_Mission;
 bool g_Wave;
 bool g_Done;
@@ -85,9 +86,6 @@ int g_StartMissions;
 // done, so nothing is counted until then. Not reset by that reload.
 bool g_NavMaking;
 float g_NavStartedAt;
-bool g_Seen[MAXPLAYERS + 1];
-float g_Origin[MAXPLAYERS + 1][3];
-float g_Far[MAXPLAYERS + 1];
 
 public Plugin myinfo =
 {
@@ -110,7 +108,6 @@ public void OnMapStart()
     g_Ticks = 0;
     g_MissionTicks = 0;
     g_WaveTicks = 0;
-    g_Spawned = 0;
     g_Mission = false;
     g_Wave = false;
     g_Done = false;
@@ -126,11 +123,7 @@ public void OnMapStart()
         GetCurrentMap(map, sizeof(map));
         PrintToServer("[HOSTCHECK] NAV map=%s seconds=%.0f", map, GetEngineTime() - g_NavStartedAt);
     }
-    for (int i = 0; i <= MAXPLAYERS; i++)
-    {
-        g_Seen[i] = false;
-        g_Far[i] = 0.0;
-    }
+    ResetRobots();
     if (!g_Listed)
     {
         g_Listed = true;
@@ -178,9 +171,14 @@ public void AOT_OnMapEdit(const char[] map)
     AOT_AddSpawnPoint(EDIT_SPAWN, origin, 90.0);
 }
 
-// AOT starts making a mesh on a map that has none (its nav.inc).
+// AOT starts making a mesh on a map that has none (its nav.inc), or the
+// robots took an objective (robots.inc).
 public void AOT_OnTrace(const char[] kind, const char[] detail)
 {
+    if (StrEqual(kind, "aot_objective") && g_Wave && !g_Done)
+    {
+        SawObjectiveTrace(detail);
+    }
     if (StrEqual(kind, "nav_generate"))
     {
         g_NavMaking = true;
@@ -272,19 +270,7 @@ public void Event_Spawn(Event event, const char[] name, bool dontBroadcast)
     {
         return;
     }
-    g_Spawned++;
-    g_Seen[client] = true;
-    g_Far[client] = 0.0;
-    RequestFrame(Frame_Origin, GetClientUserId(client));
-}
-
-void Frame_Origin(int userid)
-{
-    int client = GetClientOfUserId(userid);
-    if (client > 0 && IsClientInGame(client))
-    {
-        GetClientAbsOrigin(client, g_Origin[client]);
-    }
+    SawRobotSpawn(client);
 }
 
 public Action Timer_Tick(Handle timer)
@@ -335,49 +321,18 @@ void WaitForWave(int standIn)
     }
 }
 
-void MeasureRobots()
-{
-    for (int client = 1; client <= MaxClients; client++)
-    {
-        if (g_Seen[client] && IsClientInGame(client) && IsPlayerAlive(client) && AOT_IsMissionBot(client))
-        {
-            float now[3];
-            GetClientAbsOrigin(client, now);
-            float distance = GetVectorDistance(now, g_Origin[client]);
-            if (distance > g_Far[client])
-            {
-                g_Far[client] = distance;
-            }
-        }
-    }
-}
-
 Action Finish()
 {
     g_Done = true;
-    int moved = 0;
-    float farthest = 0.0;
-    for (int client = 1; client <= MaxClients; client++)
-    {
-        if (!g_Seen[client])
-        {
-            continue;
-        }
-        if (g_Far[client] >= MOVED_UNITS)
-        {
-            moved++;
-        }
-        if (g_Far[client] > farthest)
-        {
-            farthest = g_Far[client];
-        }
-    }
+    float farthest;
+    int moved = CountMovedRobots(MOVED_UNITS, farthest);
     char map[PLATFORM_MAX_PATH];
     char mission[AOT_MAX_MISSION];
     GetCurrentMap(map, sizeof(map));
     AOT_GetMission(mission, sizeof(mission));
-    PrintToServer("[HOSTCHECK] RESULT map=%s active=%d mission=%s wave=%d robots=%d moved=%d farthest=%.0f mode=%d",
-        map, AOT_IsActive(), mission, g_Wave, g_Spawned, moved, farthest, view_as<int>(AOT_GetMode()));
+    PrintToServer("[HOSTCHECK] RESULT map=%s active=%d mission=%s wave=%d robots=%d moved=%d farthest=%.0f mode=%d won=%d",
+        map, AOT_IsActive(), mission, g_Wave, g_Spawned, moved, farthest, view_as<int>(AOT_GetMode()), g_RobotsWon);
+    PrintFlags(GetClientOfUserId(g_StandIn));
     g_First = RanExpectedMission(map, mission, g_StartMissions);
     StartWaveIcons();
     return Plugin_Stop;
