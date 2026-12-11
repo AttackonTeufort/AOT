@@ -16,6 +16,10 @@
 #define AOT_UPDATE_URL "https://raw.githubusercontent.com/AttackonTeufort/AOT/updater/update.txt"
 #endif
 
+// AOT is on Updater's list. SourceMod also calls OnLibraryAdded for a library
+// that was already there when AOT loads, so this keeps it to one entry.
+bool g_aotOnUpdater = false;
+
 void InitAotAutoUpdate()
 {
     if (LibraryExists("updater"))
@@ -32,8 +36,21 @@ public void OnLibraryAdded(const char[] name)
     }
 }
 
+public void OnLibraryRemoved(const char[] name)
+{
+    if (StrEqual(name, "updater"))
+    {
+        g_aotOnUpdater = false;
+    }
+}
+
 void AddAotToUpdater()
 {
+    if (g_aotOnUpdater)
+    {
+        return;
+    }
+    g_aotOnUpdater = true;
     Updater_AddPlugin(AOT_UPDATE_URL);
     LogMessage("AOT %s: Updater keeps AOT current from %s", AOT_VERSION, AOT_UPDATE_URL);
 }
