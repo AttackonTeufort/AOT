@@ -2041,7 +2041,7 @@ WaveSchedule
 		WaveSpawn //WAVE 08a: 1 Pyro Boss Squad
 		{
 			Name "wave08a"
-			WaitForAllDead "wave08sup2"
+			// WaitForAllDead "wave08sup2": waits on Support robots, which never finish, so this wave could never end (AOT fix)
 			Where spawnbot
 			TotalCount 5
 			MaxActive 5

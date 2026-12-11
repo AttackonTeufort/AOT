@@ -1679,7 +1679,7 @@ WaveSchedule
 		WaveSpawn
 		{
 			Name	Wave02
-			WaitForAllSpawned	Wave01
+			// WaitForAllSpawned Wave01: waits on Support robots, which never finish, so this wave could never end (AOT fix)
 			TotalCurrency	150
 			TotalCount	2
 			MaxActive	2

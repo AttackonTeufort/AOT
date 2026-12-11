@@ -43,7 +43,7 @@ import { CATALOGUE_FILE, type CatalogueMission, isOffered, readCatalogue } from 
 import { missionNameProblem, POPULATION_DIR, shippedFolders, surveyMission, templateFolders } from "./mission-survey";
 import { mapKind, type MapSurvey, surveyBsp } from "./map-survey";
 import { loadPopfile } from "./popfile-kv";
-import { waitProblems } from "./popfile-waves";
+import { waitIssues } from "./popfile-waves";
 import { WORKSHOP_LIST } from "./workshop-list";
 
 /** Spawn names AOT gives every map besides "spawnbot" (spawn_catalog.inc g_AotCommonSpawnNames). */
@@ -76,6 +76,8 @@ export type MissionCheck = {
 	tankOnlyWaves: number[];
 	/** Spawn names besides "spawnbot", in lower case; null when the file is not read (TF2's own). */
 	spawnNames: string[] | null;
+	/** What is odd but harmless on every map, one line each (a WaveSpawn that starts without waiting). */
+	notes?: string[];
 };
 
 export type Cell = { mission: string; map: string; result: "pass" | "fail" | "n/a"; reason: string; notes: string };
@@ -145,7 +147,9 @@ export function checkMission(mission: CatalogueMission, root: string = repoRoot)
 	}
 	// Read as surveyMission reads it, so a #base file that is only a template still counts.
 	const { schedule } = loadPopfile([folder, ...templateFolders(root)], file, new Map(), new Set());
-	check.problems.push(...waitProblems(schedule).map((problem) => `${problem} (the wave never ends)`));
+	const waits = waitIssues(schedule);
+	check.problems.push(...waits.locks.map((problem) => `${problem} (the wave never ends)`));
+	if (waits.notes.length > 0) check.notes = [`${waits.notes.length} wait${waits.notes.length === 1 ? "" : "s"} TF2 skips, so a group starts early`];
 	check.tankOnlyWaves = survey.waves.filter((wave) => wave.tanks > 0 && wave.robots === 0 && wave.bosses <= wave.tanks).map((wave) => wave.number);
 	check.spawnNames = survey.spawnNames.map((name) => name.toLowerCase()).filter((name) => name !== "spawnbot");
 	return check;
@@ -165,7 +169,7 @@ export function checkPair(check: MissionCheck, map: MatrixMap, loadNames: Readon
 	if (missing.length > SPARE_SLOTS) {
 		return cell("fail", `sends robots to ${missing.length} spawn names the map does not get at load, more than its ${SPARE_SLOTS} spare points: ${missing.join(", ")}`);
 	}
-	const notes: string[] = [];
+	const notes: string[] = [...(check.notes ?? [])];
 	if (missing.length > 0) notes.push(`${missing.length} spawn names from spare points (${missing.join(", ")})`);
 	const tanksGo = !map.payload || map.route === false;
 	if (mission.tanks > 0 && tanksGo) {

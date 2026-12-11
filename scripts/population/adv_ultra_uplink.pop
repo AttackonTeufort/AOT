@@ -2451,7 +2451,7 @@ WaveSchedule
 			TotalCount 32
 			MaxActive 8
 			SpawnCount 4
-			WaitForAllDead "train1"
+			// WaitForAllDead "train1": waits on Support robots, which never finish, so this wave could never end (AOT fix)
 			WaitBetweenSpawns 12
 			TotalCurrency 600
 		
@@ -2549,7 +2549,7 @@ WaveSchedule
 			TotalCount 64
 			MaxActive 8
 			SpawnCount 2
-			WaitForAllDead "train1"
+			// WaitForAllDead "train1": waits on Support robots, which never finish, so this wave could never end (AOT fix)
 			WaitBeforeStarting 5
 			WaitBetweenSpawns 2
 			TotalCurrency 200

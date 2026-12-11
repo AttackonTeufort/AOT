@@ -95,15 +95,24 @@ const isUnlimitedSupport = (waveSpawn: Kv) => {
 	return support !== undefined && support !== "0" && lower(support) !== "limited";
 };
 
+export type WaitIssues = {
+	/** A WaveSpawn whose robots must die never starts: the wave never ends. */
+	locks: string[];
+	/** Harmless: a WaveSpawn starts without waiting, or a Support one never starts. */
+	notes: string[];
+};
+
 /**
  * What TF2 would get wrong in a schedule's WaitForAllDead and WaitForAllSpawned,
  * one line each. TF2 matches the name, in any case, against every WaveSpawn of
  * the wave, the waiting one too: a WaveSpawn that waits on its own name, or on
  * a group with an unlimited Support WaveSpawn in it, never starts, and one that
- * waits on a name no WaveSpawn has does not wait at all.
+ * waits on a name no WaveSpawn has does not wait at all. Only a WaveSpawn that
+ * never starts and is not unlimited Support stops the wave from ending (TF2
+ * ends a wave when every WaveSpawn but those is done), so only that is a lock.
  */
-export function waitProblems(schedule: Kv): string[] {
-	const problems: string[] = [];
+export function waitIssues(schedule: Kv): WaitIssues {
+	const issues: WaitIssues = { locks: [], notes: [] };
 	blocks(schedule, "Wave").forEach((wave, index) => {
 		const spawns = blocks(wave, "WaveSpawn");
 		for (const spawn of spawns) {
@@ -115,15 +124,19 @@ export function waitProblems(schedule: Kv): string[] {
 				}
 				const group = spawns.filter((other) => lower(str(get(other, "Name")) ?? "") === lower(target));
 				const where = `wave ${index + 1}, WaveSpawn ${own === "" ? "without a Name" : `"${own}"`}`;
+				const stuck = isUnlimitedSupport(spawn) ? issues.notes : issues.locks;
 				if (group.length === 0) {
-					problems.push(`${where}: ${key} "${target}" names no WaveSpawn of the wave, so it does not wait`);
+					issues.notes.push(`${where}: ${key} "${target}" names no WaveSpawn of the wave, so it does not wait`);
 				} else if (own === lower(target)) {
-					problems.push(`${where}: ${key} "${target}" is its own Name, so it never starts`);
+					stuck.push(`${where}: ${key} "${target}" is its own Name, so it never starts`);
 				} else if (group.some(isUnlimitedSupport)) {
-					problems.push(`${where}: ${key} "${target}" includes a Support WaveSpawn that never ends, so it never starts`);
+					stuck.push(`${where}: ${key} "${target}" includes a Support WaveSpawn that never ends, so it never starts`);
 				}
 			}
 		}
 	});
-	return problems;
+	return issues;
 }
+
+/** The waits that stop a wave from ending (waitIssues' locks). */
+export const waitProblems = (schedule: Kv): string[] => waitIssues(schedule).locks;

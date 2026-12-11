@@ -675,7 +675,8 @@ Waveschedule
 		}
 		WaveSpawn
 		{
-			Name	"w2d"
+			// AOT fix: named "w2d" before, so it waited on itself and wave 2 never ended
+			Name	"w2d_giants"
 			WaitForAllSpawned	"w2d"
 			Where spawnbot
 			TotalCount 2

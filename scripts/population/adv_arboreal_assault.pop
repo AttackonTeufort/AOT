@@ -2874,7 +2874,7 @@ WaveSchedule
 		WaveSpawn
 		{
 			Name "w6d"
-			WaitForAllDead "w6a"
+			// WaitForAllDead "w6a": waits on Support robots, which never finish, so this wave could never end (AOT fix)
 			Where spawnbot
 			TotalCount 18
 			MaxActive 4
