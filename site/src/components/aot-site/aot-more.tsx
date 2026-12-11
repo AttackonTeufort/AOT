@@ -1,6 +1,6 @@
 import type { CSSProperties, JSX } from "react";
 
-import { AOT_DEFAULT_MISSION, AOT_ROUTES } from "@/lib/aot-data";
+import { AOT_CATALOGUE, AOT_DEFAULT_MISSION, AOT_ROUTES } from "@/lib/aot-data";
 import { VANILLA_MAPS } from "@/lib/vanilla-maps";
 
 // "Also in this update": the smaller things AOT does, as a grid of tiles in
@@ -153,7 +153,7 @@ interface Feature {
 const FEATURES: Feature[] = [
 	{
 		art: Wall,
-		body: `All ${VANILLA_MAPS.length} maps built into TF2 run AOT. Five have a mission written for them. The rest run ${AOT_DEFAULT_MISSION.label}, ${AOT_DEFAULT_MISSION.waves} waves, until someone writes theirs.`,
+		body: `All ${VANILLA_MAPS.length} maps built into TF2 run AOT. Five have a mission written for them, the rest start with ${AOT_DEFAULT_MISSION.label}. Every map can play any of ${AOT_CATALOGUE.everyMap} missions, ${AOT_CATALOGUE.aot} of AOT's and ${AOT_CATALOGUE.tf2} of Valve's: players vote for one or type !mission.`,
 		id: "every-map",
 		lead: "Roll call",
 		title: "Every map, from day one",

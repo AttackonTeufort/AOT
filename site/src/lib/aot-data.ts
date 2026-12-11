@@ -57,6 +57,11 @@ export const AOT_DEFAULT_MISSION = {
 	waves: generated.defaultMission.waves.length,
 } as const;
 
+/** The mission list a server offers with !mission and the vote
+ * (configs/aot/missions.cfg): everyMap missions on any map, aot of AOT's own
+ * and tf2 of Valve's, and forOneMap more that belong to one map. */
+export const AOT_CATALOGUE = generated.catalogue;
+
 export const AOT_ROUTES: readonly AotRouteDefinition[] = MISSIONS.map(
 	(mission) => ({
 		label: mission.label,

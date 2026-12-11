@@ -2,7 +2,7 @@
 
 import { type CSSProperties, useState } from "react";
 
-import { AOT_DEFAULT_MISSION, AOT_ROUTES } from "@/lib/aot-data";
+import { AOT_CATALOGUE, AOT_DEFAULT_MISSION, AOT_ROUTES } from "@/lib/aot-data";
 import { docsUrl } from "@/lib/site";
 import { AotCount } from "./aot-count";
 import {
@@ -138,8 +138,9 @@ export function AotBoard() {
 					<p className="aot-board__lede">
 						Every map built into TF2 is a stop, from the 2007 originals to
 						this year's arrivals. {own} have a mission written for them.
-						The rest run {AOT_DEFAULT_MISSION.label}, {AOT_DEFAULT_MISSION.waves}{" "}
-						waves, until someone writes theirs.
+						The rest start with {AOT_DEFAULT_MISSION.label}. On any of them,
+						players vote for one of {AOT_CATALOGUE.everyMap} missions, AOT's
+						and Valve's.
 					</p>
 					<a className="aot-btn aot-btn--paper" href={docsUrl("/docs/missions")}>
 						Write a mission

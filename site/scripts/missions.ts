@@ -7,6 +7,7 @@
 // Maps and missions: the map files, addons/sourcemod/configs/aot/maps/<map>.ini
 // (each map's first mission, the one it starts with), read with the repo's own
 // reader (tools/map-files.ts).
+// Mission list: the counts of addons/sourcemod/configs/aot/missions.cfg.
 // Waves: scripts/population/<mission>.pop, or the shared template
 // <template>.pop when the mission is named <map>_<template> (the same rule
 // the plugin follows).
@@ -24,6 +25,7 @@ import {
 	missionPopfile,
 	readMapFiles,
 } from "../../tools/map-files";
+import { CATALOGUE_FILE, readCatalogue } from "../../tools/mission-list";
 import { missionLabel, templateFolders } from "../../tools/mission-survey";
 import { block, getAll, type Kv, loadPopfile } from "../../tools/popfile-kv";
 import { countWave, type WaveCount } from "../../tools/popfile-waves";
@@ -114,7 +116,24 @@ const missions: Mission[] = (await readConfig()).map(([mapId, popfile]) =>
 /** The mission every map without one of its own runs (aot_default_mission). */
 const defaultMission = readMission("", await defaultMissionName(repo));
 
-const text = `${JSON.stringify({ defaultMission, maps, missions }, null, "\t")}\n`;
+/** The missions a server offers with !mission and the vote
+ * (addons/sourcemod/configs/aot/missions.cfg): AOT's own and TF2's, and how
+ * many of them belong to one map. */
+const entries = readCatalogue(join(repo, CATALOGUE_FILE));
+if (entries === null) {
+	throw new Error(`no mission list: ${CATALOGUE_FILE}`);
+}
+const everyMap = entries.filter((entry) => entry.map === "");
+const catalogue = {
+	/** Offered on every map: AOT's own and TF2's. */
+	aot: everyMap.filter((entry) => entry.source === "aot").length,
+	/** Made for one map, offered only there. */
+	forOneMap: entries.length - everyMap.length,
+	tf2: everyMap.filter((entry) => entry.source === "tf2").length,
+	everyMap: everyMap.length,
+};
+
+const text = `${JSON.stringify({ catalogue, defaultMission, maps, missions }, null, "\t")}\n`;
 mkdirSync(dirname(OUT), { recursive: true });
 const before = existsSync(OUT) ? readFileSync(OUT, "utf8") : "";
 if (before !== text) {
