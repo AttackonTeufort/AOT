@@ -384,7 +384,10 @@ void TickAotGiantFit()
                 continue;
             }
         }
-        if (g_AotFitAnchorAt[client] <= 0.0 || GetVectorDistance(origin, g_AotFitAnchor[client]) > AOT_FIT_RADIUS)
+        // Across the ground only: a giant jumping on a spawn room's ramp or
+        // stairs gets no nearer the door.
+        if (g_AotFitAnchorAt[client] <= 0.0
+            || SquareRoot(Pow(origin[0] - g_AotFitAnchor[client][0], 2.0) + Pow(origin[1] - g_AotFitAnchor[client][1], 2.0)) > AOT_FIT_RADIUS)
         {
             g_AotFitAnchor[client] = origin;
             g_AotFitAnchorAt[client] = now;

@@ -30,6 +30,9 @@
 #define AOT_FIELD_CHECK 0.5
 #define AOT_FIELD_AFTER 5.0
 #define AOT_FIELD_RADIUS 48.0
+// Up or down this far is another floor (a lift, a drop), not a jump (about
+// 50) or a slide on a slope.
+#define AOT_FIELD_RISE 96.0
 // Share of its input in that time that must have been walking while it
 // moved slower than AOT_FIELD_BLOCKED_SPEED (a robot walks at 75 and more).
 #define AOT_FIELD_WALKING 0.8
@@ -75,26 +78,40 @@ public void OnPlayerRunCmdPost(int client, int buttons, int impulse, const float
     {
         return;
     }
-    // Walking but not moving: a robot strafing in a fight or on a capture
-    // point walks too, but it moves.
-    float moving[3];
-    GetEntPropVector(client, Prop_Data, "m_vecVelocity", moving);
-    if (SquareRoot(moving[0] * moving[0] + moving[1] * moving[1]) > AOT_FIELD_BLOCKED_SPEED)
-    {
-        return;
-    }
-    g_AotFieldWalking[client]++;
     float flat[3];
     flat[1] = angles[1];
     float front[3];
     float right[3];
     GetAngleVectors(flat, front, right, NULL_VECTOR);
+    float heading[3];
     for (int axis = 0; axis < 2; axis++)
     {
-        g_AotFieldHeading[client][axis] = front[axis] * vel[0] + right[axis] * vel[1];
+        heading[axis] = front[axis] * vel[0] + right[axis] * vel[1];
     }
-    g_AotFieldHeading[client][2] = 0.0;
-    NormalizeVector(g_AotFieldHeading[client], g_AotFieldHeading[client]);
+    NormalizeVector(heading, heading);
+    // Walking but not getting anywhere the way it walks: a robot strafing in
+    // a fight or on a capture point walks too, but it moves that way. Its
+    // speed alone is not enough on a slope (players: "very inconsistent if
+    // slopes are involved"): a giant pushing up ground too steep to stand on,
+    // or against a wall on a slope, slides back down or along it at more
+    // than AOT_FIELD_BLOCKED_SPEED while it gets nowhere.
+    float moving[3];
+    GetEntPropVector(client, Prop_Data, "m_vecVelocity", moving);
+    if (moving[0] * heading[0] + moving[1] * heading[1] > AOT_FIELD_BLOCKED_SPEED)
+    {
+        return;
+    }
+    g_AotFieldWalking[client]++;
+    g_AotFieldHeading[client] = heading;
+}
+
+// Whether a robot got away from where it stood: across the ground, or up or
+// down to another floor. Not a jump, or bobbing up and down a slope it
+// slides back on, which 3D distance counted as getting away.
+bool HasAotFieldRobotLeft(const float origin[3], const float anchor[3])
+{
+    float across = SquareRoot(Pow(origin[0] - anchor[0], 2.0) + Pow(origin[1] - anchor[1], 2.0));
+    return across > AOT_FIELD_RADIUS || FloatAbs(origin[2] - anchor[2]) > AOT_FIELD_RISE;
 }
 
 void ResetAotField(int client, int userid)
@@ -169,7 +186,7 @@ void TickAotFieldRobots()
         GetClientAbsOrigin(client, origin);
         // Game time starts again with every map.
         if (g_AotFieldAnchorAt[client] <= 0.0 || g_AotFieldAnchorAt[client] > now || IsAotRobotHeld(client)
-            || GetVectorDistance(origin, g_AotFieldAnchor[client]) > AOT_FIELD_RADIUS)
+            || HasAotFieldRobotLeft(origin, g_AotFieldAnchor[client]))
         {
             AnchorAotField(client, origin, now);
             continue;
