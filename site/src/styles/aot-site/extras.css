@@ -7,6 +7,11 @@
 	max-width: 1140px;
 	padding: 0 1.2rem;
 	margin: clamp(5rem, 10vw, 8rem) auto 0;
+	/* Laid out only as it nears the screen, so the first paint skips the
+	 * sections below; the clip margin leaves room for shadows and tilts. */
+	content-visibility: auto;
+	contain-intrinsic-block-size: auto 900px;
+	overflow-clip-margin: 3rem;
 }
 
 /* ---------- Server owners ---------- */
