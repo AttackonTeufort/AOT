@@ -8,6 +8,8 @@
 //   elsewhere: "n/a");
 // - its file and every #base file are there (AOT refuses it otherwise, as TF2
 //   would crash), it has waves, and as many as the catalogue says;
+// - TF2 can read the whole file: no key without a value (TF2 stops there and
+//   loses the waves after it);
 // - every WaitForAllDead / WaitForAllSpawned names a group that can end, or
 //   that wave never ends;
 // - the spawn names it sends robots to come with the map, or fit in the
@@ -42,7 +44,7 @@ import { missionPopfile, readMapFiles } from "./map-files";
 import { CATALOGUE_FILE, type CatalogueMission, isOffered, readCatalogue } from "./mission-list";
 import { missionNameProblem, POPULATION_DIR, shippedFolders, surveyMission, templateFolders } from "./mission-survey";
 import { mapKind, type MapSurvey, surveyBsp } from "./map-survey";
-import { loadPopfile } from "./popfile-kv";
+import { keyProblems, loadPopfile } from "./popfile-kv";
 import { waitIssues } from "./popfile-waves";
 import { WORKSHOP_LIST } from "./workshop-list";
 
@@ -141,6 +143,8 @@ export function checkMission(mission: CatalogueMission, root: string = repoRoot)
 	const folder = folders.find((candidate) => existsSync(join(candidate, file))) as string;
 	const survey = surveyMission(join(folder, file), root);
 	check.problems.push(...survey.problems);
+	// TF2 stops reading at a key with no value and drops the waves after it.
+	check.problems.push(...keyProblems(readFileSync(join(folder, file), "utf8")).map((problem) => `${file} ${problem}`));
 	if (survey.kind === "robot templates") check.problems.push(`${file} only defines robots: it has no Wave block to play`);
 	else if (survey.waves.length !== mission.waves) {
 		check.problems.push(`the catalogue says ${mission.waves} waves, ${file} has ${survey.waves.length}: the catalogue is out of date`);

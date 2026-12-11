@@ -59,7 +59,7 @@ population
 			CharacterAttributes
 			{
 				"damage bonus"	3
-				"bleed duration"	10
+				"bleeding duration"	10 // AOT fix: was "bleed duration", which TF2 does not know
 			}
 		}
 	}
@@ -83,7 +83,7 @@ population
 			Attributes	"MiniBoss"
 			CharacterAttributes
 			{
-				"bleed duration"	10
+				"bleeding duration"	10 // AOT fix: was "bleed duration", which TF2 does not know
 				"damage penalty"	0
 				"move speed bonus"	1.25
 			}

@@ -1518,7 +1518,7 @@ WaveSchedule
 			SpawnCount 2
 			MaxActive 22
 			WaitBetweenSpawns 1
-			TotalCurrency 
+			TotalCurrency 0 // AOT fix: had no value, so TF2 stopped reading here and lost waves 5 to 8
 			TFBot
 			{
 				Template T_TFBot_Heavyweapons_Heavyweight_Champ

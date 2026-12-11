@@ -539,7 +539,7 @@ WaveSchedule
 				"faster reload rate" -0.8
 				"fire rate bonus" 0.4
 				"Projectile speed increased" 0.13
-				"Blast radius increased  " 0.3
+				"Blast radius increased" 0.3 // AOT fix: the name had two trailing spaces, so TF2 did not know it
 			}
 			CharacterAttributes
 			{

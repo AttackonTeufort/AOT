@@ -291,7 +291,7 @@ WaveSchedule
 		Where spawnbot
 		Where spawnbot
 		Where spawnbot
-		RandomSpawn 1
+		// RandomSpawn 1: a Mission block has no RandomSpawn; TF2 complained of it (AOT fix)
 		CooldownTime 40
 		DesiredCount 1
 		BeginAtWave 5

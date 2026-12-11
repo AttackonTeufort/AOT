@@ -69,6 +69,42 @@ function parseBlock(tokens: string[], start: number): [Kv, number] {
 	return [out, i];
 }
 
+/**
+ * Keys TF2's KeyValues reader trips on: a key whose value is missing, so it
+ * takes the next word as the value and then meets a "{" where a key should
+ * be, or a "}". TF2 stops reading the file there and loses every wave after
+ * it ("KeyValues Error: ... in key"), while parseKv reads on. One line each.
+ */
+export function keyProblems(text: string): string[] {
+	const tokens: { text: string; line: number; quoted: boolean }[] = [];
+	text.split(/\r?\n/).forEach((raw, index) => {
+		if (/^\s*#base/i.test(raw)) return;
+		for (const match of raw.replace(/\/\/.*$/, "").matchAll(/"([^"]*)"|([{}])|\[[^\]]*\]|([^\s{}"]+)/g)) {
+			if (match[0].startsWith("[")) continue;
+			tokens.push({ line: index + 1, quoted: match[1] !== undefined, text: match[1] ?? match[2] ?? match[3] ?? "" });
+		}
+	});
+	const brace = (i: number, c: string) => tokens[i]?.text === c && !tokens[i]?.quoted;
+	const problems: string[] = [];
+	let i = 0;
+	while (i < tokens.length) {
+		if (brace(i, "{") || brace(i, "}")) {
+			i += 1;
+			continue;
+		}
+		const key = tokens[i] as (typeof tokens)[number];
+		if (brace(i + 1, "{")) {
+			i += 2;
+			continue;
+		}
+		if (brace(i + 1, "}") || brace(i + 2, "{")) {
+			problems.push(`line ${key.line}: ${key.text} has no value, so TF2 stops reading the file there`);
+		}
+		i += brace(i + 1, "}") ? 1 : 2;
+	}
+	return problems;
+}
+
 /** The #base files a population file's text names, as written. */
 export function popfileBaseNames(text: string): string[] {
 	return [...text.matchAll(/^\s*#base\s+"?([^"\r\n/]+?)"?\s*(?:\/\/.*)?$/gim)].map((match) => (match[1] ?? "").trim());
