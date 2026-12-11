@@ -2,6 +2,18 @@
 
 What changed in each Attack on Teufort release, for server owners. Each section is that release's notes on GitHub.
 
+## 1.1.1
+
+AOT can now keep itself up to date through SourceMod's Updater plugin.
+
+### New
+
+- **Auto-update with Updater.** With [Updater](https://forums.alliedmods.net/showthread.php?p=1570806) installed, AOT checks for a new release when the server starts and once a day, downloads it and runs it from the next map. An empty server changes map at once. Updater never touches `cfg/sourcemod/aot.cfg`. The update list lives at `https://raw.githubusercontent.com/AttackonTeufort/AOT/updater/update.txt`. Without Updater AOT runs exactly as before.
+
+### Upgrading from 1.1.0
+
+Unzip over your server's `tf/` folder and change map. 1.1.0 cannot update itself, so this one install is by hand; from 1.1.1 on, Updater does it.
+
 ## 1.1.0
 
 Every mission now runs on every map, and giants stop getting stuck on railings, in gaps and on slopes.

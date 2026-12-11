@@ -53,6 +53,24 @@ Join RED, press F4 and the first wave starts. See [Play a wave](/waves).
 Stripper configs that rename BLU's spawn points on normal maps fight AOT's own map edits. AOT logs an error when `Stripper.smx` is loaded.
 </Callout>
 
+## Auto-update with Updater
+
+AOT keeps itself current through [Updater](https://forums.alliedmods.net/showthread.php?p=1570806), the SourceMod plugin by GoD-Tony, from version 1.1.1 on. Without Updater AOT runs the same; nothing checks for updates.
+
+1. Install Updater and the extension it downloads with (SteamWorks for the maintained versions).
+2. Restart the server or change map. The log says:
+
+```txt
+AOT 1.1.1: Updater keeps AOT current from https://raw.githubusercontent.com/AttackonTeufort/AOT/updater/update.txt
+```
+
+Updater checks when the server starts and once a day. When a new AOT is out, it downloads the plugin, the map files, the mission list and the missions over the old ones and writes `addons/sourcemod/logs/Updater.log`. The new AOT runs from the next map, so a wave in play is never cut off; an empty server changes map at once.
+
+- Updater never touches `cfg/sourcemod/aot.cfg`. Settings a new version adds run at their defaults.
+- It writes over the shipped map files in `configs/aot/maps` and the shipped missions. Keep your own changes in a [map pack](/maps) with file names of their own.
+- It never deletes a file. A release that drops a file says so in its notes.
+- `sm_updater 1` only logs that an update is out; `sm_updater 3` also downloads the source.
+
 ## Next
 
 - [Change the settings](/settings): the cvars in `cfg/sourcemod/aot.cfg`.

@@ -24,6 +24,9 @@
 // 5. Packages the release (tools/package.ts) with the aot.smx of the
 //    oldest compiler, as <out>/aot-<version>.zip with a .sha256 next to it.
 //    A plugin built by an older compiler loads on every newer SourceMod.
+// 6. Writes the files for SourceMod's Updater plugin from that release
+//    (tools/updater.ts) into <out>/updater, as the release workflow
+//    publishes them.
 //
 // What a build cannot show, a wave running on a real server, is the in-game
 // check: bun tools/host-check.ts --server <srcds folder>.
@@ -127,6 +130,7 @@ async function main() {
 		.digest("hex");
 	await writeFile(`${zip}.sha256`, `${sha}  aot-${version}.zip\n`);
 	console.log(`release: ${relative(repoRoot, zip)} (sha256 ${sha})`);
+	process.stdout.write(run(process.execPath, ["tools/updater.ts", "--release", release, "--out", join(options.out, "updater")]));
 }
 
 try {

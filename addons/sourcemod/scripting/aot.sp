@@ -20,12 +20,16 @@
 #include <sdktools>
 #include <tf2>
 #include <tf2_stocks>
+// Updater is optional: AOT loads without it (aot/auto_update.inc).
+#undef REQUIRE_PLUGIN
+#include <updater>
+#define REQUIRE_PLUGIN
 
 // aot.inc without the SharedPlugin block: this is the plugin itself.
 #define AOT_PLUGIN
 #include <aot>
 
-#define AOT_VERSION "1.1.0"
+#define AOT_VERSION "1.1.1"
 
 #include "aot/core.inc"
 #include "aot/ini.inc"
@@ -75,6 +79,7 @@
 #include "aot/natives.inc"
 #include "aot/dev.inc"
 #include "aot/dev_check.inc"
+#include "aot/auto_update.inc"
 
 public Plugin myinfo =
 {
@@ -122,6 +127,7 @@ public void OnPluginStart()
     GetCurrentMap(raw, sizeof(raw));
     NormalizeAotMapName(raw, g_AotMap, sizeof(g_AotMap));
     CreateTimer(AOT_TICK, Timer_AotTick, _, TIMER_REPEAT);
+    InitAotAutoUpdate();
 }
 
 // Before the map's entities exist.

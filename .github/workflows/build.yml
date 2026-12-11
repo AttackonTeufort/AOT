@@ -9,7 +9,8 @@ name: Build
 
 on:
   push:
-    branches: ["**"]
+    # Not the updater branches: the release's files for Updater, no source.
+    branches: ["**", "!updater", "!updater-*"]
   pull_request:
   workflow_dispatch:
 

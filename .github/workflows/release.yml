@@ -59,3 +59,33 @@ jobs:
             --title "Attack on Teufort $version" \
             --notes-file dist/release-notes.md \
             --verify-tag
+      # Servers with SourceMod's Updater plugin read update.txt on the updater
+      # branch (raw.githubusercontent.com) and download the files it lists
+      # (tools/updater.ts). Written after the release exists, so a server never
+      # updates to a version with no release page, and only for the newest
+      # tag, so a fix to an older line never sends servers back to it.
+      - name: Publish the files for Updater
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          version=${GITHUB_REF_NAME#v}
+          newest=$(git tag --list 'v[0-9]*' | sort -V | tail -n 1)
+          if [ "$newest" != "$GITHUB_REF_NAME" ]; then
+            echo "::notice::$GITHUB_REF_NAME is not the newest tag ($newest): the updater branch stays as it is."
+            exit 0
+          fi
+          # The release before this one: its servers download only what changed.
+          previous=$(git tag --list 'v[0-9]*' | sort -V | awk -v tag="$GITHUB_REF_NAME" '$0 == tag { print last; exit } { last = $0 }')
+          args=()
+          if [ -n "$previous" ] && gh release download "$previous" -p "aot-${previous#v}.zip" -D dist/previous; then
+            unzip -q "dist/previous/aot-${previous#v}.zip" -d dist/previous/aot
+            args=(--previous dist/previous/aot --previous-version "${previous#v}")
+          fi
+          bun tools/updater.ts --release "dist/aot-$version" --out dist/updater --notes dist/changes.md "${args[@]}"
+          cd dist/updater
+          git init -q -b updater
+          git add -A
+          git -c user.name="github-actions[bot]" -c user.email="41898282+github-actions[bot]@users.noreply.github.com" \
+            commit -q -m "Attack on Teufort $version for Updater"
+          git push -q -f "https://x-access-token:${GH_TOKEN}@github.com/${GITHUB_REPOSITORY}.git" updater
+          echo "Updater reads https://raw.githubusercontent.com/${GITHUB_REPOSITORY}/updater/update.txt"

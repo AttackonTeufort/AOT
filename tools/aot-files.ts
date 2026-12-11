@@ -90,6 +90,7 @@ export async function aotSourceFiles(): Promise<AotFile[]> {
 		file("addons/sourcemod/scripting/include/aot.inc"),
 		file("addons/sourcemod/scripting/include/aot_popfiles.inc"),
 		file("addons/sourcemod/scripting/include/navfile.inc"),
+		file("addons/sourcemod/scripting/include/updater.inc"),
 	];
 	for (const name of (await readdir(join(scripting, "aot"))).sort()) {
 		if (name.endsWith(".inc")) {
