@@ -46,9 +46,19 @@ mission = cp_gorge_adv_wormhole_wreck
 
 To run one mission on every map, set `aot_popfile` to its name. `auto`, the default, runs each map's own.
 
+## Every mission on every map
+
+A map can also run every mission in the mission catalogue, `configs/aot/missions.cfg`, with no file of its own. The catalogue has 150 missions for all maps, 120 of AOT's and 30 of TF2's own Mann vs. Machine missions, and 4 more that are made for one map and run only there. Players open the list with `!mission` and vote for one between waves, and an admin switches at once with `sm_aot_mission <name>` (see [Settings](/settings)).
+
+`bun tools/mission-catalog.ts` writes the catalogue from `scripts/population` and TF2's list of its missions. A template whose `#base` file is missing stays out (36 today), and `--check` fails when the file is out of date.
+
 ## Check it
 
 TF2 crashes on the next round start when a mission file or one of its `#base` files is missing. So before it loads a mission, AOT checks that every file exists. Templates inside the game's own files, such as `robot_standard.pop` and `robot_giant.pop`, count as present. If one is missing, AOT leaves the map a normal map and logs which file is missing. `sm_aot_check` and `bun tools/check-maps.ts` find the same problem before the map loads.
+
+`bun tools/mission-matrix.ts` checks every catalogue mission on every map AOT supports, the 232 built into TF2 and the 80 Workshop maps on its list. A pair fails when a file the mission needs is missing, when the map cannot give the robots the spawn points the mission sends them to, or when a wave could never end: a `WaveSpawn` that waits for itself, or for `Support` robots, which never run out. A wait for a name no `WaveSpawn` has only gets a note, since TF2 skips it and the group starts early. Today all 46,804 pairs pass.
+
+`bun tools/host-check.ts` then plays a mission on a TF2 test server: it loads it, starts wave 1 and watches the robots leave their spawn.
 
 ## The default mission
 
