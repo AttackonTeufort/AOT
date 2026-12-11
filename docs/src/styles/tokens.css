@@ -4,13 +4,17 @@
 @font-face {
 	font-family: "TF2 Build";
 	font-display: swap;
-	src: url("/docs/assets/tf2/tf2-build.ttf") format("truetype");
+	src:
+		url("/docs/assets/tf2/tf2-build.woff2") format("woff2"),
+		url("/docs/assets/tf2/tf2-build.ttf") format("truetype");
 }
 
 @font-face {
 	font-family: "TF2 Secondary";
 	font-display: swap;
-	src: url("/docs/assets/tf2/tf2-secondary.ttf") format("truetype");
+	src:
+		url("/docs/assets/tf2/tf2-secondary.woff2") format("woff2"),
+		url("/docs/assets/tf2/tf2-secondary.ttf") format("truetype");
 }
 
 @theme {
@@ -36,7 +40,7 @@
 	--aot-blu: #5b8fb0;
 	--aot-blu-dark: #36607b;
 	--aot-orange: #e8853d;
-	--aot-orange-ink: #a8501f;
+	--aot-orange-ink: #8f431a;
 	--aot-cyan: #7fdbe4;
 	--aot-gold: #e7b53b;
 	--aot-green: #7fa645;
@@ -74,7 +78,8 @@
 
 	/* The sidebar and table of contents sit on a slightly deeper sand. */
 	--aot-side: #e3cfa6;
-	--aot-code: var(--aot-panel);
+	/* A shade under the panel, so every token colour reads at 4.5:1 or more. */
+	--aot-code: #1f3644;
 	--aot-code-ink: #f1e6cc;
 	--aot-row: rgba(255, 249, 232, 0.55);
 	--aot-row-2: rgba(255, 249, 232, 0.28);

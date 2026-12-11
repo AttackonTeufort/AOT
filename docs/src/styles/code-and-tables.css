@@ -50,6 +50,11 @@ kbd {
 	color: var(--shiki-dark, var(--aot-code-ink));
 }
 
+/* The night theme greys comments to 3.7:1; lift them to read. */
+.prose figure.shiki span[style*="--shiki-dark:#6A737D"] {
+	color: #a9b4bf;
+}
+
 /* ---------- Tables: rows of fills, no rules ---------- */
 
 .prose table {

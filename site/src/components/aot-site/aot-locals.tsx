@@ -77,7 +77,17 @@ export function AotLocals() {
 			</div>
 
 			<div className="aot-lineup__stage">
-				<div className="aot-lineup__bay" />
+				<div className="aot-lineup__bay">
+					<img
+						alt=""
+						className="aot-lineup__horde"
+						decoding="async"
+						height={690}
+						loading="lazy"
+						src="/assets/tf2/art/gray-horde.webp"
+						width={885}
+					/>
+				</div>
 				<div
 					className="aot-lineup__spot"
 					data-kind={robot.kind}

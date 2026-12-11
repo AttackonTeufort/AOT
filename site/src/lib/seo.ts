@@ -74,7 +74,7 @@ export function landingJsonLd() {
 				name: SITE_NAME,
 				offers: { "@type": "Offer", price: "0", priceCurrency: "USD" },
 				operatingSystem: "Windows, Linux",
-				playMode: "CoOp",
+				playMode: "https://schema.org/CoOp",
 				publisher: { "@id": ORGANIZATION_ID },
 				sameAs: [AOT_URL],
 				url: HOME_URL,

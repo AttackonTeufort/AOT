@@ -200,8 +200,10 @@
 	translate: 0 3px;
 }
 
+/* Dark ink on the green, as the paper buttons beside it: white on this green
+ * is too faint to read (2.8:1), the ink reads at 6.5:1. */
 .aot-btn--go {
-	color: #fff;
+	color: #1b1310;
 	background: var(--aot-green);
 	box-shadow: 0 5px 0 var(--aot-green-dark);
 }

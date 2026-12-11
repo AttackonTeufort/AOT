@@ -100,9 +100,10 @@ export async function liveRelease(store: ReleaseStore | null, now: number, get: 
 	return release;
 }
 
-/** What a screen reader says for the button. */
+/** What a screen reader says for the button: the words on it first (Install
+ * and the version), so voice control finds it by what it shows. */
 export function releaseLabel(release: Release): string {
-	return `Install Attack on Teufort: download version ${release.version} as a zip`;
+	return `Install v${release.version}: download Attack on Teufort ${release.version} as a zip`;
 }
 
 /**

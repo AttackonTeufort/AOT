@@ -45,7 +45,7 @@ describe("the Install button", () => {
 
 	test("screen readers hear the version", () => {
 		expect(releaseLabel({ version: "1.2.0", zip: ZIP })).toBe(
-			"Install Attack on Teufort: download version 1.2.0 as a zip",
+			"Install v1.2.0: download Attack on Teufort 1.2.0 as a zip",
 		);
 	});
 

@@ -58,13 +58,22 @@
 	rotate: -1.5deg;
 }
 
-.aot-lineup__bay::before {
+/* The painting is an img, so it waits until the bay is near the screen. */
+.aot-lineup__horde {
+	position: absolute;
+	top: 9px;
+	left: 9px;
+	width: calc(100% - 18px);
+	height: calc(100% - 18px);
+	object-fit: cover;
+	border-radius: 7px;
+}
+
+.aot-lineup__bay::after {
 	position: absolute;
 	inset: 9px;
 	content: "";
-	background:
-		linear-gradient(rgba(12, 18, 24, 0.3), rgba(12, 18, 24, 0.82)),
-		url("/assets/tf2/art/gray-horde.webp") center / cover;
+	background: linear-gradient(rgba(12, 18, 24, 0.3), rgba(12, 18, 24, 0.82));
 	border-radius: 7px;
 }
 

@@ -6,6 +6,7 @@ import {
 	type Lookout,
 	STOPS,
 	type TourStop,
+	cardPhoto,
 } from "./aot-facts";
 import { AotMission } from "./aot-mission";
 import { AotRobot } from "./aot-robot";
@@ -79,6 +80,8 @@ function Stop({ stop, index }: { stop: TourStop; index: number }) {
 					imgStyle={{ "--focus": stop.focus } as CSSProperties}
 					item={PHOTOS[index]}
 					label={`See ${stop.name} bigger`}
+					sizes="100vw"
+					srcSet={`${cardPhoto(stop.photo)} 800w, ${stop.photo} 1920w`}
 				>
 					<svg aria-hidden="true" className="aot-stop__expand" viewBox="0 0 24 24">
 						<path d="M4 10V4h6M20 14v6h-6M4 4l6 6M20 20l-6-6" />

@@ -20,7 +20,7 @@
 }
 
 .aot-notice[data-kind="warn"] {
-	--tag: var(--aot-red);
+	--tag: #a83a36;
 	--tag-ink: #f6ecd2;
 	--tag-dark: #852a28;
 }

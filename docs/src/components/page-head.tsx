@@ -1,4 +1,5 @@
 import type { CSSProperties } from "react";
+import { preload } from "react-dom";
 
 import { GROUP_PHOTOS, HOME_PHOTO, type Stop } from "@/lib/stops";
 
@@ -9,7 +10,11 @@ import { GROUP_PHOTOS, HOME_PHOTO, type Stop } from "@/lib/stops";
  */
 export default function PageHead({ home, stop }: { home: boolean; stop: Stop }) {
 	const photo = home ? HOME_PHOTO : GROUP_PHOTOS[stop.groupIndex % GROUP_PHOTOS.length];
-	const style = { "--img": `url("/docs/assets/maps/${photo}.webp")` } as CSSProperties;
+	const src = `/docs/assets/maps/${photo}.webp`;
+	// The photo is a CSS background, which the browser finds late; it is the
+	// largest thing in the first screen, so ask for it with the HTML.
+	preload(src, { as: "image", fetchPriority: "high" });
+	const style = { "--img": `url("${src}")` } as CSSProperties;
 
 	return (
 		<header

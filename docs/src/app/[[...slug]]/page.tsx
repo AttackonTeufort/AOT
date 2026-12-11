@@ -3,7 +3,7 @@ import { createRelativeLink } from "fumadocs-ui/mdx";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 
-import { APIReference } from "@/components/api-reference";
+import { LazyAPIReference as APIReference } from "@/components/api-reference-lazy";
 import JsonLd from "@/components/json-ld";
 import PageActions from "@/components/page-actions";
 import PageFooter from "@/components/page-footer";

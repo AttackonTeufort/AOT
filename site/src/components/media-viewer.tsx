@@ -339,12 +339,18 @@ export function MediaThumb({
 	imgClassName,
 	imgStyle,
 	label,
+	sizes,
+	srcSet,
 	children,
 }: {
 	item: MediaItem;
 	className?: string;
 	imgClassName?: string;
 	imgStyle?: CSSProperties;
+	/** The picture in more sizes (an img srcset) and how wide it shows, so a
+	 * phone takes a small file and a wide screen the full one. */
+	srcSet?: string;
+	sizes?: string;
 	/** Accessible name when the picture's alt is not enough. */
 	label?: string;
 	/** Shown beside the picture inside the trigger, e.g. an expand icon. */
@@ -367,11 +373,13 @@ export function MediaThumb({
 						height={item.height}
 						loading="lazy"
 						ref={imageRef}
+						sizes={srcSet ? sizes : undefined}
 						src={
 							item.kind === "video"
 								? (item.poster ?? item.thumb ?? item.src)
 								: (item.thumb ?? item.src)
 						}
+						srcSet={item.kind === "video" ? undefined : srcSet}
 						style={imgStyle}
 						width={item.width}
 					/>

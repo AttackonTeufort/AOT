@@ -24,7 +24,7 @@ export function baseOptions(stars: number | null): BaseLayoutProps {
 				children: (
 					<a className="aot-tour-card" href={MAP_LIST_URL}>
 						{/* biome-ignore lint/performance/noImgElement: static export, plain file */}
-						<img alt="" height={72} loading="lazy" src="/docs/assets/maps/2fort.webp" width={128} />
+						<img alt="" height={72} loading="lazy" src="/docs/assets/maps/2fort-thumb.webp" width={128} />
 						<span>
 							<small>Seen enough paperwork?</small>
 							<b>Back to the maps</b>

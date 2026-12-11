@@ -26,9 +26,10 @@
 	font-family: var(--aot-display);
 	font-size: clamp(1.2rem, 2.6vw, 1.7rem);
 	color: #f6ecd2;
-	background: var(--aot-blu);
+	/* The deeper BLU: cream on the bright one reads at only 3:1. */
+	background: var(--aot-blu-dark);
 	border-radius: 6px;
-	box-shadow: 0 4px 0 var(--aot-blu-dark);
+	box-shadow: 0 4px 0 #22404f;
 	rotate: 2deg;
 }
 

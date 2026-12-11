@@ -88,7 +88,7 @@
 }
 
 /* The version beside Install and the star count beside GitHub: a darker
- * patch of the button's own colour. */
+ * patch of the button's own colour, light enough that the ink stays readable. */
 .aot-hero__chip {
 	display: inline-flex;
 	gap: 0.25rem;
@@ -102,7 +102,7 @@
 }
 
 .aot-install .aot-hero__chip {
-	background: rgba(20, 32, 6, 0.3);
+	background: rgba(20, 32, 6, 0.12);
 }
 
 @media (prefers-reduced-motion: no-preference) {
