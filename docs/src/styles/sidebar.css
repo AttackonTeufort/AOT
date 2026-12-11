@@ -86,3 +86,114 @@
 	background: var(--aot-orange);
 	box-shadow: 0 3px 0 #a8501f;
 }
+
+/* ---------- The sidebar (wide screens) ---------- */
+
+/* No panel of its own: the links sit straight on the page, clear of the
+ * window's bottom by the bar's inset. Its left edge lines up with the bar's. */
+@media (min-width: 768px) {
+	#nd-sidebar {
+		inset-block: 0 var(--aot-bar-inset);
+		background: transparent;
+		border: 0;
+		box-shadow: none;
+	}
+
+	/* Open, it fills the sidebar column less the inset on its left. */
+	#nd-sidebar[data-collapsed="false"] {
+		inset-inline: auto 0;
+		width: calc(var(--fd-sidebar-width) - var(--aot-bar-inset));
+	}
+
+	#nd-sidebar > * {
+		width: 100%;
+	}
+
+	/* Fumadocs' top row held the title, search and the hide button; the
+	 * first two are in the bar and the button is at the foot, so the row
+	 * would only leave an empty band above the postcard. */
+	#nd-sidebar > :first-child {
+		display: none;
+	}
+
+	#nd-sidebar > :nth-child(2) {
+		padding-top: 8px;
+	}
+
+	/* Tucked away, the small panel that brings it back sits at the bottom
+	 * left, in line with the bar. Search is in the bar, so it keeps only the
+	 * sidebar button. */
+	[data-sidebar-panel] {
+		top: auto;
+		bottom: var(--aot-bar-inset);
+		left: max(
+			var(--aot-bar-inset),
+			calc((100% - var(--fd-layout-width, 97rem)) / 2 + var(--aot-bar-inset))
+		);
+		padding: 4px;
+		color: var(--aot-ink-soft);
+		background: var(--aot-bar-fill);
+		border: 0;
+		border-radius: 14px;
+		box-shadow: var(--aot-hard);
+	}
+
+	[data-sidebar-panel] > :not(:first-child) {
+		display: none;
+	}
+
+	[data-sidebar-panel] > button {
+		width: 38px;
+		height: 38px;
+		border-radius: 10px;
+	}
+
+	[data-sidebar-panel] > button:hover {
+		color: var(--aot-ink);
+		background: var(--aot-bar-chip);
+	}
+}
+
+/* The foot of the sidebar (components/sidebar-foot.tsx): the hide button,
+ * at the bottom of the panel. The phone's drawer closes from its own top
+ * button, so the foot stays out of it. */
+.aot-side-foot {
+	display: flex;
+}
+
+#nd-sidebar-mobile :has(> .aot-side-foot) {
+	display: none;
+}
+
+.aot-side-toggle {
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	width: 38px;
+	height: 38px;
+	color: var(--aot-ink-soft);
+	cursor: pointer;
+	background: transparent;
+	border: 0;
+	border-radius: 10px;
+	transition:
+		color 0.15s ease,
+		background-color 0.15s ease;
+}
+
+.aot-side-toggle:hover {
+	color: var(--aot-ink);
+	background: var(--aot-bar-chip);
+}
+
+@media (prefers-reduced-motion: reduce) {
+	.aot-side-toggle {
+		transition: none;
+	}
+}
+
+@media (forced-colors: active) {
+	[data-sidebar-panel] {
+		border: 1px solid CanvasText;
+	}
+}
