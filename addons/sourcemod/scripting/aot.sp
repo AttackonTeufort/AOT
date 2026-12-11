@@ -30,6 +30,7 @@
 #include "aot/core.inc"
 #include "aot/ini.inc"
 #include "aot/map_file.inc"
+#include "aot/mission_catalog.inc"
 #include "aot/objective.inc"
 #include "aot/spawn_names.inc"
 #include "aot/spawn_catalog.inc"
@@ -38,6 +39,8 @@
 #include "aot/entities.inc"
 #include "aot/map_load.inc"
 #include "aot/missions.inc"
+#include "aot/mission_vote.inc"
+#include "aot/robot_gatebots.inc"
 #include "aot/nav.inc"
 #include "aot/fit.inc"
 #include "aot/stuck_exits.inc"
@@ -58,6 +61,7 @@
 #include "aot/bomb_deploy.inc"
 #include "aot/bomb_deploy_copy.inc"
 #include "aot/bomb_capture.inc"
+#include "aot/stuck_field.inc"
 #include "aot/teams.inc"
 #include "aot/teams_keep.inc"
 #include "aot/blu_slots.inc"
@@ -181,6 +185,7 @@ public Action Timer_AotTick(Handle timer)
     TickAotSpawnPoints();
     TickAotGiantFit();
     TickAotStuckRobots();
+    TickAotFieldRobots();
     FindAotRedIntel();
     TickAotMarker();
     TickAotTank();

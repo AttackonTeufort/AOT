@@ -1081,7 +1081,7 @@ WaveSchedule
 			TotalCount 20
 			MaxActive 10
 			SpawnCount 2
-			WaitBeforeStarting 40
+			WaitBeforeStarting 5 // AOT: was 40, so the wave does not open empty
 			WaitBetweenSpawns 5
 			TotalCurrency 350	
 

@@ -31,12 +31,12 @@ async function missionUsers(root: string): Promise<Map<string, string[]>> {
 const missionsList: Operation = {
 	command: ["missions"],
 	description:
-		"Lists the mission files a server with this folder would have: the folder's own (scripts/population/*.pop) and the ones AOT ships, each with its waves, its problems and the maps that list it. A file with no waves is a set of robot templates other missions name with #base. With originals, also names the original hand-made AOT templates the repo keeps (assets/_popfiles/popfiles), which mission_add can bring in.",
+		"Lists the mission files a server with this folder would have: the folder's own (scripts/population/*.pop) and the ones AOT ships, each with its waves, its problems and the maps that list it. A file with no waves is a set of robot templates other missions name with #base. With originals, also names the AOT templates the repo keeps out of the release (assets/_popfiles/popfiles), which name robot files nobody has; mission_add can still bring one in.",
 	name: "missions_list",
 	params: [
 		ROOT_PARAM,
 		{ description: "Only missions whose name has this text.", name: "query", type: "string" },
-		{ description: "Also list the original AOT templates, which are not installed.", name: "originals", type: "boolean" },
+		{ description: "Also list the AOT templates kept out of the release, which are not installed.", name: "originals", type: "boolean" },
 	],
 	run: async (args) => {
 		const root = rootOf(args);

@@ -11,13 +11,15 @@ They live in `cfg/sourcemod/aot.cfg`.
 | --- | --- | --- |
 | `aot_enabled` | `1` | Run normal maps as Mann vs. Machine. Read while a map loads, so a change takes effect on the next map. |
 | `aot_popfile` | `auto` | One mission for every map. `auto` runs each map's own, from its map file. |
-| `aot_default_mission` | `int_big_apple_barricade` | The mission for a map whose [map file](/maps) lists none, or that has no file, so every normal map runs AOT. Empty: such maps stay normal maps. |
+| `aot_default_mission` | `int_big_apple_barricade` | The mission for a map whose [map file](/maps) lists none, or that has no file, so every normal map runs AOT. `random`: a random mission of the normal, intermediate or advanced tier from the mission catalogue (`configs/aot/missions.cfg`), picked again each time the map loads. Empty: such maps stay normal maps. |
 | `aot_nav_generate` | `1` | Make the navigation mesh of a map that has none, while nobody is on the server. It takes a few minutes for each map, once, and `sv_cheats` is on for those minutes. `0`: such a map stays a normal map until you make its mesh. |
 | `aot_marker_interval` | `25` | On maps with no flag (control points, King of the Hill, Payload) the robots walk to an invisible marker on a RED player. Seconds before it moves to another player. |
 | `aot_mode` | `mixed` | `mixed`: each human picks RED or BLU. `defend`: humans play RED only, as in TF2's own MvM. See [Play on BLU](/blu). |
-| `aot_blu_humans_max` | `4` | Most humans on BLU at once. |
+| `aot_blu_humans_max` | `0` | Most humans on BLU at once. `0` means no cap; only `aot_red_humans_min` limits BLU. |
 | `aot_red_humans_min` | `1` | Humans who must stay on RED (at least 1). |
 | `aot_blu_respawn_time` | `5` | Seconds a dead BLU human waits to respawn. |
+| `aot_mission_vote` | `1` | Players may vote to switch the mission between waves (`!mission`). `0`: only admins switch. |
+| `aot_mission_vote_percent` | `0.6` | Share of yes votes, of those who voted, a mission vote needs to pass (`0` to `1`). |
 
 ## Admin commands
 
@@ -27,10 +29,16 @@ For people who add maps and missions. The answers go to the console of whoever a
 | --- | --- |
 | `sm_aot_maps` | Every map file on the server, and its missions. |
 | `sm_aot_check [map]` | What AOT reads from a map's file, and what is wrong with it. Without a map, the current one. |
-| `sm_aot_missions` | The missions this map can run. |
-| `sm_aot_mission <name>` | Switch this map to a mission now. Needs the change-map admin flag. |
+| `sm_aot_missions [filter]` | The missions this map can run: those of its map file and those of the mission catalogue, with tier and size. A filter keeps the missions whose name or label contains it, or whose tier or source (`tf2`) it is. Anyone can use it. |
+| `sm_aot_mission <name>` | Switch this map to a mission now, also during a wave. Needs the change-map admin flag. |
 | `sm_aot_spawn [name] [x y z [yaw]]` | Save a robot spawn point to this map's file. Without numbers, where you stand. Needs the config admin flag. |
 | `sm_aot_tank_route` | Show the route a Tank takes on the current map. |
+
+## Player commands
+
+| Command | What it does |
+| --- | --- |
+| `sm_mission [name]` (`!mission` in chat) | A menu of the missions this map can run, by tier. A player's pick starts a yes/no vote (`aot_mission_vote`), between waves only; a vote that passes while a wave runs switches when it ends. An admin with the change-map flag switches at once. The new mission starts at wave 1. |
 
 ## TF2's own MvM settings
 

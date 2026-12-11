@@ -1,0 +1,225 @@
+#if defined _AOT_STUCK_FIELD_INCLUDED
+    #endinput
+#endif
+#define _AOT_STUCK_FIELD_INCLUDED
+
+// AOT: robots out on the map that walk into something and stay there.
+// Included from aot.sp, after stuck_exits.inc and bomb_deploy.inc.
+//
+// A normal map's navigation mesh is made for a normal player: TF2's
+// nav_generate tests the way between two places with a small box from a
+// step's height to a crouching player's, so a railing that is open below its
+// handrail (cp_badlands' balconies and bridges) is no wall to it, and the
+// mesh joins the two sides. A robot then walks into the handrail and stays
+// there, and a giant, 84 units wide, scrapes along railings and door frames
+// that a normal player clears. Players report robots standing at railings on
+// cp_badlands.
+//
+// A robot outside its spawn room that keeps walking (its own input says so)
+// without moving, and has not got AOT_FIELD_RADIUS away in AOT_FIELD_AFTER
+// seconds, is helped:
+//   1. a giant is made one size smaller (fit.inc), and grows back once it is
+//      well past that place;
+//   2. a robot as small as it goes is put on the nearest area of the
+//      navigation mesh ahead of it, the way it was walking, where it has room
+//      to stand: past the railing. At most AOT_FIELD_HOPS times a life.
+// A robot that stands still on purpose (a Sniper aiming, an Engineer
+// building, a deploying bomb carrier, a taunt or a stun) is not walking, so
+// it is left alone. Each step writes a trace line, so a test sees it.
+
+#define AOT_FIELD_CHECK 0.5
+#define AOT_FIELD_AFTER 5.0
+#define AOT_FIELD_RADIUS 48.0
+// Share of its input in that time that must have been walking while it
+// moved slower than AOT_FIELD_BLOCKED_SPEED (a robot walks at 75 and more).
+#define AOT_FIELD_WALKING 0.8
+#define AOT_FIELD_BLOCKED_SPEED 30.0
+#define AOT_FIELD_HOPS 3
+// Where a robot may be put: this far from it, at most, and in front of it.
+#define AOT_FIELD_HOP_NEAR 64.0
+#define AOT_FIELD_HOP_FAR 512.0
+#define AOT_FIELD_HOP_AHEAD 0.5
+// Not higher or lower than a robot can step or drop to on its own.
+#define AOT_FIELD_HOP_RISE 72.0
+#define AOT_FIELD_HOP_DROP 256.0
+
+float g_NextAotFieldAt;
+int g_AotFieldUser[MAXPLAYERS + 1];
+float g_AotFieldAnchor[MAXPLAYERS + 1][3];
+float g_AotFieldAnchorAt[MAXPLAYERS + 1];
+int g_AotFieldTicks[MAXPLAYERS + 1];
+int g_AotFieldWalking[MAXPLAYERS + 1];
+// The way its input last walked, flat, unit length.
+float g_AotFieldHeading[MAXPLAYERS + 1][3];
+int g_AotFieldHops[MAXPLAYERS + 1];
+
+public void OnPlayerRunCmdPost(int client, int buttons, int impulse, const float vel[3], const float angles[3], int weapon,
+    int subtype, int cmdnum, int tickcount, int seed, const int mouse[2])
+{
+    if (!g_AotRuntime || g_AotFieldUser[client] == 0 || !IsFakeClient(client))
+    {
+        return;
+    }
+    g_AotFieldTicks[client]++;
+    if (FloatAbs(vel[0]) + FloatAbs(vel[1]) < 1.0)
+    {
+        return;
+    }
+    // Walking but not moving: a robot strafing in a fight or on a capture
+    // point walks too, but it moves.
+    float moving[3];
+    GetEntPropVector(client, Prop_Data, "m_vecVelocity", moving);
+    if (SquareRoot(moving[0] * moving[0] + moving[1] * moving[1]) > AOT_FIELD_BLOCKED_SPEED)
+    {
+        return;
+    }
+    g_AotFieldWalking[client]++;
+    float flat[3];
+    flat[1] = angles[1];
+    float front[3];
+    float right[3];
+    GetAngleVectors(flat, front, right, NULL_VECTOR);
+    for (int axis = 0; axis < 2; axis++)
+    {
+        g_AotFieldHeading[client][axis] = front[axis] * vel[0] + right[axis] * vel[1];
+    }
+    g_AotFieldHeading[client][2] = 0.0;
+    NormalizeVector(g_AotFieldHeading[client], g_AotFieldHeading[client]);
+}
+
+void ResetAotField(int client, int userid)
+{
+    g_AotFieldUser[client] = userid;
+    g_AotFieldAnchorAt[client] = 0.0;
+    g_AotFieldTicks[client] = 0;
+    g_AotFieldWalking[client] = 0;
+    g_AotFieldHops[client] = 0;
+}
+
+void AnchorAotField(int client, const float origin[3], float now)
+{
+    g_AotFieldAnchor[client] = origin;
+    g_AotFieldAnchorAt[client] = now;
+    g_AotFieldTicks[client] = 0;
+    g_AotFieldWalking[client] = 0;
+}
+
+// Standing still on purpose, or held where it is by the game.
+bool IsAotRobotHeld(int client)
+{
+    return (GetEntityFlags(client) & (FL_FROZEN | FL_ATCONTROLS)) || g_AotDeployState[client] != AOT_DEPLOY_NONE
+        || TF2_IsPlayerInCondition(client, TFCond_Taunting) || TF2_IsPlayerInCondition(client, TFCond_Dazed)
+        || TF2_IsPlayerInCondition(client, TFCond_UberchargedHidden);
+}
+
+void TickAotFieldRobots()
+{
+    if (!AotDue(g_NextAotFieldAt, AOT_FIELD_CHECK))
+    {
+        return;
+    }
+    float now = GetGameTime();
+    bool watch = g_AotRuntime && GameRules_GetRoundState() == RoundState_RoundRunning;
+    for (int client = 1; client <= MaxClients; client++)
+    {
+        if (!watch || !IsAotRobot(client))
+        {
+            g_AotFieldUser[client] = 0;
+            continue;
+        }
+        int userid = GetClientUserId(client);
+        if (g_AotFieldUser[client] != userid)
+        {
+            ResetAotField(client, userid);
+        }
+        float origin[3];
+        GetClientAbsOrigin(client, origin);
+        // Game time starts again with every map.
+        if (g_AotFieldAnchorAt[client] <= 0.0 || g_AotFieldAnchorAt[client] > now || IsAotRobotHeld(client)
+            || GetVectorDistance(origin, g_AotFieldAnchor[client]) > AOT_FIELD_RADIUS)
+        {
+            AnchorAotField(client, origin, now);
+            continue;
+        }
+        if (now - g_AotFieldAnchorAt[client] < AOT_FIELD_AFTER || g_AotFieldTicks[client] == 0
+            || float(g_AotFieldWalking[client]) < AOT_FIELD_WALKING * float(g_AotFieldTicks[client]))
+        {
+            continue;
+        }
+        FreeAotFieldRobot(client, origin);
+        GetClientAbsOrigin(client, origin);
+        AnchorAotField(client, origin, now);
+    }
+}
+
+void FreeAotFieldRobot(int client, const float origin[3])
+{
+    if (ShrinkAotRobot(client, "past something in its way"))
+    {
+        g_AotFitHeld[client] = true;
+        g_AotFitHold[client] = origin;
+        return;
+    }
+    if (g_AotFieldHops[client] >= AOT_FIELD_HOPS)
+    {
+        return;
+    }
+    g_AotFieldHops[client]++;
+    float to[3];
+    if (!FindAotFieldHop(client, origin, to))
+    {
+        AotTrace("robot_field_stuck", "client=%d hop=%d x=%.0f y=%.0f z=%.0f", client, g_AotFieldHops[client], origin[0], origin[1], origin[2]);
+        return;
+    }
+    TeleportEntity(client, to, NULL_VECTOR, view_as<float>({0.0, 0.0, 0.0}));
+    LogMessage("AOT: %N walked into something on %s and did not get past it; moved from %.0f %.0f %.0f to %.0f %.0f %.0f", client, g_AotMap,
+        origin[0], origin[1], origin[2], to[0], to[1], to[2]);
+    AotTrace("robot_field_hop", "client=%d hop=%d from=%.0f,%.0f,%.0f to=%.0f,%.0f,%.0f", client, g_AotFieldHops[client],
+        origin[0], origin[1], origin[2], to[0], to[1], to[2]);
+}
+
+// The nearest area of the map's navigation mesh in front of the robot, the
+// way it was walking, where it has room to stand and that is not in a spawn
+// room. False when there is none.
+bool FindAotFieldHop(int client, const float origin[3], float destination[3])
+{
+    PrepareAotExits();
+    if (!LoadAotExitNav())
+    {
+        return false;
+    }
+    float heading[3];
+    heading = g_AotFieldHeading[client];
+    ArrayList places = new ArrayList(4);
+    float point[3];
+    for (int area = 0; area < g_AotExitNav.Length; area++)
+    {
+        if ((g_AotExitNav.Get(area, NavArea_Flags) & AOT_EXIT_NAV_AVOID) || GetNavFileWidth(g_AotExitNav, area) < AOT_EXIT_NAV_WIDTH)
+        {
+            continue;
+        }
+        GetNavFileCenter(g_AotExitNav, area, point);
+        float rise = point[2] - origin[2];
+        if (rise > AOT_FIELD_HOP_RISE || rise < -AOT_FIELD_HOP_DROP)
+        {
+            continue;
+        }
+        float way[3];
+        SubtractVectors(point, origin, way);
+        way[2] = 0.0;
+        float across = GetVectorLength(way);
+        if (across < AOT_FIELD_HOP_NEAR || across > AOT_FIELD_HOP_FAR)
+        {
+            continue;
+        }
+        ScaleVector(way, 1.0 / across);
+        if (GetVectorDotProduct(way, heading) < AOT_FIELD_HOP_AHEAD)
+        {
+            continue;
+        }
+        PushAotExitPlace(places, origin, point);
+    }
+    bool found = PickAotExitPlace(client, places, 0, destination);
+    delete places;
+    return found;
+}

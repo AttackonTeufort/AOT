@@ -1,14 +1,20 @@
 // Example plugin built on Attack on Teufort: a menu of the missions the
-// current map can run. Everybody may look (sm_missions, or !missions in
-// chat); an admin who may change maps picks one and the map switches to it.
+// current map can run, from AOT's mission catalogue. Everybody may look
+// (sm_missions, or !missions in chat); an admin who may change maps picks one
+// and the map switches to it. AOT's own !mission menu does the same with a
+// vote for players; this shows how to build one's own.
 //
-// It shows the part of AOT's API that deals with maps and missions:
-//   AOT_IsActive             is this an AOT map?
-//   AOT_GetMapMissionCount   how many missions the map's file lists
-//   AOT_GetMapMission        each of them, the start mission first
-//   AOT_GetMission           the one that runs now
-//   AOT_LoadMission          switch to another one
-//   AOT_OnMissionLoaded      told when a mission was loaded
+// It shows the part of AOT's API that deals with missions:
+//   AOT_IsActive              is this an AOT map?
+//   AOT_GetMapMissionCount    how many missions the map's file lists
+//   AOT_GetMapMission         each of them, the start mission first
+//   AOT_GetCatalogCount       how many missions the catalogue lists
+//   AOT_GetCatalogMission     each one's name, AOT_GetCatalogLabel its label,
+//   AOT_GetCatalogTier        its tier, AOT_GetCatalogWaves its waves
+//   AOT_IsMissionOnMap        whether this map can run it
+//   AOT_GetMission            the one that runs now
+//   AOT_LoadMission           switch to another one
+//   AOT_OnMissionLoaded       told when a mission was loaded
 //
 // Build: spcomp aot_missions_menu.sp -i ../include -i <sourcemod>/scripting/include
 #pragma semicolon 1
@@ -25,13 +31,70 @@ public Plugin myinfo =
     name = "AOT missions menu",
     author = "AOT contributors",
     description = "Example: list and switch the missions of an Attack on Teufort map",
-    version = "1.0.0",
+    version = "1.1.0",
     url = ""
 };
 
 public void OnPluginStart()
 {
     RegConsoleCmd("sm_missions", Command_Missions, "The missions this map can run");
+}
+
+// The map file's missions first, then the catalogue's that this map can run.
+void AddMissions(Menu menu, const char[] map, const char[] running, bool maySwitch)
+{
+    char mission[AOT_MAX_MISSION];
+    char label[64];
+    char tier[8];
+    for (int index = 0; index < AOT_GetMapMissionCount(map); index++)
+    {
+        AOT_GetMapMission(map, index, mission, sizeof(mission));
+        AddMission(menu, mission, mission, "map file", 0, running, maySwitch);
+    }
+    // A server with an older AOT has no catalogue.
+    if (GetFeatureStatus(FeatureType_Native, "AOT_GetCatalogCount") != FeatureStatus_Available)
+    {
+        return;
+    }
+    for (int index = 0; index < AOT_GetCatalogCount(); index++)
+    {
+        AOT_GetCatalogMission(index, mission, sizeof(mission));
+        if (!AOT_IsMissionOnMap(mission, map) || (menu != null && HasMission(menu, mission)))
+        {
+            continue;
+        }
+        AOT_GetCatalogLabel(index, label, sizeof(label));
+        AOT_GetCatalogTier(index, tier, sizeof(tier));
+        AddMission(menu, mission, label, tier, AOT_GetCatalogWaves(index), running, maySwitch);
+    }
+}
+
+bool HasMission(Menu menu, const char[] mission)
+{
+    char info[AOT_MAX_MISSION];
+    for (int item = 0; item < menu.ItemCount; item++)
+    {
+        menu.GetItem(item, info, sizeof(info));
+        if (StrEqual(info, mission, false))
+        {
+            return true;
+        }
+    }
+    return false;
+}
+
+// To the menu, or to the server console when there is none.
+void AddMission(Menu menu, const char[] mission, const char[] label, const char[] tier, int waves, const char[] running, bool maySwitch)
+{
+    bool current = StrEqual(mission, running, false);
+    char text[128];
+    FormatEx(text, sizeof(text), "%s [%s, %d waves]%s", label, tier, waves, current ? " (running)" : "");
+    if (menu == null)
+    {
+        PrintToServer("[AOT] %s: %s", mission, text);
+        return;
+    }
+    menu.AddItem(mission, text, (maySwitch && !current) ? ITEMDRAW_DEFAULT : ITEMDRAW_DISABLED);
 }
 
 public Action Command_Missions(int client, int args)
@@ -45,34 +108,20 @@ public Action Command_Missions(int client, int args)
     GetCurrentMap(map, sizeof(map));
     char running[AOT_MAX_MISSION];
     AOT_GetMission(running, sizeof(running));
-    int count = AOT_GetMapMissionCount(map);
     if (client == 0)
     {
         // The server console gets a list instead of a menu.
-        char name[AOT_MAX_MISSION];
-        for (int index = 0; index < count; index++)
-        {
-            AOT_GetMapMission(map, index, name, sizeof(name));
-            PrintToServer("[AOT] %d. %s%s", index + 1, name, StrEqual(name, running, false) ? " (running)" : "");
-        }
-        PrintToServer("[AOT] %s lists %d missions and runs %s", map, count, running);
+        AddMissions(null, map, running, false);
+        PrintToServer("[AOT] %s runs %s", map, running);
         return Plugin_Handled;
     }
     bool maySwitch = CheckCommandAccess(client, "sm_map", ADMFLAG_CHANGEMAP);
     Menu menu = new Menu(Menu_Missions);
     menu.SetTitle("Missions on %s", map);
-    char mission[AOT_MAX_MISSION];
-    char label[AOT_MAX_MISSION + 16];
-    for (int index = 0; index < count; index++)
+    AddMissions(menu, map, running, maySwitch);
+    if (menu.ItemCount == 0)
     {
-        AOT_GetMapMission(map, index, mission, sizeof(mission));
-        bool current = StrEqual(mission, running, false);
-        FormatEx(label, sizeof(label), "%s%s", mission, current ? " (running)" : "");
-        menu.AddItem(mission, label, (maySwitch && !current) ? ITEMDRAW_DEFAULT : ITEMDRAW_DISABLED);
-    }
-    if (count == 0)
-    {
-        menu.AddItem("", "This map's file lists no missions", ITEMDRAW_DISABLED);
+        menu.AddItem("", "This map has no mission to switch to", ITEMDRAW_DISABLED);
     }
     menu.Display(client, 30);
     return Plugin_Handled;

@@ -171,14 +171,41 @@ bool PickAotExitPlace(int client, ArrayList places, int skip, float destination[
     for (int index = 0; index < places.Length; index++)
     {
         places.GetArray(index, place, 4);
-        destination[0] = place[0];
-        destination[1] = place[1];
-        destination[2] = place[2] + 4.0;
-        if (IsAotInRespawnRoom(destination) || !HasAotRobotRoomAt(client, destination, scale, 0.0))
+        float point[3];
+        point[0] = place[0];
+        point[1] = place[1];
+        point[2] = place[2] + 4.0;
+        // On a slope the robot stands a little higher than the ground under
+        // its middle (fit.inc).
+        if (IsAotInRespawnRoom(point) || !FindAotRobotStandAt(client, point, scale, 0.0, destination)
+            || IsAotPlaceTaken(client, destination, scale))
         {
             continue;
         }
         if (usable++ == skip)
+        {
+            return true;
+        }
+    }
+    return false;
+}
+
+// Whether another living player stands where this robot would be put. The
+// room checks leave players out, so without this every robot freed in one
+// second was put on the same spot, inside each other (pl_upward: ten scouts
+// on one exit, none of them moving for two minutes).
+bool IsAotPlaceTaken(int client, const float point[3], float scale)
+{
+    for (int other = 1; other <= MaxClients; other++)
+    {
+        if (other == client || !IsClientInGame(other) || !IsPlayerAlive(other))
+        {
+            continue;
+        }
+        float there[3];
+        GetClientAbsOrigin(other, there);
+        float reach = 24.0 * (scale + GetEntPropFloat(other, Prop_Send, "m_flModelScale")) + 8.0;
+        if (FloatAbs(there[0] - point[0]) < reach && FloatAbs(there[1] - point[1]) < reach && FloatAbs(there[2] - point[2]) < 82.0 * scale + 8.0)
         {
             return true;
         }

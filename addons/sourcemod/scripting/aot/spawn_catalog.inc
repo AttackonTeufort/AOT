@@ -13,7 +13,11 @@
 // again, rejects all of it ("Invalid Where argument") and no robot comes. That
 // was AOT's old "Random map load fails" bug (titan.tf #73, 2021), when a
 // Stripper filter named the spawns. So the names of every mission file on the
-// server come with the map (spawns.inc), read here from scripts/population.
+// server come with the map (spawns.inc), read here from scripts/population,
+// and those of TF2's own missions in the mission catalogue
+// (mission_catalog.inc), which use the MvM maps' names (spawnbot_main0,
+// spawnbot_upper1...): one of them needs up to ten names, more than the
+// map's spare points.
 
 #define AOT_POPULATION_DIR "scripts/population"
 // Names beyond this many get no points at load, so a server with hundreds of
@@ -37,6 +41,7 @@ char g_AotCommonSpawnNames[][] = {
 StringMap g_AotSpawnCatalog;
 int g_AotSpawnCatalogFiles = -1;
 int g_AotSpawnCatalogBytes = -1;
+int g_AotSpawnCatalogTime = -2;
 
 // A mission file AOT can run on a normal map. The missions of the MvM maps
 // (mvm_*) send robots to that map's own spawn rooms and run there; robot_*
@@ -84,7 +89,8 @@ StringMap GetAotSpawnCatalog()
     int count;
     int bytes;
     ListAotCatalogPopfiles(files, count, bytes);
-    if (g_AotSpawnCatalog == null || count != g_AotSpawnCatalogFiles || bytes != g_AotSpawnCatalogBytes)
+    int catalogTime = GetAotCatalogTime();
+    if (g_AotSpawnCatalog == null || count != g_AotSpawnCatalogFiles || bytes != g_AotSpawnCatalogBytes || catalogTime != g_AotSpawnCatalogTime)
     {
         float started = GetEngineTime();
         delete g_AotSpawnCatalog;
@@ -100,9 +106,11 @@ StringMap GetAotSpawnCatalog()
             // Each #base file on disk is in the listing itself.
             AOT_CollectSpawnNames(file, g_AotSpawnCatalog, 0, false);
         }
+        int stockMissions = CollectAotStockSpawnNames(g_AotSpawnCatalog);
         g_AotSpawnCatalogFiles = count;
         g_AotSpawnCatalogBytes = bytes;
-        LogMessage("AOT: read the robot spawn names of %d mission files: %d names (%.0f ms)", count, g_AotSpawnCatalog.Size, (GetEngineTime() - started) * 1000.0);
+        g_AotSpawnCatalogTime = catalogTime;
+        LogMessage("AOT: read the robot spawn names of %d mission files and %d TF2 missions: %d names (%.0f ms)", count, stockMissions, g_AotSpawnCatalog.Size, (GetEngineTime() - started) * 1000.0);
     }
     delete files;
     return g_AotSpawnCatalog;

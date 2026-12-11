@@ -10,7 +10,7 @@ Other plugins talk to AOT through `addons/sourcemod/scripting/include/aot.inc`. 
 Every native, forward and stock has its own entry, with its declaration, its arguments, what it returns and an example that compiles. The entries are made from the doc comments in `aot.inc` and `aot_popfiles.inc`, so they always match the include you build against.
 
 <Cards>
-  <Card title="Natives" href="/api/natives" description="Functions AOT exports: is this map AOT, which mission runs, switch missions, the mode in play." />
+  <Card title="Natives" href="/api/natives" description="Functions AOT exports: is this map AOT, which mission runs, the mission catalogue, switch missions, the mode in play." />
   <Card title="Forwards" href="/api/forwards" description="Calls AOT makes into your plugin: edit a map while it loads, plan a mission, lead the robots." />
   <Card title="Stocks" href="/api/stocks" description="Helpers compiled into your plugin: place a spawn point, check a mission file and its #base files." />
 </Cards>
@@ -45,8 +45,8 @@ Without the `#undef REQUIRE_PLUGIN`, your plugin does not load unless `aot.smx` 
 `AOT_API_LEVEL` goes up by one whenever natives or forwards are added, so one plugin can build against an older and a newer AOT:
 
 ```c
-#if defined AOT_API_LEVEL && AOT_API_LEVEL >= 2
-    // Map file natives and forwards are there.
+#if defined AOT_API_LEVEL && AOT_API_LEVEL >= 3
+    // The mission catalogue natives are there.
 #endif
 ```
 
@@ -64,12 +64,13 @@ if (GetFeatureStatus(FeatureType_Native, "AOT_GetMapMission") == FeatureStatus_A
 - **AOT map**: a map that is not an `mvm_` map, with `aot_enabled 1`, that has a mission: the `aot_popfile` override, the first one its map file lists, one a plugin names in `AOT_OnPlanMission`, or `aot_default_mission`.
 - **Map file**: `configs/aot/maps/<map>.ini`, the missions a map can run, its hand-placed robot spawns and the entities to take off it. See [Add a map](/maps).
 - **Mission**: the name a mission is known by, usually `<map>_<template>`. See [Add a mission](/missions).
+- **Catalogue**: `configs/aot/missions.cfg`, every mission the server can run on a normal map, AOT's own and TF2's, with its label, tier and size. A map can run the missions its map file lists and every catalogue mission made for all maps or for that map.
 
 ## Constants
 
 | Constant | Value | What it is |
 | --- | --- | --- |
-| `AOT_API_LEVEL` | 2 | The level of this API, see above. 2 added the map file natives and forwards. |
+| `AOT_API_LEVEL` | 3 | The level of this API, see above. 2 added the map file natives and forwards, 3 the mission catalogue natives. |
 | `AOT_MAX_MISSION` | 96 | The longest mission name AOT keeps: the size for a mission name buffer. |
 | `AOT_PLACED_SPAWN_ID` | 2100007299 | The Hammer ID of every spawn point `AOT_AddSpawnPoint` places, so AOT does not take it for one of BLU's own spawn rooms. |
 | `AOT_POPFILE_BASE_DEPTH` | 4 | How deep AOT follows `#base` files before a mission counts as broken. |
@@ -113,10 +114,36 @@ public void AOT_OnMapEdit(const char[] map)
 
 A `spawnbot` point added here counts as the map's own: AOT then leaves out the `spawnbot` points of the map file and BLU's spawn rooms.
 
+## Example: the mission catalogue
+
+The catalogue natives read `configs/aot/missions.cfg`. An index is good until the map changes, when AOT reads the file again if it changed. This lists the advanced missions the current map can run:
+
+```c title="aot_advanced.sp"
+#include <sourcemod>
+#include <aot>
+
+public void AOT_OnMissionLoaded(const char[] map, const char[] popfile)
+{
+    char mission[AOT_MAX_MISSION];
+    char tier[8];
+    for (int index = 0; index < AOT_GetCatalogCount(); index++)
+    {
+        AOT_GetCatalogMission(index, mission, sizeof(mission));
+        AOT_GetCatalogTier(index, tier, sizeof(tier));
+        if (StrEqual(tier, "adv") && AOT_IsMissionOnMap(mission, map))
+        {
+            LogMessage("%s can run %s (%d waves)", map, mission, AOT_GetCatalogWaves(index));
+        }
+    }
+}
+```
+
+Missions of the source `tf2` are TF2's own MvM missions (`mvm_*.pop`); AOT adds their spawn names to every map and runs their Tanks on payload maps only.
+
 ## Waves
 
 Waves are TF2's own. Hook its game events (`mvm_begin_wave`, `mvm_wave_complete`, `mvm_wave_failed`, `mvm_mission_complete`) as on an `mvm_` map.
 
 ## A full example
 
-`addons/sourcemod/scripting/examples/aot_missions_menu.sp` in the repo is a small plugin built on this API: a menu of the missions the current map can run, which an admin can switch between. It ships as source with every release.
+`addons/sourcemod/scripting/examples/aot_missions_menu.sp` in the repo is a small plugin built on this API: a menu of the catalogue missions the current map can run, which an admin can switch between. It ships as source with every release. AOT's own `!mission` menu and vote (see [Change the settings](/settings)) do the same for players.

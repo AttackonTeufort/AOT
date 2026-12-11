@@ -54,7 +54,7 @@ void KeepAotWaveDefended()
 // player left), sends the last BLU joiners back to RED.
 void KeepAotTeamLimits()
 {
-    int max = AotModeAllowsBluHumans() ? g_CvarAotBluHumansMax.IntValue : 0;
+    int max = AotModeAllowsBluHumans() ? GetAotBluHumansMax() : 0;
     int min = g_CvarAotRedHumansMin.IntValue;
     // Each pass moves one human; a move TF2 refuses must not loop forever.
     for (int pass = 0; pass < MaxClients; pass++)

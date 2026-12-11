@@ -122,12 +122,19 @@ bool PlanAotMission(const char[] mapName, char[] loadName, char[] plannedLoad, i
 }
 
 // The map runs aot_default_mission, when that is on and its file is complete.
+// "random" picks a catalogue mission for the map (mission_catalog.inc) each
+// time the map loads.
 bool PlanAotDefaultMission(const char[] mapName, char[] loadName, int maxlen)
 {
     char mission[AOT_MAX_MISSION];
     if (!GetAotDefaultMission(mapName, mission, sizeof(mission)))
     {
         return false;
+    }
+    if (StrEqual(mission, AOT_RANDOM_MISSION, false) && !PickAotRandomMission(mapName, mission, sizeof(mission)))
+    {
+        LogError("AOT: %s runs %s: the mission catalogue %s has no complete mission of a normal, intermediate or advanced tier for it", mapName, AOT_DEFAULT_MISSION, AOT_MISSION_CATALOG);
+        strcopy(mission, sizeof(mission), AOT_DEFAULT_MISSION);
     }
     AOT_GetPopfileLoadName(mapName, mission, loadName, maxlen);
     if (!AOT_ArePopfileBasesPresent(loadName))

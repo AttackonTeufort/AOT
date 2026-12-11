@@ -8,20 +8,25 @@
 //
 //   sm_aot_maps                          every map file on the server and its missions
 //   sm_aot_check [map]                   what AOT reads from a map's file, and what is wrong with it
-//   sm_aot_missions                      the missions this map can run
-//   sm_aot_mission <name>                switch this map to a mission now
 //   sm_aot_spawn [name] [x y z [yaw]]    save a robot spawn point to this map's file
 //
 // The answers go to the console of whoever asked (the server console or
-// rcon for the server itself).
+// rcon for the server itself). The mission commands (sm_aot_missions,
+// sm_aot_mission, sm_mission) are in mission_vote.inc.
+
+// Console lines sent to a player at a time: a long list at once overflows
+// the client's reliable buffer and drops the client.
+#define AOT_PRINT_CHUNK 20
+#define AOT_PRINT_PACE 0.1
 
 void InitAotDevCommands()
 {
     RegAdminCmd("sm_aot_maps", Command_AotMaps, ADMFLAG_GENERIC, "List the AOT map files on this server and their missions");
     RegAdminCmd("sm_aot_check", Command_AotCheck, ADMFLAG_GENERIC, "sm_aot_check [map]: what AOT reads from a map's file, and what is wrong with it");
-    RegAdminCmd("sm_aot_missions", Command_AotMissions, ADMFLAG_GENERIC, "List the missions this map can run");
-    RegAdminCmd("sm_aot_mission", Command_AotMission, ADMFLAG_CHANGEMAP, "sm_aot_mission <name>: switch this AOT map to a mission now");
     RegAdminCmd("sm_aot_spawn", Command_AotSpawn, ADMFLAG_CONFIG, "sm_aot_spawn [name] [x y z [yaw]]: save a robot spawn point (where you stand) to this map's file");
+    // Started here, as aot.sp starts the commands: the mission commands, the
+    // vote and TF2's gate robots.
+    InitAotMissionCommands();
 }
 
 void AotDevPrint(int client, const char[] format, any ...)
@@ -46,6 +51,52 @@ Action AotDevDone(int client)
         PrintToChat(client, "[AOT] The answer is in your console.");
     }
     return Plugin_Handled;
+}
+
+// Prints lines to a console a few at a time, then deletes them.
+void PrintAotLines(int client, ArrayList lines)
+{
+    if (client == 0)
+    {
+        char line[256];
+        for (int index = 0; index < lines.Length; index++)
+        {
+            lines.GetString(index, line, sizeof(line));
+            PrintToServer("[AOT] %s", line);
+        }
+        delete lines;
+        return;
+    }
+    DataPack pack;
+    // Not stopped by a map change, which would leave the lines undeleted.
+    CreateDataTimer(AOT_PRINT_PACE, Timer_AotPrintLines, pack, TIMER_REPEAT);
+    pack.WriteCell(GetClientUserId(client));
+    pack.WriteCell(lines);
+    pack.WriteCell(0);
+}
+
+public Action Timer_AotPrintLines(Handle timer, DataPack pack)
+{
+    pack.Reset();
+    int client = GetClientOfUserId(pack.ReadCell());
+    ArrayList lines = view_as<ArrayList>(pack.ReadCell());
+    DataPackPos at = pack.Position;
+    int next = pack.ReadCell();
+    char line[256];
+    int end = next + AOT_PRINT_CHUNK;
+    for (; client != 0 && next < lines.Length && next < end; next++)
+    {
+        lines.GetString(next, line, sizeof(line));
+        PrintToConsole(client, "[AOT] %s", line);
+    }
+    if (client == 0 || next >= lines.Length)
+    {
+        delete lines;
+        return Plugin_Stop;
+    }
+    pack.Position = at;
+    pack.WriteCell(next);
+    return Plugin_Continue;
 }
 
 // ---- sm_aot_maps -------------------------------------------------------------------
@@ -107,62 +158,6 @@ public Action Command_AotMaps(int client, int args)
     }
     delete missions;
     delete maps;
-    return AotDevDone(client);
-}
-
-// ---- sm_aot_missions, sm_aot_mission -----------------------------------------------
-
-public Action Command_AotMissions(int client, int args)
-{
-    ArrayList missions = new ArrayList(ByteCountToCells(AOT_MAX_MISSION));
-    GetAotMapMissions(g_AotMap, missions);
-    // The running mission can come from aot_popfile or another plugin.
-    if (g_AotPlanned && g_AotPopfile[0] != '\0' && missions.FindString(g_AotPopfile) == -1)
-    {
-        missions.PushString(g_AotPopfile);
-    }
-    char mission[AOT_MAX_MISSION];
-    char loadName[AOT_MAX_MISSION];
-    for (int index = 0; index < missions.Length; index++)
-    {
-        missions.GetString(index, mission, sizeof(mission));
-        AOT_GetPopfileLoadName(g_AotMap, mission, loadName, sizeof(loadName));
-        bool running = g_AotRuntime && StrEqual(mission, g_AotPopfile, false);
-        AotDevPrint(client, "%s (%s.pop)%s%s", mission, loadName, running ? ", running" : "", AOT_ArePopfileBasesPresent(loadName) ? "" : ", INCOMPLETE: see the error log");
-    }
-    if (missions.Length == 0)
-    {
-        AotDevPrint(client, "%s has no mission: add a [missions] section to %s/%s.ini", g_AotMap, AOT_MAP_FILE_DIR, g_AotMap);
-    }
-    else if (!g_AotPlanned)
-    {
-        AotDevPrint(client, "%s did not load as AOT: change to the map again after adding its first mission", g_AotMap);
-    }
-    delete missions;
-    return AotDevDone(client);
-}
-
-public Action Command_AotMission(int client, int args)
-{
-    char mission[AOT_MAX_MISSION];
-    GetCmdArg(1, mission, sizeof(mission));
-    TrimString(mission);
-    if (args < 1 || mission[0] == '\0')
-    {
-        AotDevPrint(client, "Usage: sm_aot_mission <name>. sm_aot_missions lists this map's missions");
-    }
-    else if (!g_AotPlanned)
-    {
-        AotDevPrint(client, "%s did not load as AOT, so it cannot switch missions", g_AotMap);
-    }
-    else if (LoadAotMission(mission))
-    {
-        AotDevPrint(client, "%s now runs mission %s", g_AotMap, mission);
-    }
-    else
-    {
-        AotDevPrint(client, "%s stays on mission %s: %s is not a safe name or its files are incomplete (see the error log)", g_AotMap, g_AotPopfile, mission);
-    }
     return AotDevDone(client);
 }
 

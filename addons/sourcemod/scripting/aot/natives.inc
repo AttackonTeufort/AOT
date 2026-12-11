@@ -18,6 +18,17 @@ void RegisterAotNatives()
     CreateNative("AOT_SetMode", Native_AotSetMode);
     CreateNative("AOT_IsBluHuman", Native_AotIsBluHuman);
     CreateNative("AOT_IsMissionBot", Native_AotIsMissionBot);
+    CreateNative("AOT_GetCatalogCount", Native_AotGetCatalogCount);
+    CreateNative("AOT_GetCatalogMission", Native_AotGetCatalogMission);
+    CreateNative("AOT_GetCatalogLabel", Native_AotGetCatalogLabel);
+    CreateNative("AOT_GetCatalogTier", Native_AotGetCatalogTier);
+    CreateNative("AOT_GetCatalogSource", Native_AotGetCatalogSource);
+    CreateNative("AOT_GetCatalogMap", Native_AotGetCatalogMap);
+    CreateNative("AOT_GetCatalogWaves", Native_AotGetCatalogWaves);
+    CreateNative("AOT_GetCatalogRobots", Native_AotGetCatalogRobots);
+    CreateNative("AOT_GetCatalogTanks", Native_AotGetCatalogTanks);
+    CreateNative("AOT_FindCatalogMission", Native_AotFindCatalogMission);
+    CreateNative("AOT_IsMissionOnMap", Native_AotIsMissionOnMap);
 }
 
 public any Native_AotGetMode(Handle plugin, int numParams)
@@ -109,4 +120,96 @@ public any Native_AotGetMapMission(Handle plugin, int numParams)
     delete missions;
     SetNativeString(3, mission, GetNativeCell(4));
     return found;
+}
+
+// ---- the mission catalogue (mission_catalog.inc) -----------------------------------
+
+public any Native_AotGetCatalogCount(Handle plugin, int numParams)
+{
+    return GetAotCatalogCount();
+}
+
+// The catalogue entry at the index a native names. Out of range the entry
+// stays as declared, empty.
+bool GetAotNativeCatalogEntry(AotCatalogEntry entry)
+{
+    return GetAotCatalogEntry(GetNativeCell(1), entry);
+}
+
+public any Native_AotGetCatalogMission(Handle plugin, int numParams)
+{
+    AotCatalogEntry entry;
+    bool found = GetAotNativeCatalogEntry(entry);
+    SetNativeString(2, entry.name, GetNativeCell(3));
+    return found;
+}
+
+public any Native_AotGetCatalogLabel(Handle plugin, int numParams)
+{
+    AotCatalogEntry entry;
+    bool found = GetAotNativeCatalogEntry(entry);
+    SetNativeString(2, entry.label, GetNativeCell(3));
+    return found;
+}
+
+public any Native_AotGetCatalogTier(Handle plugin, int numParams)
+{
+    AotCatalogEntry entry;
+    bool found = GetAotNativeCatalogEntry(entry);
+    SetNativeString(2, entry.tier, GetNativeCell(3));
+    return found;
+}
+
+public any Native_AotGetCatalogSource(Handle plugin, int numParams)
+{
+    AotCatalogEntry entry;
+    bool found = GetAotNativeCatalogEntry(entry);
+    SetNativeString(2, entry.source, GetNativeCell(3));
+    return found;
+}
+
+public any Native_AotGetCatalogMap(Handle plugin, int numParams)
+{
+    AotCatalogEntry entry;
+    bool found = GetAotNativeCatalogEntry(entry);
+    SetNativeString(2, entry.map, GetNativeCell(3));
+    return found;
+}
+
+public any Native_AotGetCatalogWaves(Handle plugin, int numParams)
+{
+    AotCatalogEntry entry;
+    return GetAotNativeCatalogEntry(entry) ? entry.waves : -1;
+}
+
+public any Native_AotGetCatalogRobots(Handle plugin, int numParams)
+{
+    AotCatalogEntry entry;
+    return GetAotNativeCatalogEntry(entry) ? entry.robots : -1;
+}
+
+public any Native_AotGetCatalogTanks(Handle plugin, int numParams)
+{
+    AotCatalogEntry entry;
+    return GetAotNativeCatalogEntry(entry) ? entry.tanks : -1;
+}
+
+public any Native_AotFindCatalogMission(Handle plugin, int numParams)
+{
+    char mission[AOT_MAX_MISSION];
+    GetNativeString(1, mission, sizeof(mission));
+    TrimString(mission);
+    return FindAotCatalogMission(mission);
+}
+
+public any Native_AotIsMissionOnMap(Handle plugin, int numParams)
+{
+    char mission[AOT_MAX_MISSION];
+    GetNativeString(1, mission, sizeof(mission));
+    TrimString(mission);
+    char raw[PLATFORM_MAX_PATH];
+    GetNativeString(2, raw, sizeof(raw));
+    char map[PLATFORM_MAX_PATH];
+    NormalizeAotMapName(raw, map, sizeof(map));
+    return IsAotMissionOnMap(mission, map);
 }

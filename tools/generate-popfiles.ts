@@ -14,13 +14,16 @@ type Options = {
 function usage(): never {
 	console.error(`Usage: bun tools/generate-popfiles.ts [options]
 
-Copies every AOT population template once, under its own name. The plugin
-loads <template>.pop for a mission named <map>_<template> on any map, so no
-copy per map is needed. --per-map brings back the upstream expansion to
-<map>_<template>.pop for every BSP/NAV map (thousands of files).
+Copies every AOT population template (<tier>_<name>.pop, tier norm, int, adv,
+exp or 666) once, under its own name. The templates live in scripts/population
+already, and the plugin loads <template>.pop for a mission named
+<map>_<template> on any map, so no copy per map is needed: this only copies
+them to another server's folder. --per-map brings back the upstream expansion
+to <map>_<template>.pop for every BSP/NAV map (thousands of files).
 
 Options:
-  --source <dir>       Folder holding _popfiles/popfiles (default: this repo)
+  --source <dir>       An AOT checkout (default: this repo); its
+                       scripts/population, or an older checkout's _popfiles/popfiles
   --maps-dir <dir>     TF2 maps directory, for --per-map (default: maps)
   --output <dir>       Population output (default: scripts/population)
   --per-map            One renamed copy per map, as the upstream generator made
@@ -117,9 +120,12 @@ async function firstExistingDirectory(
 		}
 	}
 	throw new Error(
-		`Could not find AOT templates. Expected _popfiles/popfiles below: ${candidates.join(", ")}`
+		`Could not find AOT templates. Expected one of: ${candidates.join(", ")}`
 	);
 }
+
+/** A template every map can load: tier first. Missions made for one map and robot files are not. */
+const TEMPLATE_NAME = /^(?:norm|int|adv|exp|666)_.+\.pop$/i;
 
 function safeMapKey(value: string): string | null {
 	const relative = value.replaceAll("\\", "/").replace(/\.(?:bsp|nav)$/i, "");
@@ -159,9 +165,7 @@ async function mapStems(mapsDir: string, prefix = ""): Promise<string[]> {
 async function templateFiles(templateDir: string): Promise<string[]> {
 	const entries = await readdir(templateDir, { withFileTypes: true });
 	return entries
-		.filter(
-			(entry) => entry.isFile() && entry.name.toLowerCase().endsWith(".pop")
-		)
+		.filter((entry) => entry.isFile() && TEMPLATE_NAME.test(entry.name))
 		.map((entry) => entry.name)
 		.sort((left, right) => left.localeCompare(right));
 }
@@ -177,6 +181,10 @@ async function copyShared(
 	);
 	console.log(`Templates: ${templateDir}`);
 	console.log(`Output: ${options.outputDir}`);
+	if (resolve(templateDir) === resolve(options.outputDir)) {
+		console.log("The templates are in the output folder already: nothing to copy");
+		return;
+	}
 	if (options.dryRun) {
 		return;
 	}
@@ -204,6 +212,7 @@ async function copyShared(
 async function main(): Promise<void> {
 	const options = parseOptions(process.argv.slice(2));
 	const templateDir = await firstExistingDirectory([
+		join(options.sourceDir, "scripts/population"),
 		join(options.sourceDir, "aot/assets/_popfiles/popfiles"),
 		join(options.sourceDir, "assets/_popfiles/popfiles"),
 		join(options.sourceDir, "_popfiles/popfiles"),

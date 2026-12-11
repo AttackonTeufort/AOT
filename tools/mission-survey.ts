@@ -16,7 +16,7 @@ import { countWave, isSupport, totalCount, type WaveCount } from "./popfile-wave
 
 /** Where missions are, under a server's tf/ folder (and under the repo). */
 export const POPULATION_DIR = "scripts/population";
-/** The original hand-made AOT templates the repo keeps; not part of the release. */
+/** AOT templates the repo keeps that cannot run as they are (they #base robot files nobody has); not part of the release. */
 export const ORIGINALS_DIR = "assets/_popfiles/popfiles";
 /** The repo's copies of the robot templates TF2 ships inside its own files. */
 const STOCK_COPIES_DIR = "assets/_popfiles/popfiles/_tank";
@@ -31,7 +31,7 @@ const NOT_A_SPAWN = new Set(["ahead", "anywhere", "behind"]);
 /**
  * The folders a mission's file and #base files are read from, for a folder
  * laid out like tf/: its own missions, the ones AOT ships, the repo's copies
- * of TF2's own robot templates, then the original AOT templates.
+ * of TF2's own robot templates, then the AOT templates kept out of the release.
  */
 export function templateFolders(root: string): string[] {
 	return [...new Set([join(root, POPULATION_DIR), join(repoRoot, POPULATION_DIR), join(repoRoot, STOCK_COPIES_DIR), join(repoRoot, ORIGINALS_DIR)])];
@@ -74,6 +74,8 @@ export type WaveSurvey = WaveCount & {
 	support: number;
 	/** Tanks, which are counted in bosses too. */
 	tanks: number;
+	/** Every robot the wave sends, bosses too but not Tanks; a Support WaveSpawn counts its TotalCount once. */
+	sent: number;
 };
 
 export type MissionSurvey = {
@@ -171,6 +173,7 @@ function surveyWave(wave: Kv, index: number, templates: Map<string, Kv>): WaveSu
 		...countWave(wave, templates),
 		currency: spawns.reduce((sum, spawn) => sum + number(str(get(spawn, "TotalCurrency"))), 0),
 		number: index + 1,
+		sent: spawns.reduce((sum, spawn) => sum + (tanksOf(spawn) > 0 ? 0 : totalCount(spawn)), 0),
 		spawnNames: [...spawnNamesIn(wave)].sort(),
 		support: spawns.filter(isSupport).length,
 		tanks: spawns.reduce((sum, spawn) => sum + (isSupport(spawn) ? 0 : tanksOf(spawn)), 0),
@@ -292,7 +295,7 @@ export type MissionSource = "folder" | "aot" | "originals" | "file";
 
 /**
  * Finds a mission by name or by path: a .pop file as given, then the
- * folder's own missions, the ones AOT ships, and the original AOT templates.
+ * folder's own missions, the ones AOT ships, and the AOT templates kept out of the release.
  * Null when it is in none of them.
  */
 export function findMission(nameOrPath: string, root: string = repoRoot): { path: string; source: MissionSource } | null {

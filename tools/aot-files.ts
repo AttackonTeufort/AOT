@@ -66,9 +66,12 @@ export const STOCK_TEMPLATES = new Set([
 	"robot_gatebot.pop",
 ]);
 
-/** What the server runs: the map files, the autoexec config, the Workshop map configs and the missions. */
+/** The mission list the plugin offers, written by tools/mission-catalog.ts. */
+export const MISSION_CATALOG = "addons/sourcemod/configs/aot/missions.cfg";
+
+/** What the server runs: the map files, the autoexec config, the Workshop map configs, the mission list and the missions. */
 export async function aotRuntimeFiles(): Promise<AotFile[]> {
-	const files = [file("cfg/sourcemod/aot.cfg"), file("cfg/aot_workshop_maps.cfg"), file("cfg/mapcycle_aot_workshop.txt")];
+	const files = [file("cfg/sourcemod/aot.cfg"), file("cfg/aot_workshop_maps.cfg"), file("cfg/mapcycle_aot_workshop.txt"), file(MISSION_CATALOG)];
 	for (const name of (await readdir(join(repoRoot, MAP_FILE_DIR))).sort()) {
 		if (name.endsWith(".ini")) {
 			files.push(file(`${MAP_FILE_DIR}/${name}`));
@@ -115,7 +118,10 @@ export const aotExamplePack = join(repoRoot, "examples/map-pack");
  */
 export const aotTestFiles: AotFile[] = [file("addons/sourcemod/scripting/tests/aot_host_check.sp")];
 /** Includes of the test plugins: line-checked, not compiled on their own. */
-export const aotTestIncludes: AotFile[] = [file("addons/sourcemod/scripting/tests/aot_host_check/map_state.inc")];
+export const aotTestIncludes: AotFile[] = [
+	file("addons/sourcemod/scripting/tests/aot_host_check/map_state.inc"),
+	file("addons/sourcemod/scripting/tests/aot_host_check/sweep.inc"),
+];
 /** The release's own files: the README (install, settings, the API) and the license. */
 export const aotDocs: AotFile[] = [file("README.md"), file("LICENSE")];
 

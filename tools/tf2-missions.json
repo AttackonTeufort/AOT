@@ -1,0 +1,242 @@
+[
+	{
+		"name": "mvm_bigrock",
+		"label": "Benign Infiltration",
+		"tier": "norm",
+		"robots": 573,
+		"tanks": 3,
+		"waves": 6
+	},
+	{
+		"name": "mvm_bigrock_advanced1",
+		"label": "Broken Parts",
+		"tier": "adv",
+		"robots": 949,
+		"tanks": 5,
+		"waves": 7
+	},
+	{
+		"name": "mvm_bigrock_advanced2",
+		"label": "Bone Shaker",
+		"tier": "adv",
+		"robots": 862,
+		"tanks": 5,
+		"waves": 8
+	},
+	{
+		"name": "mvm_coaltown",
+		"label": "Crash Course",
+		"tier": "norm",
+		"robots": 215,
+		"tanks": 3,
+		"waves": 6
+	},
+	{
+		"name": "mvm_coaltown_advanced",
+		"label": "Ctrl+Alt+Destruction",
+		"tier": "adv",
+		"robots": 513,
+		"tanks": 6,
+		"waves": 7
+	},
+	{
+		"name": "mvm_coaltown_advanced2",
+		"label": "CPU Slaughter",
+		"tier": "adv",
+		"robots": 451,
+		"tanks": 4,
+		"waves": 6
+	},
+	{
+		"name": "mvm_coaltown_expert1",
+		"label": "Cataclysm",
+		"tier": "exp",
+		"robots": 671,
+		"tanks": 11,
+		"waves": 7
+	},
+	{
+		"name": "mvm_coaltown_intermediate",
+		"label": "Cave-in",
+		"tier": "int",
+		"robots": 509,
+		"tanks": 6,
+		"waves": 6
+	},
+	{
+		"name": "mvm_coaltown_intermediate2",
+		"label": "Quarry",
+		"tier": "int",
+		"robots": 463,
+		"tanks": 3,
+		"waves": 6
+	},
+	{
+		"name": "mvm_decoy",
+		"label": "Doe's Drill",
+		"tier": "norm",
+		"robots": 622,
+		"tanks": 2,
+		"waves": 8
+	},
+	{
+		"name": "mvm_decoy_advanced",
+		"label": "Disk Deletion",
+		"tier": "adv",
+		"robots": 549,
+		"tanks": 3,
+		"waves": 8
+	},
+	{
+		"name": "mvm_decoy_advanced2",
+		"label": "Data Demolition",
+		"tier": "adv",
+		"robots": 447,
+		"tanks": 6,
+		"waves": 6
+	},
+	{
+		"name": "mvm_decoy_advanced3",
+		"label": "Disintegration",
+		"tier": "adv",
+		"robots": 545,
+		"tanks": 5,
+		"waves": 6
+	},
+	{
+		"name": "mvm_decoy_expert1",
+		"label": "Desperation",
+		"tier": "exp",
+		"robots": 489,
+		"tanks": 4,
+		"waves": 7
+	},
+	{
+		"name": "mvm_decoy_intermediate",
+		"label": "Doe's Doom",
+		"tier": "int",
+		"robots": 632,
+		"tanks": 3,
+		"waves": 7
+	},
+	{
+		"name": "mvm_decoy_intermediate2",
+		"label": "Day of Wreckening",
+		"tier": "int",
+		"robots": 340,
+		"tanks": 3,
+		"waves": 6
+	},
+	{
+		"name": "mvm_ghost_town",
+		"label": "Caliginous Caper",
+		"tier": "666",
+		"robots": 911,
+		"tanks": 9,
+		"waves": 1
+	},
+	{
+		"name": "mvm_ghost_town_666",
+		"label": "Ghost Town 666",
+		"tier": "666",
+		"robots": 604,
+		"tanks": 9,
+		"waves": 1
+	},
+	{
+		"name": "mvm_mannhattan",
+		"label": "Big Apple Barricade",
+		"tier": "int",
+		"robots": 1249,
+		"tanks": 0,
+		"waves": 6
+	},
+	{
+		"name": "mvm_mannhattan_advanced1",
+		"label": "Empire Escalation",
+		"tier": "adv",
+		"robots": 1068,
+		"tanks": 0,
+		"waves": 6
+	},
+	{
+		"name": "mvm_mannhattan_advanced2",
+		"label": "Metro Malice",
+		"tier": "adv",
+		"robots": 1047,
+		"tanks": 0,
+		"waves": 6
+	},
+	{
+		"name": "mvm_mannworks",
+		"label": "Mann-euvers",
+		"tier": "norm",
+		"robots": 321,
+		"tanks": 3,
+		"waves": 7
+	},
+	{
+		"name": "mvm_mannworks_advanced",
+		"label": "Machine Massacre",
+		"tier": "adv",
+		"robots": 458,
+		"tanks": 6,
+		"waves": 7
+	},
+	{
+		"name": "mvm_mannworks_expert1",
+		"label": "Mannslaughter",
+		"tier": "exp",
+		"robots": 643,
+		"tanks": 6,
+		"waves": 5
+	},
+	{
+		"name": "mvm_mannworks_intermediate",
+		"label": "Mean Machines",
+		"tier": "int",
+		"robots": 540,
+		"tanks": 3,
+		"waves": 6
+	},
+	{
+		"name": "mvm_mannworks_intermediate2",
+		"label": "Mann Hunt",
+		"tier": "int",
+		"robots": 411,
+		"tanks": 7,
+		"waves": 6
+	},
+	{
+		"name": "mvm_mannworks_ironman",
+		"label": "Mech Mutilation",
+		"tier": "adv",
+		"robots": 367,
+		"tanks": 4,
+		"waves": 3
+	},
+	{
+		"name": "mvm_rottenburg",
+		"label": "Village Vanguard",
+		"tier": "int",
+		"robots": 599,
+		"tanks": 7,
+		"waves": 7
+	},
+	{
+		"name": "mvm_rottenburg_advanced1",
+		"label": "Hamlet Hostility",
+		"tier": "adv",
+		"robots": 817,
+		"tanks": 5,
+		"waves": 7
+	},
+	{
+		"name": "mvm_rottenburg_advanced2",
+		"label": "Bavarian Botbash",
+		"tier": "adv",
+		"robots": 983,
+		"tanks": 4,
+		"waves": 7
+	}
+]

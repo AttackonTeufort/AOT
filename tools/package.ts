@@ -11,6 +11,7 @@
 // Layout, as on the server under tf/ (the file list is tools/aot-files.ts):
 //   addons/sourcemod/plugins/aot.smx
 //   addons/sourcemod/configs/aot/maps/<map>.ini
+//   addons/sourcemod/configs/aot/missions.cfg (tools/mission-catalog.ts)
 //   addons/sourcemod/scripting/aot.sp, aot/*.inc, include/aot.inc, include/aot_popfiles.inc
 //   addons/sourcemod/scripting/examples/*.sp
 //   cfg/sourcemod/aot.cfg

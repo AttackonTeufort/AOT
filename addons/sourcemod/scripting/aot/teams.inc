@@ -32,7 +32,9 @@ bool g_AotQuietTeamChange[MAXPLAYERS + 1];
 
 void InitAotTeams()
 {
-    g_CvarAotBluHumansMax = CreateConVar("aot_blu_humans_max", "4", "Most humans on BLU in mixed mode", _, true, 0.0, true, float(MAXPLAYERS));
+    // 0, the default: no cap of its own, every human but RED's minimum may
+    // pick BLU. The robots keep their own count (blu_slots.inc).
+    g_CvarAotBluHumansMax = CreateConVar("aot_blu_humans_max", "0", "Most humans on BLU in mixed mode; 0 means no cap, only aot_red_humans_min limits BLU", _, true, 0.0, true, float(MAXPLAYERS));
     // At least one: a wave with nobody on RED has nobody to defend it.
     g_CvarAotRedHumansMin = CreateConVar("aot_red_humans_min", "1", "Humans who stay on RED in mixed mode: BLU takes humans only while RED keeps this many (at least 1)", _, true, 1.0, true, float(MAXPLAYERS));
     g_CvarAotDefendersSize = FindConVar("tf_mvm_defenders_team_size");
@@ -183,6 +185,14 @@ public Action OnAotReadyCommand(int client, const char[] command, int argc)
 
 // ---- Joining ------------------------------------------------------------------
 
+// The most humans BLU takes: aot_blu_humans_max, or every client slot when
+// it is 0 (no cap).
+int GetAotBluHumansMax()
+{
+    int max = g_CvarAotBluHumansMax.IntValue;
+    return max > 0 ? max : MaxClients;
+}
+
 bool JoinAotBlu(int client)
 {
     char reason[128];
@@ -220,7 +230,7 @@ bool CanAotJoinBlu(int client, char[] reason, int maxlen)
         strcopy(reason, maxlen, "BLU is closed to humans on this server (see the server's error log).");
         return false;
     }
-    int max = g_CvarAotBluHumansMax.IntValue;
+    int max = GetAotBluHumansMax();
     int blu = CountAotHumans(view_as<int>(TFTeam_Blue));
     if (blu >= max)
     {
@@ -315,6 +325,13 @@ void HintAotBluJoin(int client)
         return;
     }
     g_AotBluHinted[client] = true;
-    PrintToChat(client, "[AOT] Attack with the robots: type !blu to join BLU (up to %d humans), !red to defend again.", g_CvarAotBluHumansMax.IntValue);
+    if (g_CvarAotBluHumansMax.IntValue > 0)
+    {
+        PrintToChat(client, "[AOT] Attack with the robots: type !blu to join BLU (up to %d humans), !red to defend again.", g_CvarAotBluHumansMax.IntValue);
+    }
+    else
+    {
+        PrintToChat(client, "[AOT] Attack with the robots: type !blu to join BLU, !red to defend again.");
+    }
     AotTrace("blu_hint", "client=%d", client);
 }

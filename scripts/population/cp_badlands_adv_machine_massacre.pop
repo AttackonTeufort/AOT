@@ -204,7 +204,7 @@ WaveSchedule
 			TFBot
 			{
 				Class Soldier
-				Skill Normal
+				Skill Hard
 				WeaponRestrictions PrimaryOnly
 			}
 		}
@@ -223,7 +223,7 @@ WaveSchedule
 			TFBot
 			{
 				Class Pyro
-				Skill Normal
+				Skill Hard
 				WeaponRestrictions PrimaryOnly
 			}
 		}
@@ -246,35 +246,35 @@ WaveSchedule
 				TFBot
 				{
 					Class Soldier
-					Skill Normal
+					Skill Hard
 					WeaponRestrictions PrimaryOnly
 				}
 
 				TFBot
 				{
 					Class Soldier
-					Skill Normal
+					Skill Hard
 					WeaponRestrictions PrimaryOnly
 				}
 
 				TFBot
 				{
 					Class Soldier
-					Skill Normal
+					Skill Hard
 					WeaponRestrictions PrimaryOnly
 				}
 
 				TFBot
 				{
 					Class Soldier
-					Skill Normal
+					Skill Hard
 					WeaponRestrictions PrimaryOnly
 				}
 				
 				TFBot
 				{
 					Template T_TFBot_Soldier_Buff_Banner
-					Skill Normal
+					Skill Hard
 				}
 			}
 		}
@@ -319,19 +319,19 @@ WaveSchedule
 				TFBot
 				{
 					Class Heavyweapons
-					Skill Normal
+					Skill Hard
 					WeaponRestrictions PrimaryOnly
 				}
 				TFBot
 				{
 					Class Soldier
-					Skill Normal
+					Skill Hard
 					WeaponRestrictions PrimaryOnly
 				}
 				TFBot
 				{
 					Class Soldier
-					Skill Normal
+					Skill Hard
 					WeaponRestrictions PrimaryOnly
 				}
 			}
@@ -357,7 +357,7 @@ WaveSchedule
 				TFBot
 				{
 					Class Heavyweapons
-					Skill Normal
+					Skill Hard
 					WeaponRestrictions PrimaryOnly
 				}
 				
@@ -386,7 +386,7 @@ WaveSchedule
 				TFBot
 				{
 					Class Heavyweapons
-					Skill Normal
+					Skill Hard
 					WeaponRestrictions PrimaryOnly
 				}
 				
@@ -415,7 +415,7 @@ WaveSchedule
 				TFBot
 				{
 					Class Heavyweapons
-					Skill Normal
+					Skill Hard
 					WeaponRestrictions PrimaryOnly
 				}
 				
@@ -442,7 +442,7 @@ WaveSchedule
 			TFBot
 			{
 				Class Pyro
-				Skill Normal
+				Skill Hard
 				WeaponRestrictions PrimaryOnly
 			}
 		}
@@ -504,7 +504,7 @@ WaveSchedule
 			TFBot
 			{
 				Class Pyro
-				Skill Normal
+				Skill Hard
 				WeaponRestrictions PrimaryOnly
 			}
 		}
@@ -659,12 +659,12 @@ WaveSchedule
 			SpawnCount 4
 			MaxActive 12
 			WaitBetweenSpawns 30
-			WaitBeforeStarting 20
+			WaitBeforeStarting 5 // AOT: was 20, so the wave does not open empty
 			
 			TFBot
 			{
 				Class Demoman
-				Skill Normal
+				Skill Hard
 			}
 		}
 		
@@ -682,7 +682,7 @@ WaveSchedule
 			TFBot
 			{
 				Class Pyro
-				Skill Normal
+				Skill Hard
 			}
 		}
 	}
@@ -731,14 +731,14 @@ WaveSchedule
 				TFBot
 				{
 					Class Soldier
-					Skill Normal
+					Skill Hard
 					WeaponRestrictions PrimaryOnly
 				}
 				
 				TFBot
 				{
 					Class Soldier
-					Skill Normal
+					Skill Hard
 					WeaponRestrictions PrimaryOnly
 				}
 
@@ -790,7 +790,7 @@ WaveSchedule
 			TFBot
 			{
 				Class Scout
-				Skill Normal
+				Skill Hard
 				WeaponRestrictions PrimaryOnly
 			}
 		}
@@ -832,21 +832,21 @@ WaveSchedule
 				TFBot
 				{
 					Class Soldier
-					Skill Normal
+					Skill Hard
 					WeaponRestrictions PrimaryOnly
 				}
 
 				TFBot
 				{
 					Class Soldier
-					Skill Normal
+					Skill Hard
 					WeaponRestrictions PrimaryOnly
 				}
 
 				TFBot
 				{
 					Class Soldier
-					Skill Normal
+					Skill Hard
 					WeaponRestrictions PrimaryOnly
 				}
 				
@@ -1010,7 +1010,7 @@ WaveSchedule
 			TFBot
 			{
 				Class Pyro
-				Skill Normal
+				Skill Hard
 			}
 		}
 	}
@@ -1067,7 +1067,7 @@ WaveSchedule
 			SpawnCount 1
 			MaxActive 2
 			WaitBetweenSpawns 25
-			WaitBeforeStarting 10
+			WaitBeforeStarting 5 // AOT: was 10, so the wave does not open empty
 			
 			TFBot
 			{
@@ -1085,12 +1085,12 @@ WaveSchedule
 			SpawnCount 4
 			MaxActive 12
 			WaitBetweenSpawns 18
-			WaitBeforeStarting 20
+			WaitBeforeStarting 5 // AOT: was 20, so the wave does not open empty
 			
 			TFBot
 			{
 				Class Demoman
-				Skill Normal
+				Skill Hard
 			}
 		}
 
@@ -1103,7 +1103,7 @@ WaveSchedule
 			SpawnCount 3
 			MaxActive 9
 			WaitBetweenSpawns 10
-			WaitBeforeStarting 30
+			WaitBeforeStarting 15 // AOT: was 30, so the wave does not open empty
 		
 			TFBot
 			{

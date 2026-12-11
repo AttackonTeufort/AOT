@@ -6,34 +6,57 @@
 // AOT: TF2's gate robots on a map with no gates.
 // Included from aot.sp.
 //
-// The gate robots of robot_gatebot.pop (T_TFGateBot_*, used by the Upward
-// mission) are made for Mannhattan: they ignore the bomb ("IgnoreFlag") and
-// capture the map's gate points. An AOT map has no gates, so they found
-// nothing to go for and stood in their spawn room, where they cannot be hurt,
-// switching between two TF2 behaviours ("No flag", self-test on pl_upward).
-// Every gate template has the attributes Mannhattan gives its gate robots
-// once the gates have fallen, RevertGateBotsBehavior: an ordinary robot that
-// goes for the bomb, here the robots' marker. On an AOT map every robot is
-// spawned with them (TF2's point_populator_interface,
+// The gate robots of robot_gatebot.pop (T_TFGateBot_*, used by TF2's
+// Mannhattan missions, the Upward mission and several 666 templates) are made
+// for Mannhattan: they ignore the bomb ("IgnoreFlag") and capture the map's
+// gate points. An AOT map has no gates, so they found nothing to go for and
+// stood in their spawn room, where they cannot be hurt, until stuck.inc
+// removed them. Every gate template has the attributes Mannhattan gives its
+// gate robots once the gates have fallen, RevertGateBotsBehavior: an ordinary
+// robot that goes for the bomb, here the robots' marker. On an AOT map every
+// robot is spawned with them (TF2's point_populator_interface,
 // ChangeDefaultEventAttributes); a robot whose template has no such
-// attributes spawns with its own, as before.
+// attributes spawns with its own, as before. Set as each wave begins, since a
+// new mission or a lost wave sets the default back.
 
 #define AOT_GATEBOT_ATTRIBUTES "RevertGateBotsBehavior"
-#define AOT_GATEBOT_CHECK 1.0
+// Seconds after a wave begins to switch the robots already out.
+#define AOT_GATEBOT_LATE 1.0
 
 // TF2 removes the interface at a round restart; a new one is made then.
 int g_AotPopulatorInterface = INVALID_ENT_REFERENCE;
-float g_NextAotGateBotsAt;
 
-void TickAotGateBots()
+void InitAotGateBots()
 {
-    if (!AotDue(g_NextAotGateBotsAt, AOT_GATEBOT_CHECK))
+    HookEvent("mvm_begin_wave", OnAotGateBotsWaveBegin, EventHookMode_PostNoCopy);
+}
+
+public void OnAotGateBotsWaveBegin(Event event, const char[] name, bool dontBroadcast)
+{
+    if (!g_AotRuntime)
     {
         return;
     }
+    SetAotGateBotDefaults(false);
+    CreateTimer(AOT_GATEBOT_LATE, Timer_AotGateBotsLate, _, TIMER_FLAG_NO_MAPCHANGE);
+}
+
+public Action Timer_AotGateBotsLate(Handle timer)
+{
+    if (g_AotRuntime)
+    {
+        SetAotGateBotDefaults(true);
+    }
+    return Plugin_Stop;
+}
+
+// The robots spawned from now on, and with robotsOut those already out (once
+// per wave: the input gives a robot its items again). blu_guard.inc keeps
+// ChangeBotAttributes away from BLU humans.
+void SetAotGateBotDefaults(bool robotsOut)
+{
     int entity = EntRefToEntIndex(g_AotPopulatorInterface);
-    bool made = entity == INVALID_ENT_REFERENCE;
-    if (made)
+    if (entity == INVALID_ENT_REFERENCE)
     {
         entity = CreateEntityByName("point_populator_interface");
         if (entity == -1 || !DispatchSpawn(entity))
@@ -43,15 +66,12 @@ void TickAotGateBots()
         }
         g_AotPopulatorInterface = EntIndexToEntRef(entity);
     }
-    // Robots spawned from now on. Set every second, in case TF2 sets it back
-    // to the templates' defaults when the mission restarts.
     SetVariantString(AOT_GATEBOT_ATTRIBUTES);
     AcceptEntityInput(entity, "ChangeDefaultEventAttributes");
-    if (made)
+    if (robotsOut)
     {
-        // Robots already out this round.
         SetVariantString(AOT_GATEBOT_ATTRIBUTES);
         AcceptEntityInput(entity, "ChangeBotAttributes");
-        AotTrace("robot_gatebots", "attributes=%s", AOT_GATEBOT_ATTRIBUTES);
     }
+    AotTrace("robot_gatebots", "attributes=%s robots_out=%d", AOT_GATEBOT_ATTRIBUTES, robotsOut);
 }

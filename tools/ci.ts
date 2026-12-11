@@ -14,8 +14,12 @@
 //    line limit, and every map
 //    file and the missions it lists (tools/check-maps.ts), for the shipped
 //    maps and the example map pack, and that no Workshop map on AOT's list
-//    is built into TF2 (tools/workshop-maps.ts), and runs the reader's and
-//    the web's tests (bun test tools web).
+//    is built into TF2 (tools/workshop-maps.ts), that the mission list
+//    (addons/sourcemod/configs/aot/missions.cfg) matches the missions
+//    (tools/mission-catalog.ts --check), that every mission of the
+//    catalogue can run on every supported map, as far as its files show
+//    (tools/mission-matrix.ts, the table in <out>/mission-matrix.csv), and
+//    runs the reader's and the web's tests (bun test tools web).
 // 4. With --tag: checks the tag names the version in aot.sp (AOT_VERSION).
 // 5. Packages the release (tools/package.ts) with the aot.smx of the
 //    oldest compiler, as <out>/aot-<version>.zip with a .sha256 next to it.
@@ -110,11 +114,13 @@ async function main() {
 	console.log(`${sources.length} source files (plugin, tools, web, site and docs) are under the line limit`);
 	process.stdout.write(run(process.execPath, ["tools/check-maps.ts", repoRoot, aotExamplePack]));
 	process.stdout.write(run(process.execPath, ["tools/workshop-maps.ts"]));
+	process.stdout.write(run(process.execPath, ["tools/mission-catalog.ts", "--check"]));
+	process.stdout.write(run(process.execPath, ["tools/mission-matrix.ts", "--out", join(options.out, "mission-matrix.csv")]));
 	run(process.execPath, ["test", "tools", "web"]);
 	console.log("the tools' and web tests pass (bun test tools web: map files, BSP, agent tools, wave icons TF2 ships, fresh build, GitHub button)");
 
 	const release = join(options.out, `aot-${version}`);
-	run(process.execPath, ["tools/package.ts", "--smx", smx[0] as string, "--out", release, "--zip"]);
+	process.stdout.write(run(process.execPath, ["tools/package.ts", "--smx", smx[0] as string, "--out", release, "--zip"]));
 	const zip = `${release}.zip`;
 	const sha = createHash("sha256")
 		.update(await readFile(zip))

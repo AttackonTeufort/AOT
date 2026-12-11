@@ -11,8 +11,8 @@ Type `!blu` in chat, press the team menu's BLU button, or type `jointeam blue` i
 
 You stay where you are, and the chat says why, when:
 
-- BLU is full (4 humans by default).
-- RED would be left with too few humans (1 by default).
+- RED would be left with too few humans (1 by default). Everyone else may play BLU.
+- The server caps BLU (`aot_blu_humans_max`) and BLU is full.
 - The server keeps humans on RED.
 
 RED is never left without a defender: when the last human leaves RED during a wave, the player who joined BLU last moves to RED at once.
@@ -48,7 +48,7 @@ A deploy stops when you leave the zone, are pushed away, die, change class or te
 | Cvar | Default | What it does |
 | --- | --- | --- |
 | `aot_mode` | `mixed` | `mixed` lets each human pick RED or BLU. `defend` keeps humans on RED, as in TF2's own MvM. A change made during a wave waits for the end of that wave. |
-| `aot_blu_humans_max` | `4` | Most humans on BLU at once. Lowered between waves, the last players who joined BLU go back to RED. |
+| `aot_blu_humans_max` | `0` | Most humans on BLU at once. `0` means no cap: every human but RED's minimum may join BLU. Lowered between waves, the last players who joined BLU go back to RED. |
 | `aot_red_humans_min` | `1` | Humans who must stay on RED (at least 1). BLU takes a human only while RED keeps this many. |
 | `aot_blu_respawn_time` | `5` | Seconds a dead BLU human waits to respawn. |
 

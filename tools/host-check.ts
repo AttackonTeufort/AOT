@@ -8,7 +8,8 @@
 //
 //   bun tools/host-check.ts --server <srcds folder> [--maps ctf_2fort,pl_upward]
 //       [--pack <folder>] [--release <zip or folder>] [--port 27155]
-//       [--with-plugins] [--out <folder>]
+//       [--with-plugins] [--out <folder>] [--mission <name>]
+//       [--sweep] [--sweep-missions a,b] [--catalogue <missions.cfg>]
 //   bun tools/host-check.ts --server <srcds folder> --restore
 //
 // --server        a TF2 dedicated server with Metamod:Source and SourceMod,
@@ -22,6 +23,11 @@
 // --with-plugins  keep the server's own plugins loaded. Without it they are
 //                 moved aside for the run, so AOT is shown to run alone.
 // --out           where the run's console.log goes, default dist/host-check.
+// --mission       every map runs this mission instead of its own.
+// --sweep         after each map's check, load every mission of the catalogue
+//                 the map offers and check TF2 runs it (tools/host-check-sweep.ts);
+//                 --sweep-missions only these. --catalogue: the catalogue to
+//                 offer when the release has none yet (default: this checkout's).
 // --restore       undo a check that was cut off.
 //
 // The check plugin (addons/sourcemod/scripting/tests/aot_host_check.sp) does
@@ -39,6 +45,8 @@ import { CASES_MAP, CASES_TEXT, expectedProblemLines, pluginProblemLines } from 
 import { MAP_FILE_DIR, readMapFiles } from "./map-files";
 import { iconProblems, iconSummary, readWaveIcons } from "./host-check-icons";
 import { holdFolder, installForCheck, restoreServer } from "./host-check-install";
+import { missionRunFiles, reportSweep, sweepSeconds } from "./host-check-sweep";
+import { missionNameProblem } from "./mission-survey";
 import { COMPILERS, compilePlugin, run, windowsTar } from "./sourcemod";
 
 /** Seconds the server gets to start and load the first map (slow on a busy disk). */
@@ -50,25 +58,33 @@ const NAV_SECONDS = 900;
 const MAPS_FILE = "addons/sourcemod/data/aot_host_check_maps.txt";
 
 type Options = {
+	catalogue: string;
 	maps: string[];
+	mission: string;
 	out: string;
 	pack: string;
 	port: number;
 	release: string;
 	restore: boolean;
 	server: string;
+	sweep: boolean;
+	sweepMissions: string[];
 	withPlugins: boolean;
 };
 
 function readArgs(argv: readonly string[]): Options {
 	const options: Options = {
+		catalogue: "",
 		maps: [],
+		mission: "",
 		out: join(repoRoot, "dist/host-check"),
 		pack: "",
 		port: 27155,
 		release: "",
 		restore: false,
 		server: "",
+		sweep: false,
+		sweepMissions: [],
 		withPlugins: false,
 	};
 	for (let index = 0; index < argv.length; index++) {
@@ -77,8 +93,9 @@ function readArgs(argv: readonly string[]): Options {
 			options.restore = true;
 			continue;
 		}
-		if (name === "--with-plugins") {
-			options.withPlugins = true;
+		if (name === "--with-plugins" || name === "--sweep") {
+			if (name === "--sweep") options.sweep = true;
+			else options.withPlugins = true;
 			continue;
 		}
 		const value = argv[++index];
@@ -91,11 +108,15 @@ function readArgs(argv: readonly string[]): Options {
 		else if (name === "--pack") options.pack = resolve(value);
 		else if (name === "--port") options.port = Number(value);
 		else if (name === "--out") options.out = resolve(value);
+		else if (name === "--mission") options.mission = value;
+		else if (name === "--sweep-missions") options.sweepMissions = value.split(",").filter(Boolean);
+		else if (name === "--catalogue") options.catalogue = resolve(value);
 		else throw new Error(`unknown option ${name}`);
 	}
 	if (!options.server) {
 		throw new Error("--server <srcds folder> is required");
 	}
+	if (options.mission && missionNameProblem(options.mission)) throw new Error(missionNameProblem(options.mission));
 	return options;
 }
 
@@ -228,13 +249,15 @@ function readExtends(log: string): Map<string, Extend> {
  * What did not work on a map of the things AOT gives people who add maps
  * and missions; empty when all of it did.
  */
-function extendProblems(map: string, extend: Extend | undefined, log: string): string[] {
+function extendProblems(map: string, extend: Extend | undefined, log: string, mission: string, ran: string): string[] {
 	if (extend === undefined) {
 		return ["no report on the map file and the API"];
 	}
 	const problems: string[] = [];
 	// A map whose file lists no mission, or that has none, runs aot_default_mission.
-	if (!extend.first) {
+	if (mission) {
+		if (ran.toLowerCase() !== mission.toLowerCase()) problems.push(`the map ran ${ran || "no mission"}, not ${mission} (aot_popfile)`);
+	} else if (!extend.first) {
 		problems.push(extend.missions > 0 ? "the map did not start with the first mission of its map file" : "the map did not run aot_default_mission");
 	}
 	if (!extend.edit) problems.push("the spawn point a plugin added in AOT_OnMapEdit is not on the map");
@@ -267,8 +290,8 @@ const passed = (result: Result | undefined) =>
 	result !== undefined && result.active && result.wave && result.robots > 0 && result.moved > 0;
 
 /** Reads the console until the check is done, the server stops or time is up. */
-async function watch(log: string, maps: string[], stopped: () => string | null): Promise<string> {
-	const deadline = Date.now() + (BOOT_SECONDS + maps.length * (MAP_SECONDS + NAV_SECONDS)) * 1000;
+async function watch(log: string, maps: string[], stopped: () => string | null, extraSeconds: number): Promise<string> {
+	const deadline = Date.now() + (BOOT_SECONDS + maps.length * (MAP_SECONDS + NAV_SECONDS) + extraSeconds) * 1000;
 	let reported = 0;
 	for (;;) {
 		await new Promise((done) => setTimeout(done, 2000));
@@ -327,6 +350,7 @@ async function check(options: Options): Promise<boolean> {
 			if (path !== "README.md" && path !== "LICENSE") byPath.set(path, { from: join(folder, path), to: path });
 		}
 	}
+	for (const extra of await missionRunFiles(options, release, options.out)) byPath.set(extra.to, extra);
 	const files = [...byPath.values()];
 	// The file the plugin's reader and tools/map-files.ts must read alike.
 	const casesFile = join(options.out, `${CASES_MAP}.ini`);
@@ -356,7 +380,7 @@ async function check(options: Options): Promise<boolean> {
 		stop = startServer(options.server, options.port, maps[0] as string, (code) => {
 			exit = code === null ? "exit code unknown" : `exit code ${code > 0xffff ? `0x${(code >>> 0).toString(16)}` : code}`;
 		});
-		failure = await watch(join(tf, "console.log"), maps, () => exit);
+		failure = await watch(join(tf, "console.log"), maps, () => exit, sweepSeconds(options, maps.length));
 		errors = await newErrorLines(tf, errorsBefore);
 	} finally {
 		await undo();
@@ -376,7 +400,7 @@ async function check(options: Options): Promise<boolean> {
 	let extendFailed = false;
 	for (const map of maps.filter((name) => results.has(name))) {
 		const extend = extended.get(map);
-		const problems = extendProblems(map, extend, log);
+		const problems = extendProblems(map, extend, log, options.mission, results.get(map)?.mission ?? "");
 		extendFailed ||= problems.length > 0;
 		const switched = extend?.switched === 1 ? `, switched to its second mission (TF2 runs ${extend.popfile})` : "";
 		console.log(
@@ -397,6 +421,7 @@ async function check(options: Options): Promise<boolean> {
 		);
 	}
 	const parityFailed = !reportParity(log);
+	const sweepFailed = options.sweep && !reportSweep(log, maps.filter((name) => results.has(name)));
 	if (failure) console.log(`FAIL  ${failure}`);
 	const ownErrors = errors.filter((line) => /aot(_host_check)?\.smx/.test(line));
 	if (errors.length > 0) {
@@ -404,7 +429,7 @@ async function check(options: Options): Promise<boolean> {
 		for (const line of errors.slice(0, 20)) console.log(`  ${line}`);
 	}
 	console.log(`console log: ${relative(process.cwd(), join(options.out, "console.log"))}; the server's files are back as they were`);
-	return !failure && !extendFailed && !iconsFailed && !parityFailed && ownErrors.length === 0 && maps.every((map) => passed(results.get(map)));
+	return !failure && !extendFailed && !iconsFailed && !parityFailed && !sweepFailed && ownErrors.length === 0 && maps.every((map) => passed(results.get(map)));
 }
 
 /** Whether the plugin found problems in the cases file on the same lines as tools/map-files.ts. */

@@ -1,0 +1,103 @@
+#!/bin/bash
+# One pool lane of the in-game check of every mission on every map. Runs in the azrun container at /src (an AOT
+# checkout), from the all-maps lane script, with what a mission run adds:
+#   AM_MAPS     comma list of maps;  AM_INST  servers at once in this lane;  AM_TAG  lane label for the report
+#   AM_MISSION  every map runs this mission instead of its own (host-check --mission)
+#   AM_SWEEP    1: after each map's check, load every mission of the catalogue the map offers (host-check --sweep);
+#               a comma list: only these missions. Empty or 0: no sweep.
+# Needs /src/target/tf2base, staged by stage-vm.sh. Bots only, sv_lan 1, 127.0.0.1; nothing joins.
+# Every lane's output goes to tools/mission-collect.ts, which makes the table of missions x maps.
+set -u
+cd /src
+T=/src/target; O=/src/dist/am; rm -rf $O; mkdir -p $O
+[ -x $T/tf2base/srcds_linux64 ] || { echo "AM-ERROR no staged TF2 in this lane"; exit 3; }
+extra=()
+[ -n "${AM_MISSION:-}" ] && extra+=(--mission "$AM_MISSION")
+sweep=${AM_SWEEP:-0}
+if [ "$sweep" = 1 ]; then extra+=(--sweep); elif [ -n "$sweep" ] && [ "$sweep" != 0 ]; then extra+=(--sweep --sweep-missions "$sweep"); fi
+echo "AM-LANE $AM_TAG: $(echo "$AM_MAPS" | tr , '\n' | grep -c .) maps on $AM_INST servers, $(nproc) cpus, mission=${AM_MISSION:-own} sweep=$sweep"
+# 32-bit server: stock SourceMod has no 64-bit DHooks on Linux, and AOT needs DHooks. The container needs the 32-bit runtime.
+(dpkg --add-architecture i386 && apt-get update -qq && DEBIAN_FRONTEND=noninteractive apt-get install -y -qq lib32gcc-s1 lib32stdc++6 lib32z1 libcurl3t64-gnutls:i386 zip && mkdir -p /root/.steam/sdk32 && ln -sf $T/tf2base/bin/steamclient.so /root/.steam/sdk32/steamclient.so) > $O/apt.log 2>&1 || { echo "AM-ERROR 32-bit runtime install failed"; tail -5 $O/apt.log; exit 5; }
+bun install --frozen-lockfile > $O/install.log 2>&1 || { tail -20 $O/install.log; exit 4; }
+bun tools/ci.ts --out $O/ci > $O/ci.log 2>&1; circ=$?
+tail -4 $O/ci.log
+rel=$(ls -d $O/ci/aot-*/ 2>/dev/null | head -1); rel=${rel%/}
+[ -n "$rel" ] || { echo "AM-ERROR the release did not build (ci rc=$circ)"; tail -40 $O/ci.log; exit 5; }
+echo "AM-RELEASE $rel ci-rc=$circ"
+
+# Whether a map got through: its result, and in a sweep the end of its sweep too.
+map_done() {
+	grep -aq "\[HOSTCHECK\] RESULT map=$1 " "$2" 2>/dev/null || return 1
+	[ "$sweep" = 0 ] || [ -z "$sweep" ] || grep -aq "\[HOSTCHECK\] SWEEP-DONE map=$1 " "$2"
+}
+
+# Runs a group of maps on one server. A server that stops (a crash) or runs out of time is started again on the
+# maps it had not reached; the map it stopped on is reported as CRASH, with the mission the sweep was loading if
+# any, and not run again.
+run_group() {
+	local S=$1 k=$2 port=$3; shift 3
+	local left=("$@") n=0 rc=0
+	while [ ${#left[@]} -gt 0 ] && [ $n -lt 8 ]; do
+		local out=$O/i$k-r$n list started=$SECONDS
+		list=$(IFS=,; echo "${left[*]}")
+		bun tools/host-check.ts --server "$S" --maps "$list" --release "$rel" --pack /src/assets/_workshop-maps \
+			--port "$port" --out "$out" ${extra[@]+"${extra[@]}"} > "$out.out" 2>&1
+		local r=$?
+		[ $r = 0 ] || rc=1
+		{ echo "run r$n rc=$r seconds=$((SECONDS - started)) maps=$list"; cat "$out.out"; } >> $O/i$k.out
+		grep -q -e "the server stopped" -e "ran out of time" "$out.out" || break
+		local next=() hit=0 m mission
+		for m in "${left[@]}"; do
+			map_done "$m" "$out/console.log" && continue
+			if [ $hit = 0 ]; then
+				mission=$(grep -a "\[HOSTCHECK\] SWEEP-BEGIN map=$m " "$out/console.log" 2>/dev/null | tail -1 | sed 's/.*mission=//' | tr -d '\r')
+				echo "CRASH $m${mission:+ mission=$mission}: the server stopped or hung on this map" >> $O/i$k.out
+				hit=1; rc=1; continue
+			fi
+			next+=("$m")
+		done
+		left=("${next[@]}")
+		n=$((n + 1))
+		sleep 2
+	done
+	echo "rc=$rc" >> $O/i$k.out
+}
+
+IFS=, read -ra maps <<< "$AM_MAPS"
+pids=()
+for k in $(seq 0 $((AM_INST - 1))); do
+	group=()
+	for i in "${!maps[@]}"; do [ $((i % AM_INST)) = "$k" ] && group+=("${maps[$i]}"); done
+	[ ${#group[@]} = 0 ] && continue
+	S=$T/i$k
+	rm -rf $S && cp -al $T/tf2base $S
+	rm -rf $S/tf/addons $S/tf/cfg && cp -a $T/tf2base/tf/addons $T/tf2base/tf/cfg $S/tf/
+	# The server itself, not srcds_run: a crash ends the check instead of a silent restart, and a kill reaches it.
+	rm -f $S/srcds_run_64
+	printf '#!/bin/bash\ncd "$(dirname "$0")"\nexport LD_LIBRARY_PATH="$PWD:$PWD/bin:${LD_LIBRARY_PATH:-}"\nexec ./srcds_linux "$@"\n' > $S/srcds_run_64
+	chmod +x $S/srcds_run_64
+	run_group $S $k $((27100 + k * 10)) "${group[@]}" &
+	pids+=($!)
+	echo "AM-START i$k $(date -u +%T): ${group[*]}"
+	sleep 4
+done
+wait "${pids[@]}"
+pkill -9 srcds_linux 2>/dev/null
+bad=0
+for k in $(seq 0 $((AM_INST - 1))); do
+	f=$O/i$k.out
+	[ -f $f ] || continue
+	grep -a -E "^(pass|FAIL|nav|CRASH|SWEEP|sweep) |^sweep[ :]|^run r|^rc=|SourceMod logged|^  L " $f | sed "s/^/AM $AM_TAG i$k | /"
+	cat $O/i$k-r*/console.log 2>/dev/null | grep -a -E "\[HOSTCHECK\] (RESULT|NAV|SWEEP)" | cut -c1-300 | sed "s/^/AM $AM_TAG i$k | /"
+	for r in $O/i$k-r*/; do
+		r=${r%/}
+		if grep -q -e "the server stopped" -e "ran out of time" $r.out 2>/dev/null; then
+			echo "AM $AM_TAG i$k | --- last console lines of $(basename $r) ---"
+			tail -25 $r/console.log 2>/dev/null | cut -c1-200 | sed "s/^/AM $AM_TAG i$k | /"
+		fi
+	done
+	grep -q "^rc=0" $f || bad=$((bad + 1))
+done
+for k in $(seq 0 $((AM_INST - 1))); do rm -rf $T/i$k; done
+echo "AM-END $AM_TAG: $bad of $AM_INST servers had a failure"
+[ $bad = 0 ]

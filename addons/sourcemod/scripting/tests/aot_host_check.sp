@@ -25,6 +25,8 @@
 //   [HOSTCHECK] NAV map=<map> seconds=<how long the mesh took>
 //               switch=<1 switched to the second listed mission, 0 it failed,
 //                       -1 the map lists one mission> popfile=<what TF2 runs>
+// With data/aot_host_check_sweep.txt it then loads every mission of the
+// catalogue the map offers ([HOSTCHECK] SWEEP, aot_host_check/sweep.inc),
 // then changes to the next map, and prints "[HOSTCHECK] DONE" after the last.
 // The list is addons/sourcemod/data/aot_host_check_maps.txt, one map a line.
 #pragma semicolon 1
@@ -38,6 +40,7 @@
 #include <aot>
 #include "aot_host_check/map_state.inc"
 #include "aot_host_check/wave_icons.inc"
+#include "aot_host_check/sweep.inc"
 
 #define MAPS_FILE "data/aot_host_check_maps.txt"
 // Seconds a map gets to load its mission before it is reported as not AOT.
@@ -195,6 +198,7 @@ public void AOT_OnMissionLoaded(const char[] map, const char[] popfile)
         g_StartMissions = AOT_GetMapMissionCount(map);
     }
     PrintToServer("[HOSTCHECK] mission loaded map=%s mission=%s active=%d", map, popfile, AOT_IsActive());
+    SweepSawMission(popfile);
     // One player may start a wave, as the README tells a small server to set.
     ServerCommand("tf_mvm_min_players_to_start 1");
     if (g_Loads == 1)
@@ -399,14 +403,10 @@ void LeaveMap()
     CreateTimer(6.0, Timer_NextMap, _, TIMER_FLAG_NO_MAPCHANGE);
 }
 
-// The map after the current one in the list; the first one when the current
-// map is not listed. After the last, the check is done.
+// The map's last line, the sweep if there is one, then the next map.
 public Action Timer_NextMap(Handle timer)
 {
-    char path[PLATFORM_MAX_PATH];
     char current[PLATFORM_MAX_PATH];
-    char line[PLATFORM_MAX_PATH];
-    BuildPath(Path_SM, path, sizeof(path), MAPS_FILE);
     GetCurrentMap(current, sizeof(current));
     char mission[AOT_MAX_MISSION];
     char listed[AOT_MAX_MISSION];
@@ -421,6 +421,20 @@ public Action Timer_NextMap(Handle timer)
         current, AOT_GetMapMissionCount(current), g_First, g_Edited && CountSpawnPoints(EDIT_SPAWN) > 0,
         HasSpawnLine(current, SAVED_SPAWN, "1.00 2.00 3.00 90"), !HasSpawnLine(current, REFUSED_SPAWN, ""),
         IsMapFileIntact(current, g_StartMissions), g_Switch, popfile);
+    if (!StartSweep(current))
+    {
+        ChangeToNextMap(current);
+    }
+    return Plugin_Stop;
+}
+
+// The map after the current one in the list; the first one when the current
+// map is not listed. After the last, the check is done.
+void ChangeToNextMap(const char[] current)
+{
+    char path[PLATFORM_MAX_PATH];
+    char line[PLATFORM_MAX_PATH];
+    BuildPath(Path_SM, path, sizeof(path), MAPS_FILE);
     ArrayList list = new ArrayList(ByteCountToCells(PLATFORM_MAX_PATH));
     File maps = OpenFile(path, "r");
     while (maps != null && maps.ReadLine(line, sizeof(line)))
@@ -437,11 +451,10 @@ public Action Timer_NextMap(Handle timer)
     {
         delete list;
         PrintToServer("[HOSTCHECK] DONE");
-        return Plugin_Stop;
+        return;
     }
     list.GetString(next, line, sizeof(line));
     delete list;
     PrintToServer("[HOSTCHECK] changing to %s", line);
     ForceChangeLevel(line, "AOT host check");
-    return Plugin_Stop;
 }

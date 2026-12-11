@@ -28,6 +28,10 @@
 //            file is scripts/population/<mission>.pop or, when that file is
 //            missing, the shared template scripts/population/<template>.pop
 //            (see aot_popfiles.inc).
+//   catalogue addons/sourcemod/configs/aot/missions.cfg: every mission the
+//            server can run on a normal map, AOT's own and TF2's, with its
+//            label, tier and size. A map can run the missions its map file
+//            lists and every catalogue mission made for all maps or for it.
 
 #include <aot_popfiles>
 
@@ -39,7 +43,11 @@
 //     GetFeatureStatus(FeatureType_Native, "AOT_GetMapMission") == FeatureStatus_Available
 //   2  map files: AOT_GetMapMissionCount, AOT_GetMapMission, AOT_OnMapEdit,
 //      AOT_AddSpawnPoint.
-#define AOT_API_LEVEL 2
+//   3  the mission catalogue: AOT_GetCatalogCount, AOT_GetCatalogMission,
+//      AOT_GetCatalogLabel, AOT_GetCatalogTier, AOT_GetCatalogSource,
+//      AOT_GetCatalogMap, AOT_GetCatalogWaves, AOT_GetCatalogRobots,
+//      AOT_GetCatalogTanks, AOT_FindCatalogMission, AOT_IsMissionOnMap.
+#define AOT_API_LEVEL 3
 
 // Longest mission name AOT keeps.
 #define AOT_MAX_MISSION 96
@@ -116,6 +124,113 @@ native int AOT_GetMapMissionCount(const char[] map);
  * @return          False when the map has no mission at that index; the buffer is then empty.
  */
 native bool AOT_GetMapMission(const char[] map, int index, char[] buffer, int maxlen);
+
+/**
+ * How many missions the catalogue lists (configs/aot/missions.cfg). AOT reads
+ * the file again at a new map when it changed, so an index is good until the
+ * map changes. The catalogue comes sorted by tier, then label.
+ *
+ * @return          Number of catalogue missions; 0 when the file is missing.
+ */
+native int AOT_GetCatalogCount();
+
+/**
+ * The mission name of a catalogue entry: what AOT_LoadMission takes.
+ *
+ * @param index     From 0 to AOT_GetCatalogCount() - 1.
+ * @param buffer    Buffer for the mission name.
+ * @param maxlen    Size of the buffer.
+ * @return          False when there is no entry at that index; the buffer is then empty.
+ */
+native bool AOT_GetCatalogMission(int index, char[] buffer, int maxlen);
+
+/**
+ * The name a menu shows for a catalogue entry, for example "Big Apple
+ * Barricade".
+ *
+ * @param index     From 0 to AOT_GetCatalogCount() - 1.
+ * @param buffer    Buffer for the label.
+ * @param maxlen    Size of the buffer.
+ * @return          False when there is no entry at that index; the buffer is then empty.
+ */
+native bool AOT_GetCatalogLabel(int index, char[] buffer, int maxlen);
+
+/**
+ * The tier of a catalogue entry: "norm", "int", "adv", "exp", "666", or ""
+ * for a mission with none.
+ *
+ * @param index     From 0 to AOT_GetCatalogCount() - 1.
+ * @param buffer    Buffer for the tier.
+ * @param maxlen    Size of the buffer.
+ * @return          False when there is no entry at that index; the buffer is then empty.
+ */
+native bool AOT_GetCatalogTier(int index, char[] buffer, int maxlen);
+
+/**
+ * Where a catalogue mission comes from: "aot" for AOT's own, "tf2" for one
+ * of TF2's MvM missions (mvm_*.pop), which AOT adapts to a normal map.
+ *
+ * @param index     From 0 to AOT_GetCatalogCount() - 1.
+ * @param buffer    Buffer for the source.
+ * @param maxlen    Size of the buffer.
+ * @return          False when there is no entry at that index; the buffer is then empty.
+ */
+native bool AOT_GetCatalogSource(int index, char[] buffer, int maxlen);
+
+/**
+ * The one map a catalogue mission was made for, or "" for a mission every map
+ * can run.
+ *
+ * @param index     From 0 to AOT_GetCatalogCount() - 1.
+ * @param buffer    Buffer for the map name.
+ * @param maxlen    Size of the buffer.
+ * @return          False when there is no entry at that index; the buffer is then empty.
+ */
+native bool AOT_GetCatalogMap(int index, char[] buffer, int maxlen);
+
+/**
+ * How many waves a catalogue mission has.
+ *
+ * @param index     From 0 to AOT_GetCatalogCount() - 1.
+ * @return          Number of waves, 0 when unknown, -1 when there is no entry at that index.
+ */
+native int AOT_GetCatalogWaves(int index);
+
+/**
+ * How many robots a catalogue mission sends over all its waves.
+ *
+ * @param index     From 0 to AOT_GetCatalogCount() - 1.
+ * @return          Number of robots, 0 when unknown, -1 when there is no entry at that index.
+ */
+native int AOT_GetCatalogRobots(int index);
+
+/**
+ * How many Tanks a catalogue mission sends over all its waves. AOT runs Tanks
+ * on payload maps only and removes them elsewhere.
+ *
+ * @param index     From 0 to AOT_GetCatalogCount() - 1.
+ * @return          Number of Tanks, -1 when there is no entry at that index.
+ */
+native int AOT_GetCatalogTanks(int index);
+
+/**
+ * The catalogue index of a mission, by its mission name (any case).
+ *
+ * @param mission   Mission name, for example "int_big_apple_barricade".
+ * @return          Its index, or -1 when the catalogue does not list it.
+ */
+native int AOT_FindCatalogMission(const char[] mission);
+
+/**
+ * Whether a map can run a mission: one its map file lists, a catalogue
+ * mission made for every map or for this one, or "<map>_<template>" of such
+ * a template. The map does not have to be the current one.
+ *
+ * @param mission   Mission name.
+ * @param map       Map name, for example "ctf_2fort".
+ * @return          True when the map can run it; always false on mvm_ maps.
+ */
+native bool AOT_IsMissionOnMap(const char[] mission, const char[] map);
 
 /**
  * Fired while an AOT map loads (OnMapInit), after AOT removed the entities
@@ -282,6 +397,17 @@ public void __pl_aot_SetNTVOptional()
     MarkNativeAsOptional("AOT_SetMode");
     MarkNativeAsOptional("AOT_IsBluHuman");
     MarkNativeAsOptional("AOT_IsMissionBot");
+    MarkNativeAsOptional("AOT_GetCatalogCount");
+    MarkNativeAsOptional("AOT_GetCatalogMission");
+    MarkNativeAsOptional("AOT_GetCatalogLabel");
+    MarkNativeAsOptional("AOT_GetCatalogTier");
+    MarkNativeAsOptional("AOT_GetCatalogSource");
+    MarkNativeAsOptional("AOT_GetCatalogMap");
+    MarkNativeAsOptional("AOT_GetCatalogWaves");
+    MarkNativeAsOptional("AOT_GetCatalogRobots");
+    MarkNativeAsOptional("AOT_GetCatalogTanks");
+    MarkNativeAsOptional("AOT_FindCatalogMission");
+    MarkNativeAsOptional("AOT_IsMissionOnMap");
 }
 #endif
 #endif
