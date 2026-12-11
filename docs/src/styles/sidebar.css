@@ -32,6 +32,28 @@
 	background: var(--aot-side);
 }
 
+/* The drawer on a phone floats as a card, like the header bar: 8px off the
+ * window's top, bottom and right edge (12px on a wider screen), clear of the
+ * phone's home bar, all four corners round. It slides out past its gap. */
+#nd-sidebar-mobile {
+	--aot-float-gap: 8px;
+	--fd-sidebar-drawer-offset: calc(100% + var(--aot-float-gap));
+	inset-block: var(--aot-float-gap)
+		calc(var(--aot-float-gap) + env(safe-area-inset-bottom, 0px));
+	inset-inline-end: var(--aot-float-gap);
+	max-width: min(380px, calc(100% - 2 * var(--aot-float-gap)));
+	overflow: hidden;
+	border: 0;
+	border-radius: 16px;
+	box-shadow: var(--aot-hard);
+}
+
+@media (min-width: 761px) {
+	#nd-sidebar-mobile {
+		--aot-float-gap: 12px;
+	}
+}
+
 #nd-nav,
 #nd-subnav {
 	background: color-mix(in srgb, var(--aot-bg) 92%, transparent);
