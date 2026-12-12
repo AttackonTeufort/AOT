@@ -1,0 +1,128 @@
+#if defined _AOT_MODES_INCLUDED
+    #endinput
+#endif
+#define _AOT_MODES_INCLUDED
+
+// AOT: the play modes (humans.inc) reach every module through this file, in
+// one place: their start, their per-client and per-map work, their tick, and
+// what happens when the mode changes. These run on AOT maps and on mvm_ maps
+// alike, unlike AOT's map tick, which runs on AOT maps only.
+// Included from aot.sp.
+
+GlobalForward g_AotModeForward;
+float g_NextAotModeTickAt;
+
+void InitAotPlayModes()
+{
+    InitAotHumans();
+    InitAotBombCarriers();
+    InitAotBombDeploy();
+    InitAotMapRules();
+    InitAotOutcome();
+    InitAotTeams();
+    InitAotBluSlots();
+    InitAotBluSpawn();
+    InitAotBotAttributesGuard();
+    g_AotModeForward = new GlobalForward("AOT_OnModeChanged", ET_Ignore, Param_Cell, Param_Cell);
+    HookEvent("player_spawn", OnAotModesPlayerSpawn);
+    HookEvent("mvm_wave_complete", OnAotModesWaveEnd, EventHookMode_PostNoCopy);
+    HookEvent("mvm_wave_failed", OnAotModesWaveEnd, EventHookMode_PostNoCopy);
+    // Loaded while a map runs: its entities were made before the plugin
+    // could see them.
+    char classname[64];
+    for (int entity = MaxClients + 1; entity < GetMaxEntities(); entity++)
+    {
+        if (IsValidEntity(entity) && GetEntityClassname(entity, classname, sizeof(classname)))
+        {
+            OnAotModesEntityCreated(entity, classname);
+        }
+    }
+}
+
+// Every entity as it is made (aot.sp's OnEntityCreated).
+void OnAotModesEntityCreated(int entity, const char[] classname)
+{
+    HandleAotBluSpawnEntity(entity, classname);
+    HandleAotBluRulesEntity(entity, classname);
+    HandleAotPickupEntity(entity, classname);
+    HandleAotGuardEntity(entity, classname);
+    HandleAotBombFlagEntity(entity, classname);
+    HandleAotCaptureZoneEntity(entity, classname);
+}
+
+// The map ends (aot.sp's OnMapEnd), or the plugin unloads.
+void OnAotModesMapEnd()
+{
+    RestoreAotRobotSlots();
+}
+
+public void OnPluginEnd()
+{
+    OnAotModesMapEnd();
+}
+
+// Once the server configs have run, at every map.
+void StartAotPlayModes()
+{
+    LoadAotModeFromCvar();
+    StartAotBombCarriers();
+    StartAotBombDeploy();
+    StartAotTeams();
+    UpdateAotRobotSlots();
+    StartAotBluSpawn();
+    StartAotBluCash();
+}
+
+void OnAotModesClientDisconnect(int client)
+{
+    CancelAotDeploy(client, "disconnect");
+    StopAotBombCarrier(client, "disconnect");
+    ForgetAotBluRulesClient(client);
+    ForgetAotBluSpawnClient(client);
+    ForgetAotTeamsClient(client);
+    ForgetAotTestHuman(client);
+}
+
+public void OnAotModesPlayerSpawn(Event event, const char[] name, bool dontBroadcast)
+{
+    int client = GetClientOfUserId(event.GetInt("userid"));
+    RefreshAotTestHuman(client);
+    if (IsAotClient(client))
+    {
+        OnAotBluRulesPlayerSpawn(client);
+        OnAotBluSpawnPlayerSpawn(client);
+        HintAotBluJoin(client);
+    }
+}
+
+public void OnAotModesWaveEnd(Event event, const char[] name, bool dontBroadcast)
+{
+    CancelAotDeploys("wave_end");
+    StopAotBombCarriers("wave_end");
+    OnAotMapRulesWaveEnd(name);
+    OnAotBluSpawnWaveEnd(name);
+    ApplyAotPendingMode();
+}
+
+// The shared tick for the play modes, on every Mann vs. Machine map.
+void TickAotPlayModes()
+{
+    if (!IsAotMvmGame() || !AotDue(g_NextAotModeTickAt, AOT_TICK))
+    {
+        return;
+    }
+    TickAotMapRules();
+    TickAotTeams();
+    UpdateAotRobotSlots();
+    TickAotBluSpawn();
+    SyncAotBluCash();
+}
+
+void OnAotModeChanged(int oldMode, int newMode)
+{
+    OnAotTeamsModeChanged(newMode);
+    Call_StartForward(g_AotModeForward);
+    Call_PushCell(oldMode);
+    Call_PushCell(newMode);
+    Call_Finish();
+}

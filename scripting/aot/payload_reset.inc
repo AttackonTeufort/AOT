@@ -1,0 +1,138 @@
+#if defined _AOT_PAYLOAD_RESET_INCLUDED
+    #endinput
+#endif
+#define _AOT_PAYLOAD_RESET_INCLUDED
+
+// AOT: on a payload map the cart goes back to the start after a won wave.
+// Each wave starts from the map's own layout (map_rules.inc). A payload map's
+// cart, its checkpoints and the spawn rooms and doors they open cannot be put
+// back one by one: the path_track and relay outputs fire only once. Only a
+// round restart makes them again, and a lost wave is one (outcome.inc). Until
+// 1.1.1 a won wave left the cart where the robots had pushed it, so the next
+// wave started part way down the track (a tester's report). Now:
+//   - a moment after a won wave, when the cart has moved, the round restarts
+//     the way a lost wave restarts it: BLU wins with a full map reset. TF2
+//     then makes the cart, the points and the rooms again and restores the
+//     checkpoint it took when the wave was won, so the wave number, the money
+//     and the upgrades stay as they were at the win (CPopulationManager::
+//     Initialize);
+//   - not after the mission's last wave, not once the next wave has started,
+//     and not when the cart never left its start;
+//   - the round win's panel and sounds are not sent to the players: nobody
+//     lost anything. A chat line says why the round restarts.
+// Included from aot.sp.
+
+// The round restarts this long after the won wave: TF2 has taken the wave's
+// checkpoint and paid the wave's money by then.
+#define AOT_CART_RESET_DELAY 2.0
+// A cart this far along its track (0 to 1) has moved.
+#define AOT_CART_MOVED 0.001
+
+// AOT's restart is under way: from the round win to the next round start.
+bool g_AotCartResetting;
+// The mission is over: its last wave was won.
+bool g_AotMissionWon;
+
+void InitAotPayloadReset()
+{
+    HookEvent("mvm_wave_complete", OnAotPayloadWaveWon, EventHookMode_PostNoCopy);
+    HookEvent("mvm_mission_complete", OnAotPayloadMissionWon, EventHookMode_PostNoCopy);
+    HookEvent("teamplay_round_start", OnAotPayloadResetRoundStart, EventHookMode_PostNoCopy);
+    HookEvent("mvm_begin_wave", OnAotPayloadResetWaveBegin, EventHookMode_PostNoCopy);
+    HookEvent("teamplay_round_win", OnAotCartResetQuiet, EventHookMode_Pre);
+    HookEvent("teamplay_win_panel", OnAotCartResetQuiet, EventHookMode_Pre);
+    HookEvent("teamplay_broadcast_audio", OnAotCartResetQuiet, EventHookMode_Pre);
+}
+
+void ResetAotPayloadReset()
+{
+    g_AotCartResetting = false;
+    g_AotMissionWon = false;
+}
+
+public void OnAotPayloadWaveWon(Event event, const char[] name, bool dontBroadcast)
+{
+    if (AreAotMapRulesWanted() && FindEntityByClassname(-1, "team_train_watcher") != -1)
+    {
+        CreateTimer(AOT_CART_RESET_DELAY, Timer_AotCartReset, _, TIMER_FLAG_NO_MAPCHANGE);
+    }
+}
+
+// mvm_mission_complete comes with the last wave's mvm_wave_complete.
+public void OnAotPayloadMissionWon(Event event, const char[] name, bool dontBroadcast)
+{
+    g_AotMissionWon = true;
+}
+
+public void OnAotPayloadResetRoundStart(Event event, const char[] name, bool dontBroadcast)
+{
+    g_AotCartResetting = false;
+}
+
+public void OnAotPayloadResetWaveBegin(Event event, const char[] name, bool dontBroadcast)
+{
+    g_AotMissionWon = false;
+}
+
+public Action Timer_AotCartReset(Handle timer)
+{
+    float progress = GetAotCartProgress();
+    char skip[24];
+    if (!AreAotMapRulesWanted())
+    {
+        strcopy(skip, sizeof(skip), "not_aot");
+    }
+    else if (g_AotMissionWon)
+    {
+        strcopy(skip, sizeof(skip), "mission_won");
+    }
+    else if (IsAotWaveRunning() || GameRules_GetRoundState() != RoundState_BetweenRounds)
+    {
+        strcopy(skip, sizeof(skip), "not_between_waves");
+    }
+    else if (progress < AOT_CART_MOVED)
+    {
+        strcopy(skip, sizeof(skip), "cart_at_start");
+    }
+    if (skip[0] != '\0')
+    {
+        AotTrace("aot_cart_reset", "wave=%d progress=%.3f result=skipped reason=%s", GetAotWave(), progress, skip);
+        return Plugin_Stop;
+    }
+    LogMessage("AOT: wave won on %s with the cart %.0f%% along its track; the round restarts to put the cart back", g_AotMap, progress * 100.0);
+    AotTrace("aot_cart_reset", "wave=%d progress=%.3f result=restart", GetAotWave(), progress);
+    PrintToChatAll("[AOT] Wave won! The payload cart goes back to the start for the next wave.");
+    g_AotCartResetting = true;
+    WinAotRoundForBlu();
+    return Plugin_Stop;
+}
+
+// The farthest any cart of the map is along its track, 0 to 1.
+float GetAotCartProgress()
+{
+    float best;
+    int watcher = -1;
+    while ((watcher = FindEntityByClassname(watcher, "team_train_watcher")) != -1)
+    {
+        if (GetEntProp(watcher, Prop_Data, "m_bDisabled"))
+        {
+            continue;
+        }
+        float progress = GetEntPropFloat(watcher, Prop_Send, "m_flTotalProgress");
+        if (progress > best)
+        {
+            best = progress;
+        }
+    }
+    return best;
+}
+
+// The round win of AOT's restart is not shown or heard: the wave was won.
+public Action OnAotCartResetQuiet(Event event, const char[] name, bool dontBroadcast)
+{
+    if (g_AotCartResetting)
+    {
+        event.BroadcastDisabled = true;
+    }
+    return Plugin_Continue;
+}

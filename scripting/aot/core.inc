@@ -1,0 +1,185 @@
+#if defined _AOT_CORE_INCLUDED
+    #endinput
+#endif
+#define _AOT_CORE_INCLUDED
+
+// AOT: the plugin's state, settings and the small helpers every module uses
+// (config files, entity lookups, the shared tick, test traces).
+// Included from aot.sp.
+
+// The shared tick. Every module runs on it at its own pace (AotDue).
+#define AOT_TICK 0.5
+
+ConVar g_CvarAotEnabled;
+ConVar g_CvarAotPopfile;
+ConVar g_CvarAotDefaultMission;
+ConVar g_CvarAotMarkerInterval;
+
+GlobalForward g_AotPlanForward;
+GlobalForward g_AotLoadedForward;
+GlobalForward g_AotMapEditForward;
+GlobalForward g_AotMarkerForward;
+GlobalForward g_AotTraceForward;
+
+// The current map, lower case, without a Workshop prefix.
+char g_AotMap[PLATFORM_MAX_PATH];
+// The map loaded as AOT: it was turned into Mann vs. Machine at OnMapInit and
+// has a mission (g_AotPopfile).
+bool g_AotPlanned;
+// The mission was loaded (tf_mvm_popfile) and AOT looks after the map.
+bool g_AotRuntime;
+char g_AotPopfile[AOT_MAX_MISSION];
+// The spawn point names the mission sends robots to (spawn_names.inc).
+StringMap g_AotSpawnNames;
+
+// ---- Maps ---------------------------------------------------------------------
+
+// A map's own name, lower case. A Workshop map runs under the name
+// "workshop/<name>.ugc<id>"; AOT's configs list it as <name>.
+void NormalizeAotMapName(const char[] raw, char[] map, int maxlen)
+{
+    if (!GetMapDisplayName(raw, map, maxlen))
+    {
+        strcopy(map, maxlen, raw);
+    }
+    LowerAotString(map);
+}
+
+void LowerAotString(char[] text)
+{
+    for (int index = 0; text[index] != '\0'; index++)
+    {
+        text[index] = CharToLower(text[index]);
+    }
+}
+
+bool IsAotMvmMapName(const char[] map)
+{
+    return StrContains(map, "mvm_", false) == 0;
+}
+
+// Maps nobody plays a match on: the menu background, the item test room and
+// the single-player training maps. They never get the default mission.
+bool IsAotUnplayableMapName(const char[] map)
+{
+    return StrContains(map, "background", false) == 0 || StrEqual(map, "itemtest", false) || StrContains(map, "tr_", false) == 0;
+}
+
+bool IsAotMvmMap()
+{
+    return IsAotMvmMapName(g_AotMap);
+}
+
+// ---- Entities -----------------------------------------------------------------
+
+// The next entity after start with this targetname, or -1.
+int FindAotEntityByName(const char[] name, const char[] classname = "*", int start = -1)
+{
+    char target[128];
+    int entity = start;
+    while ((entity = FindEntityByClassname(entity, classname)) != -1)
+    {
+        if (!HasEntProp(entity, Prop_Data, "m_iName"))
+        {
+            continue;
+        }
+        GetEntPropString(entity, Prop_Data, "m_iName", target, sizeof(target));
+        if (StrEqual(target, name))
+        {
+            return entity;
+        }
+    }
+    return -1;
+}
+
+int CountAotEntitiesNamed(const char[] name, const char[] classname)
+{
+    int count;
+    int entity = -1;
+    while ((entity = FindAotEntityByName(name, classname, entity)) != -1)
+    {
+        count++;
+    }
+    return count;
+}
+
+// The map's entity of this class, made when the map has none. -1 on failure.
+int FindOrCreateAotEntity(const char[] classname)
+{
+    int entity = FindEntityByClassname(-1, classname);
+    if (entity == -1)
+    {
+        entity = CreateEntityByName(classname);
+        if (entity == -1 || !DispatchSpawn(entity))
+        {
+            if (entity != -1 && IsValidEntity(entity))
+            {
+                AcceptEntityInput(entity, "Kill");
+            }
+            return -1;
+        }
+        ActivateEntity(entity);
+    }
+    return IsValidEntity(entity) ? entity : -1;
+}
+
+public Action Timer_AotRemoveEntity(Handle timer, any ref)
+{
+    int entity = EntRefToEntIndex(ref);
+    if (entity != INVALID_ENT_REFERENCE && IsValidEntity(entity))
+    {
+        RemoveEntity(entity);
+    }
+    return Plugin_Stop;
+}
+
+// A robot: a mission bot (not a test's human stand-in) on BLU, alive.
+bool IsAotRobot(int client)
+{
+    return IsAotMissionBot(client) && GetClientTeam(client) == view_as<int>(TFTeam_Blue) && IsPlayerAlive(client);
+}
+
+// The wave being played, from the objective resource; 0 when unknown.
+int GetAotWave()
+{
+    int objective = FindEntityByClassname(-1, "tf_objective_resource");
+    if (objective == -1 || !HasEntProp(objective, Prop_Send, "m_nMannVsMachineWaveCount"))
+    {
+        return 0;
+    }
+    return GetEntProp(objective, Prop_Send, "m_nMannVsMachineWaveCount");
+}
+
+// ---- The shared tick ------------------------------------------------------------
+
+// True once every interval seconds, kept in nextAt. Game time starts again
+// with every map, so a time left from the last map counts as due.
+bool AotDue(float &nextAt, float interval)
+{
+    float now = GetGameTime();
+    if (now < nextAt && nextAt - now <= interval)
+    {
+        return false;
+    }
+    nextAt = now + interval;
+    return true;
+}
+
+// ---- Test traces ----------------------------------------------------------------
+
+// One line per moment a test checks, for a plugin that listens to
+// AOT_OnTrace (a test plugin). Nothing happens without one.
+void AotTrace(const char[] kind, const char[] format = "", any ...)
+{
+    if (g_AotTraceForward == null || g_AotTraceForward.FunctionCount == 0)
+    {
+        return;
+    }
+    char detail[256];
+    VFormat(detail, sizeof(detail), format, 3);
+    PrintToServer("[AOT TRACE] %s %s", kind, detail);
+    Call_StartForward(g_AotTraceForward);
+    Call_PushString(kind);
+    Call_PushString(detail);
+    Call_Finish();
+}

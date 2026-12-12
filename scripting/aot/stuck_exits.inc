@@ -1,0 +1,222 @@
+#if defined _AOT_STUCK_EXITS_INCLUDED
+    #endinput
+#endif
+#define _AOT_STUCK_EXITS_INCLUDED
+
+// AOT: where a robot stuck in its spawn room is put (stuck.inc). First a
+// place another robot of this map walked to right after leaving a spawn room,
+// which is ground the robots can walk on; else the nearest area of the map's
+// navigation mesh outside every spawn room. Either way the robot must have
+// room to stand there.
+// Included from aot.sp.
+
+#include <navfile>
+
+// Places robots stood just outside a spawn room, at most this many, and not
+// two closer together than AOT_EXIT_SPACING.
+#define AOT_EXIT_LIMIT 32
+#define AOT_EXIT_SPACING 128.0
+// A nav area must be this wide for a robot to be put on it.
+#define AOT_EXIT_NAV_WIDTH 40.0
+// Nav areas a robot must not be put on: crouch, jump, no-jump and stop areas.
+#define AOT_EXIT_NAV_AVOID (NAVFILE_MESH_CROUCH | NAVFILE_MESH_JUMP | NAVFILE_MESH_NO_JUMP | NAVFILE_MESH_STOP)
+// Margin around a spawn room's box that still counts as inside it.
+#define AOT_EXIT_ROOM_MARGIN 16.0
+
+ArrayList g_AotExits;
+ArrayList g_AotExitNav;
+ArrayList g_AotExitNavLinks;
+// The map the lists above belong to; the nav file is read once per map.
+char g_AotExitMap[PLATFORM_MAX_PATH];
+bool g_AotExitNavTried;
+
+void PrepareAotExits()
+{
+    if (g_AotExits != null && StrEqual(g_AotExitMap, g_AotMap))
+    {
+        return;
+    }
+    delete g_AotExits;
+    delete g_AotExitNav;
+    delete g_AotExitNavLinks;
+    g_AotExits = new ArrayList(3);
+    g_AotExitNavTried = false;
+    strcopy(g_AotExitMap, sizeof(g_AotExitMap), g_AotMap);
+}
+
+// Inside a func_respawnroom of any team.
+bool IsAotInRespawnRoom(const float point[3])
+{
+    int entity = -1;
+    while ((entity = FindEntityByClassname(entity, "func_respawnroom")) != -1)
+    {
+        float origin[3];
+        float mins[3];
+        float maxs[3];
+        GetEntPropVector(entity, Prop_Data, "m_vecAbsOrigin", origin);
+        GetEntPropVector(entity, Prop_Send, "m_vecMins", mins);
+        GetEntPropVector(entity, Prop_Send, "m_vecMaxs", maxs);
+        bool inside = true;
+        for (int axis = 0; axis < 3 && inside; axis++)
+        {
+            inside = point[axis] >= origin[axis] + mins[axis] - AOT_EXIT_ROOM_MARGIN && point[axis] <= origin[axis] + maxs[axis] + AOT_EXIT_ROOM_MARGIN;
+        }
+        if (inside)
+        {
+            return true;
+        }
+    }
+    return false;
+}
+
+// A robot that just left its spawn room on foot: remember where it stands.
+void RememberAotSpawnExit(int client)
+{
+    if (!(GetEntityFlags(client) & FL_ONGROUND))
+    {
+        return;
+    }
+    PrepareAotExits();
+    float origin[3];
+    GetClientAbsOrigin(client, origin);
+    if (g_AotExits.Length >= AOT_EXIT_LIMIT || IsAotInRespawnRoom(origin))
+    {
+        return;
+    }
+    float known[3];
+    for (int index = 0; index < g_AotExits.Length; index++)
+    {
+        g_AotExits.GetArray(index, known, 3);
+        if (GetVectorDistance(known, origin) < AOT_EXIT_SPACING)
+        {
+            return;
+        }
+    }
+    g_AotExits.PushArray(origin, 3);
+}
+
+bool LoadAotExitNav()
+{
+    if (g_AotExitNavTried)
+    {
+        return g_AotExitNav != null;
+    }
+    g_AotExitNavTried = true;
+    char reason[128];
+    if (!LoadNavFileAreas(g_AotMap, g_AotExitNav, g_AotExitNavLinks, reason, sizeof(reason)))
+    {
+        LogMessage("AOT: robots stuck in a spawn room on %s can only go where other robots walked out (%s)", g_AotMap, reason);
+        return false;
+    }
+    // Only the areas are needed.
+    delete g_AotExitNavLinks;
+    return true;
+}
+
+// A place for this robot with room for it: the skip-th nearest place other
+// robots walked out to ("exit"), else the skip-th nearest nav area ("nav").
+// False when there is none.
+bool FindAotStuckExit(int client, int skip, float destination[3], char[] via, int maxlen)
+{
+    PrepareAotExits();
+    float origin[3];
+    GetClientAbsOrigin(client, origin);
+    ArrayList places = new ArrayList(4);
+    float point[3];
+    for (int index = 0; index < g_AotExits.Length; index++)
+    {
+        g_AotExits.GetArray(index, point, 3);
+        PushAotExitPlace(places, origin, point);
+    }
+    strcopy(via, maxlen, "exit");
+    bool found = PickAotExitPlace(client, places, skip, destination);
+    if (!found && LoadAotExitNav())
+    {
+        places.Clear();
+        strcopy(via, maxlen, "nav");
+        for (int area = 0; area < g_AotExitNav.Length; area++)
+        {
+            if ((g_AotExitNav.Get(area, NavArea_Flags) & AOT_EXIT_NAV_AVOID) || (g_AotExitNav.Get(area, NavArea_TfFlags) & NAVFILE_TF_NO_SPAWNING)
+                || GetNavFileWidth(g_AotExitNav, area) < AOT_EXIT_NAV_WIDTH)
+            {
+                continue;
+            }
+            GetNavFileCenter(g_AotExitNav, area, point);
+            PushAotExitPlace(places, origin, point);
+        }
+        found = PickAotExitPlace(client, places, skip, destination);
+    }
+    delete places;
+    return found;
+}
+
+// A row of the places list: x, y, z and the distance from the robot.
+void PushAotExitPlace(ArrayList places, const float origin[3], const float point[3])
+{
+    float place[4];
+    place[0] = point[0];
+    place[1] = point[1];
+    place[2] = point[2];
+    place[3] = GetVectorDistance(origin, point);
+    places.PushArray(place, 4);
+}
+
+// The skip-th nearest place outside every spawn room where the robot fits.
+bool PickAotExitPlace(int client, ArrayList places, int skip, float destination[3])
+{
+    places.SortCustom(SortAotExitsByDistance);
+    float scale = GetEntPropFloat(client, Prop_Send, "m_flModelScale");
+    float place[4];
+    int usable;
+    for (int index = 0; index < places.Length; index++)
+    {
+        places.GetArray(index, place, 4);
+        float point[3];
+        point[0] = place[0];
+        point[1] = place[1];
+        point[2] = place[2] + 4.0;
+        // On a slope the robot stands a little higher than the ground under
+        // its middle (fit.inc).
+        if (IsAotInRespawnRoom(point) || !FindAotRobotStandAt(client, point, scale, 0.0, destination)
+            || IsAotPlaceTaken(client, destination, scale))
+        {
+            continue;
+        }
+        if (usable++ == skip)
+        {
+            return true;
+        }
+    }
+    return false;
+}
+
+// Whether another living player stands where this robot would be put. The
+// room checks leave players out, so without this every robot freed in one
+// second was put on the same spot, inside each other (pl_upward: ten scouts
+// on one exit, none of them moving for two minutes).
+bool IsAotPlaceTaken(int client, const float point[3], float scale)
+{
+    for (int other = 1; other <= MaxClients; other++)
+    {
+        if (other == client || !IsClientInGame(other) || !IsPlayerAlive(other))
+        {
+            continue;
+        }
+        float there[3];
+        GetClientAbsOrigin(other, there);
+        float reach = 24.0 * (scale + GetEntPropFloat(other, Prop_Send, "m_flModelScale")) + 8.0;
+        if (FloatAbs(there[0] - point[0]) < reach && FloatAbs(there[1] - point[1]) < reach && FloatAbs(there[2] - point[2]) < 82.0 * scale + 8.0)
+        {
+            return true;
+        }
+    }
+    return false;
+}
+
+public int SortAotExitsByDistance(int index1, int index2, Handle array, Handle hndl)
+{
+    ArrayList list = view_as<ArrayList>(array);
+    float first = list.Get(index1, 3);
+    float second = list.Get(index2, 3);
+    return first < second ? -1 : (first > second ? 1 : 0);
+}

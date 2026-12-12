@@ -1,0 +1,206 @@
+// Attack on Teufort: Mann vs. Machine on normal TF2 maps.
+//
+// Drop aot.smx, configs/aot/ and the mission files in scripts/population on
+// a TF2 server with SourceMod, and every normal map runs as Mann vs. Machine,
+// with the mission its file in configs/aot/maps lists or else the default
+// mission (aot_default_mission): AOT adds the MvM logic, robot
+// spawns and upgrade stations while the map loads, loads the mission, and
+// looks after the robots (giants that do not fit through a door, robots stuck
+// in their spawn room, a marker to walk to on maps with no flag) and the
+// Tank.
+//
+// AOT is extended without changing it: a map is added with one file
+// (configs/aot/maps/<map>.ini, aot/map_file.inc), a mission with one
+// population file, and other plugins talk to AOT through include/aot.inc.
+#pragma semicolon 1
+#pragma newdecls required
+
+#include <sourcemod>
+#include <sdkhooks>
+#include <sdktools>
+#include <tf2>
+#include <tf2_stocks>
+// Updater is optional: AOT loads without it (aot/auto_update.inc).
+#undef REQUIRE_PLUGIN
+#include <updater>
+#define REQUIRE_PLUGIN
+
+// aot.inc without the SharedPlugin block: this is the plugin itself.
+#define AOT_PLUGIN
+#include <aot>
+
+#define AOT_VERSION "1.1.2"
+
+#include "aot/core.inc"
+#include "aot/ini.inc"
+#include "aot/map_file.inc"
+#include "aot/mission_catalog.inc"
+#include "aot/objective.inc"
+#include "aot/spawn_names.inc"
+#include "aot/spawn_catalog.inc"
+#include "aot/spawns.inc"
+#include "aot/spawn_spare.inc"
+#include "aot/entities.inc"
+#include "aot/map_load.inc"
+#include "aot/missions.inc"
+#include "aot/mission_vote.inc"
+#include "aot/robot_gatebots.inc"
+#include "aot/nav.inc"
+#include "aot/fit.inc"
+#include "aot/stuck_exits.inc"
+#include "aot/stuck.inc"
+#include "aot/tank.inc"
+#include "aot/tank_names.inc"
+#include "aot/tank_chain.inc"
+#include "aot/tank_route.inc"
+#include "aot/tank_live.inc"
+#include "aot/humans.inc"
+#include "aot/bomb_pickup.inc"
+#include "aot/bomb_effects.inc"
+#include "aot/bomb_carrier.inc"
+#include "aot/map_rules.inc"
+#include "aot/payload_spawns.inc"
+#include "aot/payload_reset.inc"
+#include "aot/outcome.inc"
+#include "aot/koth_clock.inc"
+#include "aot/robot_goal.inc"
+#include "aot/bomb_deploy.inc"
+#include "aot/bomb_deploy_copy.inc"
+#include "aot/bomb_capture.inc"
+#include "aot/stuck_field.inc"
+#include "aot/teams.inc"
+#include "aot/teams_keep.inc"
+#include "aot/blu_slots.inc"
+#include "aot/blu_spawn.inc"
+#include "aot/blu_rules.inc"
+#include "aot/blu_pickups.inc"
+#include "aot/blu_cash.inc"
+#include "aot/blu_upgrades.inc"
+#include "aot/blu_guard.inc"
+#include "aot/modes.inc"
+#include "aot/natives.inc"
+#include "aot/dev.inc"
+#include "aot/dev_check.inc"
+#include "aot/auto_update.inc"
+
+public Plugin myinfo =
+{
+    name = "Attack on Teufort",
+    author = "AOT contributors",
+    description = "Mann vs. Machine on normal TF2 maps",
+    version = AOT_VERSION,
+    url = ""
+};
+
+public APLRes AskPluginLoad2(Handle myself, bool late, char[] error, int errMax)
+{
+    if (GetEngineVersion() != Engine_TF2)
+    {
+        strcopy(error, errMax, "Attack on Teufort runs on Team Fortress 2 only");
+        return APLRes_Failure;
+    }
+    RegisterAotNatives();
+    RegPluginLibrary("aot");
+    return APLRes_Success;
+}
+
+public void OnPluginStart()
+{
+    g_CvarAotEnabled = CreateConVar("aot_enabled", "1", "Run normal maps as Mann vs. Machine (read while a map loads)", FCVAR_NOTIFY);
+    g_CvarAotPopfile = CreateConVar("aot_popfile", "auto", "One mission for every map; auto runs each map's own (configs/aot/maps/<map>.ini)");
+    g_CvarAotDefaultMission = CreateConVar("aot_default_mission", AOT_DEFAULT_MISSION, "Mission for a map whose file lists none, or that has no file, so every normal map runs AOT; empty: such maps stay normal");
+    g_CvarAotMarkerInterval = CreateConVar("aot_marker_interval", "25.0", "Seconds before the robots' marker moves to another RED player on maps with no flag", _, true, 5.0);
+    CreateConVar("aot_version", AOT_VERSION, "Attack on Teufort version", FCVAR_NOTIFY | FCVAR_DONTRECORD);
+    AutoExecConfig(true, "aot");
+
+    g_AotPlanForward = new GlobalForward("AOT_OnPlanMission", ET_Hook, Param_String, Param_String, Param_Cell);
+    g_AotLoadedForward = new GlobalForward("AOT_OnMissionLoaded", ET_Ignore, Param_String, Param_String);
+    g_AotMapEditForward = new GlobalForward("AOT_OnMapEdit", ET_Ignore, Param_String);
+    g_AotMarkerForward = new GlobalForward("AOT_OnRobotMarker", ET_Hook);
+    g_AotTraceForward = new GlobalForward("AOT_OnTrace", ET_Ignore, Param_String, Param_String);
+
+    InitAotTank();
+    InitAotNav();
+    InitAotPlayModes();
+    InitAotPayloadSpawns();
+    InitAotPayloadReset();
+    InitAotDevCommands();
+    // Loaded while a map runs: that map was not changed at load, so it stays
+    // as it is until the next map.
+    char raw[PLATFORM_MAX_PATH];
+    GetCurrentMap(raw, sizeof(raw));
+    NormalizeAotMapName(raw, g_AotMap, sizeof(g_AotMap));
+    CreateTimer(AOT_TICK, Timer_AotTick, _, TIMER_REPEAT);
+    InitAotAutoUpdate();
+}
+
+// Before the map's entities exist.
+public void OnMapInit(const char[] mapName)
+{
+    ResetAotMap();
+    FinishAotNavGenerate();
+    NormalizeAotMapName(mapName, g_AotMap, sizeof(g_AotMap));
+    AppendAotLogic(g_AotMap, mapName);
+}
+
+public void OnMapStart()
+{
+    PrecacheSound(AOT_MARKER_SOUND, true);
+}
+
+public void OnConfigsExecuted()
+{
+    StartAotMission();
+    StartAotPlayModes();
+}
+
+public void OnClientDisconnect(int client)
+{
+    OnAotModesClientDisconnect(client);
+}
+
+public void OnMapEnd()
+{
+    RemoveAotMarker();
+    OnAotModesMapEnd();
+    ResetAotMap();
+}
+
+public void OnEntityCreated(int entity, const char[] classname)
+{
+    HandleAotTankEntityCreated(entity, classname);
+    HandleAotSpareEntity(entity, classname);
+    OnAotModesEntityCreated(entity, classname);
+}
+
+void ResetAotMap()
+{
+    g_AotPlanned = false;
+    g_AotRuntime = false;
+    g_AotRedIntelCount = 0;
+    g_AotPopfile[0] = '\0';
+    delete g_AotSpawnNames;
+    ResetAotSpareSpawns();
+    ResetAotPayloadSpawns();
+    ResetAotPayloadReset();
+}
+
+// The shared tick: each module runs at its own pace.
+public Action Timer_AotTick(Handle timer)
+{
+    TickAotPlayModes();
+    TickAotNav();
+    if (!g_AotRuntime)
+    {
+        return Plugin_Continue;
+    }
+    TickAotSpawnPoints();
+    TickAotPayloadSpawns();
+    TickAotGiantFit();
+    TickAotStuckRobots();
+    TickAotFieldRobots();
+    FindAotRedIntel();
+    TickAotMarker();
+    TickAotTank();
+    return Plugin_Continue;
+}

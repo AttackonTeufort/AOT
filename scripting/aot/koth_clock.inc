@@ -1,0 +1,131 @@
+#if defined _AOT_KOTH_CLOCK_INCLUDED
+    #endinput
+#endif
+#define _AOT_KOTH_CLOCK_INCLUDED
+
+// AOT: the hill of a King of the Hill map as the attackers' objective. As in
+// the original Attack on Teufort, the robots must hold the hill for a whole
+// clock: when BLU's King of the Hill clock runs out while BLU owns the hill,
+// RED loses the wave (outcome.inc). tf_logic_koth makes the two team clocks
+// with the map's own timer_length (180 seconds on Viaduct). On a normal map
+// the hill's capture outputs resume one clock and pause the other, but in
+// Mann vs. Machine both clocks are disabled and a disabled clock ignores
+// Resume (CTeamRoundTimer::ResumeTimer), so AOT runs BLU's clock itself:
+// it runs while BLU owns the hill in a wave and is paused otherwise. While
+// anybody is capturing the hill, TF2 holds a clock at zero (overtime,
+// CTFGameRules::TimerMayExpire), and so does AOT: the wave is lost only once
+// the hill is quiet.
+// What AOT changes:
+//   - the map's own win (a team owning the hill when its clock is out) is off
+//     with every control point win (map_rules.inc);
+//   - RED's clock is off: in Mann vs. Machine RED wins a wave by destroying
+//     its robots, and stock SourceMod has no way to end a wave early;
+//   - each wave starts like the map's round: the hill belongs to nobody, is
+//     locked for the map's unlock_point time, and both clocks are full and
+//     paused. A won wave stops the clocks at once, so nothing counts down
+//     between waves. A lost wave restarts the round, which makes all of it
+//     again.
+// Included from aot.sp.
+
+// A King of the Hill map that AOT turned into Mann vs. Machine.
+bool IsAotKothWanted()
+{
+    return AreAotMapRulesWanted() && GameRules_GetProp("m_bPlayingKoth") != 0;
+}
+
+// Both clocks full and paused, and at a wave start the hill locked for the
+// map's unlock time (tf_logic_koth's RoundSpawn and RoundActivate).
+void ResetAotKothClocks(bool waveStart)
+{
+    int logic = FindEntityByClassname(-1, "tf_logic_koth");
+    if (!IsAotKothWanted() || logic == -1)
+    {
+        return;
+    }
+    int length = GetEntProp(logic, Prop_Data, "m_nTimerInitialLength");
+    static const char clocks[][] = { "m_hBlueKothTimer", "m_hRedKothTimer" };
+    for (int index = 0; index < sizeof(clocks); index++)
+    {
+        int clock = GameRules_GetPropEnt(clocks[index]);
+        if (clock > MaxClients && IsValidEntity(clock))
+        {
+            SetVariantInt(length);
+            AcceptEntityInput(clock, "SetTime");
+            AcceptEntityInput(clock, "Pause");
+        }
+    }
+    int unlock = GetEntProp(logic, Prop_Data, "m_nTimeToUnlockPoint");
+    if (waveStart && unlock > 0)
+    {
+        int point = -1;
+        while ((point = FindEntityByClassname(point, "team_control_point")) != -1)
+        {
+            SetVariantInt(unlock);
+            AcceptEntityInput(point, "SetLocked");
+            SetVariantInt(unlock);
+            AcceptEntityInput(point, "SetUnlockTime");
+        }
+    }
+    AotTrace("aot_koth_reset", "when=%s length=%d unlock=%d", waveStart ? "wave_start" : "wave_complete", length, waveStart ? unlock : 0);
+}
+
+// Every tick (modes.inc, through map_rules.inc): has BLU held the hill for its
+// whole clock?
+void TickAotKothClock()
+{
+    if (!IsAotKothWanted() || !IsAotWaveRunning())
+    {
+        return;
+    }
+    int clock = GameRules_GetPropEnt("m_hBlueKothTimer");
+    int point = FindEntityByClassname(-1, "team_control_point");
+    if (clock <= MaxClients || !IsValidEntity(clock) || point == -1)
+    {
+        return;
+    }
+    bool held = GetEntProp(point, Prop_Send, "m_iTeamNum") == view_as<int>(TFTeam_Blue);
+    RunAotBluKothClock(clock, held);
+    if (!held || GetAotClockLeft(clock) > 0.0 || IsAotPointBeingCaptured(point))
+    {
+        return;
+    }
+    int index = GetEntProp(point, Prop_Data, "m_iPointIndex");
+    int client = index >= 0 && index < AOT_MAX_POINTS ? g_AotPointCapper[index] : -1;
+    AotAttackersReachedObjective(IsAotClient(client) ? client : -1, FindAotCaptureArea(point), "koth");
+}
+
+// BLU's clock runs exactly while BLU holds the hill. Enable clears the
+// disabled flag the clocks have in Mann vs. Machine and resumes the clock.
+void RunAotBluKothClock(int clock, bool held)
+{
+    bool running = !GetEntProp(clock, Prop_Send, "m_bIsDisabled") && !GetEntProp(clock, Prop_Send, "m_bTimerPaused");
+    if (held == running)
+    {
+        return;
+    }
+    AcceptEntityInput(clock, held ? "Enable" : "Pause");
+    AotTrace("aot_koth_clock", "state=%s left=%.1f", held ? "run" : "pause", GetAotClockLeft(clock));
+}
+
+// Seconds left on a team_round_timer: a paused clock keeps them, a running one
+// counts to its end time.
+float GetAotClockLeft(int clock)
+{
+    if (GetEntProp(clock, Prop_Send, "m_bTimerPaused"))
+    {
+        return GetEntPropFloat(clock, Prop_Send, "m_flTimeRemaining");
+    }
+    return GetEntPropFloat(clock, Prop_Send, "m_flTimerEndTime") - GetGameTime();
+}
+
+// A team is capturing the point (the objective resource's m_iCappingTeam).
+bool IsAotPointBeingCaptured(int point)
+{
+    int resource = GetAotObjectiveResource();
+    int index = GetEntProp(point, Prop_Data, "m_iPointIndex");
+    if (resource == -1 || index < 0 || index >= AOT_MAX_POINTS)
+    {
+        return false;
+    }
+    return GetEntProp(resource, Prop_Send, "m_iCappingTeam", _, index) != 0;
+}
