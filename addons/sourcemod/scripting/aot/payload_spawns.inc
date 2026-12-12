@@ -74,6 +74,13 @@ bool IsAotMapOwnSpawn(int entity)
     return strncmp(name, "spawnbot", 8, false) != 0;
 }
 
+// A spawn point is a server-only entity: past the networked ones, where
+// FindEntityByClassname already returns a reference.
+int AotSpawnRef(int entity)
+{
+    return entity < 0 ? entity : EntIndexToEntRef(entity);
+}
+
 bool IsAotSpawnOn(int entity)
 {
     return IsAotBlueSpawn(entity) && !GetEntProp(entity, Prop_Data, "m_bDisabled");
@@ -103,7 +110,7 @@ void TickAotPayloadSpawns()
     int entity = -1;
     while (count < AOT_FORWARD_MAX && (entity = FindEntityByClassname(entity, "info_player_teamspawn")) != -1)
     {
-        if (IsAotSpawnOn(entity) && IsAotMapOwnSpawn(entity) && g_AotHomeSpawns.FindValue(EntIndexToEntRef(entity)) == -1)
+        if (IsAotSpawnOn(entity) && IsAotMapOwnSpawn(entity) && g_AotHomeSpawns.FindValue(AotSpawnRef(entity)) == -1)
         {
             targets[count++] = entity;
             Format(key, sizeof(key), "%s%d,", key, entity);
@@ -140,7 +147,7 @@ void TakeAotHomeSpawns()
     {
         if (IsAotSpawnOn(entity) && IsAotMapOwnSpawn(entity))
         {
-            g_AotHomeSpawns.Push(EntIndexToEntRef(entity));
+            g_AotHomeSpawns.Push(AotSpawnRef(entity));
             GetEntPropVector(entity, Prop_Data, "m_vecAbsOrigin", origin);
             places.PushArray(origin);
         }
@@ -164,7 +171,7 @@ void TakeAotHomeSpawns()
                 continue;
             }
             GetEntPropVector(entity, Prop_Data, "m_angAbsRotation", angles);
-            row[0] = EntIndexToEntRef(entity);
+            row[0] = AotSpawnRef(entity);
             row[1] = slot;
             row[2] = origin[0];
             row[3] = origin[1];
