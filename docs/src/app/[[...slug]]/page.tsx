@@ -4,6 +4,7 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 
 import { LazyAPIReference as APIReference } from "@/components/api-reference-lazy";
+import BuildLine from "@/components/build-line";
 import JsonLd from "@/components/json-ld";
 import PageActions from "@/components/page-actions";
 import PageFooter from "@/components/page-footer";
@@ -80,6 +81,7 @@ export default async function Page(props: Props) {
 				</DocsBody>
 				{written && page.data.lastModified ? <PageLastUpdate date={page.data.lastModified} /> : null}
 				<PageFooter next={stops[at + 1]} previous={at > 0 ? stops[at - 1] : undefined} />
+				<BuildLine />
 			</DocsPage>
 		</>
 	);

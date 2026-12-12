@@ -1,3 +1,5 @@
+import { buildInfoFromEnv, buildLine } from "@web/build-info";
+
 import { PlayOnRenownLink } from "@/components/enlist-cta";
 import { FINE_PRINT } from "./aot-facts";
 
@@ -51,11 +53,28 @@ export function AotFooter() {
 				className="aot-foot__logo"
 				role="img"
 			/>
-			<p>
-				Attack on Teufort and Renown are fan projects and are not affiliated
-				with Valve Corporation. Team Fortress, the Team Fortress logo and all
-				related art are trademarks of Valve Corporation.
-			</p>
+			<div className="aot-foot__text">
+				<p>
+					Attack on Teufort and Renown are fan projects and are not affiliated
+					with Valve Corporation. Team Fortress, the Team Fortress logo and all
+					related art are trademarks of Valve Corporation.
+				</p>
+				<AotBuildLine />
+			</div>
 		</footer>
+	);
+}
+
+/** "Version 1.1.2 · Build abc1234", the build linked to its commit (tools/web.ts, @web/build-info). */
+function AotBuildLine() {
+	const line = buildLine(buildInfoFromEnv(process.env));
+	if (!line) {
+		return null;
+	}
+	return (
+		<p className="aot-foot__build">
+			Version {line.version} · Build{" "}
+			{line.url ? <a href={line.url}>{line.build}</a> : line.build}
+		</p>
 	);
 }

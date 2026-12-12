@@ -1,0 +1,3 @@
+# GitHub's tarballs (git archive) write the commit into this file: the
+# aot.titan.tf builder has no .git (tools/build-commit.ts).
+tools/build-commit.txt export-subst

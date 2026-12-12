@@ -57,6 +57,26 @@
 	}
 }
 
+/* Which build this page is (components/build-line.tsx, /version.json):
+ * small and quiet, last on every page. The build links to its commit. */
+.aot-build {
+	margin-top: 2rem;
+	font-size: 0.75rem;
+	font-variant-numeric: tabular-nums;
+	color: var(--aot-ink-soft);
+}
+
+.aot-build a {
+	color: inherit;
+	text-decoration: underline;
+	text-decoration-thickness: 1px;
+	text-underline-offset: 2px;
+}
+
+.aot-build a:hover {
+	color: var(--aot-ink);
+}
+
 /* ---------- The GitHub button (mark, star, count), as on the landing, at the top of the sidebar ---------- */
 
 .aot-github-tag {

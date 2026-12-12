@@ -111,6 +111,26 @@
 	max-width: 36rem;
 }
 
+/* Which build this page is (aot-extras.tsx, /version.json): small, under
+ * the fine print. The build links to its commit on GitHub. */
+.aot-foot__build {
+	margin-top: 0.5rem;
+	font-size: 0.72rem;
+	font-variant-numeric: tabular-nums;
+	opacity: 0.8;
+}
+
+.aot-foot__build a {
+	color: inherit;
+	text-decoration: underline;
+	text-decoration-thickness: 1px;
+	text-underline-offset: 2px;
+}
+
+.aot-foot__build a:hover {
+	color: var(--aot-ink);
+}
+
 @media (max-width: 860px) {
 	.aot-foot {
 		flex-direction: column;
