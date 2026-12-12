@@ -82,6 +82,7 @@
 #include "aot/dev.inc"
 #include "aot/dev_check.inc"
 #include "aot/auto_update.inc"
+#include "aot/version.inc"
 
 public Plugin myinfo =
 {
@@ -125,6 +126,7 @@ public void OnPluginStart()
     InitAotPayloadSpawns();
     InitAotPayloadReset();
     InitAotDevCommands();
+    InitAotVersion();
     // Loaded while a map runs: that map was not changed at load, so it stays
     // as it is until the next map.
     char raw[PLATFORM_MAX_PATH];

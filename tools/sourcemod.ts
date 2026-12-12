@@ -8,6 +8,7 @@ import { mkdir, rm, writeFile } from "node:fs/promises";
 import { join } from "node:path";
 
 import { aotScripting, repoRoot } from "./aot-files";
+import { buildCommit } from "./build-commit";
 
 /**
  * The oldest SourceMod AOT supports and the newest one the test servers run.
@@ -76,15 +77,25 @@ function spcompIn(scripting: string): string {
 }
 
 /**
+ * The build stamp aot.sp reports (aot/version.inc: sm_version, aot_build) as
+ * spcomp macros: the commit (tools/build-commit.ts) and the day of the build
+ * in UTC. With no commit only the day, and the plugin says it is a local build.
+ */
+export function buildDefines(commit: string | null, now = new Date()): string[] {
+	const day = now.toISOString().slice(0, 10);
+	return [...(commit ? [`AOT_BUILD_COMMIT="${commit}"`] : []), `AOT_BUILD_DATE="${day}"`];
+}
+
+/**
  * Compiles a plugin of AOT's scripting folder (aot.sp, tests/aot_host_check.sp)
- * with AOT's and SourceMod's includes. -E: a warning fails the build, so none
- * reach a release. Returns the compiler's log.
+ * with AOT's and SourceMod's includes and the build stamp. -E: a warning fails
+ * the build, so none reach a release. Returns the compiler's log.
  */
 export async function compilePlugin(compiler: Compiler, source: string, output: string): Promise<string> {
 	const scripting = await compilerFolder(compiler);
 	return run(
 		spcompIn(scripting),
-		[source, "-E", "-i", "include", "-i", join(scripting, "include"), "-o", output],
+		[source, "-E", "-i", "include", "-i", join(scripting, "include"), ...buildDefines(buildCommit()), "-o", output],
 		aotScripting
 	);
 }
