@@ -1,4 +1,4 @@
-import { PlayOrEnlistLink } from "@/components/enlist-cta";
+import { PlayOnRenownLink } from "@/components/enlist-cta";
 import { FINE_PRINT } from "./aot-facts";
 
 // The end of the page: the fine print, where to play and the footer. The
@@ -34,14 +34,10 @@ export function AotJoin() {
 				Report to Teufort
 			</h2>
 			<p className="aot-join__lede">
-				Find a server running the tour, or put it on yours. Renown runs it
-				every night.
+				Find a server running the tour, or put it on yours. On Renown, the
+				tour's maps come up in the Missions and Expeditions playlists.
 			</p>
-			<PlayOrEnlistLink
-				className="aot-btn aot-btn--go"
-				enlistLabel="Play it on Renown"
-				playLabel="Play it on Renown"
-			/>
+			<PlayOnRenownLink className="aot-btn aot-btn--go" />
 		</section>
 	);
 }

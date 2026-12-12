@@ -17,7 +17,7 @@
   <a href="https://aot.titan.tf/docs/"><img src="https://shieldcn.dev/badge/Docs-aot.titan.tf%2Fdocs-E8853D.svg?logo=readthedocs&logoColor=white" alt="Docs" /></a>&nbsp;
   <a href="https://aot.titan.tf/docs/install/"><img src="https://shieldcn.dev/badge/SourceMod-1.12%2B-5B8F8A.svg" alt="SourceMod 1.12 or newer" /></a>&nbsp;
   <a href="https://aot.titan.tf/docs/maps/"><img src="https://shieldcn.dev/badge/Maps-232%20built--in-5885A2.svg" alt="232 built-in maps" /></a>&nbsp;
-  <a href="https://renown.tf"><img src="https://shieldcn.dev/badge/Play%20it%20on-Renown-852A28.svg" alt="Play it on Renown" /></a>&nbsp;
+  <a href="https://renown.tf/play"><img src="https://shieldcn.dev/badge/Play%20it%20on-Renown-852A28.svg" alt="Play it on Renown" /></a>&nbsp;
   <a href="./LICENSE"><img src="https://shieldcn.dev/badge/License-GPL--3.0-C4433F.svg?logo=gnu&logoColor=white" alt="GPL-3.0 or later" /></a>
 </p>
 
@@ -89,7 +89,7 @@ To check that waves run, point the in-game check at a stopped test server, never
 
 ## Built on AOT
 
-[Renown](https://renown.tf) runs AOT as its Missions and Expedition game mode, and adds matchmaking, progression and contracts through the plugin API.
+[Renown](https://renown.tf) runs AOT in its Missions and Expeditions playlists, and adds matchmaking, progression and contracts through the plugin API.
 
 ## License
 

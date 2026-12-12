@@ -30,7 +30,7 @@ const LANDING_LINKS = [
 ] as const;
 
 /** Renown runs AOT on its own servers (site/src/lib/renown-data.ts). */
-const RENOWN_URL = "https://renown.tf";
+const RENOWN_PLAY_URL = "https://renown.tf/play";
 
 function LightsButton() {
 	const { resolvedTheme, setTheme } = useTheme();
@@ -87,7 +87,7 @@ export function SiteHeader({ stars }: { stars: number | null }) {
 				<span className="aot-bar__github">
 					<GithubButton stars={stars} />
 				</span>
-				<a className="aot-bar__play" href={RENOWN_URL} rel="noopener">
+				<a className="aot-bar__play" href={RENOWN_PLAY_URL} rel="noopener">
 					Play on Renown
 				</a>
 				<span className="aot-bar__phone">
