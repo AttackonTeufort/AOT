@@ -60,6 +60,7 @@
 #include "aot/bomb_carrier.inc"
 #include "aot/map_rules.inc"
 #include "aot/payload_spawns.inc"
+#include "aot/payload_reset.inc"
 #include "aot/outcome.inc"
 #include "aot/koth_clock.inc"
 #include "aot/robot_goal.inc"
@@ -122,6 +123,7 @@ public void OnPluginStart()
     InitAotNav();
     InitAotPlayModes();
     InitAotPayloadSpawns();
+    InitAotPayloadReset();
     InitAotDevCommands();
     // Loaded while a map runs: that map was not changed at load, so it stays
     // as it is until the next map.
@@ -180,6 +182,7 @@ void ResetAotMap()
     delete g_AotSpawnNames;
     ResetAotSpareSpawns();
     ResetAotPayloadSpawns();
+    ResetAotPayloadReset();
 }
 
 // The shared tick: each module runs at its own pace.

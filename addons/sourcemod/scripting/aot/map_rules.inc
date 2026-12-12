@@ -35,12 +35,12 @@
 // A capture between waves loses nothing (outcome.inc), and every
 // control point goes back to its owner from the map at each wave start and
 // end, as the bomb goes home: each wave starts from the map's own layout.
-// A payload map keeps its cart where it is after a won wave: its checkpoint
-// relays and path_track outputs move spawn rooms and doors and fire only
-// once, so the cart and its checkpoints cannot be put back without a round
-// restart. A lost wave is that restart (the game_round_win in outcome.inc
-// resets the map), and TF2 makes the cart, the points and the relays again,
-// so the next try starts at the beginning of the track. CTF captures are set
+// A payload map's cart, checkpoints and the rooms and doors they move cannot
+// be put back without a round restart: their relays and path_track outputs
+// fire only once. A lost wave is that restart (the game_round_win in
+// outcome.inc resets the map), and after a won wave AOT restarts the round
+// the same way (payload_reset.inc), so every wave starts at the beginning of
+// the track. CTF captures are set
 // back to zero at each wave start and after each capture (outcome.inc).
 // mvm_ maps are made for Mann vs. Machine and keep their rules.
 // Included from aot.sp.
