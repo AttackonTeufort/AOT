@@ -33,19 +33,36 @@
 }
 
 /* The drawer on a phone floats as a card, like the header bar: 8px off the
- * window's top, bottom and right edge (12px on a wider screen), clear of the
- * phone's home bar, all four corners round. It slides out past its gap. */
+ * window's top and right edge (12px on a wider screen), all four corners
+ * round. It slides out past its gap. Owner's rule (12 Dec): a drawer is at
+ * most half the screen tall, so the card ends there and its link list
+ * scrolls inside it while the close button row stays put. */
 #nd-sidebar-mobile {
 	--aot-float-gap: 8px;
 	--fd-sidebar-drawer-offset: calc(100% + var(--aot-float-gap));
-	inset-block: var(--aot-float-gap)
-		calc(var(--aot-float-gap) + env(safe-area-inset-bottom, 0px));
+	inset-block: var(--aot-float-gap) auto;
 	inset-inline-end: var(--aot-float-gap);
 	max-width: min(380px, calc(100% - 2 * var(--aot-float-gap)));
+	max-height: 50dvh;
 	overflow: hidden;
 	border: 0;
 	border-radius: 16px;
 	box-shadow: var(--aot-hard);
+}
+
+/* The card has a max height, not a height, so the link list's "100% tall"
+ * never resolves and it grows past the card. Flexing it into the room under
+ * the close button row lets it scroll there instead, without moving the page. */
+#nd-sidebar-mobile > .flex-1 {
+	display: flex;
+	flex-direction: column;
+}
+
+#nd-sidebar-mobile > .flex-1 > [data-radix-scroll-area-viewport] {
+	flex: 1 1 0;
+	height: auto;
+	min-height: 0;
+	overscroll-behavior: contain;
 }
 
 @media (min-width: 761px) {
