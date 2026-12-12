@@ -2,6 +2,19 @@
 
 What changed in each Attack on Teufort release, for server owners. Each section is that release's notes on GitHub.
 
+## 1.1.2
+
+Payload maps start every wave at the beginning of the track again, and robots follow BLU forward as the cart takes points.
+
+### Fixed
+
+- **The cart stayed where it was after a won wave.** On payload maps a won wave left the cart, the captured points and the moved spawn rooms as they were, so the next wave started part way along the track. A few seconds after a won wave AOT now restarts the round quietly, the same way a lost wave does: the cart, points and rooms go back to the start, and the wave number and RED's money stay. Money still lying on the ground counts towards RED's total, as it does after a lost wave. The last wave of a mission is left alone.
+- **Robots did not follow BLU's forward spawn rooms.** When a captured point moves BLU's spawn forward on a payload map, the robots now spawn in BLU's new room, and go back to the first room when the round restarts. In 1.1.1 an error stopped this from running at all.
+
+### Upgrading from 1.1.1
+
+Updater installs it on its own. Without Updater, unzip over your server's `tf/` folder and change map.
+
 ## 1.1.1
 
 AOT can now keep itself up to date through SourceMod's Updater plugin.
