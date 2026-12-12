@@ -55,11 +55,12 @@
  * the close button row lets it scroll there instead, without moving the page. */
 #nd-sidebar-mobile > .flex-1 {
 	display: flex;
+	flex: 1 1 auto;
 	flex-direction: column;
 }
 
 #nd-sidebar-mobile > .flex-1 > [data-radix-scroll-area-viewport] {
-	flex: 1 1 0;
+	flex: 1 1 auto;
 	height: auto;
 	min-height: 0;
 	overscroll-behavior: contain;
