@@ -1,6 +1,7 @@
 import { RootProvider } from "fumadocs-ui/provider/next";
 import type { Metadata, Viewport } from "next";
 
+import { errorReportScriptFromEnv } from "@web/error-report";
 import { buildIdFromEnv, freshBuildScript } from "@web/fresh-build";
 import { fetchStars } from "@web/github";
 
@@ -43,6 +44,10 @@ export default async function Layout({ children }: { children: React.ReactNode }
 				<script
 					// biome-ignore lint/security/noDangerouslySetInnerHtml: the site's own code with the build id (../web/fresh-build.ts)
 					dangerouslySetInnerHTML={{ __html: freshBuildScript(buildIdFromEnv(process.env)) }}
+				/>
+				<script
+					// biome-ignore lint/security/noDangerouslySetInnerHtml: the docs' own error catcher with this build (../web/error-report.ts)
+					dangerouslySetInnerHTML={{ __html: errorReportScriptFromEnv(process.env) }}
 				/>
 			</head>
 			<body className="aot-docs flex min-h-screen flex-col">

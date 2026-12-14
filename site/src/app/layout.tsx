@@ -1,5 +1,6 @@
 import type { Metadata, Viewport } from "next";
 
+import { errorReportScriptFromEnv } from "@web/error-report";
 import { buildIdFromEnv, freshBuildScript } from "@web/fresh-build";
 
 import { jsonLdScript, landingJsonLd, SHARE_IMAGE } from "@/lib/seo";
@@ -65,6 +66,10 @@ export default function RootLayout({
 				<script
 					// biome-ignore lint/security/noDangerouslySetInnerHtml: the site's own code with the build id (../web/fresh-build.ts)
 					dangerouslySetInnerHTML={{ __html: freshBuildScript(buildIdFromEnv(process.env)) }}
+				/>
+				<script
+					// biome-ignore lint/security/noDangerouslySetInnerHtml: the site's own error catcher with this build (../web/error-report.ts)
+					dangerouslySetInnerHTML={{ __html: errorReportScriptFromEnv(process.env) }}
 				/>
 			</head>
 			<body>
