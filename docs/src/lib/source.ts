@@ -30,8 +30,8 @@ export const source = loader(multiple({ api: apiReference, docs: docs.toFumadocs
 export type DocsPage = InferPageType<typeof source>;
 
 /** A page written in content/docs, as opposed to an API reference page. */
-export type WrittenPage = Extract<DocsPage, { type: "docs" }>;
-export type ApiPage = Exclude<DocsPage, WrittenPage>;
+type WrittenPage = Extract<DocsPage, { type: "docs" }>;
+type ApiPage = Exclude<DocsPage, WrittenPage>;
 
 export function isWrittenPage(page: DocsPage): page is WrittenPage {
 	return page.type === "docs";

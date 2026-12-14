@@ -44,7 +44,7 @@ const ENTITIES: Record<string, string> = {
 };
 
 /** Decodes the HTML entities MediaWiki writes in text. */
-export function decodeEntities(text: string): string {
+function decodeEntities(text: string): string {
 	return text.replace(/&(#x[0-9a-f]+|#\d+|[a-z]+);/gi, (whole, name: string) => {
 		if (name[0] === "#") {
 			const code = name[1] === "x" || name[1] === "X"

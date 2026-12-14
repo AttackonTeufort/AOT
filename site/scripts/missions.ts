@@ -74,16 +74,6 @@ async function readConfig(): Promise<[string, string][]> {
 	);
 }
 
-/** Every map file AOT ships: a map with missions runs now; one with robot
- * spawns placed and no mission waits for one. */
-const maps = mapFiles
-	.map((file) => ({
-		map: file.map,
-		missions: file.missions.length,
-		spawns: file.spawns.length,
-	}))
-	.sort((a, b) => a.map.localeCompare(b.map));
-
 /** A mission's waves and robots, read from its file. mapId "" for a mission
  * that belongs to no one map. */
 function readMission(mapId: string, popfile: string): Mission {
@@ -133,7 +123,7 @@ const catalogue = {
 	everyMap: everyMap.length,
 };
 
-const text = `${JSON.stringify({ catalogue, defaultMission, maps, missions }, null, "\t")}\n`;
+const text = `${JSON.stringify({ catalogue, defaultMission, missions }, null, "\t")}\n`;
 mkdirSync(dirname(OUT), { recursive: true });
 const before = existsSync(OUT) ? readFileSync(OUT, "utf8") : "";
 if (before !== text) {

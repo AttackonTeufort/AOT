@@ -18,7 +18,7 @@ export interface AotRouteDefinition {
 }
 
 /** One wave as scripts/missions.ts read it. */
-export interface WavePlan {
+interface WavePlan {
 	/** Tanks and bosses. */
 	bosses: number;
 	/** Robots that must die, not counting Tanks and bosses. */
@@ -37,16 +37,6 @@ const OBJECTIVES: Record<string, string> = {
 };
 
 const MISSIONS = generated.missions;
-
-/** A map file AOT ships: missions it lists and robot spawns placed by hand. */
-export interface AotMapFile {
-	map: string;
-	missions: number;
-	spawns: number;
-}
-
-/** Every map file in configs/aot/maps, by name. */
-export const AOT_MAP_FILES: readonly AotMapFile[] = generated.maps;
 
 /** The mission every map without one of its own runs (aot_default_mission):
  * its name, tier (adv, exp, int or norm) and number of waves. */

@@ -13,7 +13,7 @@ export const STOP_MAPS: Record<string, string> = {
 	viaduct: "koth_viaduct",
 };
 
-export interface StopMission {
+interface StopMission {
 	difficulty: string;
 	robots: number;
 	route: AotRouteDefinition;

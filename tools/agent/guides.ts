@@ -8,9 +8,9 @@ import { join } from "node:path";
 
 import { repoRoot } from "../aot-files";
 
-export const SKILLS_DIR = "skills";
+const SKILLS_DIR = "skills";
 
-export type Guide = {
+type Guide = {
 	/** The text under the front matter. */
 	body: string;
 	/** When to use it, from the front matter. */
@@ -21,7 +21,7 @@ export type Guide = {
 };
 
 /** A SKILL.md's front matter (name and description, each on one line) and its body. Null when it has none. */
-export function parseSkill(content: string): { body: string; description: string; name: string } | null {
+function parseSkill(content: string): { body: string; description: string; name: string } | null {
 	const match = /^---\r?\n([\s\S]*?)\r?\n---\r?\n?([\s\S]*)$/.exec(content);
 	if (match === null) return null;
 	const field = (key: string) => new RegExp(`^${key}:[ \\t]*(.+)$`, "m").exec(match[1] as string)?.[1]?.trim() ?? "";

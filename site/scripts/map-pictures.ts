@@ -11,17 +11,17 @@ import { wikiGet } from "./wiki-api";
 import { WIKI, type WikiPicture } from "./wiki-map-table";
 
 /** The width the board's pictures are saved at. */
-export const WIDTH = 480;
+const WIDTH = 480;
 const QUALITY = 72;
 
-export interface SavedPicture {
+interface SavedPicture {
 	/** Path on the site: "/maps/ctf_2fort.webp". */
 	image: string;
 	width: number;
 	height: number;
 }
 
-export function picturePath(folder: string, map: string): string {
+function picturePath(folder: string, map: string): string {
 	return join(folder, `${map}.webp`);
 }
 

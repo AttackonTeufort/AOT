@@ -1,7 +1,7 @@
 // Turning the merc on the card: drag to turn it (it coasts on when let go),
 // click to spin it once round.
 
-export interface TurnControl {
+interface TurnControl {
 	/** Stops listening to the canvas. */
 	dispose: () => void;
 	/** One full turn, unless the click ended a drag or motion is reduced. */

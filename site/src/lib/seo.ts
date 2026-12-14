@@ -26,7 +26,7 @@ export const DOCS_SITEMAP_URL = `${DOCS_URL || SITE_URL}/docs/sitemap.xml`;
 export const SITEMAP_URL = `${SITE_URL}/sitemap.xml`;
 
 /** The square mark, the organization's logo in search results. */
-export const LOGO_IMAGE = "/assets/aot/logo/aot-mark-512.png";
+const LOGO_IMAGE = "/assets/aot/logo/aot-mark-512.png";
 
 const ORGANIZATION_ID = `${HOME_URL}#organization`;
 const WEBSITE_ID = `${HOME_URL}#website`;

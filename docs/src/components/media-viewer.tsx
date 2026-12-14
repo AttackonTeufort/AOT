@@ -17,7 +17,7 @@ import { type ComponentProps, type ReactNode, type SyntheticEvent, useCallback, 
  *   picture in the page opens full screen on its own.
  */
 
-export interface MediaItem {
+interface MediaItem {
 	/** Unique within the gallery. */
 	id: string;
 	src: string;
@@ -174,7 +174,7 @@ function MediaSlide({ item, index, total }: { item: MediaItem; index: number; to
 	);
 }
 
-export function MediaViewer({ items, children }: { items: MediaItem[]; children: ReactNode }) {
+function MediaViewer({ items, children }: { items: MediaItem[]; children: ReactNode }) {
 	const many = items.length > 1;
 	const hasImage = items.some((item) => item.kind !== "video");
 

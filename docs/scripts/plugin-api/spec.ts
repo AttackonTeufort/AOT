@@ -14,14 +14,14 @@ import { sampleFor } from "./samples";
  */
 
 /** The media type of arguments and return values: SourcePawn values, not JSON. */
-export const MEDIA_TYPE = "text/x-sourcepawn";
+const MEDIA_TYPE = "text/x-sourcepawn";
 
 type Schema = Record<string, unknown>;
 
 /** The enums a value can have, by name: the include's own and SourceMod's Action. */
 type Enums = Map<string, ApiEnum>;
 
-export const TAGS = [
+const TAGS = [
 	{
 		description: "Functions AOT exports. Call them from your plugin while aot.smx is loaded.",
 		name: "natives",
@@ -46,7 +46,7 @@ const TAG_OF = { forward: "forwards", native: "natives", stock: "stocks" } as co
  * Doc comment text as Markdown: API names, cvars and file paths in code
  * spans, and any other <...> escaped so it is not read as HTML.
  */
-export function toMarkdown(text: string): string {
+function toMarkdown(text: string): string {
 	const code = /(\b(?:AOT|Plugin)_\w+(?:\(\))?|\baot_\w+\b|\btf_mvm_popfile\b|\bOnMapInit\b|\bEntityLump\b|\binfo_player_teamspawn\b|(?:[\w.-]+\/)+(?:[\w.<>-]+)?|<\w+>_<\w+>(?:\.pop)?|#base\b|"[\w-]+")/g;
 	return text
 		.split(code)
@@ -86,7 +86,7 @@ function enumSchema(entry: ApiEnum): Schema {
 }
 
 /** The written SourcePawn type, as in the declaration: const char[], float[3]... */
-export function sourcePawnType(param: Pick<Param, "type" | "isConst" | "size">): string {
+function sourcePawnType(param: Pick<Param, "type" | "isConst" | "size">): string {
 	const brackets = param.size === undefined ? "" : `[${param.size}]`;
 	return `${param.isConst ? "const " : ""}${param.type}${brackets}`;
 }
@@ -185,7 +185,7 @@ function operationFor(symbol: ApiSymbol, enums: Enums): Schema {
 
 // No externalDocs link to the source repo: it is private, so readers signed
 // out of GitHub would get a 404 (same rule as lib/site.ts).
-export type SpecInfo = { description: string; apiLevel: string };
+type SpecInfo = { description: string; apiLevel: string };
 
 /** The whole document: one path per symbol, natives first, then forwards, then stocks. */
 export function buildSpec(api: ParsedInclude, info: SpecInfo): Schema {

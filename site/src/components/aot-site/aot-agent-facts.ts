@@ -25,7 +25,7 @@ export const AGENT_LOGOS = [
 	{ file: "cursor", name: "Cursor" },
 ] as const;
 
-export type AgentMode = {
+type AgentMode = {
 	/** What the agent ends up doing, in short lines under the prompt. */
 	does: string[];
 	/** The guide for people who would rather do it by hand. */

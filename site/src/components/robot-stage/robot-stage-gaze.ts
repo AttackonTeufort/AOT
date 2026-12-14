@@ -44,7 +44,7 @@ function listen() {
 	window.addEventListener("blur", leave);
 }
 
-export interface Gaze {
+interface Gaze {
 	/** Up (negative) or down (positive), in radians. */
 	pitch: number;
 	/** 0 to 1: how much the cursor leads, fading out once it leaves. */

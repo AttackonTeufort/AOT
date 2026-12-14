@@ -27,7 +27,7 @@ export const MAP_FILE_DIR = "addons/sourcemod/configs/aot/maps";
 export const INI_LIMITS = { key: 63, line: 1000, mission: 95, section: 31, spawnNumber: 23, value: 191 } as const;
 
 /** One "key = value" line of an INI file. */
-export type IniLine = {
+type IniLine = {
 	/** The line is neither a comment, a [section] nor "key = value". */
 	bad: boolean;
 	/** The line, its key or its value is longer than the plugin reads; it is bad too. */

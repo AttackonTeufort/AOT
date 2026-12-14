@@ -42,7 +42,7 @@ export function botAttributes(bot: Kv, templates: Map<string, Kv>, depth = 0): s
 }
 
 /** True when the spawner sends a Tank or a boss, anywhere inside it. */
-export function sendsBoss(kv: Kv, templates: Map<string, Kv>): boolean {
+function sendsBoss(kv: Kv, templates: Map<string, Kv>): boolean {
 	for (const [key, value] of kv) {
 		const body = block(value);
 		if (!body) {
@@ -95,7 +95,7 @@ const isUnlimitedSupport = (waveSpawn: Kv) => {
 	return support !== undefined && support !== "0" && lower(support) !== "limited";
 };
 
-export type WaitIssues = {
+type WaitIssues = {
 	/** A WaveSpawn whose robots must die never starts: the wave never ends. */
 	locks: string[];
 	/** Harmless: a WaveSpawn starts without waiting, or a Support one never starts. */

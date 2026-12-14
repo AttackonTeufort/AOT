@@ -1,6 +1,5 @@
-/* The site's base: the TF2 fonts and the same reset the page was designed
- * on (Tailwind's preflight), so the page draws the same here as it did
- * inside Renown's app. The page's own styles are aot-site.css. */
+/* The site's base: the TF2 fonts and the reset the page was designed on
+ * (Tailwind's preflight). The page's own styles are aot-site.css. */
 
 @font-face {
 	font-family: "TF2 Build";

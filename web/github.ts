@@ -10,7 +10,7 @@
 
 export const AOT_REPO = "AttackonTeufort/AOT";
 export const AOT_URL = `https://github.com/${AOT_REPO}`;
-export const STARS_API = `https://api.github.com/repos/${AOT_REPO}`;
+const STARS_API = `https://api.github.com/repos/${AOT_REPO}`;
 
 /** How long an open page keeps a count it read before it asks again. */
 export const STARS_MAX_AGE_MS = 60 * 60 * 1000;

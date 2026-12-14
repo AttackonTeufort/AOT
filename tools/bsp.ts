@@ -23,7 +23,7 @@ export type BspFile = { version: number; mapRevision: number; entities: BspEntit
 export const BSP_LUMPS = { entities: 0, models: 14 } as const;
 
 /** One lump's bytes, unpacked. */
-export type BspLump = {
+type BspLump = {
 	bytes: Uint8Array;
 	/** The lump was LZMA-compressed in the file. */
 	compressed: boolean;

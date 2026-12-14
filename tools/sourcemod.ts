@@ -42,7 +42,7 @@ export function run(command: string, args: string[], cwd = repoRoot): string {
 export const windowsTar = join(process.env.SystemRoot ?? "C:\\Windows", "System32", "tar.exe");
 
 /** The scripting folder of a SourceMod release, downloaded the first time. */
-export async function compilerFolder(compiler: Compiler): Promise<string> {
+async function compilerFolder(compiler: Compiler): Promise<string> {
 	const folder = join(cache, compiler.version);
 	const scripting = join(folder, "addons/sourcemod/scripting");
 	if (existsSync(join(scripting, "include/sourcemod.inc"))) {

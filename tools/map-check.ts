@@ -28,7 +28,7 @@ export type MapFileCheck = {
 };
 
 /** What is wrong with one mission a map lists; empty when its files are all there. */
-export function missionProblems(map: string, mission: string, root: string): string[] {
+function missionProblems(map: string, mission: string, root: string): string[] {
 	const folders = shippedFolders(root);
 	const popfile = missionPopfile(map, mission, folders);
 	if (popfile === null) {

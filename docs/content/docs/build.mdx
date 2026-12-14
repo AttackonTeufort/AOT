@@ -18,6 +18,8 @@ With [Bun](https://bun.sh), one command downloads the SourceMod compilers AOT su
 bun tools/ci.ts
 ```
 
+Every source file stays under 500 lines. Run `bun install` once in the repo root and git refuses a commit that stages a longer file, with the file named. `bun run hooks` does the same without the install.
+
 ## The repo
 
 The repo is laid out like a server's `tf/` folder, so a checkout can be copied straight onto a server once `aot.smx` is built.

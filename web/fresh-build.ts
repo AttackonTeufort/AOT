@@ -25,7 +25,7 @@ export const DEV_BUILD = "dev";
 export type ReloadMarks = Pick<Storage, "getItem" | "setItem">;
 
 /** Why the page loads again: a new deploy (its build), or code that is gone. */
-export type ReloadKind = "deploy" | "stale-code";
+type ReloadKind = "deploy" | "stale-code";
 
 /**
  * Marks a reload as done and answers true, or answers false when it was done
@@ -93,7 +93,7 @@ export function isEditable(element: { isContentEditable?: boolean; tagName?: str
 }
 
 /** The page as freshBuild uses it: window and document in the browser. */
-export interface FreshWindow {
+interface FreshWindow {
 	addEventListener: (type: string, listener: (event: never) => void, capture?: boolean) => void;
 	document: {
 		activeElement: { isContentEditable?: boolean; tagName?: string } | null;
@@ -107,7 +107,7 @@ export interface FreshWindow {
 }
 
 /** The helpers freshBuild takes as arguments, so the inline script carries them. */
-export interface FreshHelpers {
+interface FreshHelpers {
 	claim: typeof claimReload;
 	deployed: typeof deployedBuild;
 	editable: typeof isEditable;
@@ -116,7 +116,7 @@ export interface FreshHelpers {
 }
 
 /** When freshBuild asks and reloads, in milliseconds. */
-export interface FreshTiming {
+interface FreshTiming {
 	/** Ask /version.json at most this often while the tab is shown. */
 	check: number;
 	/** A waiting reload happens on a shown tab after this long with no input. */
@@ -125,10 +125,10 @@ export interface FreshTiming {
 	tick: number;
 }
 
-export const TIMING: FreshTiming = { check: 5 * 60 * 1000, idle: 15 * 60 * 1000, tick: 30 * 1000 };
+const TIMING: FreshTiming = { check: 5 * 60 * 1000, idle: 15 * 60 * 1000, tick: 30 * 1000 };
 
 /** Starts both guards for a build. Does nothing for a dev build. */
-export function freshBuild(
+function freshBuild(
 	win: FreshWindow,
 	build: string,
 	helpers: FreshHelpers,

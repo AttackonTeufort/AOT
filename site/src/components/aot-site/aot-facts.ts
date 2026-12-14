@@ -5,9 +5,9 @@
 import { AOT_CATALOGUE, AOT_DEFAULT_MISSION } from "@/lib/aot-data";
 import { VANILLA_MAPS } from "@/lib/vanilla-maps";
 
-export const MAP_ART = "/assets/maps";
+const MAP_ART = "/assets/maps";
 /** Map shots from the TF2 wiki, for the maps whose repo picture is an overview. */
-export const AOT_ART = "/assets/aot";
+const AOT_ART = "/assets/aot";
 
 // The site is static files with no image optimizer: pictures ship at the
 // size they are in public/, so there is no quality or width to set.

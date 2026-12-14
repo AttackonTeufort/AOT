@@ -9,9 +9,9 @@
 
 import { AOT_REPO, AOT_URL } from "./github";
 
-export const RELEASES_URL = `${AOT_URL}/releases`;
+const RELEASES_URL = `${AOT_URL}/releases`;
 export const LATEST_RELEASE_URL = `${RELEASES_URL}/latest`;
-export const LATEST_RELEASE_API = `https://api.github.com/repos/${AOT_REPO}/releases/latest`;
+const LATEST_RELEASE_API = `https://api.github.com/repos/${AOT_REPO}/releases/latest`;
 
 /** How long an open page keeps a release it read before it asks again. */
 export const RELEASE_MAX_AGE_MS = 60 * 60 * 1000;

@@ -5,7 +5,7 @@
 
 /** A step of the blueprint, pinned where it happens on the drawing (x and y
  * in the drawing's 800 x 360 units). */
-export interface RigStep {
+interface RigStep {
 	body: string;
 	id: string;
 	pin: [number, number];

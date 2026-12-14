@@ -1,0 +1,9 @@
+#!/bin/sh
+# Refuses a commit that stages a hand-written file over 500 lines
+# (tools/check-lines.ts). Turned on by `bun run hooks` (and by `bun install`
+# in the repo root), which sets git's core.hooksPath to .githooks.
+if ! command -v bun >/dev/null 2>&1; then
+	echo "pre-commit: Bun is not installed, so the 500-line check did not run (https://bun.sh)" >&2
+	exit 0
+fi
+exec bun tools/check-lines.ts

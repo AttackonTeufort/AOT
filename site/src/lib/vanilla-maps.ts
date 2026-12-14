@@ -40,7 +40,7 @@ export interface VanillaMap {
 export const VANILLA_MAPS: readonly VanillaMap[] = data;
 
 /** A filter tab: one game mode family, by file name prefix. */
-export interface MapKind {
+interface MapKind {
 	key: string;
 	/** The game mode's name in TF2. */
 	label: string;
@@ -105,9 +105,4 @@ export function mapKinds(maps: readonly VanillaMap[]): MapKind[] {
 			label: map.modes[0] ?? key.toUpperCase(),
 		}));
 	return [...known, ...unknown];
-}
-
-/** Every game mode the maps are played in, by the wiki's names. */
-export function gameModes(maps: readonly VanillaMap[]): string[] {
-	return [...new Set(maps.flatMap((map) => map.modes))].sort();
 }

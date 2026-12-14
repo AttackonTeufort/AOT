@@ -29,7 +29,7 @@ export type Stage = {
 	spin: () => void;
 };
 
-export interface StageOptions {
+interface StageOptions {
 	modelUrl: string;
 	onFail: () => void;
 	onReady: () => void;

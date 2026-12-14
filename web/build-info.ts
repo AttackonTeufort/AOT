@@ -19,7 +19,7 @@ export interface BuildInfo {
 }
 
 /** /version.json: the build id fresh-build.ts polls, and what that build is. */
-export interface VersionFile {
+interface VersionFile {
 	build: string;
 	builtAt: string | null;
 	commit: string | null;
@@ -37,7 +37,7 @@ export function commitUrl(commit: string): string {
 }
 
 /** The short hash people read: the first seven characters, as git shows it. */
-export function shortCommit(commit: string): string {
+function shortCommit(commit: string): string {
 	return commit.slice(0, 7);
 }
 

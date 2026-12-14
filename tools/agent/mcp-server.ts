@@ -13,7 +13,7 @@ import { checkArgs, inputSchema, type Operation, ToolError } from "./registry";
 /** The protocol versions this server speaks, newest first. */
 export const PROTOCOL_VERSIONS = ["2025-11-25", "2025-06-18", "2025-03-26", "2024-11-05"] as const;
 
-export type Message = { id?: number | string | null; jsonrpc: "2.0"; method?: string; params?: Record<string, unknown> };
+type Message = { id?: number | string | null; jsonrpc: "2.0"; method?: string; params?: Record<string, unknown> };
 export type Reply = { error?: { code: number; message: string }; id: number | string | null; jsonrpc: "2.0"; result?: unknown };
 /** A message the server sends without being asked: progress of a long tool. */
 export type Notice = { jsonrpc: "2.0"; method: string; params: Record<string, unknown> };

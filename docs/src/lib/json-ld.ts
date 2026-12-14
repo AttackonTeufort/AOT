@@ -5,7 +5,7 @@ export interface JsonLdData {
 	[key: string]: JsonLdValue;
 }
 
-export interface JsonLdPage {
+interface JsonLdPage {
 	/** The page's absolute address. */
 	url: string;
 	title: string;
