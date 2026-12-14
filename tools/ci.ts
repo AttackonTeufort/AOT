@@ -40,8 +40,10 @@ import { COMPILERS, type Compiler, compilePlugin, run } from "./sourcemod";
 
 /** The hand-written code of the tools, the site and the docs, which keeps the same line limit. */
 function webAndToolFiles(): string[] {
-	const glob = new Bun.Glob("{tools,web,site/src,site/scripts,docs/src,docs/scripts}/**/*.{ts,tsx,css,mjs}");
-	return [...glob.scanSync({ cwd: repoRoot })]
+	// One scan per folder: Bun.Glob matches no file for a brace list of paths like "{tools,site/src}/**".
+	const glob = new Bun.Glob("**/*.{ts,tsx,css,mjs}");
+	return ["tools", "web", "site/src", "site/scripts", "docs/src", "docs/scripts"]
+		.flatMap((folder) => [...glob.scanSync({ cwd: join(repoRoot, folder) })].map((path) => `${folder}/${path}`))
 		.map((path) => path.replaceAll("\\", "/"))
 		.filter((path) => !path.includes("/node_modules/") && !path.includes("/.sourcemod-ci/"));
 }
