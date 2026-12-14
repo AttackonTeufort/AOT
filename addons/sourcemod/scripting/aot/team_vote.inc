@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
+// Copyright (C) 2020-2026 Attack on Teufort contributors
 #if defined _AOT_TEAM_VOTE_INCLUDED
     #endinput
 #endif
@@ -63,6 +65,10 @@ public Action Command_AotSetSide(int client, int args)
     {
         AotDevPrint(client, "Humans play %s already", name);
     }
+    else if (side != view_as<int>(TFTeam_Red))
+    {
+        AotDevPrint(client, "Humans play RED for now: BLU opens once the robots can play RED");
+    }
     else
     {
         RequestAotHumanSide(side);
@@ -94,7 +100,11 @@ public Action Command_AotSide(int client, int args)
     int side = GetAotOtherSide(g_AotHumanSide);
     char name[8];
     GetAotSideName(side, name, sizeof(name));
-    if (g_AotPendingSide == side)
+    if (side != view_as<int>(TFTeam_Red))
+    {
+        PrintToChat(client, "[AOT] Humans play RED for now: BLU opens once the robots can play RED.");
+    }
+    else if (g_AotPendingSide == side)
     {
         PrintToChat(client, "[AOT] The humans switch to %s when this wave ends.", name);
     }
@@ -136,14 +146,7 @@ void StartAotSideVote(int client, int side)
         char info[8];
         IntToString(side, info, sizeof(info));
         Menu vote = new Menu(Menu_AotSideVote, MenuAction_End | MenuAction_VoteEnd | MenuAction_VoteCancel);
-        if (side == view_as<int>(TFTeam_Blue))
-        {
-            vote.SetTitle("All humans switch to BLU?\n(attack with the robots; TF2's bots defend RED)");
-        }
-        else
-        {
-            vote.SetTitle("All humans switch to RED?\n(defend against the robots)");
-        }
+        vote.SetTitle("All humans switch to RED?\n(defend against the robots)");
         vote.AddItem(info, "Yes");
         vote.AddItem("no", "No");
         vote.ExitButton = false;

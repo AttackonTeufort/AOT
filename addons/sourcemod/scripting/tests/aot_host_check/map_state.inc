@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
+// Copyright (C) 2020-2026 Attack on Teufort contributors
 #if defined _AOT_HOST_CHECK_MAP_STATE_INCLUDED
     #endinput
 #endif

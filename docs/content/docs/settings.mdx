@@ -14,12 +14,10 @@ They live in `cfg/sourcemod/aot.cfg`.
 | `aot_default_mission` | `int_big_apple_barricade` | The mission for a map whose [map file](/maps) lists none, or that has no file, so every normal map runs AOT. `random`: a random mission of the normal, intermediate or advanced tier from the mission catalogue (`configs/aot/missions.cfg`), picked again each time the map loads. Empty: such maps stay normal maps. |
 | `aot_nav_generate` | `1` | Make the navigation mesh of a map that has none, while nobody is on the server. It takes a few minutes for each map, once, and `sv_cheats` is on for those minutes. `0`: such a map stays a normal map until you make its mesh. |
 | `aot_marker_interval` | `25` | On maps with no flag (control points, King of the Hill, Payload) the robots walk to an invisible marker on a RED player. Seconds before it moves to another player. |
-| `aot_mode` | `team` | `team`: all humans play one side, picked at random each map; `!side` votes to switch. `mixed`: each human picks RED or BLU. `defend`: humans play RED only, as in TF2's own MvM. See [Play on BLU](/blu). |
-| `aot_team_start` | `random` | Team mode: the side the humans play when a map loads: `random`, `red` or `blu`. |
+| `aot_mode` | `team` | `team`: all humans play one side, RED for now. `mixed`: each human picks RED or BLU. `defend`: humans play RED only, as in TF2's own MvM. See [Play on BLU](/blu). |
+| `aot_team_start` | `red` | Team mode: the side the humans play when a map loads. Only `red` for now; any other value plays RED too. |
 | `aot_team_vote` | `1` | Team mode: players may vote to switch sides between waves (`!side`). `0`: only admins switch. |
 | `aot_team_vote_percent` | `0.6` | Share of yes votes, of those who voted, a side vote needs to pass (`0` to `1`). |
-| `aot_team_red_bots` | `6` | Team mode: TF2 bots that defend RED while the humans play BLU, at most `tf_mvm_defenders_team_size`. |
-| `aot_team_red_bot_skill` | `hard` | Team mode: how well RED's bots play: `easy`, `normal`, `hard` or `expert`. |
 | `aot_blu_humans_max` | `0` | Mixed mode: most humans on BLU at once. `0` means no cap; only `aot_red_humans_min` limits BLU. |
 | `aot_red_humans_min` | `1` | Mixed mode: humans who must stay on RED (at least 1). |
 | `aot_blu_respawn_time` | `5` | Seconds a dead BLU human waits to respawn. |

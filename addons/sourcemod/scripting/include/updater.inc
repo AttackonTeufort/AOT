@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
+// Copyright (C) 2020-2026 Attack on Teufort contributors
 // The API of Updater (updater.smx), the SourceMod plugin by GoD-Tony that
 // keeps plugins current from an update file on the web. The same natives and
 // forwards as its own updater.inc, and as the forks that read the same update

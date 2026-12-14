@@ -1,6 +1,9 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
+// Copyright (C) 2020-2026 Attack on Teufort contributors
 // Which AOT a server runs, so anyone can check an update landed: sm_version
-// (!version in chat) answers the asking player in one line,
+// (!version in chat) answers the asking player in two lines,
 //   [AOT] Attack on Teufort 1.1.2, build abc1234 (2026-12-13)
+//   [AOT] GPL-3.0-or-later, source: github.com/AttackOnTeufort/AOT
 // The build is stamped when the plugin is compiled: tools/sourcemod.ts passes
 // the commit and the day (UTC) as AOT_BUILD_COMMIT and AOT_BUILD_DATE. A
 // compile without them is a local build. aot_build and aot_build_date hold the
@@ -9,6 +12,10 @@
 // On a Renown server Renown's !version answers for Renown and for the AOT it
 // runs, so AOT stays quiet while Renown runs: its library "renown", or its
 // plugin renown.smx running.
+
+// The license and where to get the source: the legal notice GPL-3.0
+// (section 5d) asks an interactive program to show its users.
+#define AOT_LICENSE_LINE "GPL-3.0-or-later, source: github.com/AttackOnTeufort/AOT"
 
 #if !defined AOT_BUILD_COMMIT
 #define AOT_BUILD_COMMIT ""
@@ -66,5 +73,6 @@ public Action Command_AotVersion(int client, int args)
     char line[96];
     FormatAotVersion(line, sizeof(line));
     ReplyToCommand(client, "[AOT] %s", line);
+    ReplyToCommand(client, "[AOT] %s", AOT_LICENSE_LINE);
     return Plugin_Handled;
 }

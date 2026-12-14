@@ -2,6 +2,21 @@
 
 What changed in each Attack on Teufort release, for server owners. Each section is that release's notes on GitHub.
 
+## 1.2.1
+
+### Changed
+
+- **Humans play RED in team mode, and AOT adds no bots to RED.** With the humans on BLU, 1.2.0 filled the empty RED team with TF2's own bots. That was not Mann vs. Machine, so it is gone. BLU opens in team mode again once the wave's robots can play RED themselves. `!side` and `sm_aot_side blu` say so, and `aot_team_start` other than `red` plays RED.
+- **Every source file names its license**, GPL-3.0-or-later, and `!version` says so with a link to the source.
+
+### Removed
+
+- `aot_team_red_bots` and `aot_team_red_bot_skill`, with RED's bots. A server's `aot.cfg` that still sets them only logs an unknown-command line.
+
+### Upgrading from 1.2.0
+
+Updater installs it on its own. Without Updater, unzip over your server's `tf/` folder and change map.
+
 ## 1.2.0
 
 All humans now play one side together: RED or BLU, never some of each.

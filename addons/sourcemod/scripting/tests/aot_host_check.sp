@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
+// Copyright (C) 2020-2026 Attack on Teufort contributors
 // In-game check of an Attack on Teufort install. Not part of the release:
 // tools/host-check.ts builds it, puts it on a test server next to the release
 // and reads its lines from the server console.
