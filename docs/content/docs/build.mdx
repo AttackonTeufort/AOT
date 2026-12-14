@@ -35,6 +35,20 @@ The repo is laid out like a server's `tf/` folder, so a checkout can be copied s
 | `tools` | The build, the release and the checks |
 | `site`, `docs` | This website |
 
+## Test servers
+
+AOT checks run in two places.
+
+| Check | Where it runs | When |
+| --- | --- | --- |
+| Build with SourceMod 1.12 and 1.13, map and mission checks, unit tests, the website | GitHub's hosted runners (`.github/workflows/build.yml`) | Every push and pull request |
+| The release zip and the update feed for SourceMod's Updater | GitHub's hosted runners (`.github/workflows/release.yml`) | A tag `v<AOT_VERSION>` |
+| Waves in the real game (`tools/host-check.ts`) | A stopped TF2 test server on a separate test machine | Before a version ships, and after any change to waves, robots or teams |
+
+The in-game check needs a full TF2 server install, which a hosted runner does not have, so it is not a GitHub job. The project runs it on a test machine that is only for this. The server starts with `sv_lan 1`, only stand-in players join, and nobody else can. Nothing is ever tested on a server people play on. There is no self-hosted runner either: this repo is public, and such a runner would run code from other people's pull requests on our own machine.
+
+To run your own test server, take a TF2 dedicated server that nobody plays on, stop it, and use the check below.
+
 ## Check it on a server
 
 To check that waves run in the game, point the check at a stopped test server, never a live one:
@@ -70,6 +84,8 @@ bun tools/web.ts
 ## Releases
 
 Push a tag `v<AOT_VERSION>`, the version in `aot.sp`. The release workflow (`.github/workflows/release.yml`) builds and publishes the zip.
+
+The workflow also writes the `updater` branch: the files SourceMod's Updater plugin reads (`update.txt` and the files it lists) on servers that update themselves. That branch has no history in common with `master` on purpose, the workflow replaces it with each new release, and nobody edits or merges it by hand.
 
 ## License
 
