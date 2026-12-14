@@ -161,8 +161,6 @@
 	line-height: 1.55;
 	overflow-wrap: anywhere;
 	white-space: pre-wrap;
-	-webkit-user-select: text;
-	user-select: text;
 	background: #e9dab4;
 	border-radius: 10px;
 	scrollbar-color: rgba(42, 36, 33, 0.45) transparent;

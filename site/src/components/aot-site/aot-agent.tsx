@@ -177,7 +177,7 @@ export function AotAgentDialog() {
 			>
 				<p className="aot-agent__lead">{mode.lead}</p>
 				{/* The box scrolls, so it takes the keyboard too. */}
-				<div aria-label={`The prompt: ${mode.tab}`} className="aot-agent__prompt" key={mode.id} role="group" tabIndex={0}>
+				<div aria-label={`The prompt: ${mode.tab}`} className="aot-agent__prompt" data-copyable key={mode.id} role="group" tabIndex={0}>
 					{mode.prompt}
 				</div>
 				<button className="aot-btn aot-btn--go aot-agent__copy" data-copied={copied} onClick={copy} type="button">

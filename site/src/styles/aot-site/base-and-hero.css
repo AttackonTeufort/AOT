@@ -93,18 +93,22 @@
 	background: var(--aot-orange);
 }
 
-/* The page reads like a poster: no text selection, no dragging pictures off
- * it. Form fields stay selectable. Firefox ignores user-drag, so
- * aot-no-drag.tsx also stops drags that start on a picture. */
+/* The page reads like a poster: no text selection (a double or triple
+ * click, select all, a long press on a phone), no dragging pictures off it.
+ * Form fields and the text a visitor is meant to copy stay selectable: mark
+ * that with data-copyable (the agent prompts, the kit's commands). Firefox
+ * ignores user-drag, so aot-no-drag.tsx also stops drags that start on a
+ * picture. The docs (/docs/) are their own app and select as usual. */
 .aot {
 	-webkit-user-select: none;
 	user-select: none;
 	-webkit-touch-callout: none;
 }
 
-.aot :is(input, textarea, [contenteditable="true"]) {
+.aot :is(input, textarea, [contenteditable="true"], [data-copyable]) {
 	-webkit-user-select: text;
 	user-select: text;
+	-webkit-touch-callout: default;
 }
 
 .aot :is(img, svg, canvas, video) {

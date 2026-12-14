@@ -54,6 +54,17 @@ describe("the GitHub button", () => {
 		expect(second.calls()).toBe(1);
 	});
 
+	test("buttons that ask at the same time share one question", async () => {
+		const store = memoryStore();
+		const answer = github(4);
+		const counts = await Promise.all([1, 2, 3].map(() => liveStars(store, 1000, answer.get)));
+		expect(counts).toEqual([4, 4, 4]);
+		expect(answer.calls()).toBe(1);
+		const later = github(8);
+		expect(await liveStars(memoryStore(), 1000, later.get)).toBe(8);
+		expect(later.calls()).toBe(1);
+	});
+
 	test("GitHub not answering gives null and keeps nothing", async () => {
 		const store = memoryStore();
 		expect(await liveStars(store, 1000, github(5, false).get)).toBeNull();

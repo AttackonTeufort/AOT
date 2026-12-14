@@ -1,5 +1,6 @@
 import { RootProvider } from "fumadocs-ui/provider/next";
 import type { Metadata, Viewport } from "next";
+import { preload } from "react-dom";
 
 import { errorReportScriptFromEnv } from "@web/error-report";
 import { buildIdFromEnv, freshBuildScript } from "@web/fresh-build";
@@ -27,6 +28,10 @@ export const metadata: Metadata = {
 	title: { default: `Docs | ${SITE_NAME}`, template: `%s | ${SITE_NAME} docs` },
 };
 
+/** The TF2 faces (styles/tokens.css): every page's title and the sidebar's
+ * groups. Found only in the styles, they would start late. */
+const FONTS = ["/docs/assets/tf2/tf2-build.woff2", "/docs/assets/tf2/tf2-secondary.woff2"];
+
 /** Day and night, as the landing page. */
 export const viewport: Viewport = {
 	colorScheme: "light dark",
@@ -38,6 +43,9 @@ export const viewport: Viewport = {
 
 export default async function Layout({ children }: { children: React.ReactNode }) {
 	const stars = await fetchStars(fetch, "aot-docs-build");
+	for (const font of FONTS) {
+		preload(font, { as: "font", crossOrigin: "anonymous", type: "font/woff2" });
+	}
 	return (
 		<html lang="en" suppressHydrationWarning>
 			<head>

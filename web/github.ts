@@ -50,6 +50,10 @@ export type StarsStore = Pick<Storage, "getItem" | "setItem">;
 
 const STORE_KEY = "aot-github-stars";
 
+/** The question to GitHub that is on its way, if any. A page with more than
+ * one button (the docs' header and sidebar) asks once, not once a button. */
+let asking: Promise<number | null> | null = null;
+
 /**
  * The count for an open page: the one it read in the last hour, else a fresh
  * one from GitHub (kept for the hour), else null (the page keeps the count it
@@ -67,7 +71,10 @@ export async function liveStars(store: StarsStore | null, now: number, get: Fetc
 	} catch {
 		// A broken or unreadable entry: ask GitHub.
 	}
-	const stars = await fetchStars(get);
+	asking ??= fetchStars(get).finally(() => {
+		asking = null;
+	});
+	const stars = await asking;
 	if (stars !== null) {
 		try {
 			store?.setItem(STORE_KEY, JSON.stringify({ at: now, stars }));

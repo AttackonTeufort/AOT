@@ -92,7 +92,7 @@ function lineKind(line: Line): string {
 
 function Snippet({ lines }: { lines: Line[] }) {
 	return (
-		<div className="aot-kit__snip">
+		<div className="aot-kit__snip" data-copyable>
 			{lines.map((line, index) => {
 				const eq = line.indexOf(" = ");
 				const tabs = line.match(/^\t*/)?.[0].length ?? 0;

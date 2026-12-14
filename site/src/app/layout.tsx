@@ -1,4 +1,5 @@
 import type { Metadata, Viewport } from "next";
+import { preload } from "react-dom";
 
 import { errorReportScriptFromEnv } from "@web/error-report";
 import { buildIdFromEnv, freshBuildScript } from "@web/fresh-build";
@@ -48,6 +49,11 @@ export const metadata: Metadata = {
 	},
 };
 
+/** The TF2 faces (base.css). The title and every heading above the fold use
+ * them; found only in the page's styles, they start late and the header
+ * swaps its letters in after the photo is up. */
+const FONTS = ["/assets/tf2/tf2-build.woff2", "/assets/tf2/tf2-secondary.woff2"];
+
 /** Day and night both: the browser bar and built-in controls follow. */
 export const viewport: Viewport = {
 	colorScheme: "light dark",
@@ -60,6 +66,9 @@ export const viewport: Viewport = {
 export default function RootLayout({
 	children,
 }: Readonly<{ children: React.ReactNode }>) {
+	for (const font of FONTS) {
+		preload(font, { as: "font", crossOrigin: "anonymous", type: "font/woff2" });
+	}
 	return (
 		<html lang="en">
 			<head>
