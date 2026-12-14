@@ -2,6 +2,31 @@
 
 What changed in each Attack on Teufort release, for server owners. Each section is that release's notes on GitHub.
 
+## 1.2.0
+
+All humans now play one side together: RED or BLU, never some of each.
+
+### New
+
+- **Team mode, the new default (`aot_mode team`).** Each map picks at random whether the humans defend on RED or attack with the robots on BLU. Every team a human picks (the team menu, `jointeam`, `!blu`, `!red`) puts them on that side; spectator stays open.
+- **`!side` votes to switch sides** between waves (60% yes by default, `aot_team_vote_percent`). An admin's `!side`, or `sm_aot_side red|blu`, switches at once; asked for during a wave, the switch waits for the end of that wave. The mission carries on at its wave.
+- **RED's bots.** With the humans on BLU, TF2's own bots defend RED (`aot_team_red_bots`, 6 by default, `aot_team_red_bot_skill` hard). They ready up once every BLU human has pressed F4, and leave when the humans go back to RED. On a server short of slots there are fewer of them, as the robots keep their own count.
+- **Cash on BLU.** With the humans on BLU they collect the cash the robots drop, since TF2 gives none to bots; every BLU human gets each pickup.
+- **`AOT_GetHumanTeam()`** in `include/aot.inc`: the humans' side in team mode, for plugins built on AOT.
+
+### Fixed
+
+- **A player who moved between BLU and RED kept the old team's portrait** on the ready panel (the cards above the F4 hint), most often on their own card. AOT now makes every client redraw that player's card in the new team's colours.
+- **Giants stuck in a doorway while they fight** (players on ctf_2fort). A giant that turned to shoot did not count as stuck, so it was never shrunk. A giant that has got nowhere for 6 seconds with a wall or door frame right in front of it is now shrunk one size too, and grows back once it is well past.
+- **Normal robots at a giant's size** (players). TF2 keeps a robot's bot from one life to the next, and AOT remembered a giant's full size on that bot after the giant died shrunk (in a doorway). The bot's next robot, a normal one, then grew to that size two seconds out of the spawn room. Each robot's life now starts with no size remembered.
+- **A CTF flag icon on Payload, control point and King of the Hill maps.** The invisible marker the robots walk to is a flag, and TF2 showed it on every player's HUD (the intel icon at the bottom of the screen, a return clock over the cart). The marker is no longer sent to players; the robots still follow it.
+- **RED's intel was visible on CTF maps** (players asked for the old look back). Before 1.0.0 AOT took the intels off a CTF map, so RED never saw one. RED's players no longer see their intel, its HUD icon or its return clock while nobody carries it; once a robot carries it everyone sees it, to know which robot to stop. Players on BLU still see it, to find it.
+- **"Wave failed" after a won wave on Payload, and lost cash** (players on pl_upward). The restart that puts the cart back after a won wave (1.1.2) is a lost round to TF2, and its "wave failed" screen and message still reached players. Cash still on the ground was deleted by the restart. Neither reaches players now, and the cash on the ground is given to the team before the restart, with a chat line saying how much.
+
+### Upgrading from 1.1.2
+
+Updater installs it on its own, but never changes your `cfg/sourcemod/aot.cfg`. A server whose `aot.cfg` came with an earlier release still says `aot_mode "mixed"` there: change that line to `aot_mode "team"` to get the new default, or keep `mixed` to let each human pick. Without Updater, unzip over your server's `tf/` folder and change map.
+
 ## 1.1.2
 
 Payload maps start every wave at the beginning of the track again, and robots follow BLU forward as the cart takes points.

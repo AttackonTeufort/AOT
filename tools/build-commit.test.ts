@@ -1,9 +1,8 @@
 import { describe, expect, test } from "bun:test";
-import { mkdtempSync, mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { mkdtempSync, mkdirSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 
-import { repoRoot } from "./aot-files";
 import { buildCommit, buildTime, commitIn } from "./build-commit";
 import { buildDefines } from "./sourcemod";
 
@@ -31,7 +30,9 @@ describe("the commit of a build", () => {
 
 	test("in a tarball, the commit git archive wrote; in a checkout the file holds only the placeholder", () => {
 		const stamped = tarball(`${COMMIT}\n`);
-		const placeholder = tarball(readFileSync(join(repoRoot, "tools", "build-commit.txt"), "utf8"));
+		// The placeholder as it is in a checkout. Not read from this repository's file: in a
+		// tarball (git archive, as the build VMs get the source) that file holds the commit.
+		const placeholder = tarball("$Format:%H$\n");
 		try {
 			expect(buildCommit({}, stamped)).toBe(COMMIT);
 			expect(buildCommit({}, placeholder)).toBeNull();

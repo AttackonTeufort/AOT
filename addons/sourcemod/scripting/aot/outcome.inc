@@ -98,14 +98,14 @@ public void Frame_AotObjectiveLoss()
 }
 
 // BLU wins the round with a full reset, as a robot capturing in Mann vs.
-// Machine makes it: MvM turns that into a lost wave.
-void WinAotRoundForBlu()
+// Machine makes it: MvM turns that into a lost wave. False when it could not.
+bool WinAotRoundForBlu()
 {
     int roundWin = CreateEntityByName("game_round_win");
     if (roundWin == -1)
     {
         LogError("AOT: could not create a game_round_win on %s; the wave goes on", g_AotMap);
-        return;
+        return false;
     }
     DispatchKeyValue(roundWin, "TeamNum", "3");
     DispatchKeyValue(roundWin, "force_map_reset", "1");
@@ -113,13 +113,14 @@ void WinAotRoundForBlu()
     {
         RemoveEntity(roundWin);
         LogError("AOT: could not spawn a game_round_win on %s; the wave goes on", g_AotMap);
-        return;
+        return false;
     }
     SetVariantInt(view_as<int>(TFTeam_Blue));
     AcceptEntityInput(roundWin, "SetTeam");
     AcceptEntityInput(roundWin, "RoundWin");
     CreateTimer(1.0, Timer_AotRemoveEntity, EntIndexToEntRef(roundWin), TIMER_FLAG_NO_MAPCHANGE);
     AotTrace("aot_wave_lost", "by=aot wave=%d", GetAotWave());
+    return true;
 }
 
 // ---- Events ---------------------------------------------------------------------

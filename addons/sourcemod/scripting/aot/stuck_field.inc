@@ -48,6 +48,13 @@
 // 55); one standing on purpose (capturing a point, deploying) does not walk.
 #define AOT_FIELD_GIANT_AFTER 3.0
 #define AOT_FIELD_GIANT_WALKING 0.4
+// A giant that fights in a doorway (players: "the giant stuck in a certain
+// doorway" on ctf_2fort) turns to shoot, so it can walk too little of the time
+// for the rule above and stay there a whole wave. A giant that has not got
+// AOT_FIELD_RADIUS away in this many seconds, and whose box hits the map a
+// step ahead of it the way it walks (else the way it looks), is shrunk too.
+#define AOT_FIELD_WEDGED_AFTER 6.0
+#define AOT_FIELD_WEDGED_AHEAD 24.0
 // Where a robot may be put: this far from it, at most, and in front of it.
 #define AOT_FIELD_HOP_NEAR 64.0
 #define AOT_FIELD_HOP_FAR 512.0
@@ -149,9 +156,40 @@ bool IsAotFieldRobotStuck(int client, float waited)
     }
     if (CanAotRobotShrink(client))
     {
-        return waited >= AOT_FIELD_GIANT_AFTER && walking >= AOT_FIELD_GIANT_WALKING * ticks;
+        return waited >= AOT_FIELD_GIANT_AFTER && walking >= AOT_FIELD_GIANT_WALKING * ticks
+            || waited >= AOT_FIELD_WEDGED_AFTER && IsAotGiantBlockedAhead(client);
     }
     return waited >= AOT_FIELD_AFTER && walking >= AOT_FIELD_WALKING * ticks;
+}
+
+// Whether a giant's box, lifted a stair step, hits the map AOT_FIELD_WEDGED_AHEAD
+// units ahead: the way its input last walked into something, else the way it
+// looks. Players and robots do not count, only the map and its doors.
+bool IsAotGiantBlockedAhead(int client)
+{
+    float heading[3];
+    heading = g_AotFieldHeading[client];
+    if (g_AotFieldWalking[client] == 0 || GetVectorLength(heading) < 0.5)
+    {
+        float look[3];
+        GetClientEyeAngles(client, look);
+        look[0] = 0.0;
+        look[2] = 0.0;
+        GetAngleVectors(look, heading, NULL_VECTOR, NULL_VECTOR);
+    }
+    float mins[3];
+    float maxs[3];
+    GetAotRobotBox(GetEntPropFloat(client, Prop_Send, "m_flModelScale"), 0.0, mins, maxs);
+    float from[3];
+    GetClientAbsOrigin(client, from);
+    from[2] += AOT_STAND_STEP;
+    maxs[2] -= AOT_STAND_STEP;
+    float to[3];
+    to[0] = from[0] + heading[0] * AOT_FIELD_WEDGED_AHEAD;
+    to[1] = from[1] + heading[1] * AOT_FIELD_WEDGED_AHEAD;
+    to[2] = from[2];
+    TR_TraceHullFilter(from, to, mins, maxs, MASK_PLAYERSOLID, AotFitTraceFilter, client);
+    return TR_DidHit() || TR_StartSolid();
 }
 
 // Standing still on purpose, or held where it is by the game.

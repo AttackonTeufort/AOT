@@ -18,8 +18,19 @@
 //     Initialize);
 //   - not after the mission's last wave, not once the next wave has started,
 //     and not when the cart never left its start;
-//   - the round win's panel and sounds are not sent to the players: nobody
-//     lost anything. A chat line says why the round restarts.
+//   - nothing of a lost wave reaches the players: nobody lost anything. Mann
+//     vs. Machine says "wave failed" four ways, and none is sent: the round
+//     win's events and sounds, its MvM panel (pve_win_panel, the "wave
+//     failed" screen), the population manager's mvm_wave_failed and its
+//     MVMWaveFailed message (CPopulationManager::Initialize at the restart,
+//     CMannVsMachineStats::RoundEvent_WaveEnd). Plugins still see
+//     mvm_wave_failed; with no wave running they take it for a reset, as TF2
+//     sends one after every mission reset. A chat line says why the round
+//     restarts;
+//   - cash still on the ground is the team's: the restart would delete it
+//     (players lost their uncollected cash this way in 1.1.2). It is counted
+//     as picked up between waves, as TF2 counts a late pickup, so every RED
+//     player gets it now and again from TF2's sum at the round start.
 // Included from aot.sp.
 
 // The round restarts this long after the won wave: TF2 has taken the wave's
@@ -27,6 +38,10 @@
 #define AOT_CART_RESET_DELAY 2.0
 // A cart this far along its track (0 to 1) has moved.
 #define AOT_CART_MOVED 0.001
+// TF2 caps a player's money here (CTFPlayer::AddCurrency).
+#if !defined AOT_MAX_CURRENCY
+    #define AOT_MAX_CURRENCY 30000
+#endif
 
 // AOT's restart is under way: from the round win to the next round start.
 bool g_AotCartResetting;
@@ -42,6 +57,13 @@ void InitAotPayloadReset()
     HookEvent("teamplay_round_win", OnAotCartResetQuiet, EventHookMode_Pre);
     HookEvent("teamplay_win_panel", OnAotCartResetQuiet, EventHookMode_Pre);
     HookEvent("teamplay_broadcast_audio", OnAotCartResetQuiet, EventHookMode_Pre);
+    HookEventEx("pve_win_panel", OnAotCartResetQuiet, EventHookMode_Pre);
+    HookEventEx("mvm_wave_failed", OnAotCartResetQuiet, EventHookMode_Pre);
+    UserMsg waveFailed = GetUserMessageId("MVMWaveFailed");
+    if (waveFailed != INVALID_MESSAGE_ID)
+    {
+        HookUserMessage(waveFailed, OnAotCartResetWaveFailedMessage, true);
+    }
 }
 
 void ResetAotPayloadReset()
@@ -72,6 +94,8 @@ public void OnAotPayloadResetRoundStart(Event event, const char[] name, bool don
 public void OnAotPayloadResetWaveBegin(Event event, const char[] name, bool dontBroadcast)
 {
     g_AotMissionWon = false;
+    // A restart that never came must not hide the wave's own loss.
+    g_AotCartResetting = false;
 }
 
 public Action Timer_AotCartReset(Handle timer)
@@ -99,12 +123,58 @@ public Action Timer_AotCartReset(Handle timer)
         AotTrace("aot_cart_reset", "wave=%d progress=%.3f result=skipped reason=%s", GetAotWave(), progress, skip);
         return Plugin_Stop;
     }
-    LogMessage("AOT: wave won on %s with the cart %.0f%% along its track; the round restarts to put the cart back", g_AotMap, progress * 100.0);
-    AotTrace("aot_cart_reset", "wave=%d progress=%.3f result=restart", GetAotWave(), progress);
-    PrintToChatAll("[AOT] Wave won! The payload cart goes back to the start for the next wave.");
+    int cash = CollectAotLeftoverCash();
+    LogMessage("AOT: wave won on %s with the cart %.0f%% along its track; the round restarts to put the cart back ($%d left on the ground goes to the team)", g_AotMap, progress * 100.0, cash);
+    AotTrace("aot_cart_reset", "wave=%d progress=%.3f cash=%d result=restart", GetAotWave(), progress, cash);
+    if (cash > 0)
+    {
+        PrintToChatAll("[AOT] Wave won! The payload cart goes back to the start for the next wave. The $%d left on the ground is yours.", cash);
+    }
+    else
+    {
+        PrintToChatAll("[AOT] Wave won! The payload cart goes back to the start for the next wave.");
+    }
     g_AotCartResetting = true;
-    WinAotRoundForBlu();
+    if (!WinAotRoundForBlu())
+    {
+        g_AotCartResetting = false;
+    }
     return Plugin_Stop;
+}
+
+// The cash RED has not picked up yet (the objective resource's world money,
+// what TF2 shows as missed): taken off the map and counted as picked up by
+// the team. Returns the amount.
+int CollectAotLeftoverCash()
+{
+    int resource = GetAotObjectiveResource();
+    int cash = resource != -1 ? GetEntProp(resource, Prop_Send, "m_nMvMWorldMoney") : 0;
+    if (cash <= 0 || !AddAotLastWaveCredits(cash))
+    {
+        return 0;
+    }
+    static const char packs[][] = {"item_currencypack_small", "item_currencypack_medium", "item_currencypack_large", "item_currencypack_custom"};
+    for (int kind = 0; kind < sizeof(packs); kind++)
+    {
+        int pack = -1;
+        while ((pack = FindEntityByClassname(pack, packs[kind])) != -1)
+        {
+            // A robot's red money was paid out when it dropped.
+            if (!GetEntProp(pack, Prop_Send, "m_bDistributed"))
+            {
+                RemoveEntity(pack);
+            }
+        }
+    }
+    for (int client = 1; client <= MaxClients; client++)
+    {
+        if (IsClientInGame(client) && GetClientTeam(client) == view_as<int>(TFTeam_Red))
+        {
+            int currency = GetEntProp(client, Prop_Send, "m_nCurrency") + cash;
+            SetEntProp(client, Prop_Send, "m_nCurrency", currency > AOT_MAX_CURRENCY ? AOT_MAX_CURRENCY : currency);
+        }
+    }
+    return cash;
 }
 
 // The farthest any cart of the map is along its track, 0 to 1.
@@ -133,6 +203,17 @@ public Action OnAotCartResetQuiet(Event event, const char[] name, bool dontBroad
     if (g_AotCartResetting)
     {
         event.BroadcastDisabled = true;
+        AotTrace("aot_cart_reset_quiet", "event=%s", name);
     }
     return Plugin_Continue;
+}
+
+public Action OnAotCartResetWaveFailedMessage(UserMsg msg_id, BfRead msg, const int[] players, int playersNum, bool reliable, bool init)
+{
+    if (!g_AotCartResetting)
+    {
+        return Plugin_Continue;
+    }
+    AotTrace("aot_cart_reset_quiet", "message=MVMWaveFailed");
+    return Plugin_Handled;
 }

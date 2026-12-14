@@ -29,13 +29,14 @@
 #define AOT_PLUGIN
 #include <aot>
 
-#define AOT_VERSION "1.1.2"
+#define AOT_VERSION "1.2.0"
 
 #include "aot/core.inc"
 #include "aot/ini.inc"
 #include "aot/map_file.inc"
 #include "aot/mission_catalog.inc"
 #include "aot/objective.inc"
+#include "aot/marker_hide.inc"
 #include "aot/spawn_names.inc"
 #include "aot/spawn_catalog.inc"
 #include "aot/spawns.inc"
@@ -70,6 +71,9 @@
 #include "aot/stuck_field.inc"
 #include "aot/teams.inc"
 #include "aot/teams_keep.inc"
+#include "aot/team_side.inc"
+#include "aot/team_vote.inc"
+#include "aot/team_portrait.inc"
 #include "aot/blu_slots.inc"
 #include "aot/blu_spawn.inc"
 #include "aot/blu_rules.inc"
@@ -148,6 +152,7 @@ public void OnMapInit(const char[] mapName)
 public void OnMapStart()
 {
     PrecacheSound(AOT_MARKER_SOUND, true);
+    OnAotMarkerHideMapStart();
 }
 
 public void OnConfigsExecuted()
@@ -172,6 +177,7 @@ public void OnEntityCreated(int entity, const char[] classname)
 {
     HandleAotTankEntityCreated(entity, classname);
     HandleAotSpareEntity(entity, classname);
+    HandleAotMarkerEntityCreated(entity, classname);
     OnAotModesEntityCreated(entity, classname);
 }
 

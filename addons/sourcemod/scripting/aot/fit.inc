@@ -258,6 +258,16 @@ void ResetAotFit(int client, int userid)
     g_AotFitBuster[client] = false;
 }
 
+// TF2 keeps a robot's player, and its userid, from one life to the next. A
+// giant that died shrunk kept its full size here, and the next robot on that
+// player, a normal one, "grew back" to it 2 seconds out of the spawn room
+// (players: normal robots at giant size). Each life starts afresh: at its
+// spawn (modes.inc), and once the tick sees it dead.
+void ForgetAotFitLife(int client)
+{
+    g_AotFitUser[client] = 0;
+}
+
 // A shrunk giant out of its spawn room grows back where its full size has
 // room. On a slope it is lifted to where the full size stands, so it does not
 // grow into the slope and stick there.
@@ -333,6 +343,7 @@ void TickAotGiantFit()
     {
         if (!IsAotRobot(client))
         {
+            ForgetAotFitLife(client);
             continue;
         }
         int userid = GetClientUserId(client);

@@ -4,6 +4,7 @@
 #define _AOT_TEAMS_INCLUDED
 
 // AOT: which team a human plays on, and every move between RED and BLU.
+// In team mode every join goes to the humans' side instead (team_side.inc).
 // Mann vs. Machine sends a human who asks for BLU to RED
 // (CTFGameRules::GetTeamAssignmentOverride). In mixed mode a human may pick
 // BLU instead, with the team menu, "jointeam blue" or !blu, as long as BLU
@@ -72,6 +73,10 @@ public Action OnAotJoinTeamCommand(int client, const char[] command, int argc)
     }
     char team[16];
     GetCmdArg(1, team, sizeof(team));
+    if (IsAotTeamMode())
+    {
+        return JoinAotTeamSide(client, team);
+    }
     if (StrEqual(team, "blue", false) || StrEqual(team, "blu", false))
     {
         JoinAotBlu(client);
@@ -96,6 +101,10 @@ public Action OnAotAutoTeamCommand(int client, const char[] command, int argc)
     if (!IsAotHuman(client) || !IsAotMvmGame())
     {
         return Plugin_Continue;
+    }
+    if (IsAotTeamMode())
+    {
+        return JoinAotTeamSide(client, "auto");
     }
     return ChooseAotAutoTeam(client);
 }
@@ -133,6 +142,11 @@ public Action Command_AotBlu(int client, int args)
         ReplyToCommand(client, "[AOT] !blu works on Mann vs. Machine maps only.");
         return Plugin_Handled;
     }
+    if (IsAotTeamMode())
+    {
+        JoinAotTeamSide(client, "blue");
+        return Plugin_Handled;
+    }
     JoinAotBlu(client);
     return Plugin_Handled;
 }
@@ -141,6 +155,14 @@ public Action Command_AotRed(int client, int args)
 {
     if (!IsAotHuman(client))
     {
+        return Plugin_Handled;
+    }
+    if (IsAotTeamMode() && IsAotMvmGame())
+    {
+        if (JoinAotTeamSide(client, "red") == Plugin_Continue)
+        {
+            FakeClientCommandEx(client, "jointeam red");
+        }
         return Plugin_Handled;
     }
     if (IsAotBluHuman(client) && IsAotMvmGame())
@@ -158,10 +180,11 @@ public Action Command_AotRed(int client, int args)
 // In mixed mode RED readies up and starts the wave, as in Mann vs. Machine:
 // TF2 counts BLU as always ready (CTFGameRules::
 // PlayerReadyStatus_ArePlayersOnTeamReady). A BLU human's F4 would do
-// nothing, so it gets RED's count instead.
+// nothing, so it gets RED's count instead. In team mode BLU's humans ready
+// up for RED's bots (team_side.inc).
 public Action OnAotReadyCommand(int client, const char[] command, int argc)
 {
-    if (!IsAotBluHuman(client) || !IsAotMvmGame())
+    if (!IsAotBluHuman(client) || !IsAotMvmGame() || IsAotTeamMode())
     {
         return Plugin_Continue;
     }
@@ -320,7 +343,7 @@ bool HasAotRedRoom(int client)
 
 void HintAotBluJoin(int client)
 {
-    if (g_AotBluHinted[client] || !IsAotHuman(client) || !IsAotMvmGame() || !AotModeAllowsBluHumans())
+    if (g_AotBluHinted[client] || !IsAotHuman(client) || !IsAotMvmGame() || g_AotMode != AOT_MODE_MIXED)
     {
         return;
     }

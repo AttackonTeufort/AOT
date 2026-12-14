@@ -79,6 +79,7 @@ void FindAotRedIntel()
         if (flag != marker && IsAotRedIntel(flag))
         {
             g_AotRedIntel[g_AotRedIntelCount++] = EntIndexToEntRef(flag);
+            HideAotRedIntelFromRed(flag);
         }
     }
     HoldAotRedIntelDropped();
@@ -125,6 +126,7 @@ public void OnGameFrame()
     if (g_AotRedIntelCount > 0 && g_AotRuntime)
     {
         HoldAotRedIntelDropped();
+        SyncAotHiddenIntel();
     }
 }
 
@@ -190,6 +192,7 @@ void HoldAotMarkerDropped()
     SetEntProp(flag, Prop_Send, "m_nFlagStatus", AOT_FLAG_DROPPED);
     // A dropped flag goes home when this runs out.
     SetEntPropFloat(flag, Prop_Send, "m_flResetTime", GetGameTime() + 600.0);
+    KeepAotEntityUnsent(flag);
 }
 
 int CreateAotMarker()
@@ -209,6 +212,9 @@ int CreateAotMarker()
     // Type 1 is the bomb's own type.
     DispatchKeyValue(entity, "GameType", "1");
     DispatchKeyValue(entity, "TeamNum", "0");
+    // 600 s or more: in Mann vs. Machine a dropped flag then puts no return
+    // clock over itself (CCaptureFlag::Drop).
+    DispatchKeyValue(entity, "ReturnTime", "600");
     if (!DispatchSpawn(entity))
     {
         AcceptEntityInput(entity, "Kill");
@@ -216,6 +222,7 @@ int CreateAotMarker()
         return -1;
     }
     SetEntityRenderMode(entity, RENDER_NONE);
+    HideAotMarkerFromPlayers(entity);
     SDKHook(entity, SDKHook_StartTouch, OnAotMarkerTouch);
     SDKHook(entity, SDKHook_Touch, OnAotMarkerTouch);
     g_AotMarker = EntIndexToEntRef(entity);

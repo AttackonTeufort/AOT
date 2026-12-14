@@ -20,6 +20,8 @@ void InitAotPlayModes()
     InitAotMapRules();
     InitAotOutcome();
     InitAotTeams();
+    InitAotTeamSide();
+    InitAotPortraits();
     InitAotBluSlots();
     InitAotBluSpawn();
     InitAotBotAttributesGuard();
@@ -48,6 +50,7 @@ void OnAotModesEntityCreated(int entity, const char[] classname)
     HandleAotGuardEntity(entity, classname);
     HandleAotBombFlagEntity(entity, classname);
     HandleAotCaptureZoneEntity(entity, classname);
+    HandleAotPortraitEntity(entity, classname);
 }
 
 // The map ends (aot.sp's OnMapEnd), or the plugin unloads.
@@ -68,6 +71,7 @@ void StartAotPlayModes()
     StartAotBombCarriers();
     StartAotBombDeploy();
     StartAotTeams();
+    StartAotTeamSide();
     UpdateAotRobotSlots();
     StartAotBluSpawn();
     StartAotBluCash();
@@ -80,18 +84,25 @@ void OnAotModesClientDisconnect(int client)
     ForgetAotBluRulesClient(client);
     ForgetAotBluSpawnClient(client);
     ForgetAotTeamsClient(client);
+    ForgetAotTeamSideClient(client);
+    ForgetAotPortraitClient(client);
     ForgetAotTestHuman(client);
 }
 
 public void OnAotModesPlayerSpawn(Event event, const char[] name, bool dontBroadcast)
 {
     int client = GetClientOfUserId(event.GetInt("userid"));
+    if (client > 0)
+    {
+        ForgetAotFitLife(client);
+    }
     RefreshAotTestHuman(client);
     if (IsAotClient(client))
     {
         OnAotBluRulesPlayerSpawn(client);
         OnAotBluSpawnPlayerSpawn(client);
         HintAotBluJoin(client);
+        AnnounceAotHumanSide(client);
     }
 }
 
@@ -120,6 +131,7 @@ void TickAotPlayModes()
 
 void OnAotModeChanged(int oldMode, int newMode)
 {
+    OnAotTeamSideModeChanged(oldMode, newMode);
     OnAotTeamsModeChanged(newMode);
     Call_StartForward(g_AotModeForward);
     Call_PushCell(oldMode);

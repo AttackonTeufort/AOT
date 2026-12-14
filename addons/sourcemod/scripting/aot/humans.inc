@@ -14,14 +14,20 @@
 // What the humans play (aot_mode):
 //   defend   Mann vs. Machine as TF2 made it: humans defend on RED.
 //   mixed    each human picks RED or BLU; BLU humans attack with the robots.
+//   team     all humans play one side together: RED or BLU, picked at
+//            random when a map loads; a vote switches it (team_side.inc).
+//            With humans on BLU, TF2's own bots defend RED.
 // The values match AOT_Mode in include/aot.inc.
 #define AOT_MODE_DEFEND 0
 #define AOT_MODE_MIXED 1
+#define AOT_MODE_TEAM 2
 
 ConVar g_CvarAotMode;
 // The mode in play. A change to aot_mode waits for the end of a wave: a
 // running wave keeps the teams it started with.
-int g_AotMode = AOT_MODE_MIXED;
+int g_AotMode = AOT_MODE_TEAM;
+// Team mode: the side every human plays this map (team_side.inc).
+int g_AotHumanSide = view_as<int>(TFTeam_Red);
 int g_AotPendingMode = -1;
 
 // A bot that an automated test drives as a stand-in for a human
@@ -31,7 +37,7 @@ bool g_AotTestHuman[MAXPLAYERS + 1];
 
 void InitAotHumans()
 {
-    g_CvarAotMode = CreateConVar("aot_mode", "mixed", "Who the humans play: defend (RED only, as TF2 made it), mixed (each human picks RED or BLU)");
+    g_CvarAotMode = CreateConVar("aot_mode", "team", "Who the humans play: team (all humans on one side, random each map, a vote switches it), defend (RED only, as TF2 made it), mixed (each human picks RED or BLU)");
     g_CvarAotMode.AddChangeHook(OnAotModeCvarChanged);
     RegAdminCmd("aot_test_human", Command_AotTestHuman, ADMFLAG_ROOT, "aot_test_human <#userid> <0|1>: an automated test drives this bot as a human");
 }
@@ -44,11 +50,15 @@ int ParseAotMode(const char[] value)
     {
         return AOT_MODE_DEFEND;
     }
-    if (!StrEqual(value, "mixed", false) && !StrEqual(value, "1"))
+    if (StrEqual(value, "mixed", false) || StrEqual(value, "1"))
     {
-        LogError("AOT: aot_mode \"%s\" is not defend or mixed; playing mixed", value);
+        return AOT_MODE_MIXED;
     }
-    return AOT_MODE_MIXED;
+    if (!StrEqual(value, "team", false) && !StrEqual(value, "2"))
+    {
+        LogError("AOT: aot_mode \"%s\" is not team, defend or mixed; playing team", value);
+    }
+    return AOT_MODE_TEAM;
 }
 
 void GetAotModeName(int mode, char[] name, int maxlen)
@@ -56,7 +66,8 @@ void GetAotModeName(int mode, char[] name, int maxlen)
     switch (mode)
     {
         case AOT_MODE_DEFEND: strcopy(name, maxlen, "defend");
-        default: strcopy(name, maxlen, "mixed");
+        case AOT_MODE_MIXED: strcopy(name, maxlen, "mixed");
+        default: strcopy(name, maxlen, "team");
     }
 }
 
@@ -65,10 +76,11 @@ int GetAotMode()
     return g_AotMode;
 }
 
-// Humans may be on BLU in this mode.
+// Humans may be on BLU now: mixed mode, or team mode with the humans' side
+// BLU.
 bool AotModeAllowsBluHumans()
 {
-    return g_AotMode != AOT_MODE_DEFEND;
+    return g_AotMode == AOT_MODE_MIXED || (g_AotMode == AOT_MODE_TEAM && g_AotHumanSide == view_as<int>(TFTeam_Blue));
 }
 
 // Once the server configs have run: aot.cfg and server.cfg may set aot_mode.
@@ -147,9 +159,10 @@ bool IsAotBluHuman(int client)
 
 // A bot the mission spawned (a robot). Some missions move robots to RED
 // (reprogrammed robots), so either team counts.
+// RED's bots in team mode (team_side.inc) are AOT's, not the mission's.
 bool IsAotMissionBot(int client)
 {
-    return IsAotClient(client) && IsFakeClient(client) && !g_AotTestHuman[client] && GetClientTeam(client) >= view_as<int>(TFTeam_Red);
+    return IsAotClient(client) && IsFakeClient(client) && !g_AotTestHuman[client] && GetClientTeam(client) >= view_as<int>(TFTeam_Red) && !IsAotDefenderBot(client);
 }
 
 int CountAotHumans(int team, bool aliveOnly = false)

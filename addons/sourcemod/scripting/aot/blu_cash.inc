@@ -29,8 +29,11 @@ int g_AotStatsTableOffsets[3] = {-1, ...};
 int g_AotCreditsAcquiredOffset = -1;
 int g_AotCreditsBonusOffset = -1;
 
-// TF2 caps a player's money here (CTFPlayer::AddCurrency).
-#define AOT_MAX_CURRENCY 30000
+// TF2 caps a player's money here (CTFPlayer::AddCurrency); payload_reset.inc
+// defines it first.
+#if !defined AOT_MAX_CURRENCY
+    #define AOT_MAX_CURRENCY 30000
+#endif
 
 void StartAotBluCash()
 {
@@ -86,6 +89,22 @@ bool FindAotCreditOffsets()
     }
     g_AotCreditsAcquiredOffset = acquired;
     g_AotCreditsBonusOffset = bonus;
+    return true;
+}
+
+// Counts credits as picked up after the last wave was won, where TF2 puts a
+// pickup between waves (CPopulationManager::OnCurrencyCollected: the stats'
+// previous wave). RED's money at the next round start includes them, and
+// SyncAotBluCash pays them to BLU humans. False when there are no stats.
+bool AddAotLastWaveCredits(int amount)
+{
+    int stats = FindEntityByClassname(-1, "tf_mann_vs_machine_stats");
+    if (stats == -1 || !FindAotCreditOffsets())
+    {
+        return false;
+    }
+    int at = g_AotStatsTableOffsets[1] + g_AotCreditsAcquiredOffset;
+    SetEntData(stats, at, GetEntData(stats, at, 4) + amount, 4, true);
     return true;
 }
 

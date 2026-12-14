@@ -16,6 +16,7 @@ void RegisterAotNatives()
     CreateNative("AOT_GetMapMission", Native_AotGetMapMission);
     CreateNative("AOT_GetMode", Native_AotGetMode);
     CreateNative("AOT_SetMode", Native_AotSetMode);
+    CreateNative("AOT_GetHumanTeam", Native_AotGetHumanTeam);
     CreateNative("AOT_IsBluHuman", Native_AotIsBluHuman);
     CreateNative("AOT_IsMissionBot", Native_AotIsMissionBot);
     CreateNative("AOT_GetCatalogCount", Native_AotGetCatalogCount);
@@ -39,12 +40,17 @@ public any Native_AotGetMode(Handle plugin, int numParams)
 public any Native_AotSetMode(Handle plugin, int numParams)
 {
     int mode = GetNativeCell(1);
-    if (mode < AOT_MODE_DEFEND || mode > AOT_MODE_MIXED)
+    if (mode < AOT_MODE_DEFEND || mode > AOT_MODE_TEAM)
     {
         return ThrowNativeError(SP_ERROR_PARAM, "AOT: mode %d is not an AOT_Mode", mode);
     }
     RequestAotMode(mode);
     return 0;
+}
+
+public any Native_AotGetHumanTeam(Handle plugin, int numParams)
+{
+    return g_AotMode == AOT_MODE_TEAM ? g_AotHumanSide : 0;
 }
 
 public any Native_AotIsBluHuman(Handle plugin, int numParams)

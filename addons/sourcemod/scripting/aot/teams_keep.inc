@@ -23,6 +23,14 @@ void InitAotTeamsKeep()
 // On the play modes' tick.
 void TickAotTeams()
 {
+    // Team mode keeps every human on one side, and RED's bots (team_side.inc).
+    if (IsAotTeamMode())
+    {
+        TickAotTeamSide();
+        return;
+    }
+    // Bots left from team mode leave once the mode changed.
+    KeepAotDefenderBots();
     if (IsAotWaveRunning())
     {
         KeepAotWaveDefended();
@@ -100,9 +108,15 @@ int FindAotLatestBluHuman()
     return latest;
 }
 
-// Defend mode has no humans on BLU. The mode changes between waves only.
+// Defend mode has no humans on BLU; team mode has all of them on its side.
+// The mode changes between waves only.
 void OnAotTeamsModeChanged(int newMode)
 {
+    if (newMode == AOT_MODE_TEAM)
+    {
+        MoveAotHumansToSide();
+        return;
+    }
     if (newMode != AOT_MODE_DEFEND)
     {
         return;
@@ -147,7 +161,7 @@ public void Frame_AotReturnBluHumans(any data)
         }
         if (!AotModeAllowsBluHumans())
         {
-            MoveAotHumanToRed(client, "Humans defend on RED now (aot_mode defend).");
+            MoveAotHumanToRed(client, IsAotTeamMode() ? "All humans play RED now." : "Humans defend on RED now (aot_mode defend).");
             continue;
         }
         GiveAotRedWallet(client);

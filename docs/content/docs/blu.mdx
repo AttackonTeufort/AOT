@@ -3,9 +3,21 @@ title: Play on BLU
 description: Attack with the robots instead of defending. How to join BLU, what you can and cannot do there, and how to carry the bomb.
 ---
 
-On most AOT servers you can pick BLU and attack with the robots. This works on every Mann vs. Machine map, AOT maps and `mvm_` maps alike. A server that keeps humans on RED (`aot_mode defend`) says so when you try.
+On AOT servers humans can play BLU and attack with the robots. This works on every Mann vs. Machine map, AOT maps and `mvm_` maps alike. A server that keeps humans on RED (`aot_mode defend`) says so when you try.
 
-## Join BLU
+## All humans on one side
+
+By default (`aot_mode team`) every human plays the same side, never some on RED and some on BLU:
+
+- **Each map picks the side at random** when it loads. The chat tells you which side it is when you spawn.
+- **Any team you pick means that side.** The team menu, `jointeam`, `!blu` and `!red` all put you on the humans' side; the chat says so if you asked for the other one. Spectator stays open.
+- **`!side` starts a vote** to switch every human to the other side, between waves. It needs 60% yes by default. An admin's `!side` switches at once; a switch asked for during a wave happens when that wave ends. The mission goes on at its wave.
+- **With the humans on BLU, TF2's own bots defend RED** (6 by default, fewer when the server is short of slots). They ready up once every BLU human has pressed F4, and leave when the humans go back to RED.
+- **With the humans on BLU you collect the cash** the robots drop, since TF2 gives none to bots. Every BLU human gets each pickup, as RED shares cash.
+
+## Join BLU (mixed mode)
+
+With `aot_mode mixed` each human picks RED or BLU instead.
 
 Type `!blu` in chat, press the team menu's BLU button, or type `jointeam blue` in the console. `!red` takes you back.
 
@@ -28,8 +40,8 @@ RED is never left without a defender: when the last human leaves RED during a wa
 
 ## What you cannot do on BLU
 
-- Ready up. RED starts the wave, as in MvM.
-- Pick up cash. It is RED's money, and you already get your share.
+- Ready up in mixed mode. RED starts the wave, as in MvM. (In team mode your F4 readies RED's bots.)
+- Pick up cash in mixed mode. It is RED's money, and you already get your share.
 - Fight between waves. BLU humans and RED cannot hurt each other then, and nobody captures.
 - Keep buildings on another team. An Engineer's buildings go when you leave BLU.
 
@@ -47,7 +59,12 @@ A deploy stops when you leave the zone, are pushed away, die, change class or te
 
 | Cvar | Default | What it does |
 | --- | --- | --- |
-| `aot_mode` | `mixed` | `mixed` lets each human pick RED or BLU. `defend` keeps humans on RED, as in TF2's own MvM. A change made during a wave waits for the end of that wave. |
+| `aot_mode` | `team` | `team`: all humans play one side, picked each map, and a vote switches it. `mixed` lets each human pick RED or BLU. `defend` keeps humans on RED, as in TF2's own MvM. A change made during a wave waits for the end of that wave. |
+| `aot_team_start` | `random` | Team mode: the side the humans play when a map loads: `random`, `red` or `blu`. |
+| `aot_team_vote` | `1` | Team mode: players may vote to switch sides between waves (`!side`). `0`: only admins switch. |
+| `aot_team_vote_percent` | `0.6` | Share of yes votes, of those who voted, a side vote needs to pass (`0` to `1`). |
+| `aot_team_red_bots` | `6` | Team mode: TF2 bots that defend RED while the humans play BLU, at most `tf_mvm_defenders_team_size`. |
+| `aot_team_red_bot_skill` | `hard` | Team mode: how well RED's bots play: `easy`, `normal`, `hard` or `expert`. |
 | `aot_blu_humans_max` | `0` | Most humans on BLU at once. `0` means no cap: every human but RED's minimum may join BLU. Lowered between waves, the last players who joined BLU go back to RED. |
 | `aot_red_humans_min` | `1` | Humans who must stay on RED (at least 1). BLU takes a human only while RED keeps this many. |
 | `aot_blu_respawn_time` | `5` | Seconds a dead BLU human waits to respawn. |

@@ -327,7 +327,8 @@ forward void AOT_OnTrace(const char[] kind, const char[] detail);
 enum AOT_Mode
 {
     AOT_Mode_Defend = 0,   // humans defend on RED, as TF2 made Mann vs. Machine
-    AOT_Mode_Mixed = 1     // each human picks RED or BLU; BLU humans attack with the robots
+    AOT_Mode_Mixed = 1,    // each human picks RED or BLU; BLU humans attack with the robots
+    AOT_Mode_Team = 2      // all humans play one side, picked at random each map; a vote switches it
 };
 
 /**
@@ -344,6 +345,14 @@ native AOT_Mode AOT_GetMode();
  * @param mode      Mode to play.
  */
 native void AOT_SetMode(AOT_Mode mode);
+
+/**
+ * In team mode, the side all humans play now: 2 (RED) or 3 (BLU), as
+ * TFTeam_Red and TFTeam_Blue. 0 in the other modes.
+ *
+ * @return          The humans' team in team mode, else 0.
+ */
+native int AOT_GetHumanTeam();
 
 /**
  * A human (not a bot) playing on BLU, attacking with the robots.
@@ -395,6 +404,7 @@ public void __pl_aot_SetNTVOptional()
     MarkNativeAsOptional("AOT_GetMapMission");
     MarkNativeAsOptional("AOT_GetMode");
     MarkNativeAsOptional("AOT_SetMode");
+    MarkNativeAsOptional("AOT_GetHumanTeam");
     MarkNativeAsOptional("AOT_IsBluHuman");
     MarkNativeAsOptional("AOT_IsMissionBot");
     MarkNativeAsOptional("AOT_GetCatalogCount");
