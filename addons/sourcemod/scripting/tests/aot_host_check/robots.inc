@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
+// Copyright (C) 2020-2026 Attack on Teufort contributors
 // How far the robots of wave 1 got, for aot_host_check.sp's RESULT line.
 //
 // A robot slot keeps the farthest any of its lives got from where that life

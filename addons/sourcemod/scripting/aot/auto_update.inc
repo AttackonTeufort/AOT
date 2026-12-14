@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
+// Copyright (C) 2020-2026 Attack on Teufort contributors
 // Optional auto-update through Updater (updater.smx by GoD-Tony, or a fork
 // that reads the same update file). Without Updater AOT runs as before: its
 // natives are optional (include/updater.inc, included with REQUIRE_PLUGIN off).

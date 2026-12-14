@@ -93,6 +93,10 @@ To check that waves run, point the in-game check at a stopped test server, never
 
 ## License
 
-GNU General Public License v3.0 or later ([`LICENSE`](./LICENSE)). You may host, change and share AOT; a changed version you share stays under the same license, with its source.
+- **Code**: GNU General Public License v3.0 or later ([`LICENSE`](./LICENSE)). You may host, change and share AOT; a changed version you share stays under the same license, with its source.
+- **Docs text and AOT's own art**: CC BY-SA 4.0 ([`LICENSE-CONTENT.md`](./LICENSE-CONTENT.md)).
+- **Community missions, TF2 files and packages**: they keep their own owners and terms, listed in [`THIRD_PARTY.md`](./THIRD_PARTY.md).
+
+Want to help? See [`CONTRIBUTING.md`](./CONTRIBUTING.md).
 
 Attack on Teufort is a fan project and is not affiliated with Valve Corporation. Team Fortress and its art are trademarks of Valve Corporation.

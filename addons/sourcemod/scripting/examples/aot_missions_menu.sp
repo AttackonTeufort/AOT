@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
+// Copyright (C) 2020-2026 Attack on Teufort contributors
 // Example plugin built on Attack on Teufort: a menu of the missions the
 // current map can run, from AOT's mission catalogue. Everybody may look
 // (sm_missions, or !missions in chat); an admin who may change maps picks one

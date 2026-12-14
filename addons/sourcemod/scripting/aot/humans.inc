@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
+// Copyright (C) 2020-2026 Attack on Teufort contributors
 #if defined _AOT_HUMANS_INCLUDED
     #endinput
 #endif
@@ -159,10 +161,9 @@ bool IsAotBluHuman(int client)
 
 // A bot the mission spawned (a robot). Some missions move robots to RED
 // (reprogrammed robots), so either team counts.
-// RED's bots in team mode (team_side.inc) are AOT's, not the mission's.
 bool IsAotMissionBot(int client)
 {
-    return IsAotClient(client) && IsFakeClient(client) && !g_AotTestHuman[client] && GetClientTeam(client) >= view_as<int>(TFTeam_Red) && !IsAotDefenderBot(client);
+    return IsAotClient(client) && IsFakeClient(client) && !g_AotTestHuman[client] && GetClientTeam(client) >= view_as<int>(TFTeam_Red);
 }
 
 int CountAotHumans(int team, bool aliveOnly = false)

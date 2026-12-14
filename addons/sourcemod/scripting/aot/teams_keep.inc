@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
+// Copyright (C) 2020-2026 Attack on Teufort contributors
 #if defined _AOT_TEAMS_KEEP_INCLUDED
     #endinput
 #endif
@@ -23,14 +25,12 @@ void InitAotTeamsKeep()
 // On the play modes' tick.
 void TickAotTeams()
 {
-    // Team mode keeps every human on one side, and RED's bots (team_side.inc).
+    // Team mode keeps every human on one side (team_side.inc).
     if (IsAotTeamMode())
     {
         TickAotTeamSide();
         return;
     }
-    // Bots left from team mode leave once the mode changed.
-    KeepAotDefenderBots();
     if (IsAotWaveRunning())
     {
         KeepAotWaveDefended();

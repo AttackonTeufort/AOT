@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
+// Copyright (C) 2020-2026 Attack on Teufort contributors
 // Attack on Teufort: Mann vs. Machine on normal TF2 maps.
 //
 // Drop aot.smx, configs/aot/ and the mission files in scripts/population on
@@ -29,7 +31,7 @@
 #define AOT_PLUGIN
 #include <aot>
 
-#define AOT_VERSION "1.2.0"
+#define AOT_VERSION "1.2.1"
 
 #include "aot/core.inc"
 #include "aot/ini.inc"
