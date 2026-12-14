@@ -71,6 +71,14 @@ export default function RootLayout({
 					// biome-ignore lint/security/noDangerouslySetInnerHtml: the site's own error catcher with this build (../web/error-report.ts)
 					dangerouslySetInnerHTML={{ __html: errorReportScriptFromEnv(process.env) }}
 				/>
+				{/* Page views go to our own Plausible (data.amajor.ai): no cookies, live site only. */}
+				{process.env.NODE_ENV === "production" && (
+					<script
+						data-domain="aot.titan.tf"
+						defer
+						src="https://data.amajor.ai/js/script.outbound-links.js"
+					/>
+				)}
 			</head>
 			<body>
 				{children}

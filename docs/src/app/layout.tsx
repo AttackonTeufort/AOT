@@ -49,6 +49,14 @@ export default async function Layout({ children }: { children: React.ReactNode }
 					// biome-ignore lint/security/noDangerouslySetInnerHtml: the docs' own error catcher with this build (../web/error-report.ts)
 					dangerouslySetInnerHTML={{ __html: errorReportScriptFromEnv(process.env) }}
 				/>
+				{/* Page views go to our own Plausible (data.amajor.ai): no cookies, live site only. */}
+				{process.env.NODE_ENV === "production" && (
+					<script
+						data-domain="aot.titan.tf"
+						defer
+						src="https://data.amajor.ai/js/script.outbound-links.js"
+					/>
+				)}
 			</head>
 			<body className="aot-docs flex min-h-screen flex-col">
 				<RootProvider i18n={{ translations: API_LABELS }} search={{ SearchDialog: DocsSearch }}>
