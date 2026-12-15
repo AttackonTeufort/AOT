@@ -230,7 +230,8 @@ void FireAotWaveWonEvent(const char[] name)
 }
 
 // One of TF2's cheat commands, run by the server with the cheat flag lifted
-// for that call only. False when the command does not exist.
+// for that call only. Both reset the mission, so TF2 says "wave failed" in the
+// call; nobody is shown it (payload_reset.inc). False when the command does not exist.
 bool RunAotCheatCommand(const char[] command, const char[] args)
 {
     int flags = GetCommandFlags(command);
@@ -240,8 +241,10 @@ bool RunAotCheatCommand(const char[] command, const char[] args)
         return false;
     }
     SetCommandFlags(command, flags & ~FCVAR_CHEAT);
+    g_AotWonWaveMoving = true;
     ServerCommand("%s %s", command, args);
     ServerExecute();
+    g_AotWonWaveMoving = false;
     SetCommandFlags(command, flags);
     return true;
 }

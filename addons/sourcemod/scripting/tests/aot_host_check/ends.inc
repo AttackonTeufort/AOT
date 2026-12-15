@@ -15,9 +15,9 @@
 //     (tf_mvm_jump_to_wave) and completes BLU's objective. AOT must report
 //     the wave and the mission as won, once each.
 //   [HOSTCHECK] ENDS map=<map> clock_set=<s> clock_ran=<s from the wave's
-//               start to the loss; -1 never> clock_failed=<mvm_wave_failed
-//               events> clock_won=<waves won> clock_wave=<before>/<after>
-//               last=<the last wave> last_lost=<mvm_wave_failed events>
+//               start to the lost round; -1 never> clock_failed=<lost waves
+//               the players are told of> clock_won=<waves won> clock_wave=<before>/<after>
+//               last=<the last wave> last_lost=<the same>
 //               last_won=<mvm_wave_complete events> mission=<mvm_mission_complete
 //               events> next=<AOT's next wave: 0> did=<what the stand-in did>
 //               ok=<0|1>
@@ -47,7 +47,8 @@ void ResetEnds()
     {
         hooked = true;
         HookEvent("mvm_begin_wave", Event_EndsBegin, EventHookMode_PostNoCopy);
-        HookEvent("mvm_wave_failed", Event_EndsFailed, EventHookMode_PostNoCopy);
+        HookEvent("mvm_wave_failed", Event_EndsFailed);
+        HookEvent("teamplay_round_win", Event_EndsRoundWin, EventHookMode_PostNoCopy);
         HookEvent("mvm_wave_complete", Event_EndsWon, EventHookMode_PostNoCopy);
         HookEvent("mvm_mission_complete", Event_EndsMission, EventHookMode_PostNoCopy);
     }
@@ -62,7 +63,17 @@ public void Event_EndsBegin(Event event, const char[] name, bool dontBroadcast)
 
 public void Event_EndsFailed(Event event, const char[] name, bool dontBroadcast)
 {
-    g_EndsCount[1]++;
+    // TF2 fires it for every reset of the mission, also the one after the last
+    // wave's win; a lost wave is one the players are told of.
+    if (!dontBroadcast)
+    {
+        g_EndsCount[1]++;
+    }
+}
+
+// The lost round: mvm_wave_failed follows when TF2 restarts it.
+public void Event_EndsRoundWin(Event event, const char[] name, bool dontBroadcast)
+{
     if (g_EndsStep == 2 && g_EndsRan < 0.0)
     {
         g_EndsRan = GetGameTime() - g_EndsBegan;

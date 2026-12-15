@@ -47,6 +47,9 @@
 
 // AOT's restart is under way: from the round win to the next round start.
 bool g_AotCartResetting;
+// BLU's won wave moves the mission on with one of TF2's commands, which
+// resets the mission and with it fires mvm_wave_failed (blu_attack.inc).
+bool g_AotWonWaveMoving;
 // The mission is over: its last wave was won.
 bool g_AotMissionWon;
 
@@ -199,10 +202,11 @@ float GetAotCartProgress()
     return best;
 }
 
-// The round win of AOT's restart is not shown or heard: the wave was won.
+// The round win of AOT's restart is not shown or heard: the wave was won. Nor
+// is the "wave failed" of the reset that comes with BLU's won wave.
 public Action OnAotCartResetQuiet(Event event, const char[] name, bool dontBroadcast)
 {
-    if (g_AotCartResetting)
+    if (g_AotCartResetting || (g_AotWonWaveMoving && StrEqual(name, "mvm_wave_failed")))
     {
         event.BroadcastDisabled = true;
         AotTrace("aot_cart_reset_quiet", "event=%s", name);
@@ -212,7 +216,7 @@ public Action OnAotCartResetQuiet(Event event, const char[] name, bool dontBroad
 
 public Action OnAotCartResetWaveFailedMessage(UserMsg msg_id, BfRead msg, const int[] players, int playersNum, bool reliable, bool init)
 {
-    if (!g_AotCartResetting)
+    if (!g_AotCartResetting && !g_AotWonWaveMoving)
     {
         return Plugin_Continue;
     }

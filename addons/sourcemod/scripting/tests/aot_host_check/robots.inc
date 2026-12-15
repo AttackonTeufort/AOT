@@ -12,6 +12,8 @@
 // stand-in stands ([HOSTCHECK] FLAG / STANDIN): what the robots could be
 // going for when they do not leave their spawn.
 
+#include "norobots.inc"
+
 int g_Spawned;
 bool g_RobotsWon;
 bool g_Seen[MAXPLAYERS + 1];
@@ -49,6 +51,7 @@ void Frame_RobotOrigin(int userid)
 
 void MeasureRobots()
 {
+    WatchNoRobots(g_Spawned, g_WaveTicks);
     for (int client = 1; client <= MaxClients; client++)
     {
         if (g_Seen[client] && IsClientInGame(client) && IsPlayerAlive(client) && AOT_IsMissionBot(client))
