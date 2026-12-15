@@ -22,6 +22,7 @@
 //     BLU's, AOT_NEST_SPACING apart, at most AOT_NEST_LIMIT;
 //   - its sentry faces the way to RED, and its teleporter stands a step back
 //     toward BLU, the nest itself between the two.
+// nest_plan.inc picks the places.
 // TF2 removes the nests with every round restart, so the shared tick puts them
 // back; the places are worked out once per map.
 // TF2 picks a nest by its walking distance to BLU's bomb zone, which a map
@@ -33,17 +34,6 @@
 
 #define AOT_NEST_NAME "aot_nest_%d"
 #define AOT_NEST_LIMIT 8
-#define AOT_NEST_SPACING 700.0
-#define AOT_NEST_FROM_RED 1200.0
-#define AOT_NEST_FROM_BLU 900.0
-#define AOT_NEST_FROM_ORIGIN 1350.0
-// How far off the shortest way a nest may be: this share longer, plus a bit.
-#define AOT_NEST_DETOUR 1.35
-#define AOT_NEST_DETOUR_ADD 300.0
-// A nest area must be this wide, and its teleporter this far from the sentry.
-#define AOT_NEST_WIDTH 64.0
-#define AOT_NEST_TELE_MIN 128.0
-#define AOT_NEST_TELE_MAX 420.0
 #define AOT_NEST_FORWARD_RANGE 100000.0
 // Seconds to wait for both teams' spawns before a map gets no nest.
 #define AOT_NEST_TRIES 30
@@ -216,190 +206,18 @@ bool PlanAotEngineerNests(ArrayList nests, bool last)
     // From each area on to RED's spawns: the robots' way goes there.
     ArrayList fromRed = MeasureAotNavFromSpawns(areas, links, view_as<TFTeam>(GetAotTargetTeam()), true);
     bool found = fromBlu != null && fromRed != null;
-    if (found)
+    if (fromBlu == null && last)
     {
-        PickAotNestAreas(nests, areas, links, fromBlu, fromRed);
-        LogMessage("AOT: %d places for robot Engineers to build on %s", nests.Length, g_AotMap);
+        LogMessage("AOT: no places for robot Engineers to build on %s (no spawn of %s on the mesh)", g_AotMap, IsAotRobotsRed() ? "RED" : "BLU");
     }
-    else if (last)
+    else if (fromBlu != null && (found || last))
     {
-        LogMessage("AOT: no places for robot Engineers to build on %s (no spawn of %s on the mesh)", g_AotMap, (fromBlu == null) != IsAotRobotsRed() ? "BLU" : "RED");
+        PlanAotNests(nests, areas, links, fromBlu, fromRed);
+        LogMessage("AOT: %d places for robot Engineers to build on %s", nests.Length, g_AotMap);
     }
     delete fromBlu;
     delete fromRed;
     delete areas;
     delete links;
     return found;
-}
-
-void PickAotNestAreas(ArrayList nests, ArrayList areas, ArrayList links, ArrayList fromBlu, ArrayList fromRed)
-{
-    float shortest = AOT_NAV_UNREACHED;
-    for (int area = 0; area < areas.Length; area++)
-    {
-        float way = view_as<float>(fromBlu.Get(area)) + view_as<float>(fromRed.Get(area));
-        shortest = way < shortest ? way : shortest;
-    }
-    if (shortest >= AOT_NAV_UNREACHED)
-    {
-        return;
-    }
-    // Candidates sorted by how far off the shortest way they are.
-    ArrayList candidates = new ArrayList(2);
-    float candidate[2];
-    for (int area = 0; area < areas.Length; area++)
-    {
-        float blu = fromBlu.Get(area);
-        float red = fromRed.Get(area);
-        if (red < AOT_NEST_FROM_RED || blu < AOT_NEST_FROM_BLU || blu + red > shortest * AOT_NEST_DETOUR + AOT_NEST_DETOUR_ADD)
-        {
-            continue;
-        }
-        candidate[0] = blu + red;
-        candidate[1] = view_as<float>(area);
-        candidates.PushArray(candidate, 2);
-    }
-    candidates.SortCustom(SortAotNestCandidates);
-    float nest[AotNest_Block];
-    for (int index = 0; index < candidates.Length && nests.Length < AOT_NEST_LIMIT; index++)
-    {
-        int area = view_as<int>(candidates.Get(index, 1));
-        if (PlanAotNestAt(areas, links, fromBlu, fromRed, area, nest) && !IsAotNestNear(nests, nest))
-        {
-            nests.PushArray(nest, AotNest_Block);
-        }
-    }
-    delete candidates;
-}
-
-// A nest with its sentry on this area. False when the area cannot hold one.
-bool PlanAotNestAt(ArrayList areas, ArrayList links, ArrayList fromBlu, ArrayList fromRed, int area, float nest[AotNest_Block])
-{
-    if ((areas.Get(area, NavArea_Flags) & AOT_EXIT_NAV_AVOID) || GetNavFileWidth(areas, area) < AOT_NEST_WIDTH)
-    {
-        return false;
-    }
-    float sentry[3];
-    GetNavFileCenter(areas, area, sentry);
-    if (GetVectorLength(sentry) < AOT_NEST_FROM_ORIGIN || !IsAotNestSpotFree(sentry))
-    {
-        return false;
-    }
-    // The teleporter: a few steps back toward BLU.
-    int back = area;
-    float tele[3];
-    bool found;
-    for (int step = 0; step < 4 && !found; step++)
-    {
-        back = NextAotNavStep(areas, links, fromBlu, back);
-        if (back == -1)
-        {
-            return false;
-        }
-        GetNavFileCenter(areas, back, tele);
-        float apart = GetVectorDistance(sentry, tele);
-        if (apart > AOT_NEST_TELE_MAX)
-        {
-            return false;
-        }
-        // Robots leaving the teleporter must have a way on to RED too.
-        found = apart >= AOT_NEST_TELE_MIN && view_as<float>(fromRed.Get(back)) < AOT_NAV_UNREACHED
-            && !(areas.Get(back, NavArea_Flags) & AOT_EXIT_NAV_AVOID) && IsAotNestSpotFree(tele);
-    }
-    if (!found)
-    {
-        return false;
-    }
-    // The sentry faces a few steps along the way to RED.
-    int ahead = area;
-    for (int step = 0; step < 6; step++)
-    {
-        int next = NextAotNavStep(areas, links, fromRed, ahead);
-        if (next == -1)
-        {
-            break;
-        }
-        ahead = next;
-    }
-    float facing[3];
-    GetNavFileCenter(areas, ahead, facing);
-    if (ahead == area)
-    {
-        MakeVectorFromPoints(tele, sentry, facing);
-        AddVectors(sentry, facing, facing);
-    }
-    for (int axis = 0; axis < 3; axis++)
-    {
-        nest[AotNest_SentryX + axis] = sentry[axis];
-        nest[AotNest_TeleX + axis] = tele[axis];
-    }
-    nest[AotNest_Yaw] = RadToDeg(ArcTangent2(facing[1] - sentry[1], facing[0] - sentry[0]));
-    return true;
-}
-
-// The linked area with the smallest distance in this list, when it is smaller
-// than this area's; else -1.
-int NextAotNavStep(ArrayList areas, ArrayList links, ArrayList distances, int area)
-{
-    float best = distances.Get(area);
-    int next = -1;
-    int first = areas.Get(area, NavArea_Link);
-    int last = first + areas.Get(area, NavArea_Links);
-    for (int link = first; link < last; link++)
-    {
-        int other = links.Get(link, 0);
-        if (other != -1 && view_as<float>(distances.Get(other)) < best)
-        {
-            best = distances.Get(other);
-            next = other;
-        }
-    }
-    return next;
-}
-
-// Room for a sentry: no wall or ceiling, and not in a spawn room.
-bool IsAotNestSpotFree(const float point[3])
-{
-    float start[3];
-    start[0] = point[0];
-    start[1] = point[1];
-    start[2] = point[2] + 8.0;
-    if (IsAotInRespawnRoom(start))
-    {
-        return false;
-    }
-    float mins[3] = {-28.0, -28.0, 0.0};
-    float maxs[3] = {28.0, 28.0, 72.0};
-    TR_TraceHullFilter(start, start, mins, maxs, MASK_PLAYERSOLID_BRUSHONLY, TraceAotNestWorld);
-    return !TR_DidHit();
-}
-
-public bool TraceAotNestWorld(int entity, int contentsMask)
-{
-    return entity == 0;
-}
-
-bool IsAotNestNear(ArrayList nests, const float nest[AotNest_Block])
-{
-    float other[AotNest_Block];
-    for (int index = 0; index < nests.Length; index++)
-    {
-        nests.GetArray(index, other, AotNest_Block);
-        float dx = other[AotNest_SentryX] - nest[AotNest_SentryX];
-        float dy = other[AotNest_SentryY] - nest[AotNest_SentryY];
-        float dz = other[AotNest_SentryZ] - nest[AotNest_SentryZ];
-        if (dx * dx + dy * dy + dz * dz < AOT_NEST_SPACING * AOT_NEST_SPACING)
-        {
-            return true;
-        }
-    }
-    return false;
-}
-
-public int SortAotNestCandidates(int index1, int index2, Handle array, Handle hndl)
-{
-    ArrayList list = view_as<ArrayList>(array);
-    float first = list.Get(index1, 0);
-    float second = list.Get(index2, 0);
-    return first < second ? -1 : (first > second ? 1 : 0);
 }

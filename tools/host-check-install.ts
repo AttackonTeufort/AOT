@@ -47,7 +47,7 @@ async function sweep(tf: string, before: Record<string, string[]>, keepNavs: str
 		const had = new Set(before[folder] ?? []);
 		for (const name of await namesIn(join(tf, folder))) {
 			const nav = folder === SWEPT.maps && name.endsWith(".nav");
-			if (had.has(name) || !(nav || folder === SWEPT.configs)) continue;
+			if (had.has(name) || !(nav || name.endsWith(".aotnav") || folder === SWEPT.configs)) continue;
 			if (nav && keepNavs) {
 				await mkdir(keepNavs, { recursive: true });
 				await copyFile(join(tf, folder, name), join(keepNavs, name));

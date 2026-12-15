@@ -183,7 +183,12 @@ stock bool LoadNavFileAreas(const char[] map, ArrayList &areas, ArrayList &links
     delete links;
     char path[PLATFORM_MAX_PATH];
     FormatEx(path, sizeof(path), "maps/%s.nav", map);
-    File file = OpenFile(path, "rb", true, NULL_STRING);
+    // As TF2 does: the file in maps/ first, then the one inside the map.
+    File file = OpenFile(path, "rb", true, "MOD");
+    if (file == null)
+    {
+        file = OpenFile(path, "rb", true, NULL_STRING);
+    }
     if (file == null)
     {
         FormatEx(reason, maxlen, "no %s", path);

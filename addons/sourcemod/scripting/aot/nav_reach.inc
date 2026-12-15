@@ -1,0 +1,225 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
+// Copyright (C) 2020-2026 Attack on Teufort contributors
+#if defined _AOT_NAV_REACH_INCLUDED
+    #endinput
+#endif
+#define _AOT_NAV_REACH_INCLUDED
+
+// AOT: whether the map's mesh covers the places the teams start from.
+// TF2 makes no robot where it finds no nav area, so on a mesh that misses the
+// robots' spawns a wave runs with no robots at all. Such meshes exist:
+//   - a Halloween or Smissmas map ships one for its boss only (koth_krampus
+//     around the point, pd_circus in the underworld, cp_frostwatch on its
+//     last stage);
+//   - nav_generate starts from the first player spawn in the map's list and
+//     goes as far as it can walk. On a map in separate parts that is one part
+//     (plr_nightfall_final got its last stage, zi_woods a rooftop), and with
+//     the setup gates shut it is one spawn room (pl_snowycoast).
+// So AOT looks at the spawn points in the map's entity list before the map
+// starts, starts nav_generate at the robots' spawn and opens the gates first
+// (nav.inc). That is done once for a map: maps/<map>.aotnav marks it.
+// A mesh AOT made wins over the map's own, as TF2 reads the one in maps/ first.
+// Included from nav.inc.
+
+#include <navfile>
+
+// A spawn counts as on the mesh with an area under it, or with the middle of
+// one this near (koth_sharkbay's robots start on boxes; they come).
+#define AOT_NAV_START_NEAR 600.0
+#define AOT_NAV_START_BELOW 160.0
+
+// Where each team starts: 0 the robots, 1 the humans. False when the map's
+// entity list has no spawn point to tell from.
+bool CollectAotStarts(bool robotsRed, ArrayList starts[2])
+{
+    ArrayList rounds[2];
+    ArrayList roundNames[2];
+    for (int side = 0; side < 2; side++)
+    {
+        starts[side] = new ArrayList(3);
+        rounds[side] = new ArrayList(3);
+        roundNames[side] = new ArrayList(ByteCountToCells(64));
+    }
+    ArrayList own = new ArrayList(3);
+    StringMap priorities = new StringMap();
+    char classname[64];
+    char value[64];
+    char name[64];
+    int length = EntityLump.Length();
+    for (int index = 0; index < length; index++)
+    {
+        EntityLumpEntry entry = EntityLump.Get(index);
+        GetAotLumpKey(entry, "classname", classname, sizeof(classname));
+        if (StrEqual(classname, "team_control_point_round", false))
+        {
+            GetAotLumpKey(entry, "targetname", name, sizeof(name));
+            GetAotLumpKey(entry, "cpr_priority", value, sizeof(value));
+            priorities.SetValue(name, StringToInt(value));
+        }
+        else if (StrEqual(classname, "info_player_teamspawn", false))
+        {
+            float at[3];
+            GetAotLumpKey(entry, "origin", value, sizeof(value));
+            ParseAotOrigin(value, at);
+            GetAotLumpKey(entry, "TeamNum", value, sizeof(value));
+            int team = StringToInt(value);
+            GetAotLumpKey(entry, "targetname", name, sizeof(name));
+            if (!robotsRed && StrEqual(name, "spawnbot", false))
+            {
+                own.PushArray(at, 3);
+                delete entry;
+                continue;
+            }
+            GetAotLumpKey(entry, "StartDisabled", value, sizeof(value));
+            bool disabled = StringToInt(value) != 0;
+            GetAotLumpKey(entry, "controlpoint", value, sizeof(value));
+            bool later = disabled || value[0] != '\0';
+            bool inRound;
+            for (int color = 0; color < 2; color++)
+            {
+                GetAotLumpKey(entry, color == 0 ? "round_redspawn" : "round_bluespawn", name, sizeof(name));
+                if (name[0] != '\0')
+                {
+                    int side = (color == 0) == robotsRed ? 0 : 1;
+                    rounds[side].PushArray(at, 3);
+                    roundNames[side].PushString(name);
+                    inRound = true;
+                }
+            }
+            if (!inRound && !later && team >= 2)
+            {
+                starts[(team == 2) == robotsRed ? 0 : 1].PushArray(at, 3);
+            }
+        }
+        delete entry;
+    }
+    for (int side = 0; side < 2; side++)
+    {
+        KeepAotFirstRoundStarts(rounds[side], roundNames[side], priorities, starts[side]);
+        delete rounds[side];
+        delete roundNames[side];
+    }
+    delete priorities;
+    // Robot spawns of the map's own come before BLU's.
+    if (own.Length > 0)
+    {
+        delete starts[0];
+        starts[0] = own;
+    }
+    else
+    {
+        delete own;
+    }
+    return starts[0].Length > 0;
+}
+
+// On a map with rounds a team starts at its spawns of the first one.
+void KeepAotFirstRoundStarts(ArrayList rounds, ArrayList names, StringMap priorities, ArrayList starts)
+{
+    char name[64];
+    int best = -2147483647;
+    float at[3];
+    for (int index = 0; index < rounds.Length; index++)
+    {
+        names.GetString(index, name, sizeof(name));
+        int priority;
+        priorities.GetValue(name, priority);
+        if (priority > best)
+        {
+            best = priority;
+            starts.Clear();
+        }
+        if (priority == best)
+        {
+            rounds.GetArray(index, at, 3);
+            starts.PushArray(at, 3);
+        }
+    }
+}
+
+// Whether the mesh has an area at one of these places, or there are none.
+bool IsAotNavAtStarts(ArrayList areas, ArrayList starts)
+{
+    float start[3];
+    float center[3];
+    for (int index = 0; index < starts.Length; index++)
+    {
+        starts.GetArray(index, start, 3);
+        for (int area = 0; area < areas.Length; area++)
+        {
+            GetNavFileCenter(areas, area, center);
+            if (GetVectorDistance(center, start) < AOT_NAV_START_NEAR)
+            {
+                return true;
+            }
+            if (start[0] >= GetNavFileFloat(areas, area, NavArea_NwX) && start[0] <= GetNavFileFloat(areas, area, NavArea_SeX)
+                && start[1] >= GetNavFileFloat(areas, area, NavArea_NwY) && start[1] <= GetNavFileFloat(areas, area, NavArea_SeY)
+                && FloatAbs(GetNavFileZ(areas, area, start[0], start[1]) - start[2]) < AOT_NAV_START_BELOW)
+            {
+                return true;
+            }
+        }
+    }
+    return starts.Length == 0;
+}
+
+// The map's file places robot spawns by hand: those count, not the map's.
+bool HasAotMapFileSpawns(const char[] mapName)
+{
+    ArrayList file = ReadAotMapFile(mapName);
+    bool found;
+    AotIniLine line;
+    for (int index = 0; file != null && index < file.Length && !found; index++)
+    {
+        file.GetArray(index, line);
+        found = IsAotMapLine(line, AOT_MAP_SECTION_SPAWNS, "spawnbot");
+    }
+    delete file;
+    return found;
+}
+
+// The mark of a mesh AOT made from the robots' spawn.
+bool WasAotNavMade(const char[] raw)
+{
+    char path[PLATFORM_MAX_PATH];
+    FormatEx(path, sizeof(path), "maps/%s.aotnav", raw);
+    return FileExists(path);
+}
+
+void MarkAotNavMade(const char[] raw)
+{
+    char path[PLATFORM_MAX_PATH];
+    FormatEx(path, sizeof(path), "maps/%s.aotnav", raw);
+    File file = OpenFile(path, "w");
+    if (file == null)
+    {
+        LogError("AOT could not write %s", path);
+        return;
+    }
+    file.WriteLine("AOT made this map's navigation mesh from the robots' spawn. Delete this file to have it made again.");
+    delete file;
+}
+
+// nav_generate starts at the first player spawn: that one stands where the
+// robots start until the mesh is made and the map loads again.
+void MoveAotNavSeed(const float seed[3])
+{
+    int first = FindEntityByClassname(-1, "info_player_teamspawn");
+    if (first != -1)
+    {
+        TeleportEntity(first, seed, NULL_VECTOR, NULL_VECTOR);
+    }
+}
+
+// The setup gates open as after a normal setup, or the mesh ends at them.
+void OpenAotNavGates()
+{
+    int timer = -1;
+    while ((timer = FindEntityByClassname(timer, "team_round_timer")) != -1)
+    {
+        if (GetEntProp(timer, Prop_Data, "m_iHammerID") != 0 && GetEntProp(timer, Prop_Send, "m_nSetupTimeLength") > 0)
+        {
+            FireEntityOutput(timer, "OnSetupFinished", timer);
+        }
+    }
+}

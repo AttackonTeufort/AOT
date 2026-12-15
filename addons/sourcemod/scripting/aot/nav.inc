@@ -5,6 +5,8 @@
 #endif
 #define _AOT_NAV_INCLUDED
 
+#include "nav_reach.inc"
+
 // AOT: the navigation mesh a map needs before it can run as AOT.
 // Included from aot.sp.
 //
@@ -20,6 +22,9 @@
 // as AOT, and AOT puts sv_cheats back as it was. With humans on the server it
 // waits until they have left. A mesh made once stays in maps/.
 //
+// A mesh that misses the robots' spawns is no better than none, and one that
+// misses the humans' spawns is poor: both are made again (nav_reach.inc).
+//
 // TF2 ends nav_generate with a change to the same map, and SourceMod turns
 // every such change into one to sm_nextmap when that is set (as nextmap.smx
 // sets it from the map cycle). So sm_nextmap names the current map while the
@@ -32,6 +37,12 @@ ConVar g_CvarNextMap;
 char g_AotNavNextMapBefore[PLATFORM_MAX_PATH];
 // The map that is loaded but has no mesh, so it runs as the normal map.
 bool g_AotNavMissing;
+// The mesh of this map should be made (again), starting at the robots' spawn.
+bool g_AotNavWanted;
+bool g_AotNavSeeded;
+float g_AotNavSeed[3];
+char g_AotNavRaw[PLATFORM_MAX_PATH];
+bool g_AotNavGatesOpen;
 float g_NextAotNavAt;
 // AOT turned sv_cheats on to make a mesh: the value to put back.
 bool g_AotNavGenerating;
@@ -62,6 +73,9 @@ bool HasAotNavMesh(const char[] raw)
 void FinishAotNavGenerate()
 {
     g_AotNavMissing = false;
+    g_AotNavWanted = false;
+    g_AotNavSeeded = false;
+    g_AotNavGatesOpen = false;
     g_NextAotNavAt = 0.0;
     if (!g_AotNavGenerating)
     {
@@ -78,18 +92,61 @@ void FinishAotNavGenerate()
     }
 }
 
-// At OnMapInit, for a map that has a mission: false when it has no mesh and
-// stays the normal map for now.
-bool CheckAotNavMesh(const char[] raw, const char[] mapName)
+// At OnMapInit, for a map that has a mission: false when it has no mesh, or
+// one with no area where the robots start, and stays the normal map for now.
+// robotsRed: the robots start in RED's base.
+bool CheckAotNavMesh(const char[] raw, const char[] mapName, bool robotsRed)
 {
-    if (HasAotNavMesh(raw))
+    strcopy(g_AotNavRaw, sizeof(g_AotNavRaw), raw);
+    ArrayList starts[2];
+    if (CollectAotStarts(robotsRed, starts))
+    {
+        starts[0].GetArray(0, g_AotNavSeed, 3);
+        g_AotNavSeeded = true;
+    }
+    bool usable = HasAotNavMesh(raw);
+    if (!usable)
+    {
+        g_AotNavWanted = true;
+        LogMessage("AOT: %s has no navigation mesh (maps/%s.nav), so it runs as the normal map. %s", mapName, raw,
+            g_CvarAotNavGenerate.BoolValue ? "AOT makes one once the server is empty" : "nav_generate makes one (aot_nav_generate 1 lets AOT do it)");
+    }
+    else
+    {
+        usable = CheckAotNavStarts(raw, mapName, starts);
+    }
+    delete starts[0];
+    delete starts[1];
+    g_AotNavMissing = !usable;
+    return usable;
+}
+
+// The mesh is there: false when it has no area where the robots start.
+bool CheckAotNavStarts(const char[] raw, const char[] mapName, ArrayList starts[2])
+{
+    ArrayList areas = null;
+    ArrayList links = null;
+    char reason[128];
+    if (!LoadNavFileAreas(raw, areas, links, reason, sizeof(reason)))
+    {
+        // TF2 may still read it.
+        LogMessage("AOT: the navigation mesh of %s was not checked (%s)", mapName, reason);
+        return true;
+    }
+    // A file with robot spawns placed by hand knows better.
+    bool robots = IsAotNavAtStarts(areas, starts[0]) || HasAotMapFileSpawns(mapName);
+    bool humans = IsAotNavAtStarts(areas, starts[1]);
+    delete areas;
+    delete links;
+    if (robots && humans)
     {
         return true;
     }
-    g_AotNavMissing = true;
-    LogMessage("AOT: %s has no navigation mesh (maps/%s.nav), so it runs as the normal map. %s", mapName, raw,
-        g_CvarAotNavGenerate.BoolValue ? "AOT makes one once the server is empty" : "nav_generate makes one (aot_nav_generate 1 lets AOT do it)");
-    return false;
+    g_AotNavWanted = !WasAotNavMade(raw);
+    LogMessage("AOT: the navigation mesh of %s does not reach the %s' spawn%s. %s", mapName, robots ? "humans" : "robots",
+        robots ? "" : ", where TF2 then makes no robot, so it runs as the normal map",
+        !g_AotNavWanted ? "AOT already made it once; a better one must be made by hand" : (g_CvarAotNavGenerate.BoolValue ? "AOT makes a new one once the server is empty" : "aot_nav_generate 1 lets AOT make a new one"));
+    return robots;
 }
 
 bool HasAotHumans()
@@ -104,10 +161,10 @@ bool HasAotHumans()
     return false;
 }
 
-// On the shared tick, on a map with no mesh: makes it once nobody is on.
+// On the shared tick, on a map with no good mesh: makes it once nobody is on.
 void TickAotNav()
 {
-    if (!g_AotNavMissing || !AotDue(g_NextAotNavAt, 5.0))
+    if (!g_AotNavWanted || !AotDue(g_NextAotNavAt, 5.0))
     {
         return;
     }
@@ -124,6 +181,18 @@ void TickAotNav()
     {
         return;
     }
+    if (!g_AotNavGatesOpen)
+    {
+        // The gates have the 5 seconds to the next look to open.
+        g_AotNavGatesOpen = true;
+        OpenAotNavGates();
+        return;
+    }
+    if (g_AotNavSeeded)
+    {
+        MoveAotNavSeed(g_AotNavSeed);
+    }
+    MarkAotNavMade(g_AotNavRaw);
     g_AotNavGenerating = true;
     g_AotNavStartedAt = GetEngineTime();
     g_AotNavCheatsBefore = g_CvarCheats.IntValue;
