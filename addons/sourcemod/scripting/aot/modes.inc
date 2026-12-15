@@ -24,6 +24,7 @@ void InitAotPlayModes()
     InitAotTeams();
     InitAotTeamSide();
     InitAotPortraits();
+    InitAotBluHud();
     InitAotBluSlots();
     InitAotBluSpawn();
     InitAotBotAttributesGuard();
@@ -90,6 +91,7 @@ void OnAotModesClientDisconnect(int client)
     ForgetAotTeamsClient(client);
     ForgetAotTeamSideClient(client);
     ForgetAotPortraitClient(client);
+    ForgetAotBluHudClient(client);
     ForgetAotTestHuman(client);
 }
 
@@ -134,6 +136,7 @@ void TickAotPlayModes()
     UpdateAotRobotSlots();
     TickAotBluSpawn();
     SyncAotBluCash();
+    TickAotBluHud();
 }
 
 void OnAotModeChanged(int oldMode, int newMode)
