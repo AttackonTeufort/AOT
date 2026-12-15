@@ -1,6 +1,6 @@
 import defaultMdxComponents from "fumadocs-ui/mdx";
 import type { MDXComponents } from "mdx/types";
-import type { ComponentProps, ComponentType } from "react";
+import type { ComponentProps, ComponentType, JSX } from "react";
 
 import { MdxImage } from "@/components/media-viewer";
 import { Mermaid } from "@/components/mermaid";
@@ -16,8 +16,8 @@ type LinkComponent = ComponentType<ComponentProps<"a">>;
  * plain link, so Back comes back here (lib/own-links.ts). Page links and
  * third-party links keep `inner`'s handling.
  */
-function ownLinksInTab(inner: LinkComponent): LinkComponent {
-	return function MdxLink(props: ComponentProps<"a">) {
+function ownLinksInTab(inner: LinkComponent): (props: ComponentProps<"a">) => JSX.Element {
+	return function MdxLink(props: ComponentProps<"a">): JSX.Element {
 		if (typeof props.href === "string" && isOwnAbsoluteLink(props.href)) {
 			const { rel: _rel, target: _target, ...rest } = props;
 			return <a {...rest} />;
