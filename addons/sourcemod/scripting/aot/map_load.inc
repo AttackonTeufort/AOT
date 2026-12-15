@@ -84,6 +84,7 @@ void AppendAotLogic(const char[] mapName, const char[] raw)
     WarnAotStripperLoaded();
     RemoveAotMapEntities(mapName);
     RemoveAotModeScripts(mapName);
+    AddAotFirstRoundOutputs(mapName);
     // Other plugins make their own edits now: after the removals, and before
     // the robot spawns are placed, so a "spawnbot" they add counts as the
     // map's own.

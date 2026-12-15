@@ -160,8 +160,9 @@ void AppendAotSpawns(const char[] mapName, const char[] popfile, const char[] pl
     ArrayList ownerPoints = new ArrayList(ByteCountToCells(64));
     StringMap pointOrigins = new StringMap();
     ArrayList redPoints = new ArrayList(ByteCountToCells(64));
-    // Spawn points of no team that are BLU's in one round of a map with
-    // rounds (round_bluespawn, cp_premuda), and each round's priority.
+    // Spawn points that are BLU's in one round of a map with rounds
+    // (round_bluespawn: cp_premuda's of no team, plr_pipeline's of BLU), and
+    // each round's priority.
     ArrayList roundOrigins = new ArrayList(ByteCountToCells(64));
     ArrayList roundAngles = new ArrayList(ByteCountToCells(64));
     ArrayList roundNames = new ArrayList(ByteCountToCells(64));
@@ -242,7 +243,7 @@ void AppendAotSpawns(const char[] mapName, const char[] popfile, const char[] pl
         {
             PushAotSpawn(botOrigins, botAngles, origin, angle);
         }
-        else if (team == view_as<int>(TFTeam_Blue) && !disabled && !placed)
+        else if (team == view_as<int>(TFTeam_Blue) && roundBlue[0] == '\0' && !disabled && !placed)
         {
             if (controlPoint[0] == '\0')
             {
@@ -255,7 +256,7 @@ void AppendAotSpawns(const char[] mapName, const char[] popfile, const char[] pl
                 laterPoints.PushString(controlPoint);
             }
         }
-        else if (team == 0 && roundBlue[0] != '\0' && !disabled && !placed && origin[0] != '\0')
+        else if ((team == 0 || team == view_as<int>(TFTeam_Blue)) && roundBlue[0] != '\0' && !disabled && !placed && origin[0] != '\0')
         {
             roundOrigins.PushString(origin);
             roundAngles.PushString(angle);
@@ -361,9 +362,10 @@ void AppendAotSpawns(const char[] mapName, const char[] popfile, const char[] pl
     delete roundPriority;
 }
 
-// A map whose spawn points belong to no team but are BLU's in one round
-// (round_bluespawn): the points of the round TF2 plays first, the one with
-// the highest priority (cpr_priority).
+// A map whose spawn points are BLU's in one round (round_bluespawn), with
+// or without a team: the points of the round TF2 plays first, the one with
+// the highest priority (cpr_priority). Taking every round's points put the
+// robots in a later round's spawn, far from the cart (plr_pipeline).
 void PickAotRoundSpawns(ArrayList origins, ArrayList angles, ArrayList rounds, StringMap priorities,
     ArrayList homeOrigins, ArrayList homeAngles)
 {

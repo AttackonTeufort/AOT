@@ -173,3 +173,42 @@ void RemoveAotModeScripts(const char[] mapName)
         }
     }
 }
+
+// A map that starts its objective when a round begins: a logic_auto's
+// OnMultiNewRound output enables the payload watcher (pl_chilly picks one of
+// its tracks, logic_case) or opens the first stage. On a normal server the
+// first round follows a restart after the wait for players, so it fires; in
+// Mann vs. Machine the first wave runs with no restart, so it never fired and
+// the cart stood disabled the whole wave. AOT gives each such output to the
+// same logic_auto's OnMultiNewMap too, which fires once when the map loads
+// and not on a later restart, where OnMultiNewRound fires itself.
+void AddAotFirstRoundOutputs(const char[] mapName)
+{
+    char classname[64];
+    char key[64];
+    char value[512];
+    int copied;
+    for (int index = 0; index < EntityLump.Length(); index++)
+    {
+        EntityLumpEntry entry = EntityLump.Get(index);
+        GetAotLumpKey(entry, "classname", classname, sizeof(classname));
+        if (StrEqual(classname, "logic_auto", false))
+        {
+            int count = entry.Length;
+            for (int pair = 0; pair < count; pair++)
+            {
+                entry.Get(pair, key, sizeof(key), value, sizeof(value));
+                if (StrEqual(key, "OnMultiNewRound", false))
+                {
+                    entry.Append("OnMultiNewMap", value);
+                    copied++;
+                }
+            }
+        }
+        delete entry;
+    }
+    if (copied > 0)
+    {
+        LogMessage("AOT: %s starts %d thing(s) when a round begins (OnMultiNewRound); AOT starts them when the map loads too, as the first wave comes with no new round", mapName, copied);
+    }
+}
