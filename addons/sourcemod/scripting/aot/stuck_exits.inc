@@ -181,6 +181,47 @@ void MoveAotPointOutOfSpawn(float point[3])
     }
 }
 
+// The middle of a point can be a thing nobody stands on, with no mesh around it.
+// TF2's robots then find no way to it, and all of them stood still
+// (koth_overcast_final, whose mesh starts 150 units from the middle). Such a
+// place moves to the nearest edge of the mesh.
+#define AOT_MESH_OFF 72.0
+
+void MoveAotPointOntoMesh(float point[3])
+{
+    PrepareAotExits();
+    if (!LoadAotExitNav())
+    {
+        return;
+    }
+    float on[3];
+    float best[3];
+    float nearest = -1.0;
+    for (int area = 0; area < g_AotExitNav.Length; area++)
+    {
+        on[0] = ClampAotFloat(point[0], GetNavFileFloat(g_AotExitNav, area, NavArea_NwX), GetNavFileFloat(g_AotExitNav, area, NavArea_SeX));
+        on[1] = ClampAotFloat(point[1], GetNavFileFloat(g_AotExitNav, area, NavArea_NwY), GetNavFileFloat(g_AotExitNav, area, NavArea_SeY));
+        on[2] = GetNavFileZ(g_AotExitNav, area, on[0], on[1]);
+        float distance = GetVectorDistance(on, point);
+        if (nearest < 0.0 || distance < nearest)
+        {
+            nearest = distance;
+            best = on;
+        }
+    }
+    if (nearest > AOT_MESH_OFF)
+    {
+        AotTrace("robot_goal_mesh", "off=%.0f x=%.0f y=%.0f z=%.0f", nearest, best[0], best[1], best[2]);
+        point = best;
+        point[2] += 8.0;
+    }
+}
+
+float ClampAotFloat(float value, float low, float high)
+{
+    return value < low ? low : (value > high ? high : value);
+}
+
 // A row of the places list: x, y, z and the distance from the robot.
 void PushAotExitPlace(ArrayList places, const float origin[3], const float point[3])
 {

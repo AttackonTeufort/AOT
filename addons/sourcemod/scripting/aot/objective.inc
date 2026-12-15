@@ -435,7 +435,14 @@ bool MoveAotMarkerToGoal()
     {
         return true;
     }
-    if (!PlaceAotMarker(origin))
+    float place[3];
+    place = origin;
+    // A point stays where it is, so it is worth the look.
+    if (index != -1)
+    {
+        MoveAotPointOntoMesh(place);
+    }
+    if (!PlaceAotMarker(place))
     {
         return false;
     }
