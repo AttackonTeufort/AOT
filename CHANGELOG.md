@@ -2,6 +2,46 @@
 
 What changed in each Attack on Teufort release, for server owners. Each section is that release's notes on GitHub.
 
+## 1.3.0
+
+Humans on BLU now get the whole game reversed, on every map: the wave's robots play RED and attack, the humans defend as BLU, and there are no extra bots.
+
+### New
+
+- **The reversed map.** In team mode with the humans on BLU, the map loads with its two teams swapped. The robots come out of the attackers' spawn as RED and play the map's own objective: they push the cart on Payload maps, take the points in order on attack/defend maps such as Dustbowl and Gravel Pit, take BLU's intelligence on CTF maps, hold the hill on King of the Hill, and take your points on Badlands. Spawn rooms, doors, resupply cabinets, upgrade stations, control points and the map's gates change sides with the teams, with no map file of its own needed.
+- **The robots keep their perks on RED:** endless ammo and metal, a full cloak, uber in their spawn room. Tanks and gate robots play RED with them. A dead robot goes to spectator, as on BLU.
+- **The wave starts 10 seconds after every BLU human has pressed F4.**
+- **BLU humans collect the cash** the robots drop, since TF2 gives none to bots; every BLU human gets each pickup.
+- **`aot_team_start` is `random` again** by default, as in 1.2.0: each map picks RED or BLU for the humans. `red` keeps the humans on RED, `blu` reverses every map.
+- **A Tank takes over from the cart** on payload maps: it starts where the robots have pushed the cart, not at the start of the track, and its health is cut to the share of the track still ahead, never below a quarter of its mission health. A wave's first Tank, with the cart not moved yet, keeps its full health.
+- **Gate robots work as on Mannhattan.** On control point and King of the Hill maps the gate robots go for the points their team can take, beside the other robots. Once no point is left for them, and from the start on CTF and payload maps, every robot turns into an ordinary bomb robot, as Mannhattan's last gate does, so no gate robot waits in its spawn with nothing to do.
+- **Robot Engineers build on normal maps.** TF2's robot Engineers build only where a map marks a nest, and only `mvm_` maps have them, so on other maps they stood with a wrench and built nothing. AOT now marks up to 8 nests, each a sentry and a teleporter, along the robots' way from their spawn to the humans', worked out from the map's navigation mesh. A map without a navigation mesh, and one whose defenders spawn close to the map's middle (Badwater), gets none: TF2 skips nests near the middle on a map without a bomb.
+
+### Changed
+
+- **Switching sides loads the map again,** and the mission starts from wave 1: the teams are swapped as the map loads. `!side` and `sm_aot_side` say so; a switch asked for during a wave waits for the end of that wave.
+- `mvm_` maps keep the humans on RED: they are made for robots on BLU.
+
+### Fixed
+
+- **Attack/defend maps** (Dustbowl, Gravel Pit, Egypt and others): the robots stood in their spawn for the whole wave and never took a point. These maps mark the first point of each stage as needing only itself, which TF2 reads as free to take; AOT read it as a point still to take first, so the robots had no point to go for. AOT now reads it as TF2 does, and only aims at points of the stage being played. AOT also ends the setup clock that Mann vs. Machine keeps paused on such maps, so the map's own end-of-setup outputs run. It happened with the humans on either side.
+- **Saxton Hale and Zombie Infection maps** (vsh_, zi_): the game mode's script took the teams and the round over, so the robots joined the wrong team and no wave could be won. AOT now leaves that script out, and the map plays as a normal map with waves. Hell of a Mann (Outburst) goes with Saxton Hale: it removed the robots' spawn points.
+- **Maps whose spawn rooms change with each round** (Premuda, Mojave): AOT found no spawn for the robots and no robot came out. AOT now uses the spawns the map gives BLU in the round it plays first. It happened with the humans on either side.
+- **Mannpower maps** (Hellfire, Thunder Mountain): AOT leaves Mannpower out, and turns it off when the map before was one, as its power-ups and grappling hooks are no part of Mann vs. Machine.
+- **Tanks open the gates on payload maps:** a Tank now takes each checkpoint as it reaches it, as the cart would, so the map opens its gates further down the track and moves the attackers' spawn forward. The gates stayed shut in front of the Tank and the robots behind it.
+- **A Tank stuck on a payload map** (pl_permafrost and others): a Tank that leaves the track or stops getting further is put on the next point of its track, past whatever held it, and one that sits at the end of the track gives the robots the round.
+
+### Known limits with the humans on BLU
+
+- A lost wave shows "BLU wins" on the scoreboard: TF2 ends a lost Mann vs. Machine wave with a win for its invaders' team, which is BLU.
+- When the last robot of a wave dies TF2 kills everyone on BLU, as it does robots that are left; you respawn at once.
+- RED's robots sound like human mercenaries, and Sentry Busters do not come for BLU's sentries.
+- A map that runs its own VScript (other than Saxton Hale and Zombie Infection) keeps the script's own team checks; the server log names such maps. Painted props (a team-coloured door or sign) keep their colour.
+
+### Upgrading from 1.2.1
+
+Updater installs it on its own. Without Updater, unzip over your server's `tf/` folder and change map. If your `aot.cfg` sets `aot_team_start "red"` from 1.2.1, change it to `random` or `blu` to play reversed maps.
+
 ## 1.2.1
 
 ### Changed

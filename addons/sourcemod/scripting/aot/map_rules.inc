@@ -27,13 +27,17 @@
 //   - the map's own game_round_win entities are removed, so nothing the map
 //     does (a timer running out, a relay) can end the round;
 //   - the map's round timers are switched off once their setup time is over,
-//     as mvm_ maps do with theirs (their setup still opens the map's doors),
+//     as mvm_ maps do with theirs (their setup still opens the map's doors;
+//     a setup the game keeps paused is ended by AOT, setup_gates.inc),
 //     and so is RED's King of the Hill clock; they would only count down to
 //     an end that no longer comes. BLU's King of the Hill clock stays: it is
 //     the attackers' objective (koth_clock.inc);
 //   - RED cannot capture the points BLU owns at the start (on symmetrical
 //     maps such as Badlands). The robots come from BLU's side; RED defends
 //     and may take the middle back, but not BLU's spawn points.
+// Reversed (robot_team.inc) the robots are RED: RED's clock is theirs, BLU's
+// is switched off, and BLU cannot capture the points RED owns at the start.
+// A side switch hands the lock back (UnlockAotHumanPoints).
 // A capture between waves loses nothing (outcome.inc), and every
 // control point goes back to its owner from the map at each wave start and
 // end, as the bomb goes home: each wave starts from the map's own layout.
@@ -52,6 +56,10 @@
 #define AOT_MAX_POINTS 8
 // RT_STATE_NORMAL in the SDK's shareddefs.h: a round timer past its setup time.
 #define AOT_TIMER_NORMAL 1
+// Capture areas AOT locked from the humans' team, and that team.
+#define AOT_MAX_LOCKED_AREAS 16
+int g_AotLockedAreas[AOT_MAX_LOCKED_AREAS] = {INVALID_ENT_REFERENCE, ...};
+int g_AotLockedTeam[AOT_MAX_LOCKED_AREAS];
 // Points AOT puts back while it does it: their outputs are not captures.
 bool g_AotResettingPoints;
 float g_NextAotMapRulesAt;
@@ -108,6 +116,7 @@ void TickAotMapRules()
     if (AreAotMapRulesWanted() && AotDue(g_NextAotMapRulesAt, 1.0))
     {
         ApplyAotMapRules("tick");
+        OpenAotSetupGates();
     }
 }
 
@@ -117,7 +126,7 @@ void ApplyAotMapRules(const char[] when)
     int restricted = RestrictAotCapWins();
     int removed = RemoveAotMapRoundWins();
     int timers = StopAotMapTimers();
-    int locked = LockAotBluPointsFromRed();
+    int locked = LockAotRobotPointsFromHumans();
     if (restricted + removed + timers + locked == 0)
     {
         return;
@@ -170,14 +179,14 @@ int RemoveAotMapRoundWins()
     return removed;
 }
 
-// The map's round timers once their setup time is over, and RED's King of the
-// Hill clock (BLU's is the attackers' clock, koth_clock.inc). Disable pauses a
-// timer and takes it off the HUD; the hill's capture outputs resume a clock,
-// so they are checked again every second.
+// The map's round timers once their setup time is over, and the humans' King
+// of the Hill clock (the robots' is the attackers' clock, koth_clock.inc).
+// Disable pauses a timer and takes it off the HUD; the hill's capture outputs
+// resume a clock, so they are checked again every second.
 int StopAotMapTimers()
 {
     int stopped;
-    int redKoth = GameRules_GetPropEnt("m_hRedKothTimer");
+    int redKoth = GameRules_GetPropEnt(IsAotReversed() ? "m_hBlueKothTimer" : "m_hRedKothTimer");
     int timer = -1;
     while ((timer = FindEntityByClassname(timer, "team_round_timer")) != -1)
     {
@@ -197,14 +206,19 @@ int StopAotMapTimers()
     return stopped;
 }
 
-// RED may not capture the points BLU owns when the round starts.
-int LockAotBluPointsFromRed()
+// The humans' team may not capture the points the robots' team owns when the
+// round starts: RED from BLU's, or BLU from RED's when reversed.
+int LockAotRobotPointsFromHumans()
 {
     int resource = GetAotObjectiveResource();
     if (resource == -1)
     {
         return 0;
     }
+    int robots = GetAotRobotTeam();
+    int humans = GetAotDefendTeam();
+    char input[8];
+    FormatEx(input, sizeof(input), "%d 0", humans);
     int locked;
     char pointName[64];
     int area = -1;
@@ -212,22 +226,75 @@ int LockAotBluPointsFromRed()
     {
         GetEntPropString(area, Prop_Data, "m_iszCapPointName", pointName, sizeof(pointName));
         int point = pointName[0] != '\0' ? FindAotEntityByName(pointName, "team_control_point") : -1;
-        if (point == -1 || GetEntProp(point, Prop_Data, "m_iDefaultOwner") != view_as<int>(TFTeam_Blue))
+        if (point == -1 || GetEntProp(point, Prop_Data, "m_iDefaultOwner") != robots)
         {
             continue;
         }
         int index = GetEntProp(point, Prop_Data, "m_iPointIndex");
         // The objective resource's arrays are by point and team
         // (TEAM_ARRAY in team_objectiveresource.h).
-        if (index < 0 || index >= AOT_MAX_POINTS || !GetEntProp(resource, Prop_Send, "m_bTeamCanCap", _, index + view_as<int>(TFTeam_Red) * AOT_MAX_POINTS))
+        if (index < 0 || index >= AOT_MAX_POINTS || !GetEntProp(resource, Prop_Send, "m_bTeamCanCap", _, index + humans * AOT_MAX_POINTS))
         {
             continue;
         }
-        SetVariantString("2 0");
+        SetVariantString(input);
         AcceptEntityInput(area, "SetTeamCanCap");
+        RememberAotLockedArea(area, humans);
         locked++;
     }
     return locked;
+}
+
+void RememberAotLockedArea(int area, int team)
+{
+    int ref = EntIndexToEntRef(area);
+    int free = -1;
+    for (int slot = 0; slot < AOT_MAX_LOCKED_AREAS; slot++)
+    {
+        if (g_AotLockedAreas[slot] == ref && g_AotLockedTeam[slot] == team)
+        {
+            return;
+        }
+        if (free == -1 && EntRefToEntIndex(g_AotLockedAreas[slot]) == INVALID_ENT_REFERENCE)
+        {
+            free = slot;
+        }
+    }
+    if (free != -1)
+    {
+        g_AotLockedAreas[free] = ref;
+        g_AotLockedTeam[free] = team;
+    }
+}
+
+// The humans changed side (robot_team.inc): the areas AOT locked from their
+// old team may be captured by that team again (it is the robots' now), and
+// the next ApplyAotMapRules locks the other team's.
+void UnlockAotHumanPoints()
+{
+    char input[8];
+    int unlocked;
+    for (int slot = 0; slot < AOT_MAX_LOCKED_AREAS; slot++)
+    {
+        int area = EntRefToEntIndex(g_AotLockedAreas[slot]);
+        g_AotLockedAreas[slot] = INVALID_ENT_REFERENCE;
+        if (area == INVALID_ENT_REFERENCE)
+        {
+            continue;
+        }
+        FormatEx(input, sizeof(input), "%d 1", g_AotLockedTeam[slot]);
+        SetVariantString(input);
+        AcceptEntityInput(area, "SetTeamCanCap");
+        unlocked++;
+    }
+    if (unlocked > 0)
+    {
+        AotTrace("aot_points_unlocked", "count=%d", unlocked);
+    }
+    if (AreAotMapRulesWanted())
+    {
+        ApplyAotMapRules("side_switch");
+    }
 }
 
 // Every point back to the owner the map gives it. Not on a payload map (see

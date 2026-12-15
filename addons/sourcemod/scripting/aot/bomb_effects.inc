@@ -29,12 +29,13 @@ void BroadcastAotSound(const char[] sound)
 }
 
 // What TF2's HaveAllPlayersSpeakConceptIfAllowed does for the defenders:
-// every living RED player says the line of this concept, if they have one.
+// every living defender (RED, or BLU when reversed: robot_team.inc) says the
+// line of this concept, if they have one.
 void AotDefendersSpeak(const char[] concept)
 {
     for (int client = 1; client <= MaxClients; client++)
     {
-        if (IsClientInGame(client) && IsPlayerAlive(client) && GetClientTeam(client) == view_as<int>(TFTeam_Red))
+        if (IsClientInGame(client) && IsPlayerAlive(client) && GetClientTeam(client) == GetAotDefendTeam())
         {
             SetVariantString(concept);
             AcceptEntityInput(client, "SpeakResponseConcept");

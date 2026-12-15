@@ -19,6 +19,11 @@ void HandleAotTankEntityCreated(int entity, const char[] classname)
     // The populator names the start node and calls Spawn right after this:
     // the chain has to be there now.
     bool route = EnsureAotTankWorld();
+    if (route)
+    {
+        // From where the cart is (tank_start.inc).
+        PlaceAotTankStart();
+    }
     SDKHook(entity, SDKHook_SpawnPost, route ? OnAotTankSpawned : OnAotTankSkipped);
 }
 
@@ -40,6 +45,14 @@ public void OnAotTankSpawned(int entity)
     g_AotTanks.Set(row, 0, 1);
     g_AotTanks.Set(row, GetGameTime(), 2);
     g_AotTanks.Set(row, 0.0, 3);
+    g_AotTanks.Set(row, 0.0, 4);
+    // The Tank spawns on BLU (TF_TEAM_PVE_INVADERS); on a reversed map it
+    // plays RED with the other robots, so BLU's humans can hurt it.
+    if (IsAotReversed())
+    {
+        SetEntProp(entity, Prop_Send, "m_iTeamNum", GetAotRobotTeam());
+    }
+    ScaleAotTankHealth(entity, row);
     if (g_AotTankRoutePayload)
     {
         HideAotTankCart();
@@ -185,9 +198,61 @@ int FindAotTankNode(const float point[3], int from)
     return best;
 }
 
-// Every second: a Tank that has not got further for a while is moved on to
-// the node it is heading for, and one that sits at the end with no lost
-// wave gives BLU the round.
+// How far a point is above (positive) or below (negative) the track around
+// node index, 0.0 within the track's own rise and fall there.
+float GetAotTankTrackGap(const float point[3], int index)
+{
+    float node[3];
+    float low = 0.0;
+    float high = 0.0;
+    bool any = false;
+    for (int near = index - 1; near <= index + 1; near++)
+    {
+        if (near < 0 || near >= g_AotTankRoute.Length)
+        {
+            continue;
+        }
+        g_AotTankRoute.GetArray(near, node, 3);
+        if (!any || node[2] < low)
+        {
+            low = node[2];
+        }
+        if (!any || node[2] > high)
+        {
+            high = node[2];
+        }
+        any = true;
+    }
+    if (!any)
+    {
+        return 0.0;
+    }
+    if (point[2] > high)
+    {
+        return point[2] - high;
+    }
+    if (point[2] < low)
+    {
+        return point[2] - low;
+    }
+    return 0.0;
+}
+
+// Puts a Tank on its next node, past whatever held it.
+void MoveAotTankOn(int row, int tank, int best, float now)
+{
+    float next[3];
+    g_AotTankRoute.GetArray(best + 1, next, 3);
+    next[2] += 8.0;
+    TeleportEntity(tank, next, NULL_VECTOR, NULL_VECTOR);
+    g_AotTanks.Set(row, best + 1, 1);
+    g_AotTanks.Set(row, now, 2);
+    g_AotTanks.Set(row, 0.0, 4);
+}
+
+// Every second: a Tank that has left the track, or has not got further for a
+// while, is moved on to the node it is heading for, and one that sits at the
+// end with no lost wave gives the robots the round.
 float g_NextAotTankTickAt;
 
 void TickAotTank()
@@ -223,6 +288,7 @@ void TickAotTank()
             g_AotTanks.Set(row, now, 2);
             best = nearest;
         }
+        TakeAotTankPoints(tank, best);
         float end[3];
         g_AotTankRoute.GetArray(g_AotTankRoute.Length - 1, end, 3);
         float flat = SquareRoot((end[0] - origin[0]) * (end[0] - origin[0]) + (end[1] - origin[1]) * (end[1] - origin[1]));
@@ -239,15 +305,34 @@ void TickAotTank()
             }
             continue;
         }
-        float lastProgress = g_AotTanks.Get(row, 2);
-        if (now - lastProgress >= AOT_TANK_STUCK_AFTER && best + 1 < g_AotTankRoute.Length)
+        if (best + 1 >= g_AotTankRoute.Length)
         {
-            float next[3];
-            g_AotTankRoute.GetArray(best + 1, next, 3);
-            next[2] += 8.0;
-            TeleportEntity(tank, next, NULL_VECTOR, NULL_VECTOR);
-            g_AotTanks.Set(row, best + 1, 1);
-            g_AotTanks.Set(row, now, 2);
+            continue;
+        }
+        float gap = GetAotTankTrackGap(origin, best);
+        if (FloatAbs(gap) > AOT_TANK_OFF_TRACK)
+        {
+            float offAt = g_AotTanks.Get(row, 4);
+            if (offAt <= 0.0)
+            {
+                g_AotTanks.Set(row, now, 4);
+            }
+            else if (now - offAt >= AOT_TANK_OFF_TRACK_AFTER)
+            {
+                MoveAotTankOn(row, tank, best, now);
+                LogMessage("AOT: a Tank on %s left the track (%.0f units %s it) at %.0f %.0f %.0f; put back on node %d of %d", g_AotMap, FloatAbs(gap), gap > 0.0 ? "above" : "below", origin[0], origin[1], origin[2], best + 2, g_AotTankRoute.Length);
+                AotTrace("aot_tank_offtrack", "gap=%.0f node=%d nodes=%d", gap, best + 2, g_AotTankRoute.Length);
+                continue;
+            }
+        }
+        else
+        {
+            g_AotTanks.Set(row, 0.0, 4);
+        }
+        float lastProgress = g_AotTanks.Get(row, 2);
+        if (now - lastProgress >= AOT_TANK_STUCK_AFTER)
+        {
+            MoveAotTankOn(row, tank, best, now);
             LogMessage("AOT: a Tank on %s made no progress for %.0f s at %.0f %.0f %.0f; moved on to node %d of %d", g_AotMap, AOT_TANK_STUCK_AFTER, origin[0], origin[1], origin[2], best + 2, g_AotTankRoute.Length);
             AotTrace("aot_tank_unstick", "node=%d nodes=%d", best + 2, g_AotTankRoute.Length);
         }

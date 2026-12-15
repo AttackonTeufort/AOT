@@ -18,7 +18,9 @@
 //   mixed    each human picks RED or BLU; BLU humans attack with the robots.
 //   team     all humans play one side together: RED or BLU, picked at
 //            random when a map loads; a vote switches it (team_side.inc).
-//            With humans on BLU, TF2's own bots defend RED.
+//            With humans on BLU the game is reversed: the map loads with
+//            its teams swapped (map_swap.inc), the mission's robots play
+//            RED and attack, and the humans defend as BLU (robot_team.inc).
 // The values match AOT_Mode in include/aot.inc.
 #define AOT_MODE_DEFEND 0
 #define AOT_MODE_MIXED 1
@@ -83,6 +85,33 @@ int GetAotMode()
 bool AotModeAllowsBluHumans()
 {
     return g_AotMode == AOT_MODE_MIXED || (g_AotMode == AOT_MODE_TEAM && g_AotHumanSide == view_as<int>(TFTeam_Blue));
+}
+
+// Team mode with the humans on BLU: the map loaded with its teams swapped
+// and the robots play RED (map_swap.inc, robot_team.inc). Set only while the
+// map loads, so it always matches the map's teams.
+bool IsAotReversed()
+{
+    return g_AotMapSwapped;
+}
+
+// The team the mission's robots play: BLU, or RED when reversed.
+int GetAotRobotTeam()
+{
+    return IsAotReversed() ? view_as<int>(TFTeam_Red) : view_as<int>(TFTeam_Blue);
+}
+
+// The team whose base the robots attack.
+int GetAotDefendTeam()
+{
+    return IsAotReversed() ? view_as<int>(TFTeam_Blue) : view_as<int>(TFTeam_Red);
+}
+
+// A human on BLU who attacks with the robots (mixed mode), not one who
+// defends BLU's base against them (reversed team mode).
+bool IsAotAttackingHuman(int client)
+{
+    return IsAotBluHuman(client) && !IsAotReversed();
 }
 
 // Once the server configs have run: aot.cfg and server.cfg may set aot_mode.
@@ -160,10 +189,12 @@ bool IsAotBluHuman(int client)
 }
 
 // A bot the mission spawned (a robot). Some missions move robots to RED
-// (reprogrammed robots), so either team counts.
+// (reprogrammed robots), and reversed team mode plays them all on RED, so
+// either team counts.
 bool IsAotMissionBot(int client)
 {
-    return IsAotClient(client) && IsFakeClient(client) && !g_AotTestHuman[client] && GetClientTeam(client) >= view_as<int>(TFTeam_Red);
+    return IsAotClient(client) && IsFakeClient(client) && !g_AotTestHuman[client] && !IsClientSourceTV(client) && !IsClientReplay(client)
+        && GetClientTeam(client) >= view_as<int>(TFTeam_Red);
 }
 
 int CountAotHumans(int team, bool aliveOnly = false)

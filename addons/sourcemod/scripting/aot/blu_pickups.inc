@@ -18,11 +18,11 @@
 //     AOT refuses a BLU human's touch first as well, so no change to the Mann
 //     vs. Machine flag or another plugin can ever hand RED's cash to BLU.
 //     BLU humans get RED's earnings another way (blu_cash.inc).
-//     Team mode with every human on BLU is the exception: RED has only bots
-//     there, and TF2 gives no cash to a bot (CCurrencyPack::MyTouch), so the
-//     cash would burn up. A BLU human's touch then counts as RED's: for that
+//     Team mode with every human on BLU is the exception: RED has only the
+//     robots there (robot_team.inc), and TF2 gives no cash to a bot
+//     (CCurrencyPack::MyTouch), so the cash would burn up. A BLU human's touch then counts as RED's: for that
 //     one touch the human's team reads RED, TF2 books the pack as collected
-//     (the mission's stats, RED's bots' money), and the human's own share is
+//     (the mission's stats), and the human's own share is
 //     taken back, as every BLU human gets it from the stats (blu_cash.inc).
 //   - Ammo: BLU humans keep the robots' bottomless primary, secondary and
 //     metal ammo (CTFPlayer::RemoveAmmo takes none from MvM invaders). That

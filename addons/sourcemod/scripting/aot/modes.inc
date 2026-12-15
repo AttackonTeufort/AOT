@@ -27,6 +27,7 @@ void InitAotPlayModes()
     InitAotBluSlots();
     InitAotBluSpawn();
     InitAotBotAttributesGuard();
+    InitAotRobotTeam();
     g_AotModeForward = new GlobalForward("AOT_OnModeChanged", ET_Ignore, Param_Cell, Param_Cell);
     HookEvent("player_spawn", OnAotModesPlayerSpawn);
     HookEvent("mvm_wave_complete", OnAotModesWaveEnd, EventHookMode_PostNoCopy);
@@ -64,6 +65,7 @@ void OnAotModesMapEnd()
 public void OnPluginEnd()
 {
     OnAotModesMapEnd();
+    SetAotNestRange(false);
 }
 
 // Once the server configs have run, at every map.
@@ -101,6 +103,7 @@ public void OnAotModesPlayerSpawn(Event event, const char[] name, bool dontBroad
     RefreshAotTestHuman(client);
     if (IsAotClient(client))
     {
+        OnAotRobotTeamSpawn(client);
         OnAotBluRulesPlayerSpawn(client);
         OnAotBluSpawnPlayerSpawn(client);
         HintAotBluJoin(client);
@@ -112,6 +115,7 @@ public void OnAotModesWaveEnd(Event event, const char[] name, bool dontBroadcast
 {
     CancelAotDeploys("wave_end");
     StopAotBombCarriers("wave_end");
+    ClearAotRedRobots(name);
     OnAotMapRulesWaveEnd(name);
     OnAotBluSpawnWaveEnd(name);
     ApplyAotPendingMode();
@@ -126,6 +130,7 @@ void TickAotPlayModes()
     }
     TickAotMapRules();
     TickAotTeams();
+    TickAotRobotTeam();
     UpdateAotRobotSlots();
     TickAotBluSpawn();
     SyncAotBluCash();
@@ -133,6 +138,9 @@ void TickAotPlayModes()
 
 void OnAotModeChanged(int oldMode, int newMode)
 {
+    // g_AotMode is the new mode already: RED's robots of the old one leave.
+    ClearAotRedRobots("mode");
+    OnAotRobotTeamChanged();
     OnAotTeamSideModeChanged(oldMode, newMode);
     OnAotTeamsModeChanged(newMode);
     Call_StartForward(g_AotModeForward);

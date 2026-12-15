@@ -139,3 +139,104 @@ int AppendAotMapSpawns(const char[] mapName, ArrayList origins, ArrayList angles
     }
     return added;
 }
+
+// TF2's game modes that run on VScript, by the folder of their script: Versus
+// Saxton Hale (vsh_ maps) and Zombie Infection (zi_ maps). Their script takes
+// the teams and the round over (it moves players between RED and BLU and ends
+// the round itself), which leaves no Mann vs. Machine: the robots stood in
+// their spawn and no wave could be won. AOT leaves such a script out of the
+// map, so the map plays as a normal map with waves.
+//
+// Hell of a Mann (hell_of_a_mann/hell.nut, vsh_outburst) belongs to Versus
+// Saxton Hale: it respawns VSH's players (VSH's GetValidMercs) and keeps one
+// random spawn group, killing every spawn point whose name starts with
+// "spawn". That took the robots' "spawnbot" points too, so the waves came with
+// no robots ("Invalid Where argument 'spawnbot'"). It goes with its mode.
+static const char g_AotModeScripts[][] = {"vssaxtonhale/", "infection/", "hell_of_a_mann/"};
+static const char g_AotModeScriptWhy[][] = {
+    "it takes the teams and the round over",
+    "it takes the teams and the round over",
+    "it belongs to Versus Saxton Hale and removes the robots' spawn points"};
+
+//
+// Mannpower (tf_logic_mannpower, ctf_hellfire, ctf_thundermountain) is the
+// same: its power-ups and grappling hooks are no part of Mann vs. Machine, and
+// TF2 keeps the mode (tf_powerup_mode) on for the next map, where the waves
+// then came with no robots (cp_foundry after ctf_hellfire). AOT leaves the
+// Mannpower logic out and turns the mode off on every AOT map.
+void RemoveAotModeScripts(const char[] mapName)
+{
+    char classname[64];
+    char script[PLATFORM_MAX_PATH];
+    ConVar powerupMode = FindConVar("tf_powerup_mode");
+    if (powerupMode != null && powerupMode.IntValue != 0)
+    {
+        powerupMode.IntValue = 0;
+        LogMessage("AOT: %s: Mannpower mode was still on from the map before; AOT turns it off (tf_powerup_mode 0)", mapName);
+    }
+    for (int index = EntityLump.Length() - 1; index >= 0; index--)
+    {
+        EntityLumpEntry entry = EntityLump.Get(index);
+        GetAotLumpKey(entry, "classname", classname, sizeof(classname));
+        GetAotLumpKey(entry, "vscripts", script, sizeof(script));
+        delete entry;
+        if (StrEqual(classname, "tf_logic_mannpower", false))
+        {
+            EntityLump.Erase(index);
+            LogMessage("AOT: %s is a Mannpower map; AOT leaves Mannpower out, as its power-ups and grappling hooks are no part of Mann vs. Machine", mapName);
+            continue;
+        }
+        if (!StrEqual(classname, "logic_script", false) || script[0] == '\0')
+        {
+            continue;
+        }
+        for (int mode = 0; mode < sizeof(g_AotModeScripts); mode++)
+        {
+            if (StrContains(script, g_AotModeScripts[mode], false) == 0)
+            {
+                EntityLump.Erase(index);
+                LogMessage("AOT: %s runs the game mode script %s; AOT leaves it out, as %s", mapName, script, g_AotModeScriptWhy[mode]);
+                break;
+            }
+        }
+    }
+}
+
+// A map that starts its objective when a round begins: a logic_auto's
+// OnMultiNewRound output enables the payload watcher (pl_chilly picks one of
+// its tracks, logic_case) or opens the first stage. On a normal server the
+// first round follows a restart after the wait for players, so it fires; in
+// Mann vs. Machine the first wave runs with no restart, so it never fired and
+// the cart stood disabled the whole wave. AOT gives each such output to the
+// same logic_auto's OnMultiNewMap too, which fires once when the map loads
+// and not on a later restart, where OnMultiNewRound fires itself.
+void AddAotFirstRoundOutputs(const char[] mapName)
+{
+    char classname[64];
+    char key[64];
+    char value[512];
+    int copied;
+    for (int index = 0; index < EntityLump.Length(); index++)
+    {
+        EntityLumpEntry entry = EntityLump.Get(index);
+        GetAotLumpKey(entry, "classname", classname, sizeof(classname));
+        if (StrEqual(classname, "logic_auto", false))
+        {
+            int count = entry.Length;
+            for (int pair = 0; pair < count; pair++)
+            {
+                entry.Get(pair, key, sizeof(key), value, sizeof(value));
+                if (StrEqual(key, "OnMultiNewRound", false))
+                {
+                    entry.Append("OnMultiNewMap", value);
+                    copied++;
+                }
+            }
+        }
+        delete entry;
+    }
+    if (copied > 0)
+    {
+        LogMessage("AOT: %s starts %d thing(s) when a round begins (OnMultiNewRound); AOT starts them when the map loads too, as the first wave comes with no new round", mapName, copied);
+    }
+}

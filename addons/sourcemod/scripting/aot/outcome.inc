@@ -28,6 +28,11 @@
 // when nothing has ended the round by the next frame.
 // The map's other ways to end a round are switched off on AOT maps
 // (map_rules.inc), so this is the only way a wave is lost to the objective.
+// Reversed (robot_team.inc) the colors swap: RED's robots capture BLU's
+// intel, take BLU's base point or hold the hill on RED's clock. The wave is
+// still lost the Mann vs. Machine way, by a round won for TF2's invaders,
+// which are BLU (TF_TEAM_PVE_INVADERS), so the scoreboard shows BLU winning
+// a round the humans on BLU lost.
 // Included from aot.sp.
 
 // The objective was completed in the running wave. The round is being lost,
@@ -46,8 +51,10 @@ void InitAotOutcome()
     HookEvent("teamplay_flag_event", OnAotOutcomeFlagEvent);
     HookEvent("teamplay_point_captured", OnAotOutcomePointCaptured);
     HookEvent("teamplay_round_win", OnAotOutcomeRoundWin);
-    // OnCapTeam2 is BLU's (team_control_point remaps the first game team to 1).
+    // OnCapTeam2 is BLU's (team_control_point remaps the first game team to
+    // 1), OnCapTeam1 RED's: the robots' when reversed.
     HookEntityOutput("team_control_point", "OnCapTeam2", OnAotPointOwnedByBlu);
+    HookEntityOutput("team_control_point", "OnCapTeam1", OnAotPointOwnedByBlu);
 }
 
 // ---- The decision ---------------------------------------------------------------
@@ -158,12 +165,12 @@ public void OnAotOutcomeFlagEvent(Event event, const char[] name, bool dontBroad
         return;
     }
     int client = event.GetInt("player");
-    if (!IsAotClient(client) || GetClientTeam(client) != view_as<int>(TFTeam_Blue))
+    if (!IsAotClient(client) || GetClientTeam(client) != GetAotRobotTeam())
     {
         return;
     }
-    // The event comes before the flag is taken off the player. A BLU capture
-    // of a CTF flag is always of RED's intel.
+    // The event comes before the flag is taken off the player. The robots'
+    // capture of a CTF flag is always of the defenders' intel.
     int flag = GetEntPropEnt(client, Prop_Send, "m_hItem");
     bool intel = flag > MaxClients && IsValidEntity(flag) && HasEntProp(flag, Prop_Send, "m_nType") ? IsAotRedIntel(flag) : !IsAotMvmMap();
     DataPack pack = new DataPack();
@@ -193,7 +200,7 @@ public void Frame_AotFlagCaptured(DataPack pack)
 public void OnAotOutcomePointCaptured(Event event, const char[] name, bool dontBroadcast)
 {
     int index = event.GetInt("cp");
-    if (index < 0 || index >= AOT_MAX_POINTS || event.GetInt("team") != view_as<int>(TFTeam_Blue))
+    if (index < 0 || index >= AOT_MAX_POINTS || event.GetInt("team") != GetAotRobotTeam())
     {
         return;
     }
@@ -204,8 +211,9 @@ public void OnAotOutcomePointCaptured(Event event, const char[] name, bool dontB
     g_AotPointCapper[index] = capper > 0 ? capper : -1;
 }
 
-// A control point became BLU's: by players, or by the map (a payload's last
-// checkpoint is set by a trigger). Only RED's base point is the objective.
+// A control point became the robots' side's (BLU's, or RED's when
+// reversed): by players, or by the map (a payload's last checkpoint is set by
+// a trigger). Only the defenders' base point is the objective.
 // Its capture event comes later in the same call, so the capper is read a
 // frame later. Everything that asks the game rules waits for that frame too:
 // BLU's own points fire this while the map's entities spawn, before SourceMod
@@ -227,7 +235,7 @@ public void OnAotPointOwnedByBlu(const char[] output, int caller, int activator,
 public void Frame_AotPointOwnedByBlu(any ref)
 {
     int point = EntRefToEntIndex(ref);
-    if (point == INVALID_ENT_REFERENCE || !AreAotMapRulesWanted() || GetEntProp(point, Prop_Send, "m_iTeamNum") != view_as<int>(TFTeam_Blue))
+    if (point == INVALID_ENT_REFERENCE || !AreAotMapRulesWanted() || GetEntProp(point, Prop_Send, "m_iTeamNum") != GetAotRobotTeam())
     {
         return;
     }
@@ -248,9 +256,10 @@ public void Frame_AotPointOwnedByBlu(any ref)
 
 // ---- The map's objective ----------------------------------------------------------
 
-// The control point the attackers must take: the one at RED's end of the
-// chain, which TF2 itself works out from the points' default owners and
-// indexes (CTeamControlPointMaster::GetBaseControlPoint) and shows with RED's
+// The control point the attackers must take: the one at the defenders' end
+// of the chain (RED's, or BLU's when reversed), which TF2 itself works out
+// from the points' default owners and indexes
+// (CTeamControlPointMaster::GetBaseControlPoint) and shows with that team's
 // base icon. -1 when the map has none, and on a King of the Hill map, where
 // taking the hill only starts BLU's clock (koth_clock.inc).
 int GetAotGoalPointIndex()
@@ -260,7 +269,7 @@ int GetAotGoalPointIndex()
     {
         return -1;
     }
-    return GetEntProp(resource, Prop_Send, "m_iBaseControlPoints", _, view_as<int>(TFTeam_Red));
+    return GetEntProp(resource, Prop_Send, "m_iBaseControlPoints", _, GetAotDefendTeam());
 }
 
 void GetAotPointObjective(char[] objective, int maxlen)

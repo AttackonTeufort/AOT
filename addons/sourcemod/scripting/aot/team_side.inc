@@ -7,30 +7,49 @@
 
 // AOT: team mode (aot_mode team). All humans play one side together, never
 // some on RED and some on BLU:
-//   - the humans play RED. BLU stays closed until the wave's robots can play
-//     RED themselves: with the humans on BLU and the robots on BLU too, RED
-//     would be empty, and filling it with TF2's bots is not Mann vs. Machine;
+//   - the side is picked when a map loads (aot_team_start: random, red or
+//     blu), and a vote or an admin switches it between waves (team_vote.inc);
 //   - every team a human asks for (the team menu, "jointeam", autoteam, !blu,
-//     !red) means that side; spectator stays open.
+//     !red) means that side; spectator stays open;
+//   - with the humans on BLU the game is reversed: the map loads with its
+//     teams swapped (map_swap.inc), the mission's robots play RED from the
+//     attackers' base, and the humans defend as BLU (robot_team.inc). No bots
+//     are added to fill RED. Every map type reverses; only mvm_ maps, made for
+//     robots on BLU, keep the humans on RED. A switch of side loads the map
+//     again, and the mission starts from wave 1;
+//   - the wave starts once every BLU human is ready (F4), as TF2 starts it
+//     only when RED is ready (SyncAotBluReady);
+//   - with the humans on BLU nobody on RED can take cash (TF2 gives none to
+//     bots, CCurrencyPack::MyTouch), so BLU humans collect it (blu_pickups.inc).
 // Included from aot.sp.
+
+// Seconds from the last BLU human's ready to the wave, as TF2 waits for RED.
+#define AOT_READY_DELAY 10.0
 
 ConVar g_CvarAotTeamStart;
 // The side waiting for the running wave to end; 0 when none.
 int g_AotPendingSide;
+// The side the next map load gives the humans, set by a side switch
+// (map_swap.inc); 0 when aot_team_start decides.
+int g_AotNextSide;
 // The chat line on the side, once per connection.
 bool g_AotSideAnnounced[MAXPLAYERS + 1];
 
 void InitAotTeamSide()
 {
-    g_CvarAotTeamStart = CreateConVar("aot_team_start", "red", "Team mode: the side the humans play when a map loads. Only red for now: BLU opens once the robots can play RED");
+    g_CvarAotTeamStart = CreateConVar("aot_team_start", "random", "Team mode: the side the humans play when a map loads: random, red or blu");
     InitAotTeamVote();
 }
 
-// A new map: pick the side.
+// A new map: the side is the one the map loaded for (map_swap.inc).
 void StartAotTeamSide()
 {
     g_AotPendingSide = 0;
-    PickAotHumanSide();
+    // A side a switch asked for: the map loaded for it, aot_team_start does
+    // not send it back.
+    bool chosen = g_AotNextSide != 0;
+    g_AotNextSide = 0;
+    PickAotHumanSide(chosen);
 }
 
 void ForgetAotTeamSideClient(int client)
@@ -38,18 +57,33 @@ void ForgetAotTeamSideClient(int client)
     g_AotSideAnnounced[client] = false;
 }
 
-void PickAotHumanSide()
+// The humans play the side the map loaded for: BLU on a reversed map, else
+// RED. When the mode or aot_team_start wants the map the other way, it loads
+// again.
+void PickAotHumanSide(bool chosen)
 {
-    char start[16];
-    g_CvarAotTeamStart.GetString(start, sizeof(start));
-    if (!StrEqual(start, "red", false))
+    g_AotHumanSide = g_AotMapSwapped ? view_as<int>(TFTeam_Blue) : view_as<int>(TFTeam_Red);
+    LogMessage("AOT: humans play %s", g_AotMapSwapped ? "BLU" : "RED");
+    AotTrace("side", "side=%d swapped=%d", g_AotHumanSide, g_AotMapSwapped);
+    if (!IsAotTeamMode())
     {
-        LogMessage("AOT: aot_team_start \"%s\": humans play RED for now (BLU opens once the robots can play RED)", start);
+        if (g_AotMapSwapped)
+        {
+            ReloadAotMapForSide(view_as<int>(TFTeam_Red), "not team mode");
+        }
+        return;
     }
-    int side = view_as<int>(TFTeam_Red);
-    g_AotHumanSide = side;
-    LogMessage("AOT: humans play %s", side == view_as<int>(TFTeam_Blue) ? "BLU" : "RED");
-    AotTrace("side", "side=%d start=%s", side, start);
+    int start = GetAotStartSide();
+    if (chosen || start == 0 || !AotSideNeedsReload(start))
+    {
+        return;
+    }
+    if (start == view_as<int>(TFTeam_Blue) && !IsAotBotAttributesGuarded())
+    {
+        LogError("AOT: humans cannot play BLU on this server (the BLU guard did not load); they play RED");
+        return;
+    }
+    ReloadAotMapForSide(start, "aot_team_start");
 }
 
 // The mode turned to team (or away from it). Called before teams.inc
@@ -59,11 +93,14 @@ void OnAotTeamSideModeChanged(int oldMode, int newMode)
     g_AotPendingSide = 0;
     if (newMode == AOT_MODE_TEAM && oldMode != AOT_MODE_TEAM)
     {
-        PickAotHumanSide();
         for (int client = 1; client <= MaxClients; client++)
         {
             g_AotSideAnnounced[client] = false;
         }
+    }
+    if (newMode == AOT_MODE_TEAM || g_AotMapSwapped)
+    {
+        PickAotHumanSide(false);
     }
 }
 
@@ -162,6 +199,7 @@ void TickAotTeamSide()
     // A human the side does not hold: another plugin's move, or a join from
     // before team mode.
     MoveAotHumansToSide();
+    SyncAotBluReady();
 }
 
 // Switches the side now, or at the end of the running wave.
@@ -175,7 +213,7 @@ void RequestAotHumanSide(int side)
     if (IsAotWaveRunning())
     {
         g_AotPendingSide = side;
-        PrintToChatAll("[AOT] The humans switch sides when this wave ends.");
+        PrintToChatAll("[AOT] The humans switch sides when this wave ends: the map loads again and the mission starts from wave 1.");
         return;
     }
     SwitchAotHumanSide(side);
@@ -183,18 +221,67 @@ void RequestAotHumanSide(int side)
 
 void SwitchAotHumanSide(int side)
 {
-    if (side != view_as<int>(TFTeam_Red))
+    if (side == view_as<int>(TFTeam_Blue) && !IsAotBotAttributesGuarded())
     {
-        PrintToChatAll("[AOT] Humans play RED for now: BLU opens once the robots can play RED.");
+        PrintToChatAll("[AOT] Humans cannot play BLU on this server (see the server's error log).");
+        return;
+    }
+    // The other side needs the map's teams swapped the other way: it loads
+    // again (map_swap.inc).
+    if (AotSideNeedsReload(side))
+    {
+        ReloadAotMapForSide(side, "side switch");
+        return;
+    }
+    if (side == view_as<int>(TFTeam_Blue) && !g_AotMapSwapped)
+    {
+        PrintToChatAll("[AOT] Humans play RED on this map: it is made for robots on BLU.");
         return;
     }
     g_AotHumanSide = side;
-    char name[8];
-    GetAotSideName(side, name, sizeof(name));
-    LogMessage("AOT: humans play %s", name);
     AotTrace("side_switch", "side=%d", side);
-    PrintToChatAll("[AOT] All humans play RED now: defend against the robots.");
     MoveAotHumansToSide();
+    UpdateAotRobotSlots();
+}
+
+// ---- Ready ------------------------------------------------------------------
+
+// Between waves, reversed: TF2 starts a wave once RED is ready
+// (CTFGameRules::PlayerReadyStatus_ShouldStartCountdown), and RED holds no
+// human then. Once every BLU human is ready (F4), the wave starts the way a
+// ready RED starts it: 10 seconds later.
+void SyncAotBluReady()
+{
+    // Mann vs. Machine waits between waves in TF2's between-rounds state.
+    if (!IsAotReversed() || !IsAotMvmGame() || GameRules_GetRoundState() != RoundState_BetweenRounds)
+    {
+        return;
+    }
+    int humans;
+    int ready;
+    for (int client = 1; client <= MaxClients; client++)
+    {
+        if (IsAotBluHuman(client))
+        {
+            humans++;
+            if (GameRules_GetProp("m_bPlayerReady", 1, client) != 0)
+            {
+                ready++;
+            }
+        }
+    }
+    if (humans == 0 || ready < humans)
+    {
+        return;
+    }
+    float now = GetGameTime();
+    float restart = GameRules_GetPropFloat("m_flRestartRoundTime");
+    if (restart < 0.0 || restart > now + AOT_READY_DELAY + 0.1)
+    {
+        GameRules_SetPropFloat("m_flRestartRoundTime", now + AOT_READY_DELAY, _, true);
+        LogMessage("AOT: every BLU human is ready; the wave starts in %.0f seconds", AOT_READY_DELAY);
+        AotTrace("blu_ready", "humans=%d", humans);
+    }
 }
 
 // ---- The chat line --------------------------------------------------------------
@@ -206,5 +293,12 @@ void AnnounceAotHumanSide(int client)
         return;
     }
     g_AotSideAnnounced[client] = true;
-    PrintToChat(client, "[AOT] All humans play RED this map: defend against the robots.");
+    if (g_AotHumanSide == view_as<int>(TFTeam_Blue))
+    {
+        PrintToChat(client, "[AOT] All humans play BLU this map: defend BLU's base against RED's robots. Type !side to vote for RED.");
+    }
+    else
+    {
+        PrintToChat(client, "[AOT] All humans play RED this map: defend against the robots. Type !side to vote for BLU.");
+    }
 }

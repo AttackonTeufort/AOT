@@ -182,8 +182,8 @@ public Action Command_AotRed(int client, int args)
 // In mixed mode RED readies up and starts the wave, as in Mann vs. Machine:
 // TF2 counts BLU as always ready (CTFGameRules::
 // PlayerReadyStatus_ArePlayersOnTeamReady). A BLU human's F4 would do
-// nothing, so it gets RED's count instead. In team mode BLU's humans ready
-// up for RED's bots (team_side.inc).
+// nothing, so it gets RED's count instead. In team mode with the humans on
+// BLU their own ready starts the wave (team_side.inc's SyncAotBluReady).
 public Action OnAotReadyCommand(int client, const char[] command, int argc)
 {
     if (!IsAotBluHuman(client) || !IsAotMvmGame() || IsAotTeamMode())
