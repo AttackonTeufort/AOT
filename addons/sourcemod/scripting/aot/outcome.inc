@@ -36,6 +36,8 @@
 // With the humans attacking as BLU (blu_attack.inc) the map keeps its colors
 // and the humans are the attackers: their completed objective wins the wave
 // for them instead (WinAotAttackWave), and the wave is lost to the clock.
+// A plugin (AOT_RestartWave) or an admin (sm_aot_restart_wave) can ask for the
+// same lost wave, to start it again (RestartAotWave).
 // Included from aot.sp.
 
 // The objective was completed in the running wave. The round is being lost,
@@ -58,6 +60,7 @@ void InitAotOutcome()
     // 1), OnCapTeam1 RED's: the robots' when reversed.
     HookEntityOutput("team_control_point", "OnCapTeam2", OnAotPointOwnedByBlu);
     HookEntityOutput("team_control_point", "OnCapTeam1", OnAotPointOwnedByBlu);
+    RegAdminCmd("sm_aot_restart_wave", Command_AotRestartWave, ADMFLAG_CHANGEMAP, "sm_aot_restart_wave: fail the running wave, so it starts again from its checkpoint");
 }
 
 // ---- The decision ---------------------------------------------------------------
@@ -140,6 +143,43 @@ bool WinAotRoundForBlu()
     CreateTimer(1.0, Timer_AotRemoveEntity, EntIndexToEntRef(roundWin), TIMER_FLAG_NO_MAPCHANGE);
     AotTrace("aot_wave_lost", "by=aot wave=%d", GetAotWave());
     return true;
+}
+
+// ---- A restart asked for -----------------------------------------------------------
+
+// Fails the running wave, as the lost objective does: the same wave comes
+// back with the credits and upgrades of its checkpoint. With BLU's humans
+// attacking it is a lost wave too, as when their clock runs out. False when
+// there is no wave to fail, or it already ends this frame.
+bool RestartAotWave(const char[] by)
+{
+    if (!g_AotPlanned || !IsAotWaveRunning() || g_AotObjectiveReached)
+    {
+        return false;
+    }
+    g_AotObjectiveReached = true;
+    LogMessage("AOT: wave %d on %s starts again (%s)", GetAotWave(), g_AotMap, by);
+    AotTrace("aot_restart_wave", "wave=%d", GetAotWave());
+    // A frame later, out of whatever event the caller is in.
+    RequestFrame(Frame_AotObjectiveLoss);
+    return true;
+}
+
+public Action Command_AotRestartWave(int client, int args)
+{
+    int wave = GetAotWave();
+    char by[160];
+    FormatEx(by, sizeof(by), "sm_aot_restart_wave by %L", client);
+    if (RestartAotWave(by))
+    {
+        ShowActivity2(client, "[AOT] ", "Wave %d starts again.", wave);
+        ReplyToCommand(client, "[AOT] Wave %d starts again from its checkpoint.", wave);
+    }
+    else
+    {
+        ReplyToCommand(client, "[AOT] No wave is running on an AOT map, so there is none to restart.");
+    }
+    return Plugin_Handled;
 }
 
 // ---- Events ---------------------------------------------------------------------

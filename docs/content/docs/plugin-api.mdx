@@ -70,7 +70,7 @@ if (GetFeatureStatus(FeatureType_Native, "AOT_GetMapMission") == FeatureStatus_A
 
 | Constant | Value | What it is |
 | --- | --- | --- |
-| `AOT_API_LEVEL` | 3 | The level of this API, see above. 2 added the map file natives and forwards, 3 the mission catalogue natives. |
+| `AOT_API_LEVEL` | 4 | The level of this API, see above. 2 added the map file natives and forwards, 3 the mission catalogue natives, 4 `AOT_RestartWave`. |
 | `AOT_MAX_MISSION` | 96 | The longest mission name AOT keeps: the size for a mission name buffer. |
 | `AOT_PLACED_SPAWN_ID` | 2100007299 | The Hammer ID of every spawn point `AOT_AddSpawnPoint` places, so AOT does not take it for one of BLU's own spawn rooms. |
 | `AOT_POPFILE_BASE_DEPTH` | 4 | How deep AOT follows `#base` files before a mission counts as broken. |
@@ -143,6 +143,8 @@ Missions of the source `tf2` are TF2's own MvM missions (`mvm_*.pop`); AOT adds 
 ## Waves
 
 Waves are TF2's own. Hook its game events (`mvm_begin_wave`, `mvm_wave_complete`, `mvm_wave_failed`, `mvm_mission_complete`) as on an `mvm_` map.
+
+`AOT_RestartWave()` fails the running wave, so it starts again from its checkpoint with the credits and upgrades the players had then. It returns `false`, and does nothing, when no wave is running.
 
 ## A full example
 

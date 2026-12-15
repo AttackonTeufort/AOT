@@ -164,23 +164,31 @@ public Action Timer_UpgradeBuy(Handle timer)
     }
     g_UpgradeStart = GetEntProp(standIn, Prop_Send, "m_nCurrency");
     g_UpgradeSpeed[0] = GetEntPropFloat(standIn, Prop_Send, "m_flMaxspeed");
+    g_UpgradeBought = BuyUpgrades(standIn);
+    g_UpgradeSpent = MONEY_SPEND - GetEntProp(standIn, Prop_Send, "m_nCurrency");
+    CreateTimer(1.0, Timer_UpgradeReload, _, TIMER_FLAG_NO_MAPCHANGE);
+    return Plugin_Stop;
+}
+
+// Every body upgrade the stand-in can buy with MONEY_SPEND; how many it bought.
+int BuyUpgrades(int standIn)
+{
+    int bought = 0;
     SetEntProp(standIn, Prop_Send, "m_nCurrency", MONEY_SPEND);
     SetEntProp(standIn, Prop_Send, "m_bInUpgradeZone", 1);
     SendUpgradeCommand(standIn, "MvM_UpgradesBegin", -1);
-    g_UpgradeBought = 0;
     for (int upgrade = 0; upgrade < MONEY_UPGRADES; upgrade++)
     {
         int before = GetEntProp(standIn, Prop_Send, "m_nCurrency");
         SendUpgradeCommand(standIn, "MVM_Upgrade", upgrade);
-        g_UpgradeBought += GetEntProp(standIn, Prop_Send, "m_nCurrency") < before ? 1 : 0;
+        bought += GetEntProp(standIn, Prop_Send, "m_nCurrency") < before ? 1 : 0;
     }
     KeyValues done = new KeyValues("MvM_UpgradesDone");
-    done.SetNum("num_upgrades", g_UpgradeBought);
+    done.SetNum("num_upgrades", bought);
     FakeClientCommandKeyValues(standIn, done);
     delete done;
-    g_UpgradeSpent = MONEY_SPEND - GetEntProp(standIn, Prop_Send, "m_nCurrency");
-    CreateTimer(1.0, Timer_UpgradeReload, _, TIMER_FLAG_NO_MAPCHANGE);
-    return Plugin_Stop;
+    SetEntProp(standIn, Prop_Send, "m_bInUpgradeZone", 0);
+    return bought;
 }
 
 public Action Timer_UpgradeReload(Handle timer)

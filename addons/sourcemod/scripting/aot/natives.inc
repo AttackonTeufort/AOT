@@ -14,6 +14,7 @@ void RegisterAotNatives()
     CreateNative("AOT_IsAotMap", Native_AotIsAotMap);
     CreateNative("AOT_GetMission", Native_AotGetMission);
     CreateNative("AOT_LoadMission", Native_AotLoadMission);
+    CreateNative("AOT_RestartWave", Native_AotRestartWave);
     CreateNative("AOT_GetMapMissionCount", Native_AotGetMapMissionCount);
     CreateNative("AOT_GetMapMission", Native_AotGetMapMission);
     CreateNative("AOT_GetMode", Native_AotGetMode);
@@ -92,6 +93,13 @@ public any Native_AotLoadMission(Handle plugin, int numParams)
     GetNativeString(1, popfile, sizeof(popfile));
     TrimString(popfile);
     return LoadAotMission(popfile);
+}
+
+public any Native_AotRestartWave(Handle plugin, int numParams)
+{
+    char name[PLATFORM_MAX_PATH];
+    GetPluginFilename(plugin, name, sizeof(name));
+    return RestartAotWave(name);
 }
 
 // The missions the file of the map a native names lists. The caller deletes

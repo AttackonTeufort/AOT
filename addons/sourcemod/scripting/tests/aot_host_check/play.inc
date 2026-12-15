@@ -13,7 +13,8 @@
 //  2. Win: the stand-in kills every robot and Tank of the wave, up to
 //     PLAY_WIN seconds, until TF2 says the wave is complete.
 //  3. Wave 2: the stand-in readies, up to PLAY_WAVE2 seconds, until wave 2
-//     begins. Nobody starts it by hand.
+//     begins. Nobody starts it by hand. Then wave 2 is restarted
+//     (restart.inc).
 // One line a map:
 //   [HOSTCHECK] PLAY map=<map> kind=<pl|ad|ctf|other> captured=<points the
 //               robots took, or intel they captured> cart=<units> gates=<doors opened after a capture>
@@ -26,6 +27,8 @@
 // Included from aot_host_check.sp, which gives HumanSide(), StandIn() and
 // StartWaveIcons(), and calls PlayWaveBegan(), PlaySawWaveBegin() and
 // PlayTick() from its own wave event and tick.
+
+#include "restart.inc"
 
 #define PLAY_OBJECTIVE 180
 #define PLAY_WIN 300
@@ -75,6 +78,7 @@ void ResetPlay()
     g_Wave2 = 0;
     g_PlayArmed = false;
     ResetAttack();
+    ResetRestart();
     g_LastCapture = -1000.0;
     g_CartFar = 0.0;
     for (int i = 0; i < PLAY_MAX_TRAINS; i++)
@@ -338,6 +342,10 @@ public Action Timer_Play(Handle timer)
     if (g_PlayTicks == PLAY_CLOSETS_AFTER)
     {
         StartClosets("between", standIn);
+    }
+    if (RestartTick(standIn, g_PlayTicks > PLAY_CLOSETS_AFTER && !ClosetBusy(), g_Wave2 == 1))
+    {
+        return Plugin_Continue;
     }
     if (g_PlayTicks <= PLAY_CLOSETS_AFTER || ClosetBusy())
     {

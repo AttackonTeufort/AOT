@@ -49,7 +49,8 @@
 //      AOT_GetCatalogLabel, AOT_GetCatalogTier, AOT_GetCatalogSource,
 //      AOT_GetCatalogMap, AOT_GetCatalogWaves, AOT_GetCatalogRobots,
 //      AOT_GetCatalogTanks, AOT_FindCatalogMission, AOT_IsMissionOnMap.
-#define AOT_API_LEVEL 3
+//   4  AOT_RestartWave.
+#define AOT_API_LEVEL 4
 
 // Longest mission name AOT keeps.
 #define AOT_MAX_MISSION 96
@@ -102,6 +103,19 @@ native bool AOT_GetMission(char[] buffer, int maxlen);
  *                  the mission is incomplete; the running mission then stays.
  */
 native bool AOT_LoadMission(const char[] popfile);
+
+/**
+ * Fails the running wave, so the same wave starts again from its checkpoint:
+ * the round restarts with the map reset, and the credits and upgrades go back
+ * to what they were when the wave before it was won. TF2 fires
+ * mvm_wave_failed. It is a lost wave whichever side the humans play; as in
+ * every lost wave, teamplay_round_win names BLU. For a vote to restart the
+ * wave, for example. The admin command sm_aot_restart_wave does the same.
+ *
+ * @return          False when this is not an AOT map, no wave is running or
+ *                  the running one is already lost or won; nothing happens then.
+ */
+native bool AOT_RestartWave();
 
 /**
  * How many missions a map's file lists ([missions] in
@@ -402,6 +416,7 @@ public void __pl_aot_SetNTVOptional()
     MarkNativeAsOptional("AOT_IsAotMap");
     MarkNativeAsOptional("AOT_GetMission");
     MarkNativeAsOptional("AOT_LoadMission");
+    MarkNativeAsOptional("AOT_RestartWave");
     MarkNativeAsOptional("AOT_GetMapMissionCount");
     MarkNativeAsOptional("AOT_GetMapMission");
     MarkNativeAsOptional("AOT_GetMode");
