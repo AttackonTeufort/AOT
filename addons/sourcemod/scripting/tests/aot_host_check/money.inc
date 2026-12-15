@@ -228,6 +228,10 @@ Action EndUpgrades(int standIn)
     PrintToServer("[HOSTCHECK] UPGRADES map=%s mission=%s start=%d bought=%d spent=%d speed=%.0f->%.0f->%.0f after=%d ok=%d",
         map, g_UpgradeMission, g_UpgradeStart, g_UpgradeBought, g_UpgradeSpent, g_UpgradeSpeed[0], g_UpgradeSpeed[1], g_UpgradeSpeed[2], after, ok);
     g_UpgradeState = 2;
-    LeaveMap();
+    // The clock and the last wave next, when asked for (ends.inc).
+    if (!StartEnds())
+    {
+        LeaveMap();
+    }
     return Plugin_Stop;
 }

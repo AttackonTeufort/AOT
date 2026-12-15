@@ -49,6 +49,7 @@ import { iconProblems, iconSummary, readWaveIcons } from "./host-check-icons";
 import { nestProblems, nestSummary, readNests } from "./host-check-nests";
 import { cashHudProblems, cashHudSummary, readCashHud } from "./host-check-cash-hud";
 import { holdFolder, installForCheck, restoreServer } from "./host-check-install";
+import { ENDS_ARGS, reportEnds } from "./host-check-ends";
 import { reportRestarts } from "./host-check-restart";
 import { missionRunFiles, reportSweep, sweepSeconds } from "./host-check-sweep";
 import { missionNameProblem } from "./mission-survey";
@@ -185,7 +186,7 @@ function startServer(server: string, port: number, map: string, onExit: (code: n
 	// is up: a LAN setting that changes between two maps makes the engine
 	// restart its Steam session at the next map change. An empty TF2 server
 	// sleeps, and SourceMod's timers sleep with it.
-	const args = ["-game", "tf", "-console", "-condebug", "-port", String(port), "+ip", "127.0.0.1"];
+	const args = ["-game", "tf", "-console", "-condebug", "-port", String(port), "+ip", "127.0.0.1", ...ENDS_ARGS];
 	args.push("+maxplayers", "32", "+sv_lan", "1", "+tf_allow_server_hibernation", "0", "+map", map);
 	const windows = process.platform === "win32";
 	// On Windows srcds needs a console of its own, or it stops at once with
@@ -445,6 +446,7 @@ async function check(options: Options): Promise<boolean> {
 		console.log(problems.length > 0 || !found ? `FAIL  ${map}, BLU credits: ${problems.join("; ")}` : `pass  ${map}, BLU credits: ${cashHudSummary(found)}`);
 	}
 	const restartFailed = !reportRestarts(log, maps.filter((name) => results.get(name)?.active));
+	const endsFailed = !reportEnds(log);
 	const parityFailed = !reportParity(log);
 	const sweepFailed = options.sweep && !reportSweep(log, maps.filter((name) => results.has(name)));
 	if (failure) console.log(`FAIL  ${failure}`);
@@ -454,7 +456,7 @@ async function check(options: Options): Promise<boolean> {
 		for (const line of errors.slice(0, 20)) console.log(`  ${line}`);
 	}
 	console.log(`console log: ${relative(process.cwd(), join(options.out, "console.log"))}; the server's files are back as they were`);
-	return !failure && !extendFailed && !iconsFailed && !nestsFailed && !cashFailed && !restartFailed && !parityFailed && !sweepFailed && ownErrors.length === 0 && maps.every((map) => passed(results.get(map)));
+	return !failure && !extendFailed && !iconsFailed && !nestsFailed && !cashFailed && !restartFailed && !endsFailed && !parityFailed && !sweepFailed && ownErrors.length === 0 && maps.every((map) => passed(results.get(map)));
 }
 
 /** Whether the plugin found problems in the cases file on the same lines as tools/map-files.ts. */

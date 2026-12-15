@@ -29,6 +29,7 @@
 // PlayTick() from its own wave event and tick.
 
 #include "restart.inc"
+#include "ends.inc"
 
 #define PLAY_OBJECTIVE 180
 #define PLAY_WIN 300
@@ -79,6 +80,7 @@ void ResetPlay()
     g_PlayArmed = false;
     ResetAttack();
     ResetRestart();
+    ResetEnds();
     g_LastCapture = -1000.0;
     g_CartFar = 0.0;
     for (int i = 0; i < PLAY_MAX_TRAINS; i++)
