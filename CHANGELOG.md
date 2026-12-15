@@ -13,6 +13,8 @@ Humans on BLU now get the whole game reversed, on every map: the wave's robots p
 - **The wave starts 10 seconds after every BLU human has pressed F4.**
 - **BLU humans collect the cash** the robots drop, since TF2 gives none to bots; every BLU human gets each pickup.
 - **`aot_team_start` is `random` again** by default, as in 1.2.0: each map picks RED or BLU for the humans. `red` keeps the humans on RED, `blu` reverses every map.
+- **A Tank takes over from the cart** on payload maps: it starts where the robots have pushed the cart, not at the start of the track, and its health is cut to the share of the track still ahead, never below a quarter of its mission health. A wave's first Tank, with the cart not moved yet, keeps its full health.
+- **Gate robots work as on Mannhattan.** On control point and King of the Hill maps the gate robots go for the points their team can take, beside the other robots. Once no point is left for them, and from the start on CTF and payload maps, every robot turns into an ordinary bomb robot, as Mannhattan's last gate does, so no gate robot waits in its spawn with nothing to do.
 
 ### Changed
 
@@ -22,8 +24,11 @@ Humans on BLU now get the whole game reversed, on every map: the wave's robots p
 ### Fixed
 
 - **Attack/defend maps** (Dustbowl, Gravel Pit, Egypt and others): the robots stood in their spawn for the whole wave and never took a point. These maps mark the first point of each stage as needing only itself, which TF2 reads as free to take; AOT read it as a point still to take first, so the robots had no point to go for. AOT now reads it as TF2 does, and only aims at points of the stage being played. AOT also ends the setup clock that Mann vs. Machine keeps paused on such maps, so the map's own end-of-setup outputs run. It happened with the humans on either side.
-- **Saxton Hale and Zombie Infection maps** (vsh_, zi_): the game mode's script took the teams and the round over, so the robots joined the wrong team and no wave could be won. AOT now leaves that script out, and the map plays as a normal map with waves.
+- **Saxton Hale and Zombie Infection maps** (vsh_, zi_): the game mode's script took the teams and the round over, so the robots joined the wrong team and no wave could be won. AOT now leaves that script out, and the map plays as a normal map with waves. Hell of a Mann (Outburst) goes with Saxton Hale: it removed the robots' spawn points.
 - **Maps whose spawn rooms change with each round** (Premuda, Mojave): AOT found no spawn for the robots and no robot came out. AOT now uses the spawns the map gives BLU in the round it plays first. It happened with the humans on either side.
+- **Mannpower maps** (Hellfire, Thunder Mountain): AOT leaves Mannpower out, and turns it off when the map before was one, as its power-ups and grappling hooks are no part of Mann vs. Machine.
+- **Tanks open the gates on payload maps:** a Tank now takes each checkpoint as it reaches it, as the cart would, so the map opens its gates further down the track and moves the attackers' spawn forward. The gates stayed shut in front of the Tank and the robots behind it.
+- **A Tank stuck on a payload map** (pl_permafrost and others): a Tank that leaves the track or stops getting further is put on the next point of its track, past whatever held it, and one that sits at the end of the track gives the robots the round.
 
 ### Known limits with the humans on BLU
 
