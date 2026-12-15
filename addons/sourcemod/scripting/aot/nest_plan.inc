@@ -46,15 +46,24 @@ int g_AotNestNo[AotNestNo_Count];
 float g_AotNestLift = AOT_NEST_LIFT;
 
 // fromRed may be null (no spawn of RED on the mesh) and is replaced when no
-// way leads there.
+// way leads there, or only one with no room for a nest (pl_badwater, where
+// the robots drop down to RED's side and few areas lie between).
 void PlanAotNests(ArrayList nests, ArrayList areas, ArrayList links, ArrayList fromBlu, ArrayList &fromRed)
 {
-    bool route = HasAotNestRoute(fromBlu, fromRed);
-    if (!route)
+    if (HasAotNestRoute(fromBlu, fromRed))
+    {
+        TryAotNestDistances(nests, areas, links, fromBlu, fromRed, true);
+    }
+    if (nests.Length == 0)
     {
         delete fromRed;
         fromRed = MeasureAotNestsStraight(areas, fromBlu);
+        TryAotNestDistances(nests, areas, links, fromBlu, fromRed, false);
     }
+}
+
+void TryAotNestDistances(ArrayList nests, ArrayList areas, ArrayList links, ArrayList fromBlu, ArrayList fromRed, bool route)
+{
     float share = 1.0;
     for (int pass = 0; pass < AOT_NEST_PASSES && nests.Length == 0; pass++)
     {
