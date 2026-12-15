@@ -146,7 +146,7 @@ function findRobotSpawns(bsp: BspFile, file: MapFile | null): RobotSpawns {
 		const team = whole(entity, "TeamNum");
 		const owner = value(entity, "controlpoint");
 		const round = value(entity, "round_bluespawn");
-		if (round !== "" && (team === BLU || team === 0)) perRound.set(round, [...(perRound.get(round) ?? []), here]);
+		if (round !== "") perRound.set(round, [...(perRound.get(round) ?? []), here]);
 		if (value(entity, "targetname") === "spawnbot") {
 			own.push(here);
 		} else if (whole(entity, "StartDisabled") !== 0 || seen.has(key)) {

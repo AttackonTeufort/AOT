@@ -171,7 +171,8 @@ void AppendAotSpawns(const char[] mapName, const char[] popfile, const char[] pl
     // Spawn points that are BLU's in one round of a map with rounds
     // (round_bluespawn), and each round's priority. They may be of no team
     // (cp_premuda), be RED's in another round (cp_dustbowl's, with the colors
-    // mirrored) or wait disabled for the round's start.
+    // mirrored) or wait disabled for the round's start. Whatever team the map
+    // gives them, the round makes them BLU's.
     ArrayList roundOrigins = new ArrayList(ByteCountToCells(64));
     ArrayList roundAngles = new ArrayList(ByteCountToCells(64));
     ArrayList roundNames = new ArrayList(ByteCountToCells(64));
@@ -262,7 +263,7 @@ void AppendAotSpawns(const char[] mapName, const char[] popfile, const char[] pl
         {
             have.SetValue(targetname, 1);
         }
-        if (roundBlue[0] != '\0' && (team == 0 || team == view_as<int>(TFTeam_Blue)) && !placed && origin[0] != '\0')
+        if (roundBlue[0] != '\0' && !placed && origin[0] != '\0')
         {
             roundOrigins.PushString(origin);
             roundAngles.PushString(angle);

@@ -11,8 +11,11 @@
 // box, 5 units larger all round, must be free at the point or up to a stair
 // step above it.
 //   [HOSTCHECK] NOROBOTS map=<map> state=<round state> between=<0|1>
-//               bots=<spectator>/<red>/<blu> enemies=<left in the wave>
+//               edicts=<edicts in use> bots=<no team>/<spectator>/<red>/<blu>
+//               enemies=<left in the wave>
 //               points=<spawnbot points> on=<enabled> room=<with room>
+//   [HOSTCHECK] NOROBOTS-NAV points=<n> no_area=<off the mesh>
+//               no_spawning=<on a nav area marked "no spawning">
 //   [HOSTCHECK] NOROBOTS-POINT at=<x>,<y>,<z> off=<0|1> team=<n>
 //               lift=<units up to the first free height; -1 none> hit=<class>
 // Included from robots.inc.
@@ -57,12 +60,22 @@ void WatchNoRobots(int spawned, int ticks)
         PrintToServer("[HOSTCHECK] NOROBOTS-POINT at=%.0f,%.0f,%.0f off=%d team=%d lift=%.0f hit=%s",
             at[0], at[1], at[2], off, GetEntProp(point, Prop_Send, "m_iTeamNum"), lift, hit);
     }
+    // TF2 spawns no robot on a nav area marked against it (Mann vs. Machine's
+    // own maps mark none). Only a script can read the mark of the live mesh.
+    int script = CreateEntityByName("logic_script");
+    if (script != -1)
+    {
+        DispatchSpawn(script);
+        SetVariantString("local n=0,none=0,bad=0,s=null;while(s=Entities.FindByName(s,\"spawnbot\")){n++;local a=NavMesh.GetNavArea(s.GetOrigin()+Vector(0,0,18),120);if(!a)none++;else if(a.HasAttributeTF(Constants.FTFNavAttributeType.TF_NAV_NO_SPAWNING))bad++;}printl(\"[HOSTCHECK] NOROBOTS-NAV points=\"+n+\" no_area=\"+none+\" no_spawning=\"+bad)");
+        AcceptEntityInput(script, "RunScriptCode");
+        RemoveEntity(script);
+    }
     int resource = FindEntityByClassname(-1, "tf_objective_resource");
     char map[PLATFORM_MAX_PATH];
     GetCurrentMap(map, sizeof(map));
-    PrintToServer("[HOSTCHECK] NOROBOTS map=%s state=%d between=%d bots=%d/%d/%d enemies=%d points=%d on=%d room=%d",
+    PrintToServer("[HOSTCHECK] NOROBOTS map=%s state=%d between=%d edicts=%d bots=%d/%d/%d/%d enemies=%d points=%d on=%d room=%d",
         map, view_as<int>(GameRules_GetRoundState()), resource != -1 ? GetEntProp(resource, Prop_Send, "m_bMannVsMachineBetweenWaves") : -1,
-        teams[1], teams[2], teams[3], resource != -1 ? GetEntProp(resource, Prop_Send, "m_nMannVsMachineWaveEnemyCount") : -1, points, enabled, room);
+        GetEntityCount(), teams[0], teams[1], teams[2], teams[3], resource != -1 ? GetEntProp(resource, Prop_Send, "m_nMannVsMachineWaveEnemyCount") : -1, points, enabled, room);
 }
 
 // Units above at where TF2's test box is free, or -1; hit is what is in the
