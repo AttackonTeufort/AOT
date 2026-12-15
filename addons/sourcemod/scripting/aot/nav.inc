@@ -33,6 +33,10 @@
 ConVar g_CvarAotNavGenerate;
 ConVar g_CvarCheats;
 ConVar g_CvarNextMap;
+// An empty server sleeps: its clock stands still and no gate opens. So it is
+// kept awake from the gates to the end of nav_generate.
+ConVar g_CvarSleep;
+bool g_AotNavAwake;
 // sm_nextmap before AOT pointed it at the current map.
 char g_AotNavNextMapBefore[PLATFORM_MAX_PATH];
 // The mesh of this map should be made (again), starting at the robots' spawn.
@@ -41,6 +45,7 @@ bool g_AotNavSeeded;
 float g_AotNavSeed[3];
 char g_AotNavRaw[PLATFORM_MAX_PATH];
 bool g_AotNavGatesOpen;
+// In real seconds: the game's clock stands still while the server sleeps.
 float g_NextAotNavAt;
 // AOT turned sv_cheats on to make a mesh: the value to put back.
 bool g_AotNavGenerating;
@@ -49,12 +54,16 @@ float g_AotNavStartedAt;
 // A mesh that does not come within this many seconds is given up on, and
 // sv_cheats goes back, until the map loads again.
 #define AOT_NAV_GIVE_UP 1800.0
+#define AOT_NAV_LOOK 5.0
+// The setup gates get this long to open.
+#define AOT_NAV_GATES 10.0
 
 void InitAotNav()
 {
     g_CvarAotNavGenerate = CreateConVar("aot_nav_generate", "1", "Make the navigation mesh of an AOT map that has none, while nobody is on the server (turns sv_cheats on for those minutes)", _, true, 0.0, true, 1.0);
     g_CvarCheats = FindConVar("sv_cheats");
     g_CvarNextMap = FindConVar("sm_nextmap");
+    g_CvarSleep = FindConVar("tf_allow_server_hibernation");
 }
 
 // Whether the loading map has a mesh, in maps/ or in TF2's own files. raw is
@@ -74,6 +83,7 @@ void FinishAotNavGenerate()
     g_AotNavSeeded = false;
     g_AotNavGatesOpen = false;
     g_NextAotNavAt = 0.0;
+    KeepAotNavAwake(false);
     if (!g_AotNavGenerating)
     {
         return;
@@ -87,6 +97,20 @@ void FinishAotNavGenerate()
     {
         g_CvarNextMap.SetString(g_AotNavNextMapBefore);
     }
+}
+
+void KeepAotNavAwake(bool awake)
+{
+    if (g_CvarSleep == null || awake == g_AotNavAwake)
+    {
+        return;
+    }
+    if (awake && !g_CvarSleep.BoolValue)
+    {
+        return;
+    }
+    g_AotNavAwake = awake;
+    g_CvarSleep.SetBool(!awake);
 }
 
 // At OnMapInit, for a map that has a mission: false when it has no mesh, or
@@ -160,13 +184,15 @@ bool HasAotHumans()
 // On the shared tick, on a map with no good mesh: makes it once nobody is on.
 void TickAotNav()
 {
-    if (!g_AotNavWanted || !AotDue(g_NextAotNavAt, 5.0))
+    float now = GetEngineTime();
+    if (!g_AotNavWanted || now < g_NextAotNavAt)
     {
         return;
     }
+    g_NextAotNavAt = now + AOT_NAV_LOOK;
     if (g_AotNavGenerating)
     {
-        if (GetEngineTime() - g_AotNavStartedAt > AOT_NAV_GIVE_UP)
+        if (now - g_AotNavStartedAt > AOT_NAV_GIVE_UP)
         {
             LogError("AOT: nav_generate on %s did not finish in %.0f minutes; the map stays normal until it loads again", g_AotMap, AOT_NAV_GIVE_UP / 60.0);
             FinishAotNavGenerate();
@@ -175,12 +201,16 @@ void TickAotNav()
     }
     if (!g_CvarAotNavGenerate.BoolValue || g_CvarCheats == null || HasAotHumans())
     {
+        // Their round may shut the gates again.
+        g_AotNavGatesOpen = false;
+        KeepAotNavAwake(false);
         return;
     }
     if (!g_AotNavGatesOpen)
     {
-        // The gates have the 5 seconds to the next look to open.
         g_AotNavGatesOpen = true;
+        g_NextAotNavAt = now + AOT_NAV_GATES;
+        KeepAotNavAwake(true);
         OpenAotNavGates();
         return;
     }
@@ -190,7 +220,7 @@ void TickAotNav()
     }
     MarkAotNavMade(g_AotNavRaw);
     g_AotNavGenerating = true;
-    g_AotNavStartedAt = GetEngineTime();
+    g_AotNavStartedAt = now;
     g_AotNavCheatsBefore = g_CvarCheats.IntValue;
     g_CvarCheats.SetInt(1);
     if (g_CvarNextMap != null)
