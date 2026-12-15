@@ -89,6 +89,7 @@
 #include "aot/blu_pickups.inc"
 #include "aot/blu_cash.inc"
 #include "aot/blu_upgrades.inc"
+#include "aot/spawn_station.inc"
 #include "aot/blu_hud.inc"
 #include "aot/blu_attack.inc"
 #include "aot/blu_guard.inc"
@@ -224,5 +225,6 @@ public Action Timer_AotTick(Handle timer)
     TickAotMarker();
     TickAotTank();
     TickAotEngineerNests();
+    TickAotSpawnStations();
     return Plugin_Continue;
 }
