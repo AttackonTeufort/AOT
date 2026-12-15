@@ -15,6 +15,7 @@ Humans on BLU now get the whole game reversed, on every map: the wave's robots p
 - **`aot_team_start` is `random` again** by default, as in 1.2.0: each map picks RED or BLU for the humans. `red` keeps the humans on RED, `blu` reverses every map.
 - **A Tank takes over from the cart** on payload maps: it starts where the robots have pushed the cart, not at the start of the track, and its health is cut to the share of the track still ahead, never below a quarter of its mission health. A wave's first Tank, with the cart not moved yet, keeps its full health.
 - **Gate robots work as on Mannhattan.** On control point and King of the Hill maps the gate robots go for the points their team can take, beside the other robots. Once no point is left for them, and from the start on CTF and payload maps, every robot turns into an ordinary bomb robot, as Mannhattan's last gate does, so no gate robot waits in its spawn with nothing to do.
+- **Robot Engineers build on normal maps.** TF2's robot Engineers build only where a map marks a nest, and only `mvm_` maps have them, so on other maps they stood with a wrench and built nothing. AOT now marks up to 8 nests, each a sentry and a teleporter, along the robots' way from their spawn to the humans', worked out from the map's navigation mesh. A map without a navigation mesh, and one whose defenders spawn close to the map's middle (Badwater), gets none: TF2 skips nests near the middle on a map without a bomb.
 
 ### Changed
 
