@@ -35,8 +35,6 @@ ConVar g_CvarCheats;
 ConVar g_CvarNextMap;
 // sm_nextmap before AOT pointed it at the current map.
 char g_AotNavNextMapBefore[PLATFORM_MAX_PATH];
-// The map that is loaded but has no mesh, so it runs as the normal map.
-bool g_AotNavMissing;
 // The mesh of this map should be made (again), starting at the robots' spawn.
 bool g_AotNavWanted;
 bool g_AotNavSeeded;
@@ -72,7 +70,6 @@ bool HasAotNavMesh(const char[] raw)
 // goes back as it was. Also when the server moved on to another map.
 void FinishAotNavGenerate()
 {
-    g_AotNavMissing = false;
     g_AotNavWanted = false;
     g_AotNavSeeded = false;
     g_AotNavGatesOpen = false;
@@ -117,7 +114,6 @@ bool CheckAotNavMesh(const char[] raw, const char[] mapName, bool robotsRed)
     }
     delete starts[0];
     delete starts[1];
-    g_AotNavMissing = !usable;
     return usable;
 }
 
