@@ -16,7 +16,9 @@
 // with the humans on either side.
 // The time between waves is the humans' setup, so once a wave runs AOT fires
 // the output itself, once for each such timer: the map opens its own gates,
-// as after a normal setup. A timer that counts its setup down is left to do
+// as after a normal setup. Asteroid opens its gates in the last second of the
+// setup instead (On1SecRemain), so a robot destruction map gets that output
+// too. A timer that counts its setup down is left to do
 // it. A round restart (a lost wave, payload_reset.inc) makes the timers again,
 // and a new timer gets its output at the next wave. mvm_ maps keep their
 // rules (AreAotMapRulesWanted).
@@ -45,6 +47,10 @@ void OpenAotSetupGates()
         GetEntPropString(timer, Prop_Data, "m_iName", name, sizeof(name));
         LogMessage("AOT: %s's round timer \"%s\" never ends its setup in Mann vs. Machine; AOT ends it, so the map opens its gates", g_AotMap, name);
         AotTrace("aot_setup_gates", "timer=%s setup=%d", name, GetEntProp(timer, Prop_Send, "m_nSetupTimeLength"));
+        if (FindEntityByClassname(-1, "tf_logic_robot_destruction") != -1)
+        {
+            FireEntityOutput(timer, "On1SecRemain", timer);
+        }
         FireEntityOutput(timer, "OnSetupFinished", timer);
     }
 }
