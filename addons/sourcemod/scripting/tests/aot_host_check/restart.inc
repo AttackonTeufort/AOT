@@ -99,9 +99,32 @@ int ListRestartEnts(int kind, int[] list)
         {
             continue;
         }
+        if (kind == 0 && !IsWatchedTrain(entity))
+        {
+            continue;
+        }
         list[count++] = entity;
     }
     return count;
+}
+
+// A cart the round follows. Other trains are the map's scenery, which drives
+// on its own (koth_overcast_final's boat, cp_snowplow's trains).
+bool IsWatchedTrain(int train)
+{
+    char name[64];
+    char watched[64];
+    GetEntPropString(train, Prop_Data, "m_iName", name, sizeof(name));
+    int watcher = -1;
+    while (name[0] != '\0' && (watcher = FindEntityByClassname(watcher, "team_train_watcher")) != -1)
+    {
+        GetEntPropString(watcher, Prop_Data, "m_iszTrain", watched, sizeof(watched));
+        if (StrEqual(name, watched, false))
+        {
+            return true;
+        }
+    }
+    return false;
 }
 
 void NoteRestartState(int standIn)

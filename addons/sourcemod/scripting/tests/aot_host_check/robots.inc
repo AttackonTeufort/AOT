@@ -99,7 +99,52 @@ int CountMovedRobots(float far, float &farthest)
             farthest = g_Far[client];
         }
     }
+    if (moved == 0)
+    {
+        PrintStillRobots();
+    }
     return moved;
+}
+
+// No robot got out: where each one is, where it came in and how far it can
+// walk on from there.
+//   [HOSTCHECK] STILL class=<n> from=<x>,<y>,<z> at=<x>,<y>,<z> far=<units>
+//   [HOSTCHECK] STILL-WAY from=<x>,<y>,<z> area=<nav area or none> reach=<areas
+//               in walking reach> of=<areas on the mesh>
+void PrintStillRobots()
+{
+    int printed;
+    for (int client = 1; client <= MaxClients && printed < 12; client++)
+    {
+        if (!g_Seen[client] || !IsClientInGame(client) || !IsPlayerAlive(client))
+        {
+            continue;
+        }
+        float at[3];
+        GetClientAbsOrigin(client, at);
+        PrintToServer("[HOSTCHECK] STILL class=%d from=%.0f,%.0f,%.0f at=%.0f,%.0f,%.0f far=%.0f", view_as<int>(TF2_GetPlayerClass(client)),
+            g_Origin[client][0], g_Origin[client][1], g_Origin[client][2], at[0], at[1], at[2], g_Far[client]);
+        if (printed++ < 2)
+        {
+            PrintRobotReach(at);
+        }
+    }
+}
+
+// The mesh as the server has it, which only a script can walk.
+void PrintRobotReach(const float at[3])
+{
+    int script = CreateEntityByName("logic_script");
+    if (script == -1)
+    {
+        return;
+    }
+    DispatchSpawn(script);
+    char code[900];
+    FormatEx(code, sizeof(code), "local p=Vector(%.0f,%.0f,%.0f),a=NavMesh.GetNearestNavArea(p,300,false,false),t={};NavMesh.GetAllAreas(t);local seen={},q=[],i=0;if(a){q.append(a);seen[a.GetID()]<-1;while(i<q.len()&&i<4000){local c=q[i++];for(local d=0;d<4;d++){local n={};c.GetAdjacentAreas(d,n);foreach(k,b in n)if(!(b.GetID() in seen)){seen[b.GetID()]<-1;q.append(b)}}}}printl(\"[HOSTCHECK] STILL-WAY from=\"+p.x+\",\"+p.y+\",\"+p.z+\" area=\"+(a?a.GetID():\"none\")+\" reach=\"+q.len()+\" of=\"+t.len())", at[0], at[1], at[2]);
+    SetVariantString(code);
+    AcceptEntityInput(script, "RunScriptCode");
+    RemoveEntity(script);
 }
 
 void PrintFlags(int standIn)
