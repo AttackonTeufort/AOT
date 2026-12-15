@@ -8,6 +8,12 @@ What changed in each Attack on Teufort release, for server owners. Each section 
 
 - **No intelligence icon over the payload cart.** On Payload, control point and King of the Hill maps, players saw a CTF intelligence icon over the cart or the point: the marker that tells the robots where to go. Only robots need it, and it is no longer sent to players.
 - **No intelligence icon all game on CTF maps.** The icons and their compass arrows were on everyone's screen from start to end. Now RED's intelligence shows only while somebody carries it, and BLU's own never. A dropped one is switched off for one second, then robots can pick it up again. Players on BLU who have to find RED's intelligence still see it.
+- **Robots come on more maps.** Maps whose navigation mesh misses the robots' spawn get a fitting mesh, and on maps with several rounds the robots start in the round the map plays first (cp_dustbowl, cp_frostwatch, plr_pipeline and others).
+- **A won wave no longer says it failed** while the humans attack on BLU.
+
+### New
+
+- **Restart the running wave:** `sm_aot_restart_wave` for admins and `AOT_RestartWave` for other plugins. The wave starts again from its checkpoint, with credits, upgrades and the map put back.
 
 ## 1.4.0
 
