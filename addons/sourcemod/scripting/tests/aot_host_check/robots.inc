@@ -15,6 +15,8 @@
 #include "norobots.inc"
 
 int g_Spawned;
+// Seconds of the wave so far.
+int g_RobotTicks;
 bool g_RobotsWon;
 bool g_Seen[MAXPLAYERS + 1];
 float g_Origin[MAXPLAYERS + 1][3];
@@ -23,6 +25,7 @@ float g_Far[MAXPLAYERS + 1];
 void ResetRobots()
 {
     g_Spawned = 0;
+    g_RobotTicks = 0;
     g_RobotsWon = false;
     for (int i = 0; i <= MAXPLAYERS; i++)
     {
@@ -51,7 +54,7 @@ void Frame_RobotOrigin(int userid)
 
 void MeasureRobots()
 {
-    WatchNoRobots(g_Spawned, g_WaveTicks);
+    WatchNoRobots(g_Spawned, ++g_RobotTicks);
     for (int client = 1; client <= MaxClients; client++)
     {
         if (g_Seen[client] && IsClientInGame(client) && IsPlayerAlive(client) && AOT_IsMissionBot(client))
