@@ -21,7 +21,7 @@ Humans on BLU now get the whole game reversed, on every map: the wave's robots p
 
 ### Fixed
 
-- **Attack/defend maps with a setup gate** (Dustbowl, Gravel Pit, Egypt and others): the game kept the map's setup clock paused in Mann vs. Machine, so the gates never opened and the robots stood in their spawn for the whole wave. AOT now ends the setup once the wave runs, and the map opens its own gates. It happened with the humans on either side.
+- **Attack/defend maps** (Dustbowl, Gravel Pit, Egypt and others): the robots stood in their spawn for the whole wave and never took a point. These maps mark the first point of each stage as needing only itself, which TF2 reads as free to take; AOT read it as a point still to take first, so the robots had no point to go for. AOT now reads it as TF2 does, and only aims at points of the stage being played. AOT also ends the setup clock that Mann vs. Machine keeps paused on such maps, so the map's own end-of-setup outputs run. It happened with the humans on either side.
 
 ### Known limits with the humans on BLU
 

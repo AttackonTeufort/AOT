@@ -68,7 +68,11 @@ bool IsAotPointBlu(int resource, int index)
 }
 
 // The robots' side may capture this point now: not theirs, the team is
-// allowed to cap it, and every point the map makes it take first is theirs.
+// allowed to cap it, it is in the round being played (maps with stages), and
+// every point the map makes it take first is theirs. A point whose first
+// required point is itself needs nothing first: TF2's TeamMayCapturePoint
+// reads it the same way (the first point of each stage on cp_dustbowl,
+// cp_gravelpit's A and B, cp_egypt_final).
 bool CanAotBluTakePoint(int resource, int index)
 {
     int blu = GetAotRobotTeam();
@@ -76,9 +80,18 @@ bool CanAotBluTakePoint(int resource, int index)
     {
         return false;
     }
+    if (HasEntProp(resource, Prop_Send, "m_bPlayingMiniRounds") && GetEntProp(resource, Prop_Send, "m_bPlayingMiniRounds") && !GetAotPointArray(resource, "m_bInMiniRound", index))
+    {
+        return false;
+    }
+    int base = index * AOT_GOAL_MAX_PREVIOUS + blu * AOT_MAX_POINTS * AOT_GOAL_MAX_PREVIOUS;
+    if (GetAotPointArray(resource, "m_iPreviousPoints", base) == index)
+    {
+        return true;
+    }
     for (int slot = 0; slot < AOT_GOAL_MAX_PREVIOUS; slot++)
     {
-        int previous = GetAotPointArray(resource, "m_iPreviousPoints", slot + index * AOT_GOAL_MAX_PREVIOUS + blu * AOT_MAX_POINTS * AOT_GOAL_MAX_PREVIOUS);
+        int previous = GetAotPointArray(resource, "m_iPreviousPoints", slot + base);
         if (previous >= 0 && previous < AOT_MAX_POINTS && !IsAotPointBlu(resource, previous))
         {
             return false;
