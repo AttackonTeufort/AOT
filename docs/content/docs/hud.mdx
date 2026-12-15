@@ -53,7 +53,7 @@ cl_mvm_wave_status_visible_during_wave 1
 
 The credits panel at the bottom left shows the money you have to spend at an upgrade station. `ctf_2fort_adv_overclock` starts everybody with $1500 (`StartingCurrency` in the mission's file, see [Add a mission](/missions)). The panel stays up while you are dead.
 
-TF2 shows this panel to RED only. A [BLU human](/blu) has the same money but no panel: the upgrade station shows how much you have.
+TF2 shows this panel to RED only, and a server cannot change that. A [BLU human](/blu) has the same money, so AOT writes it in the same place instead: a green `$` and the amount, at the bottom left, with no box. It changes within half a second of a pickup or a purchase, stays up while you are dead and hides on the freeze cam, as TF2's panel does. Servers can turn it off with `aot_blu_cash_hud 0` (see [Change the settings](/settings)).
 
 ## Messages from AOT
 

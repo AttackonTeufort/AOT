@@ -47,6 +47,7 @@ import { CASES_MAP, CASES_TEXT, expectedProblemLines, pluginProblemLines } from 
 import { MAP_FILE_DIR, readMapFiles } from "./map-files";
 import { iconProblems, iconSummary, readWaveIcons } from "./host-check-icons";
 import { nestProblems, nestSummary, readNests } from "./host-check-nests";
+import { cashHudProblems, cashHudSummary, readCashHud } from "./host-check-cash-hud";
 import { holdFolder, installForCheck, restoreServer } from "./host-check-install";
 import { missionRunFiles, reportSweep, sweepSeconds } from "./host-check-sweep";
 import { missionNameProblem } from "./mission-survey";
@@ -434,6 +435,14 @@ async function check(options: Options): Promise<boolean> {
 		const found = nests.get(map);
 		console.log(problems.length > 0 || !found ? `FAIL  ${map}, Engineer nests: ${problems.join("; ")}` : `pass  ${map}, Engineer nests: ${nestSummary(found)}`);
 	}
+	const cash = readCashHud(log);
+	let cashFailed = false;
+	for (const map of maps.filter((name) => results.get(name)?.active)) {
+		const problems = cashHudProblems(cash.get(map));
+		cashFailed ||= problems.length > 0;
+		const found = cash.get(map);
+		console.log(problems.length > 0 || !found ? `FAIL  ${map}, BLU credits: ${problems.join("; ")}` : `pass  ${map}, BLU credits: ${cashHudSummary(found)}`);
+	}
 	const parityFailed = !reportParity(log);
 	const sweepFailed = options.sweep && !reportSweep(log, maps.filter((name) => results.has(name)));
 	if (failure) console.log(`FAIL  ${failure}`);
@@ -443,7 +452,7 @@ async function check(options: Options): Promise<boolean> {
 		for (const line of errors.slice(0, 20)) console.log(`  ${line}`);
 	}
 	console.log(`console log: ${relative(process.cwd(), join(options.out, "console.log"))}; the server's files are back as they were`);
-	return !failure && !extendFailed && !iconsFailed && !nestsFailed && !parityFailed && !sweepFailed && ownErrors.length === 0 && maps.every((map) => passed(results.get(map)));
+	return !failure && !extendFailed && !iconsFailed && !nestsFailed && !cashFailed && !parityFailed && !sweepFailed && ownErrors.length === 0 && maps.every((map) => passed(results.get(map)));
 }
 
 /** Whether the plugin found problems in the cases file on the same lines as tools/map-files.ts. */

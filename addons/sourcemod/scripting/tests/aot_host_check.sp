@@ -27,7 +27,9 @@
 // NEST_EXTRA_SECONDS more), plays wave 1 to its end and readies for wave 2
 // ([HOSTCHECK] PLAY, aot_host_check/play.inc), then prints the robot icons
 // of every wave of the mission
-// ([HOSTCHECK] ICONS, aot_host_check/wave_icons.inc).
+// ([HOSTCHECK] ICONS, aot_host_check/wave_icons.inc). After the watch it also
+// checks the money AOT writes on a BLU human's screen ([HOSTCHECK] CASHHUD,
+// aot_host_check/cash_hud.inc).
 // A map with no navigation mesh is first given one by AOT (its nav.inc); the
 // map loads again after that and the check starts over, after printing
 //   [HOSTCHECK] NAV map=<map> seconds=<how long the mesh took>
@@ -55,6 +57,7 @@
 #include "aot_host_check/play.inc"
 #include "aot_host_check/closet.inc"
 #include "aot_host_check/payload.inc"
+#include "aot_host_check/cash_hud.inc"
 
 #define MAPS_FILE "data/aot_host_check_maps.txt"
 // Seconds a map gets to load its mission before it is reported as not AOT.
@@ -140,6 +143,7 @@ public void OnMapStart()
     ResetPlay();
     ResetClosets();
     ResetPayload();
+    ResetCashHud();
     ResetNests();
     if (!g_Listed)
     {
@@ -193,6 +197,7 @@ public void AOT_OnMapEdit(const char[] map)
 public void AOT_OnTrace(const char[] kind, const char[] detail)
 {
     PayloadSawTrace(kind);
+    CashHudSawTrace(kind, detail, GetClientOfUserId(g_StandIn));
     if (StrEqual(kind, "aot_objective") && g_Wave && !g_Done)
     {
         SawObjectiveTrace(detail);
@@ -385,6 +390,7 @@ Action Finish()
     PrintToServer("[HOSTCHECK] RESULT map=%s active=%d mission=%s wave=%d robots=%d moved=%d farthest=%.0f mode=%d won=%d",
         map, AOT_IsActive(), mission, g_Wave, g_Spawned, moved, farthest, view_as<int>(AOT_GetMode()), g_RobotsWon);
     PrintToServer("[HOSTCHECK] SIDE map=%s humans=%d robots_red=%d", map, HumanSide(), CountRedRobots());
+    PrintCashHud(map, GetClientOfUserId(g_StandIn), HumanSide());
     PrintFlags(GetClientOfUserId(g_StandIn));
     PrintNests(map);
     g_First = RanExpectedMission(map, mission, g_StartMissions);

@@ -2,6 +2,12 @@
 
 What changed in each Attack on Teufort release, for server owners. Each section is that release's notes on GitHub.
 
+## 1.3.1
+
+### New
+
+- **BLU humans see their credits.** TF2 draws its credits panel for RED only, and no server setting changes that, so a BLU human could see their money only at the upgrade station. AOT now writes it where TF2's panel sits, at the bottom left: a green `$` and the amount, kept up to date within half a second. It stays up while you are dead, as TF2's panel does. `aot_blu_cash_hud 0` turns it off.
+
 ## 1.3.0
 
 Humans on BLU now get the whole game reversed, on every map: the wave's robots play RED and attack, the humans defend as BLU, and there are no extra bots.

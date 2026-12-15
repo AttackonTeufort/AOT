@@ -31,7 +31,7 @@
 #define AOT_PLUGIN
 #include <aot>
 
-#define AOT_VERSION "1.3.0"
+#define AOT_VERSION "1.3.1"
 
 #include "aot/core.inc"
 #include "aot/ini.inc"
@@ -89,6 +89,7 @@
 #include "aot/blu_pickups.inc"
 #include "aot/blu_cash.inc"
 #include "aot/blu_upgrades.inc"
+#include "aot/blu_hud.inc"
 #include "aot/blu_guard.inc"
 #include "aot/modes.inc"
 #include "aot/natives.inc"
