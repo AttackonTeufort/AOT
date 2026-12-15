@@ -47,6 +47,8 @@ float g_NextAotDeployAlertAt;
 ConVar g_CvarAotDeployDelay;
 ConVar g_CvarAotDeployTime;
 
+#include "robot_sounds.inc"
+
 void InitAotBombDeploy()
 {
     g_CvarAotDeployDelay = FindConVar("tf_deploying_bomb_delay_time");
@@ -71,6 +73,7 @@ void StartAotBombDeploy()
     PrecacheScriptSound("MVM.DeployBombSmall");
     PrecacheScriptSound("MVM.DeployBombGiant");
     PrecacheAotRobotModels();
+    PrecacheAotRobotSounds();
     StartAotBombCapture();
 }
 
