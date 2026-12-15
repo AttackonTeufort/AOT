@@ -21,6 +21,8 @@
 //               neither robots nor the stand-in> robots=<robots' team>
 //               humans=<humans' team> killed=<robots the stand-in killed>
 //               (wave2=-1: the mission has one wave, so winning it ends it)
+//               attack= did= attack_won= next= (attack.inc)
+// With the humans attacking as BLU, steps 1 and 2 are attack.inc's.
 // Included from aot_host_check.sp, which gives HumanSide(), StandIn() and
 // StartWaveIcons(), and calls PlayWaveBegan(), PlaySawWaveBegin() and
 // PlayTick() from its own wave event and tick.
@@ -72,6 +74,7 @@ void ResetPlay()
     g_WaveWon = false;
     g_Wave2 = 0;
     g_PlayArmed = false;
+    ResetAttack();
     g_LastCapture = -1000.0;
     g_CartFar = 0.0;
     for (int i = 0; i < PLAY_MAX_TRAINS; i++)
@@ -108,14 +111,15 @@ void PlayWaveBegan()
     while ((point = FindEntityByClassname(point, "team_control_point")) != -1)
     {
         int owner = GetEntProp(point, Prop_Send, "m_iTeamNum");
-        humans += owner == HumanSide() ? 1 : 0;
-        robots += owner == RobotSide() ? 1 : 0;
+        // The defenders' points and the attackers'.
+        humans += owner == DefendSide() ? 1 : 0;
+        robots += owner != DefendSide() && owner >= 2 ? 1 : 0;
     }
     bool ctf = false;
     int flag = -1;
     while ((flag = FindEntityByClassname(flag, "item_teamflag")) != -1)
     {
-        ctf = ctf || (GetEntProp(flag, Prop_Send, "m_nType") == 0 && GetEntProp(flag, Prop_Send, "m_iTeamNum") == HumanSide());
+        ctf = ctf || (GetEntProp(flag, Prop_Send, "m_nType") == 0 && GetEntProp(flag, Prop_Send, "m_iTeamNum") == DefendSide());
     }
     strcopy(g_PlayKind, sizeof(g_PlayKind), payload ? "pl" : (humans > 0 && robots == 0 ? "ad" : (ctf ? "ctf" : "other")));
     SnapshotDoors();
@@ -254,6 +258,10 @@ void StartPlay(bool wave)
         return;
     }
     g_PlayStep = (StrEqual(g_PlayKind, "pl") || StrEqual(g_PlayKind, "ad") || StrEqual(g_PlayKind, "ctf")) ? 1 : 2;
+    if (IsAttackMode())
+    {
+        g_PlayStep = 4;
+    }
     g_PlayTicks = 0;
     StartClosets("wave", StandIn());
     CreateTimer(1.0, Timer_Play, _, TIMER_REPEAT | TIMER_FLAG_NO_MAPCHANGE);
@@ -273,6 +281,30 @@ public Action Timer_Play(Handle timer)
         {
             g_PlayStep = 2;
             g_PlayTicks = 0;
+        }
+        return Plugin_Continue;
+    }
+    if (g_PlayStep == 4 || g_PlayStep == 5)
+    {
+        // Attacking: the robots alone, then the stand-in on BLU's objective.
+        DumpPoints(g_PlayTicks);
+        if (g_WaveWon)
+        {
+            g_PlayStep = 3;
+            g_PlayTicks = 0;
+        }
+        else if (g_PlayStep == 4 && g_PlayTicks >= ATTACK_WATCH)
+        {
+            g_PlayStep = 5;
+            g_PlayTicks = 0;
+        }
+        else if (g_PlayStep == 5 && g_PlayTicks >= ATTACK_OBJECTIVE)
+        {
+            return EndPlay();
+        }
+        else if (g_PlayStep == 5)
+        {
+            AttackTick(standIn);
         }
         return Plugin_Continue;
     }
@@ -367,8 +399,9 @@ Action EndPlay()
 {
     char map[PLATFORM_MAX_PATH];
     GetCurrentMap(map, sizeof(map));
-    PrintToServer("[HOSTCHECK] PLAY map=%s kind=%s captured=%d cart=%.0f gates=%d won=%d wave2=%d filler=%d robots=%d humans=%d killed=%d",
-        map, g_PlayKind, g_Captured, g_CartFar, g_Gates, g_WaveWon, g_Wave2, g_Filler, RobotSide(), HumanSide(), g_Killed);
+    PrintToServer("[HOSTCHECK] PLAY map=%s kind=%s captured=%d cart=%.0f gates=%d won=%d wave2=%d filler=%d robots=%d humans=%d killed=%d attack=%d did=%s attack_won=%d next=%d",
+        map, g_PlayKind, g_Captured, g_CartFar, g_Gates, g_WaveWon, g_Wave2, g_Filler, RobotSide(), HumanSide(), g_Killed,
+        IsAttackMode(), g_AttackDid, g_AttackWon, g_AttackNext);
     PrintPayload(map, g_Captured);
     g_PlayStep = 0;
     StartWaveIcons();

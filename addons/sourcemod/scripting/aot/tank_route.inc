@@ -18,8 +18,14 @@ void PlanAotTankRoute()
     strcopy(g_AotTankRouteKind, sizeof(g_AotTankRouteKind), "none");
     char reason[128];
     // Tanks run only on payload maps, along the cart's track (owner, 1 Dec
-    // 2026). Every other map has no route, so its Tanks are kept out.
-    if (FindEntityByClassname(-1, "team_train_watcher") != -1)
+    // 2026). Every other map has no route, so its Tanks are kept out. With the
+    // humans attacking as BLU (blu_attack.inc) the robots defend, and a Tank
+    // has nothing to push: kept out too.
+    if (IsAotBluAttack())
+    {
+        strcopy(reason, sizeof(reason), "the humans attack");
+    }
+    else if (FindEntityByClassname(-1, "team_train_watcher") != -1)
     {
         g_AotTankRoutePayload = true;
         if (PlanAotTankPayloadRoute(reason, sizeof(reason)))

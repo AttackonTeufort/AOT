@@ -87,28 +87,63 @@ bool AotModeAllowsBluHumans()
     return g_AotMode == AOT_MODE_MIXED || (g_AotMode == AOT_MODE_TEAM && g_AotHumanSide == view_as<int>(TFTeam_Blue));
 }
 
-// Team mode with the humans on BLU: the map loaded with its teams swapped
-// and the robots play RED (map_swap.inc, robot_team.inc). Set only while the
-// map loads, so it always matches the map's teams.
+// Team mode with the humans on BLU defending (aot_blu_role defend): the map
+// loaded with its teams swapped and the robots play RED (map_swap.inc,
+// robot_team.inc). Set only while the map loads, so it always matches the
+// map's teams.
 bool IsAotReversed()
 {
     return g_AotMapSwapped;
 }
 
-// The team the mission's robots play: BLU, or RED when reversed.
+// Team mode with the humans on BLU attacking (aot_blu_role attack): the map
+// keeps its teams, the humans play BLU's objective and the robots defend as
+// RED (blu_attack.inc). Set only while the map loads.
+bool IsAotBluAttack()
+{
+    return g_AotBluAttack;
+}
+
+// The map loaded for humans on BLU, attacking or defending.
+bool IsAotLoadedBlu()
+{
+    return g_AotMapSwapped || g_AotBluAttack;
+}
+
+// The robots play RED: reversed, or with the humans attacking as BLU.
+bool IsAotRobotsRed()
+{
+    return IsAotLoadedBlu();
+}
+
+// The team the mission's robots play: BLU, or RED with the humans on BLU.
 int GetAotRobotTeam()
+{
+    return IsAotRobotsRed() ? view_as<int>(TFTeam_Red) : view_as<int>(TFTeam_Blue);
+}
+
+// The team of the players the robots fight: the other one.
+int GetAotTargetTeam()
+{
+    return IsAotRobotsRed() ? view_as<int>(TFTeam_Blue) : view_as<int>(TFTeam_Red);
+}
+
+// The map's attacking side, whose objective counts (the cart it pushes, the
+// points it takes, the hill it holds, the intel it brings home): BLU, or RED
+// on a reversed map. The robots' team, except with the humans attacking.
+int GetAotAttackSide()
 {
     return IsAotReversed() ? view_as<int>(TFTeam_Red) : view_as<int>(TFTeam_Blue);
 }
 
-// The team whose base the robots attack.
+// The map's defending side, whose base the attack goes for.
 int GetAotDefendTeam()
 {
     return IsAotReversed() ? view_as<int>(TFTeam_Blue) : view_as<int>(TFTeam_Red);
 }
 
-// A human on BLU who attacks with the robots (mixed mode), not one who
-// defends BLU's base against them (reversed team mode).
+// A human on BLU who attacks: with the robots (mixed mode) or against them
+// (aot_blu_role attack), not one who defends BLU's base (reversed).
 bool IsAotAttackingHuman(int client)
 {
     return IsAotBluHuman(client) && !IsAotReversed();

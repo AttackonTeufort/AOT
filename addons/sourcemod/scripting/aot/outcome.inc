@@ -33,6 +33,9 @@
 // still lost the Mann vs. Machine way, by a round won for TF2's invaders,
 // which are BLU (TF_TEAM_PVE_INVADERS), so the scoreboard shows BLU winning
 // a round the humans on BLU lost.
+// With the humans attacking as BLU (blu_attack.inc) the map keeps its colors
+// and the humans are the attackers: their completed objective wins the wave
+// for them instead (WinAotAttackWave), and the wave is lost to the clock.
 // Included from aot.sp.
 
 // The objective was completed in the running wave. The round is being lost,
@@ -86,6 +89,13 @@ void AotAttackersReachedObjective(int client, int zone, const char[] objective)
         return;
     }
     g_AotObjectiveReached = true;
+    if (IsAotBluAttack())
+    {
+        LogMessage("AOT: BLU's humans completed the objective (%s) on %s in wave %d; they win the wave", objective, g_AotMap, GetAotWave());
+        AotTrace("aot_objective", "objective=%s client=%d zone=%d mode=%s wave=%d result=blu_wins", objective, client, zone, mode, GetAotWave());
+        WinAotAttackWave(objective);
+        return;
+    }
     LogMessage("AOT: the attackers completed the objective (%s) on %s in wave %d (%s mode); RED loses the wave", objective, g_AotMap, GetAotWave(), mode);
     AotTrace("aot_objective", "objective=%s client=%d zone=%d mode=%s wave=%d result=red_loses", objective, client, zone, mode, GetAotWave());
     RequestFrame(Frame_AotObjectiveLoss);
@@ -165,7 +175,7 @@ public void OnAotOutcomeFlagEvent(Event event, const char[] name, bool dontBroad
         return;
     }
     int client = event.GetInt("player");
-    if (!IsAotClient(client) || GetClientTeam(client) != GetAotRobotTeam())
+    if (!IsAotClient(client) || GetClientTeam(client) != GetAotAttackSide())
     {
         return;
     }
@@ -200,7 +210,7 @@ public void Frame_AotFlagCaptured(DataPack pack)
 public void OnAotOutcomePointCaptured(Event event, const char[] name, bool dontBroadcast)
 {
     int index = event.GetInt("cp");
-    if (index < 0 || index >= AOT_MAX_POINTS || event.GetInt("team") != GetAotRobotTeam())
+    if (index < 0 || index >= AOT_MAX_POINTS || event.GetInt("team") != GetAotAttackSide())
     {
         return;
     }
@@ -211,7 +221,7 @@ public void OnAotOutcomePointCaptured(Event event, const char[] name, bool dontB
     g_AotPointCapper[index] = capper > 0 ? capper : -1;
 }
 
-// A control point became the robots' side's (BLU's, or RED's when
+// A control point became the attacking side's (BLU's, or RED's when
 // reversed): by players, or by the map (a payload's last checkpoint is set by
 // a trigger). Only the defenders' base point is the objective.
 // Its capture event comes later in the same call, so the capper is read a
@@ -235,7 +245,7 @@ public void OnAotPointOwnedByBlu(const char[] output, int caller, int activator,
 public void Frame_AotPointOwnedByBlu(any ref)
 {
     int point = EntRefToEntIndex(ref);
-    if (point == INVALID_ENT_REFERENCE || !AreAotMapRulesWanted() || GetEntProp(point, Prop_Send, "m_iTeamNum") != GetAotRobotTeam())
+    if (point == INVALID_ENT_REFERENCE || !AreAotMapRulesWanted() || GetEntProp(point, Prop_Send, "m_iTeamNum") != GetAotAttackSide())
     {
         return;
     }

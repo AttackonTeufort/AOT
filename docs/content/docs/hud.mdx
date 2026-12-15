@@ -55,6 +55,10 @@ The credits panel at the bottom left shows the money you have to spend at an upg
 
 TF2 shows this panel to RED only, and a server cannot change that. A [BLU human](/blu) has the same money, so AOT writes it in the same place instead: a green `$` and the amount, at the bottom left, with no box. It changes within half a second of a pickup or a purchase, stays up while you are dead and hides on the freeze cam, as TF2's panel does. Servers can turn it off with `aot_blu_cash_hud 0` (see [Change the settings](/settings)).
 
+## The wave clock on BLU
+
+When the humans [attack on BLU](/blu), each wave gives them a set time to complete the objective, 8 minutes by default (`aot_attack_time`). AOT shows what is left just above your money: `Time left 7:42` in white, red for the last minute. The chat says the time when the wave starts and when it runs out, which loses the wave.
+
 ## Messages from AOT
 
 When AOT finds no objective for the robots to go for, it leads them to a RED player instead, every 25 seconds by default (`aot_marker_interval`, see [Change the settings](/settings)). The player they are sent after hears a sound and sees this in the hint box:

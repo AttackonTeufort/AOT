@@ -18,7 +18,9 @@
 // Reversed (robot_team.inc) the colors swap and nothing else: the robots on
 // RED go for BLU's intel and carry it to RED's capture zone, and the marker
 // goes on BLU's objective or a living BLU player. "RED's intel" below means
-// the defenders' intel.
+// the defenders' intel. With the humans attacking as BLU (blu_attack.inc) the
+// map keeps its colors: the humans carry RED's intel to BLU's zone, and the
+// robots on RED walk to the marker on BLU's objective or on a BLU player.
 // Included from aot.sp.
 
 #define AOT_MARKER_NAME "aot_robot_marker"
@@ -98,7 +100,7 @@ void FindAotRedIntel()
         // robot to it to send it home, which a robot cannot do in Mann vs.
         // Machine: the in-game check saw them stand on it all wave on 2Fort.
         // So it is switched off while the robots play RED; nobody needs it.
-        else if (GetEntProp(flag, Prop_Send, "m_nType") == 0 && GetEntProp(flag, Prop_Send, "m_iTeamNum") == GetAotRobotTeam())
+        else if (GetEntProp(flag, Prop_Send, "m_nType") == 0 && GetEntProp(flag, Prop_Send, "m_iTeamNum") == GetAotAttackSide())
         {
             KeepAotRobotIntelOff(flag);
         }
@@ -110,18 +112,19 @@ void FindAotRedIntel()
     }
 }
 
-// The robots' own intel: off while reversed, on again otherwise if AOT
-// switched it off (a side switch between waves).
+// The attacking side's own intel: off while the robots play RED (reversed,
+// or the humans attacking as BLU, whose own intel nobody takes), on again
+// otherwise if AOT switched it off (a side switch between waves).
 void KeepAotRobotIntelOff(int flag)
 {
     bool off = GetEntProp(flag, Prop_Send, "m_bDisabled") != 0;
-    if (IsAotReversed() && !off)
+    if (IsAotRobotsRed() && !off)
     {
         AcceptEntityInput(flag, "Disable");
         RememberAotZoneOff(flag);
         AotTrace("robot_intel_off", "flag=%d", flag);
     }
-    else if (!IsAotReversed() && off && ForgetAotZoneOff(flag))
+    else if (!IsAotRobotsRed() && off && ForgetAotZoneOff(flag))
     {
         AcceptEntityInput(flag, "Enable");
     }
@@ -238,10 +241,11 @@ int GetAotMarker()
 }
 
 // Only during a wave on an AOT map with no flag, and not when a plugin leads
-// the robots itself.
+// the robots itself. With the humans attacking (blu_attack.inc) RED's intel is
+// theirs to take, so the defending robots get the marker on every map.
 bool IsAotMarkerWanted()
 {
-    if (!g_AotRuntime || GameRules_GetRoundState() != RoundState_RoundRunning || HasAotRobotGoalFlag())
+    if (!g_AotRuntime || GameRules_GetRoundState() != RoundState_RoundRunning || (!IsAotBluAttack() && HasAotRobotGoalFlag()))
     {
         return false;
     }
@@ -332,7 +336,8 @@ void RemoveAotMarker()
     g_AotMarkerGoalIndex = -1;
 }
 
-// A living defender (RED, or BLU when reversed) for the robots to walk to:
+// A living human-side player (RED; BLU when reversed or attacking) for the
+// robots to walk to:
 // one out on the map before
 // one in a spawn room, which the robots cannot enter (a marker there left
 // them standing in their own spawn room on rd_asteroid and cp_steel), and a
@@ -344,7 +349,7 @@ int FindAotMarkerTarget()
     int counts[4];
     for (int client = 1; client <= MaxClients; client++)
     {
-        if (!IsClientInGame(client) || GetClientTeam(client) != GetAotDefendTeam() || !IsPlayerAlive(client))
+        if (!IsClientInGame(client) || GetClientTeam(client) != GetAotTargetTeam() || !IsPlayerAlive(client))
         {
             continue;
         }

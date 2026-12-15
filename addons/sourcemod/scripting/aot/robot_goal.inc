@@ -35,7 +35,7 @@ int FindAotPayloadWatcher()
         {
             continue;
         }
-        if (watcher == -1 || GetEntProp(entity, Prop_Send, "m_iTeamNum") == GetAotRobotTeam())
+        if (watcher == -1 || GetEntProp(entity, Prop_Send, "m_iTeamNum") == GetAotAttackSide())
         {
             watcher = entity;
         }
@@ -61,10 +61,10 @@ int GetAotPointArray(int resource, const char[] prop, int element)
     return GetEntProp(resource, Prop_Send, prop, _, element);
 }
 
-// The point is the robots' side's (BLU's, or RED's when reversed).
+// The point is the attacking side's (BLU's, or RED's when reversed).
 bool IsAotPointBlu(int resource, int index)
 {
-    return GetAotPointArray(resource, "m_iOwner", index) == GetAotRobotTeam();
+    return GetAotPointArray(resource, "m_iOwner", index) == GetAotAttackSide();
 }
 
 // The robots' side may capture this point now: not theirs, the team is
@@ -75,7 +75,7 @@ bool IsAotPointBlu(int resource, int index)
 // cp_gravelpit's A and B, cp_egypt_final).
 bool CanAotBluTakePoint(int resource, int index)
 {
-    int blu = GetAotRobotTeam();
+    int blu = GetAotAttackSide();
     if (IsAotPointBlu(resource, index) || !GetAotPointArray(resource, "m_bTeamCanCap", index + blu * AOT_MAX_POINTS))
     {
         return false;
@@ -123,7 +123,7 @@ int FindAotGoalPointIndex()
         return 0;
     }
     // bluBase is the robots' base point, redBase the defenders'.
-    int bluBase = GetAotPointArray(resource, "m_iBaseControlPoints", GetAotRobotTeam());
+    int bluBase = GetAotPointArray(resource, "m_iBaseControlPoints", GetAotAttackSide());
     int redBase = GetAotPointArray(resource, "m_iBaseControlPoints", GetAotDefendTeam());
     if (bluBase >= 0 && bluBase < count && redBase >= 0 && redBase < count && bluBase != redBase)
     {

@@ -30,6 +30,9 @@ char g_AotMap[PLATFORM_MAX_PATH];
 bool g_AotPlanned;
 // This map loaded with its teams swapped (map_swap.inc): the robots play RED.
 bool g_AotMapSwapped;
+// This map loaded for humans attacking as BLU (blu_attack.inc): the map keeps
+// its teams and the robots play RED, defending RED's base.
+bool g_AotBluAttack;
 // The mission was loaded (tf_mvm_popfile) and AOT looks after the map.
 bool g_AotRuntime;
 char g_AotPopfile[AOT_MAX_MISSION];

@@ -3,7 +3,8 @@
 # checkout), from the all-maps lane script, with what a mission run adds:
 #   AM_MAPS     comma list of maps;  AM_INST  servers at once in this lane;  AM_TAG  lane label for the report
 #   AM_MISSION  every map runs this mission instead of its own (host-check --mission)
-#   AM_SIDE     red, blu or random: the release's aot_team_start for this lane (blu: every map loads reversed)
+#   AM_SIDE     red, blu or random: the release's aot_team_start for this lane
+#   AM_BLU_ROLE attack or defend: the release's aot_blu_role (defend: with humans on BLU every map loads reversed)
 #   AM_SWEEP    1: after each map's check, load every mission of the catalogue the map offers (host-check --sweep);
 #               a comma list: only these missions. Empty or 0: no sweep.
 # Needs /src/target/tf2base, staged by stage-vm.sh. Bots only, sv_lan 1, 127.0.0.1; nothing joins.
@@ -28,6 +29,10 @@ echo "AM-RELEASE $rel ci-rc=$circ"
 if [ -n "${AM_SIDE:-}" ]; then
 	sed -i "s/^aot_team_start .*/aot_team_start \"$AM_SIDE\"/" "$rel/cfg/sourcemod/aot.cfg"
 	echo "AM-SIDE $(grep -a '^aot_team_start' "$rel/cfg/sourcemod/aot.cfg")"
+fi
+if [ -n "${AM_BLU_ROLE:-}" ]; then
+	sed -i "s/^aot_blu_role .*/aot_blu_role \"$AM_BLU_ROLE\"/" "$rel/cfg/sourcemod/aot.cfg"
+	echo "AM-BLU-ROLE $(grep -a '^aot_blu_role' "$rel/cfg/sourcemod/aot.cfg")"
 fi
 
 # Whether a map got through: its result, and in a sweep the end of its sweep too.

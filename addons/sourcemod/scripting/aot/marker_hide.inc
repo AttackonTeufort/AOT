@@ -168,20 +168,21 @@ bool IsAotHiddenIntel(int entity)
 
 // Reversed (robot_team.inc), the hidden intel is BLU's, kept from BLU and
 // shown to RED's robots; an intel that is no longer the robots' goal after a
-// side switch goes to everyone again.
+// side switch goes to everyone again. With the humans attacking as BLU
+// (blu_attack.inc) RED's intel is theirs to take: shown to BLU, not RED.
 public Action OnAotRedIntelTransmit(int entity, int client)
 {
-    if (!IsAotRedIntel(entity) || GetEntProp(entity, Prop_Send, "m_nFlagStatus") == AOT_FLAG_STOLEN || GetClientTeam(client) == GetAotRobotTeam())
+    if (!IsAotRedIntel(entity) || GetEntProp(entity, Prop_Send, "m_nFlagStatus") == AOT_FLAG_STOLEN || GetClientTeam(client) == GetAotAttackSide())
     {
         return Plugin_Continue;
     }
     return Plugin_Handled;
 }
 
-// The return clock over a dropped RED intel: the robots' side only.
+// The return clock over a dropped RED intel: the attacking side only.
 public Action OnAotIntelIconTransmit(int entity, int client)
 {
-    return GetClientTeam(client) == GetAotRobotTeam() ? Plugin_Continue : Plugin_Handled;
+    return GetClientTeam(client) == GetAotAttackSide() ? Plugin_Continue : Plugin_Handled;
 }
 
 // Every entity as it is made (aot.sp's OnEntityCreated): the return clock a

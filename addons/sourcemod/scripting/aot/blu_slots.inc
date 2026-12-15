@@ -46,7 +46,7 @@ public void OnAotMaxInvadersChanged(ConVar convar, const char[] oldValue, const 
 void UpdateAotRobotSlots()
 {
     int humans = IsAotMvmGame() ? CountAotHumans(view_as<int>(TFTeam_Blue)) : 0;
-    bool reversed = IsAotReversed() && IsAotMvmGame();
+    bool reversed = IsAotRobotsRed() && IsAotMvmGame();
     if (humans == 0 && !reversed)
     {
         RestoreAotRobotSlots();

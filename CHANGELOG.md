@@ -2,6 +2,22 @@
 
 What changed in each Attack on Teufort release, for server owners. Each section is that release's notes on GitHub.
 
+## 1.4.0
+
+Humans on BLU are now really BLU: they spawn in BLU's own base and attack, and the wave's robots play RED and defend RED's base. The map is no longer reversed.
+
+### New
+
+- **BLU attacks.** In team mode with the humans on BLU you play BLU's own objective from BLU's own spawn: push the cart on Payload maps, take the points on attack/defend and 5CP maps, carry RED's intelligence home on CTF maps, take the hill and hold it on King of the Hill. The robots come out of RED's base as RED and go for whatever BLU attacks next: the cart, the next point, the hill, or the BLU human carrying the intelligence.
+- **Winning a wave.** Complete the objective, or destroy every robot of the wave, and BLU wins the wave: the cash still on the floor is paid to you and the next wave starts; after the last wave the mission is won.
+- **A clock for each wave.** BLU has 8 minutes (`aot_attack_time`) per wave to complete the objective, shown at the bottom left above your money. When it runs out the wave is lost.
+- **`aot_blu_role`** picks how humans on BLU play: `attack` (the default) or `defend`, the reversed map of 1.3.0, where the map loads with its teams swapped and the robots attack.
+
+### Changed
+
+- With the humans attacking on BLU there are no Tanks: they need a track the robots push, and the robots defend.
+- The map loads again when the side changes, as in 1.3.0, since the robots' spawns move to RED's base as the map loads.
+
 ## 1.3.1
 
 ### New
