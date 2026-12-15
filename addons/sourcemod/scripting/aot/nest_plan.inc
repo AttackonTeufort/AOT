@@ -18,12 +18,13 @@
 #define AOT_NEST_SPACING 700.0
 #define AOT_NEST_FROM_RED 1200.0
 #define AOT_NEST_FROM_BLU 900.0
-#define AOT_NEST_FROM_ORIGIN 1350.0
 // How far off the shortest way a nest may be: this share longer, plus a bit.
 #define AOT_NEST_DETOUR 1.35
 #define AOT_NEST_DETOUR_ADD 300.0
-// A nest area must be this wide, and its teleporter this far from the sentry.
+// A nest area must be this wide (from the second try on, as narrow as the
+// sentry itself), and its teleporter this far from the sentry.
 #define AOT_NEST_WIDTH 64.0
+#define AOT_NEST_WIDTH_LEAST 32.0
 #define AOT_NEST_TELE_MIN 128.0
 #define AOT_NEST_TELE_MAX 420.0
 // The limits' share in each try.
@@ -36,7 +37,6 @@
 enum
 {
     AotNestNo_Narrow,
-    AotNestNo_Middle,
     AotNestNo_Room,
     AotNestNo_Teleporter,
     AotNestNo_Count
@@ -44,6 +44,7 @@ enum
 
 int g_AotNestNo[AotNestNo_Count];
 float g_AotNestLift = AOT_NEST_LIFT;
+float g_AotNestWidth = AOT_NEST_WIDTH;
 
 // fromRed may be null (no spawn of RED on the mesh) and is replaced when no
 // way leads there, or only one with no room for a nest (pl_badwater, where
@@ -72,9 +73,10 @@ void TryAotNestDistances(ArrayList nests, ArrayList areas, ArrayList links, Arra
             g_AotNestNo[why] = 0;
         }
         g_AotNestLift = pass == 0 ? AOT_NEST_LIFT : AOT_NEST_LIFT_ROUGH;
+        g_AotNestWidth = pass == 0 ? AOT_NEST_WIDTH : AOT_NEST_WIDTH_LEAST;
         int candidates = PickAotNestAreas(nests, areas, links, fromBlu, fromRed, share);
-        AotTrace("aot_nest_plan", "route=%d share=%.2f areas=%d candidates=%d nests=%d narrow=%d middle=%d room=%d teleporter=%d", route, share, areas.Length,
-            candidates, nests.Length, g_AotNestNo[AotNestNo_Narrow], g_AotNestNo[AotNestNo_Middle], g_AotNestNo[AotNestNo_Room], g_AotNestNo[AotNestNo_Teleporter]);
+        AotTrace("aot_nest_plan", "route=%d share=%.2f areas=%d candidates=%d nests=%d narrow=%d room=%d teleporter=%d", route, share, areas.Length,
+            candidates, nests.Length, g_AotNestNo[AotNestNo_Narrow], g_AotNestNo[AotNestNo_Room], g_AotNestNo[AotNestNo_Teleporter]);
         share *= 0.5;
     }
 }
@@ -182,18 +184,13 @@ int PickAotNestAreas(ArrayList nests, ArrayList areas, ArrayList links, ArrayLis
 // A nest with its sentry on this area. False when the area cannot hold one.
 bool PlanAotNestAt(ArrayList areas, ArrayList links, ArrayList fromBlu, ArrayList fromRed, int area, float nest[AotNest_Block])
 {
-    if ((areas.Get(area, NavArea_Flags) & AOT_EXIT_NAV_AVOID) || GetNavFileWidth(areas, area) < AOT_NEST_WIDTH)
+    if ((areas.Get(area, NavArea_Flags) & AOT_EXIT_NAV_AVOID) || GetNavFileWidth(areas, area) < g_AotNestWidth)
     {
         g_AotNestNo[AotNestNo_Narrow]++;
         return false;
     }
     float sentry[3];
     GetNavFileCenter(areas, area, sentry);
-    if (GetVectorLength(sentry) < AOT_NEST_FROM_ORIGIN)
-    {
-        g_AotNestNo[AotNestNo_Middle]++;
-        return false;
-    }
     if (!IsAotNestSpotFree(sentry))
     {
         g_AotNestNo[AotNestNo_Room]++;

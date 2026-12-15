@@ -27,9 +27,9 @@
 // back; the places are worked out once per map.
 // TF2 picks a nest by its walking distance to BLU's bomb zone, which a map
 // without one does not have. With the forward range wide, every nest counts as
-// near the front, so Engineers that teleport in find one too. A nest within
-// AOT_NEST_FROM_ORIGIN of the map's middle is left out: with no bomb, TF2
-// takes the middle as the bomb's place and skips nests that close to it.
+// near the front, so Engineers that teleport in find one too. With no bomb,
+// TF2 takes the map's middle as the bomb's place and skips nests close to it,
+// which left small maps with none: that distance is 0 while AOT runs.
 // Included from aot.sp.
 
 #define AOT_NEST_NAME "aot_nest_%d"
@@ -61,12 +61,14 @@ int g_AotNestEntity = INVALID_ENT_REFERENCE;
 bool g_AotNestRangeSet;
 float g_NextAotNestAt;
 ConVar g_CvarAotNestForward;
+ConVar g_CvarAotNestFromBomb;
 
 #include "nest_plan.inc"
 
 void InitAotEngineerNests()
 {
     g_CvarAotNestForward = FindConVar("tf_bot_engineer_mvm_sentry_hint_bomb_forward_range");
+    g_CvarAotNestFromBomb = FindConVar("tf_bot_engineer_mvm_hint_min_distance_from_bomb");
 }
 
 // Once a second from the shared tick.
@@ -108,10 +110,10 @@ void TickAotEngineerNests()
     }
 }
 
-// The map ends or the plugin unloads: TF2's own range comes back.
+// The map ends or the plugin unloads: TF2's own ranges come back.
 void SetAotNestRange(bool wide)
 {
-    if (g_CvarAotNestForward == null || wide == g_AotNestRangeSet)
+    if (g_CvarAotNestForward == null || g_CvarAotNestFromBomb == null || wide == g_AotNestRangeSet)
     {
         return;
     }
@@ -119,10 +121,12 @@ void SetAotNestRange(bool wide)
     if (wide)
     {
         g_CvarAotNestForward.SetFloat(AOT_NEST_FORWARD_RANGE);
+        g_CvarAotNestFromBomb.SetFloat(0.0);
     }
     else
     {
         g_CvarAotNestForward.RestoreDefault();
+        g_CvarAotNestFromBomb.RestoreDefault();
     }
 }
 
