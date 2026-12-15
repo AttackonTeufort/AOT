@@ -26,7 +26,7 @@ export default function PageHead({ home, stop }: { home: boolean; stop: Stop }) 
 			{home ? (
 				<>
 					<p className="aot-head__pre">
-						<a href="https://renown.tf" rel="noopener">
+						<a href="https://renown.tf">
 							renown.tf
 						</a>{" "}
 						presents

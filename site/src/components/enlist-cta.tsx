@@ -14,7 +14,7 @@ export function PlayOnRenownLink({
 	label?: string;
 }) {
 	return (
-		<a className={className} href={RENOWN_PLAY_URL} rel="noopener">
+		<a className={className} href={RENOWN_PLAY_URL}>
 			{label}
 		</a>
 	);

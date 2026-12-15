@@ -34,19 +34,24 @@ export default function PageActions({
 					<ChevronDown aria-hidden className="size-3.5" />
 				</PopoverTrigger>
 				<PopoverContent className="flex flex-col">
-					{items.map((item) => (
-						<a
-							className="inline-flex items-center gap-2 rounded-lg p-2 text-sm hover:bg-fd-accent hover:text-fd-accent-foreground"
-							href={item.href}
-							key={item.title}
-							rel="noreferrer noopener"
-							target="_blank"
-						>
-							{item.href === markdownUrl ? <FileText aria-hidden className="size-4" /> : null}
-							{item.title}
-							<ExternalLink aria-hidden className="ms-auto size-3.5" />
-						</a>
-					))}
+					{items.map((item) => {
+						// The page's own Markdown copy is ours: same tab, so Back
+						// returns to the page. The assistants open in a new tab.
+						const own = item.href === markdownUrl;
+						return (
+							<a
+								className="inline-flex items-center gap-2 rounded-lg p-2 text-sm hover:bg-fd-accent hover:text-fd-accent-foreground"
+								href={item.href}
+								key={item.title}
+								rel={own ? undefined : "noreferrer noopener"}
+								target={own ? undefined : "_blank"}
+							>
+								{own ? <FileText aria-hidden className="size-4" /> : null}
+								{item.title}
+								{own ? null : <ExternalLink aria-hidden className="ms-auto size-3.5" />}
+							</a>
+						);
+					})}
 				</PopoverContent>
 			</Popover>
 		</div>

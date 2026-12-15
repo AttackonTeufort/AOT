@@ -87,7 +87,7 @@ export function SiteHeader({ stars }: { stars: number | null }) {
 				<span className="aot-bar__github">
 					<GithubButton stars={stars} />
 				</span>
-				<a className="aot-bar__play" href={RENOWN_PLAY_URL} rel="noopener">
+				<a className="aot-bar__play" href={RENOWN_PLAY_URL}>
 					Play on Renown
 				</a>
 				<span className="aot-bar__phone">
