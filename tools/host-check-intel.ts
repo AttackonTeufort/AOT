@@ -41,3 +41,16 @@ export function intelSummary(report: Intel): string {
 	const carried = report.carried > 0 ? `, on the HUD only for the ${report.carried} s one was carried` : ", never on the HUD";
 	return `${report.flags} flag${report.flags === 1 ? "" : "s"} at most${carried}`;
 }
+
+/** Prints one line for each map; true when every one is fine. */
+export function reportIntel(log: string, maps: string[]): boolean {
+	const reports = readIntel(log);
+	let fine = true;
+	for (const map of maps) {
+		const found = reports.get(map);
+		const problems = intelProblems(found);
+		fine &&= problems.length === 0;
+		console.log(problems.length > 0 || !found ? `FAIL  ${map}, intel icon: ${problems.join("; ")}` : `pass  ${map}, intel icon: ${intelSummary(found)}`);
+	}
+	return fine;
+}

@@ -33,7 +33,8 @@
 // win and checks that a mission change takes the upgrades back
 // ([HOSTCHECK] WAVECASH and UPGRADES, aot_host_check/money.inc), and that no
 // intel nobody carries was on the players' HUD ([HOSTCHECK] INTEL,
-// aot_host_check/intel.inc).
+// aot_host_check/intel.inc). It also sends a Tank ([HOSTCHECK] TANK,
+// aot_host_check/tank.inc).
 // A map with no navigation mesh is first given one by AOT (its nav.inc); the
 // map loads again after that and the check starts over, after printing
 //   [HOSTCHECK] NAV map=<map> seconds=<how long the mesh took>
@@ -65,6 +66,7 @@
 #include "aot_host_check/cash_hud.inc"
 #include "aot_host_check/money.inc"
 #include "aot_host_check/intel.inc"
+#include "aot_host_check/tank.inc"
 
 #define MAPS_FILE "data/aot_host_check_maps.txt"
 // Seconds a map gets to load its mission before it is reported as not AOT.
@@ -147,6 +149,7 @@ public void OnMapStart()
         PrintToServer("[HOSTCHECK] NAV map=%s seconds=%.0f", map, GetEngineTime() - g_NavStartedAt);
     }
     ResetRobots();
+    ResetTank();
     ResetPlay();
     ResetClosets();
     ResetPayload();
@@ -207,6 +210,7 @@ public void AOT_OnTrace(const char[] kind, const char[] detail)
 {
     PayloadSawTrace(kind);
     AttackSawTrace(kind, detail);
+    SawTankTrace(kind, detail);
     CashHudSawTrace(kind, detail, GetClientOfUserId(g_StandIn));
     if (StrEqual(kind, "aot_objective") && g_Wave && !g_Done)
     {
@@ -413,8 +417,8 @@ Action Finish()
 // switches to it now; the next map waits a few seconds, in which TF2 loads it.
 void LeaveMap()
 {
-    // The upgrade check first (money.inc); it comes back here when done.
-    if (StartUpgrades())
+    // The Tank, then the upgrade check (money.inc); both come back here when done.
+    if (StartTank() || StartUpgrades())
     {
         return;
     }
