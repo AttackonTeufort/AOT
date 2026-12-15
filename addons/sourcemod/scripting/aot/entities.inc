@@ -158,6 +158,25 @@ static const char g_AotModeScriptWhy[][] = {
     "it takes the teams and the round over",
     "it belongs to Versus Saxton Hale and removes the robots' spawn points"};
 
+// A map can bring its own upgrades list for its own game mode (cp_freaky_fair
+// gives its gamerules SetCustomUpgradesFile). A mission's robots and the
+// credits are made for TF2's list, and with the map's list TF2 damaged its
+// memory and the server stopped when a wave started.
+void RemoveAotMapUpgrades(const char[] mapName, EntityLumpEntry entry)
+{
+    char key[64];
+    char value[PLATFORM_MAX_PATH];
+    for (int index = entry.Length - 1; index >= 0; index--)
+    {
+        entry.Get(index, key, sizeof(key), value, sizeof(value));
+        if (StrContains(value, "SetCustomUpgradesFile", false) != -1)
+        {
+            entry.Erase(index);
+            LogMessage("AOT: %s has its own upgrades list; AOT leaves it out, as a mission is made for TF2's", mapName);
+        }
+    }
+}
+
 //
 // Mannpower (tf_logic_mannpower, ctf_hellfire, ctf_thundermountain) is the
 // same: its power-ups and grappling hooks are no part of Mann vs. Machine, and
@@ -179,6 +198,7 @@ void RemoveAotModeScripts(const char[] mapName)
         EntityLumpEntry entry = EntityLump.Get(index);
         GetAotLumpKey(entry, "classname", classname, sizeof(classname));
         GetAotLumpKey(entry, "vscripts", script, sizeof(script));
+        RemoveAotMapUpgrades(mapName, entry);
         delete entry;
         if (StrEqual(classname, "tf_logic_mannpower", false))
         {
