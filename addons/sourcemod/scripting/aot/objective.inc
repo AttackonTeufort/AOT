@@ -47,14 +47,29 @@ float g_AotMarkerGoalAt[3];
 // reversed).
 bool IsAotRedIntel(int flag)
 {
-    return GetEntProp(flag, Prop_Send, "m_nType") == 0 && GetEntProp(flag, Prop_Send, "m_iTeamNum") == GetAotDefendTeam();
+    return GetEntProp(flag, Prop_Send, "m_nType") == 0 && GetAotFlagTeam(flag) == GetAotDefendTeam();
+}
+
+// The attacking side's own intel on a CTF map.
+bool IsAotAttackersOwnIntel(int flag)
+{
+    return GetEntProp(flag, Prop_Send, "m_nType") == 0 && GetAotFlagTeam(flag) == GetAotAttackSide();
+}
+
+// A map entity gets its team only after it has spawned (CBaseEntity::Activate);
+// until then, the team the map gives it. An intel a round restart just made is
+// hidden as it spawns (marker_hide.inc), so its side has to be known by then.
+int GetAotFlagTeam(int flag)
+{
+    int team = GetEntProp(flag, Prop_Send, "m_iTeamNum");
+    return team != 0 ? team : GetEntProp(flag, Prop_Data, "m_iInitialTeamNum");
 }
 
 // A flag the robots go for by themselves: RED's intel, or a bomb that is not
 // RED's. Switched-off flags and AOT's own marker do not count.
 bool IsAotRobotGoalFlag(int flag)
 {
-    if (flag == GetAotMarker() || GetEntProp(flag, Prop_Send, "m_bDisabled"))
+    if (flag == GetAotMarker() || (GetEntProp(flag, Prop_Send, "m_bDisabled") && !IsAotIntelLeaving(flag)))
     {
         return false;
     }
@@ -91,6 +106,11 @@ void FindAotRedIntel()
         }
         if (IsAotRedIntel(flag))
         {
+            // The attackers' own until a side switch: on again.
+            if (ForgetAotZoneOff(flag))
+            {
+                AcceptEntityInput(flag, "Enable");
+            }
             g_AotRedIntel[g_AotRedIntelCount++] = EntIndexToEntRef(flag);
             HideAotRedIntelFromRed(flag);
         }
@@ -99,8 +119,9 @@ void FindAotRedIntel()
         // and would be handed to it. Held as dropped instead, it drew every
         // robot to it to send it home, which a robot cannot do in Mann vs.
         // Machine: the in-game check saw them stand on it all wave on 2Fort.
-        // So it is switched off while the robots play RED; nobody needs it.
-        else if (GetEntProp(flag, Prop_Send, "m_nType") == 0 && GetEntProp(flag, Prop_Send, "m_iTeamNum") == GetAotAttackSide())
+        // Nobody takes this intel on any side, and its icon was on every
+        // player's HUD all game. So it is switched off.
+        else if (IsAotAttackersOwnIntel(flag))
         {
             KeepAotRobotIntelOff(flag);
         }
@@ -112,21 +133,15 @@ void FindAotRedIntel()
     }
 }
 
-// The attacking side's own intel: off while the robots play RED (reversed,
-// or the humans attacking as BLU, whose own intel nobody takes), on again
-// otherwise if AOT switched it off (a side switch between waves).
+// The attacking side's own intel: off, and so left out of every HUD.
 void KeepAotRobotIntelOff(int flag)
 {
-    bool off = GetEntProp(flag, Prop_Send, "m_bDisabled") != 0;
-    if (IsAotRobotsRed() && !off)
+    if (!GetEntProp(flag, Prop_Send, "m_bDisabled"))
     {
+        SetEntProp(flag, Prop_Send, "m_bVisibleWhenDisabled", 0);
         AcceptEntityInput(flag, "Disable");
         RememberAotZoneOff(flag);
         AotTrace("robot_intel_off", "flag=%d", flag);
-    }
-    else if (!IsAotRobotsRed() && off && ForgetAotZoneOff(flag))
-    {
-        AcceptEntityInput(flag, "Enable");
     }
 }
 

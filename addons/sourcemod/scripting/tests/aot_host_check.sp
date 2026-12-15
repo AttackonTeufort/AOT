@@ -31,7 +31,9 @@
 // checks the money AOT writes on a BLU human's screen ([HOSTCHECK] CASHHUD,
 // aot_host_check/cash_hud.inc). It reports the cash left on the ground at the
 // win and checks that a mission change takes the upgrades back
-// ([HOSTCHECK] WAVECASH and UPGRADES, aot_host_check/money.inc).
+// ([HOSTCHECK] WAVECASH and UPGRADES, aot_host_check/money.inc), and that no
+// intel nobody carries was on the players' HUD ([HOSTCHECK] INTEL,
+// aot_host_check/intel.inc).
 // A map with no navigation mesh is first given one by AOT (its nav.inc); the
 // map loads again after that and the check starts over, after printing
 //   [HOSTCHECK] NAV map=<map> seconds=<how long the mesh took>
@@ -62,6 +64,7 @@
 #include "aot_host_check/payload.inc"
 #include "aot_host_check/cash_hud.inc"
 #include "aot_host_check/money.inc"
+#include "aot_host_check/intel.inc"
 
 #define MAPS_FILE "data/aot_host_check_maps.txt"
 // Seconds a map gets to load its mission before it is reported as not AOT.
@@ -150,6 +153,7 @@ public void OnMapStart()
     ResetCashHud();
     ResetNests();
     ResetMoney();
+    ResetIntel();
     if (!g_Listed)
     {
         g_Listed = true;
@@ -226,6 +230,7 @@ public void AOT_OnMissionLoaded(const char[] map, const char[] popfile)
     }
     PrintToServer("[HOSTCHECK] mission loaded map=%s mission=%s active=%d", map, popfile, AOT_IsActive());
     SweepSawMission(popfile);
+    IntelSawMission();
     // One player may start a wave, as the README tells a small server to set.
     ServerCommand("tf_mvm_min_players_to_start 1");
     if (g_Loads == 1)
@@ -447,6 +452,7 @@ public Action Timer_NextMap(Handle timer)
         current, AOT_GetMapMissionCount(current), g_First, g_Edited && CountSpawnPoints(EDIT_SPAWN) > 0,
         HasSpawnLine(current, SAVED_SPAWN, "1.00 2.00 3.00 90"), !HasSpawnLine(current, REFUSED_SPAWN, ""),
         IsMapFileIntact(current, g_StartMissions), g_Switch, popfile);
+    PrintIntel(current);
     if (!StartSweep(current))
     {
         ChangeToNextMap(current);

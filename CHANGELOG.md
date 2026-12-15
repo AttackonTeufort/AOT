@@ -2,6 +2,13 @@
 
 What changed in each Attack on Teufort release, for server owners. Each section is that release's notes on GitHub.
 
+## 1.4.1
+
+### Fixed
+
+- **No intelligence icon over the payload cart.** On Payload, control point and King of the Hill maps, players saw a CTF intelligence icon over the cart or the point: the marker that tells the robots where to go. Only robots need it, and it is no longer sent to players.
+- **No intelligence icon all game on CTF maps.** The icons and their compass arrows were on everyone's screen from start to end. Now RED's intelligence shows only while somebody carries it, and BLU's own never. A dropped one is switched off for one second, then robots can pick it up again. Players on BLU who have to find RED's intelligence still see it.
+
 ## 1.4.0
 
 Humans on BLU are now really BLU: they spawn in BLU's own base and attack, and the wave's robots play RED and defend RED's base. The map is no longer reversed.

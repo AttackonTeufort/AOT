@@ -48,6 +48,7 @@ import { MAP_FILE_DIR, readMapFiles } from "./map-files";
 import { iconProblems, iconSummary, readWaveIcons } from "./host-check-icons";
 import { nestProblems, nestSummary, readNests } from "./host-check-nests";
 import { cashHudProblems, cashHudSummary, readCashHud } from "./host-check-cash-hud";
+import { intelProblems, intelSummary, readIntel } from "./host-check-intel";
 import { holdFolder, installForCheck, restoreServer } from "./host-check-install";
 import { ENDS_ARGS, reportEnds } from "./host-check-ends";
 import { reportRestarts } from "./host-check-restart";
@@ -445,6 +446,14 @@ async function check(options: Options): Promise<boolean> {
 		const found = cash.get(map);
 		console.log(problems.length > 0 || !found ? `FAIL  ${map}, BLU credits: ${problems.join("; ")}` : `pass  ${map}, BLU credits: ${cashHudSummary(found)}`);
 	}
+	const intel = readIntel(log);
+	let intelFailed = false;
+	for (const map of maps.filter((name) => results.get(name)?.active)) {
+		const found = intel.get(map);
+		const problems = intelProblems(found);
+		intelFailed ||= problems.length > 0;
+		console.log(problems.length > 0 || !found ? `FAIL  ${map}, intel icon: ${problems.join("; ")}` : `pass  ${map}, intel icon: ${intelSummary(found)}`);
+	}
 	const restartFailed = !reportRestarts(log, maps.filter((name) => results.get(name)?.active));
 	const endsFailed = !reportEnds(log);
 	const parityFailed = !reportParity(log);
@@ -456,7 +465,7 @@ async function check(options: Options): Promise<boolean> {
 		for (const line of errors.slice(0, 20)) console.log(`  ${line}`);
 	}
 	console.log(`console log: ${relative(process.cwd(), join(options.out, "console.log"))}; the server's files are back as they were`);
-	return !failure && !extendFailed && !iconsFailed && !nestsFailed && !cashFailed && !restartFailed && !endsFailed && !parityFailed && !sweepFailed && ownErrors.length === 0 && maps.every((map) => passed(results.get(map)));
+	return !failure && !extendFailed && !iconsFailed && !nestsFailed && !cashFailed && !restartFailed && !endsFailed && !intelFailed && !parityFailed && !sweepFailed && ownErrors.length === 0 && maps.every((map) => passed(results.get(map)));
 }
 
 /** Whether the plugin found problems in the cases file on the same lines as tools/map-files.ts. */

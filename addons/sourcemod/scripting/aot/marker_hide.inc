@@ -10,12 +10,15 @@
 // King of the Hill map players saw a CTF intel icon at the bottom of the
 // screen, and over the cart a flag's return clock, for a flag nobody can take.
 // Only the robots use the marker, and they run on the server, so the marker
-// and its return clock are not sent to players at all. Nothing in the engine
-// changes: SourceMod's SetTransmit hook, which TF2 asks only for an entity
-// without FL_EDICT_ALWAYS. A flag sets that flag on itself
-// (CCaptureFlag::UpdateTransmitState); AOT takes it off after each change
-// that can set it again, and after each of the flag's thinks.
-// RED's intel on a CTF map is hidden from RED the same way (below).
+// and its return clock are not sent to players at all: FL_EDICT_DONTSEND, the
+// engine's own state for an entity nobody gets. Taking FL_EDICT_ALWAYS off and
+// refusing in SourceMod's SetTransmit hook is not enough: without a state TF2
+// asks the flag itself (CBaseEntity::ShouldTransmit), which answers by setting
+// FL_EDICT_ALWAYS again (CCaptureFlag::UpdateTransmitState), so only the first
+// player of that frame was refused and everyone else saw the icon (#43). A
+// flag that is dropped or switched on also sets it again; AOT puts it right
+// after each such change and after each of the flag's thinks.
+// RED's intel on a CTF map is hidden the same way (below).
 // Included from aot.sp, after objective.inc.
 
 bool g_AotMarkerHiddenLogged;
@@ -23,7 +26,6 @@ bool g_AotMarkerHiddenLogged;
 // The marker, made a moment ago: no player gets it from now on.
 void HideAotMarkerFromPlayers(int flag)
 {
-    SDKHook(flag, SDKHook_SetTransmit, OnAotHiddenTransmit);
     SDKHook(flag, SDKHook_ThinkPost, KeepAotEntityUnsent);
     KeepAotEntityUnsent(flag);
     if (!g_AotMarkerHiddenLogged)
@@ -35,16 +37,7 @@ void HideAotMarkerFromPlayers(int flag)
 
 public void KeepAotEntityUnsent(int entity)
 {
-    int flags = GetEdictFlags(entity);
-    if (flags & FL_EDICT_ALWAYS)
-    {
-        SetEdictFlags(entity, flags & ~FL_EDICT_ALWAYS);
-    }
-}
-
-public Action OnAotHiddenTransmit(int entity, int client)
-{
-    return Plugin_Handled;
+    SetAotEntitySent(entity, false);
 }
 
 // ---- RED's intel on a CTF map ------------------------------------------------
@@ -53,17 +46,34 @@ public Action OnAotHiddenTransmit(int entity, int client)
 // the robots a bomb of their own, so RED never saw an intel (players asked for
 // that back). Now RED is not sent their intel while nobody carries it: not at
 // home, not where a robot dropped it, and not its return clock. Once a robot
-// carries it, everyone sees it, to know which robot to stop. BLU's players
-// always see it: on BLU (team mode) they have to find and carry it.
+// carries it, everyone sees it, to know which robot to stop. While the humans
+// attack as BLU (blu_attack.inc) it is always sent: they have to find and
+// carry it, and only robots play RED.
+//
+// Not sending it is not enough for a player whose game already has it: from
+// the map's first seconds, before the mission is loaded, or from a carry. The
+// game keeps its last copy of a flag TF2 stops sending, and the HUD goes on
+// drawing the intel icon and its arrow for it (CTFHudFlagObjectives looks at
+// every flag the game knows, sent or not). The HUD leaves out a flag that is
+// switched off. So an intel players have is first switched off for
+// AOT_INTEL_LEAVE seconds, which reaches them, then no longer sent and
+// switched on again for the robots: the players' last copy is an off one.
 
 // TF2's m_nFlagStatus of a carried flag.
 #define AOT_FLAG_STOLEN 1
 
 int g_AotHiddenIntel[AOT_MAX_RED_INTEL] = {INVALID_ENT_REFERENCE, ...};
 bool g_AotIntelHiddenLogged;
+// Seconds an intel stays switched off before it is no longer sent.
+#define AOT_INTEL_LEAVE 1.0
+// RED's game has this intel, switched on, from before or from a carry.
+bool g_AotIntelShown[AOT_MAX_RED_INTEL];
+// When the switched-off second of this intel ends; 0 when it is not in one.
+float g_AotIntelLeaveAt[AOT_MAX_RED_INTEL];
 
-// A RED intel FindAotRedIntel found: hooked once.
-void HideAotRedIntelFromRed(int flag)
+// A RED intel FindAotRedIntel found, or one being made now (fresh: no
+// player's game has it yet): hooked once.
+void HideAotRedIntelFromRed(int flag, bool fresh = false)
 {
     int ref = EntIndexToEntRef(flag);
     int free = -1;
@@ -83,7 +93,8 @@ void HideAotRedIntelFromRed(int flag)
         return;
     }
     g_AotHiddenIntel[free] = ref;
-    SDKHook(flag, SDKHook_SetTransmit, OnAotRedIntelTransmit);
+    g_AotIntelShown[free] = !fresh;
+    g_AotIntelLeaveAt[free] = 0.0;
     SDKHook(flag, SDKHook_ThinkPost, SyncAotRedIntelSent);
     // A touch can take it, drop it or send it home in the middle of a frame,
     // and TF2 then sends it to everyone again: put that right before the
@@ -96,32 +107,101 @@ void HideAotRedIntelFromRed(int flag)
         eventHooked = HookEventEx("teamplay_flag_event", OnAotRedIntelEvent);
     }
     SyncAotRedIntelSent(flag);
-    if (!g_AotIntelHiddenLogged)
+    if (!g_AotIntelHiddenLogged && !IsAotBluAttack())
     {
         g_AotIntelHiddenLogged = true;
-        LogMessage("AOT: RED's intel on %s is not sent to RED while nobody carries it", g_AotMap);
+        LogMessage("AOT: RED's intel on %s is not sent to players while nobody carries it", g_AotMap);
     }
 }
 
 // Every frame (objective.inc) and after the flag's thinks: a carried intel
-// goes to everyone as TF2 sends it; a loose one only past the hook below.
+// goes to everyone as TF2 sends it; a loose one to nobody, once RED's game no
+// longer shows it.
 public void SyncAotRedIntelSent(int flag)
 {
-    if (!IsAotRedIntel(flag))
+    int index = FindAotHiddenIntel(flag);
+    if (index == -1)
     {
         return;
     }
-    int flags = GetEdictFlags(flag);
-    if (GetEntProp(flag, Prop_Send, "m_nFlagStatus") == AOT_FLAG_STOLEN)
+    if (!IsAotRedIntel(flag))
     {
-        if (!(flags & FL_EDICT_ALWAYS))
+        // A side switch made it the attackers' own: off for good
+        // (KeepAotRobotIntelOff) and sent to everyone again.
+        if (g_AotIntelLeaveAt[index] > 0.0)
         {
-            SetEdictFlags(flag, flags | FL_EDICT_ALWAYS);
+            g_AotIntelLeaveAt[index] = 0.0;
+            RememberAotZoneOff(flag);
         }
+        g_AotIntelShown[index] = true;
+        SetAotEntitySent(flag, true);
+        return;
     }
-    else if (flags & FL_EDICT_ALWAYS)
+    if (IsAotBluAttack() || GetEntProp(flag, Prop_Send, "m_nFlagStatus") == AOT_FLAG_STOLEN)
     {
-        SetEdictFlags(flag, flags & ~FL_EDICT_ALWAYS);
+        EndAotIntelLeave(index, flag);
+        g_AotIntelShown[index] = true;
+    }
+    SetAotEntitySent(flag, g_AotIntelShown[index]);
+}
+
+// Each frame for a loose intel RED's game has: off for a second, then unsent.
+// Not from the flag's own touch or event, where TF2 is still changing it.
+void TickAotIntelLeave(int index, int flag)
+{
+    if (!g_AotIntelShown[index] || IsAotBluAttack() || !IsAotRedIntel(flag) || GetEntProp(flag, Prop_Send, "m_nFlagStatus") == AOT_FLAG_STOLEN)
+    {
+        return;
+    }
+    if (g_AotIntelLeaveAt[index] == 0.0)
+    {
+        if (GetEntProp(flag, Prop_Send, "m_bDisabled"))
+        {
+            // The map has it off already, and players were sent that.
+            g_AotIntelShown[index] = false;
+            return;
+        }
+        SetEntProp(flag, Prop_Send, "m_bVisibleWhenDisabled", 0);
+        AcceptEntityInput(flag, "Disable");
+        g_AotIntelLeaveAt[index] = GetGameTime() + AOT_INTEL_LEAVE;
+        AotTrace("intel_leave", "flag=%d", flag);
+    }
+    else if (GetGameTime() >= g_AotIntelLeaveAt[index])
+    {
+        EndAotIntelLeave(index, flag);
+        g_AotIntelShown[index] = false;
+        // On again and at home would hand it to a robot that just spawned.
+        HoldAotRedIntelDropped();
+        AotTrace("intel_hidden", "flag=%d", flag);
+    }
+}
+
+// TF2 sets FL_EDICT_ALWAYS as it switches the flag on: the caller puts that
+// right in the same frame.
+void EndAotIntelLeave(int index, int flag)
+{
+    if (g_AotIntelLeaveAt[index] > 0.0)
+    {
+        g_AotIntelLeaveAt[index] = 0.0;
+        AcceptEntityInput(flag, "Enable");
+    }
+}
+
+// Switched off only for its leaving second: still the robots' goal.
+bool IsAotIntelLeaving(int flag)
+{
+    int index = FindAotHiddenIntel(flag);
+    return index != -1 && g_AotIntelLeaveAt[index] > 0.0;
+}
+
+// To every player, wherever they are, or to none.
+void SetAotEntitySent(int entity, bool sent)
+{
+    int flags = GetEdictFlags(entity);
+    int wanted = (flags & ~(FL_EDICT_ALWAYS | FL_EDICT_DONTSEND | FL_EDICT_PVSCHECK)) | (sent ? FL_EDICT_ALWAYS : FL_EDICT_DONTSEND);
+    if (wanted != flags)
+    {
+        SetEdictFlags(entity, wanted);
     }
 }
 
@@ -137,7 +217,14 @@ public void OnAotRedIntelEvent(Event event, const char[] name, bool dontBroadcas
     if (g_AotRedIntelCount > 0 && g_AotRuntime)
     {
         HoldAotRedIntelDropped();
-        SyncAotHiddenIntel();
+        for (int index = 0; index < AOT_MAX_RED_INTEL; index++)
+        {
+            int flag = EntRefToEntIndex(g_AotHiddenIntel[index]);
+            if (flag != INVALID_ENT_REFERENCE)
+            {
+                SyncAotRedIntelSent(flag);
+            }
+        }
     }
 }
 
@@ -148,50 +235,54 @@ void SyncAotHiddenIntel()
         int flag = EntRefToEntIndex(g_AotHiddenIntel[index]);
         if (flag != INVALID_ENT_REFERENCE)
         {
+            TickAotIntelLeave(index, flag);
             SyncAotRedIntelSent(flag);
         }
     }
 }
 
-bool IsAotHiddenIntel(int entity)
+int FindAotHiddenIntel(int entity)
 {
     int ref = EntIndexToEntRef(entity);
     for (int index = 0; index < AOT_MAX_RED_INTEL; index++)
     {
         if (g_AotHiddenIntel[index] == ref)
         {
-            return true;
+            return index;
         }
     }
-    return false;
-}
-
-// Reversed (robot_team.inc), the hidden intel is BLU's, kept from BLU and
-// shown to RED's robots; an intel that is no longer the robots' goal after a
-// side switch goes to everyone again. With the humans attacking as BLU
-// (blu_attack.inc) RED's intel is theirs to take: shown to BLU, not RED.
-public Action OnAotRedIntelTransmit(int entity, int client)
-{
-    if (!IsAotRedIntel(entity) || GetEntProp(entity, Prop_Send, "m_nFlagStatus") == AOT_FLAG_STOLEN || GetClientTeam(client) == GetAotAttackSide())
-    {
-        return Plugin_Continue;
-    }
-    return Plugin_Handled;
-}
-
-// The return clock over a dropped RED intel: the attacking side only.
-public Action OnAotIntelIconTransmit(int entity, int client)
-{
-    return GetClientTeam(client) == GetAotAttackSide() ? Plugin_Continue : Plugin_Handled;
+    return -1;
 }
 
 // Every entity as it is made (aot.sp's OnEntityCreated): the return clock a
-// dropped flag puts over itself is checked once it has its owner.
+// dropped flag puts over itself is checked once it has its owner. A round
+// restart makes the map's flags again: an intel is hidden as it spawns, before
+// the frame goes out, not up to half a second later (FindAotRedIntel).
 void HandleAotMarkerEntityCreated(int entity, const char[] classname)
 {
     if (StrEqual(classname, "item_teamflag_return_icon"))
     {
         SDKHook(entity, SDKHook_SpawnPost, OnAotReturnIconSpawned);
+    }
+    else if (g_AotRuntime && StrEqual(classname, "item_teamflag"))
+    {
+        SDKHook(entity, SDKHook_SpawnPost, OnAotIntelSpawned);
+    }
+}
+
+public void OnAotIntelSpawned(int flag)
+{
+    if (!g_AotRuntime)
+    {
+        return;
+    }
+    if (IsAotRedIntel(flag))
+    {
+        HideAotRedIntelFromRed(flag, true);
+    }
+    else if (IsAotAttackersOwnIntel(flag))
+    {
+        KeepAotRobotIntelOff(flag);
     }
 }
 
@@ -199,14 +290,9 @@ public void OnAotReturnIconSpawned(int icon)
 {
     int owner = GetEntPropEnt(icon, Prop_Data, "m_hOwnerEntity");
     int marker = GetAotMarker();
-    if (marker != -1 && owner == marker)
+    bool hidden = owner > MaxClients && !IsAotBluAttack() && FindAotHiddenIntel(owner) != -1;
+    if (hidden || (marker != -1 && owner == marker))
     {
-        SDKHook(icon, SDKHook_SetTransmit, OnAotHiddenTransmit);
-        KeepAotEntityUnsent(icon);
-    }
-    else if (owner > MaxClients && IsAotHiddenIntel(owner))
-    {
-        SDKHook(icon, SDKHook_SetTransmit, OnAotIntelIconTransmit);
         KeepAotEntityUnsent(icon);
     }
 }
@@ -218,5 +304,7 @@ void OnAotMarkerHideMapStart()
     for (int index = 0; index < AOT_MAX_RED_INTEL; index++)
     {
         g_AotHiddenIntel[index] = INVALID_ENT_REFERENCE;
+        g_AotIntelShown[index] = false;
+        g_AotIntelLeaveAt[index] = 0.0;
     }
 }
