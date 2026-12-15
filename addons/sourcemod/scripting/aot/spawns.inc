@@ -160,6 +160,12 @@ void AppendAotSpawns(const char[] mapName, const char[] popfile, const char[] pl
     ArrayList ownerPoints = new ArrayList(ByteCountToCells(64));
     StringMap pointOrigins = new StringMap();
     ArrayList redPoints = new ArrayList(ByteCountToCells(64));
+    // Spawn points of no team that are BLU's in one round of a map with
+    // rounds (round_bluespawn, cp_premuda), and each round's priority.
+    ArrayList roundOrigins = new ArrayList(ByteCountToCells(64));
+    ArrayList roundAngles = new ArrayList(ByteCountToCells(64));
+    ArrayList roundNames = new ArrayList(ByteCountToCells(64));
+    StringMap roundPriority = new StringMap();
 
     char key[64];
     char value[256];
@@ -182,6 +188,8 @@ void AppendAotSpawns(const char[] mapName, const char[] popfile, const char[] pl
         bool disabled;
         // Placed by a plugin (AOT_AddSpawnPoint): not one of BLU's own rooms.
         bool placed;
+        char roundBlue[64];
+        int priority;
         for (int pair = 0; pair < entry.Length; pair++)
         {
             entry.Get(pair, key, sizeof(key), value, sizeof(value));
@@ -194,8 +202,18 @@ void AppendAotSpawns(const char[] mapName, const char[] popfile, const char[] pl
             else if (StrEqual(key, "controlpoint", false)) strcopy(controlPoint, sizeof(controlPoint), value);
             else if (StrEqual(key, "point_default_owner", false)) defaultOwner = StringToInt(value);
             else if (StrEqual(key, "hammerid", false)) placed = StringToInt(value) == AOT_PLACED_SPAWN_ID;
+            else if (StrEqual(key, "round_bluespawn", false)) strcopy(roundBlue, sizeof(roundBlue), value);
+            else if (StrEqual(key, "cpr_priority", false)) priority = StringToInt(value);
         }
         delete entry;
+        if (StrEqual(classname, "team_control_point_round", false))
+        {
+            if (targetname[0] != '\0')
+            {
+                roundPriority.SetValue(targetname, priority);
+            }
+            continue;
+        }
         if (StrEqual(classname, "team_control_point", false))
         {
             if (defaultOwner == view_as<int>(TFTeam_Blue) && targetname[0] != '\0')
@@ -237,6 +255,12 @@ void AppendAotSpawns(const char[] mapName, const char[] popfile, const char[] pl
                 laterPoints.PushString(controlPoint);
             }
         }
+        else if (team == 0 && roundBlue[0] != '\0' && !disabled && !placed && origin[0] != '\0')
+        {
+            roundOrigins.PushString(origin);
+            roundAngles.PushString(angle);
+            roundNames.PushString(roundBlue);
+        }
         else if (team == 0 && controlPoint[0] != '\0' && !disabled && !placed && origin[0] != '\0' && ownerOrigins.FindString(origin) == -1)
         {
             ownerOrigins.PushString(origin);
@@ -267,6 +291,10 @@ void AppendAotSpawns(const char[] mapName, const char[] popfile, const char[] pl
                 laterAngles.GetString(index, angle, sizeof(angle));
                 PushAotSpawn(homeOrigins, homeAngles, origin, angle);
             }
+        }
+        if (homeOrigins.Length == 0)
+        {
+            PickAotRoundSpawns(roundOrigins, roundAngles, roundNames, roundPriority, homeOrigins, homeAngles);
         }
         if (homeOrigins.Length == 0)
         {
@@ -327,6 +355,45 @@ void AppendAotSpawns(const char[] mapName, const char[] popfile, const char[] pl
     delete ownerPoints;
     delete pointOrigins;
     delete redPoints;
+    delete roundOrigins;
+    delete roundAngles;
+    delete roundNames;
+    delete roundPriority;
+}
+
+// A map whose spawn points belong to no team but are BLU's in one round
+// (round_bluespawn): the points of the round TF2 plays first, the one with
+// the highest priority (cpr_priority).
+void PickAotRoundSpawns(ArrayList origins, ArrayList angles, ArrayList rounds, StringMap priorities,
+    ArrayList homeOrigins, ArrayList homeAngles)
+{
+    char round[64];
+    char best[64];
+    int bestPriority = -2147483647;
+    for (int index = 0; index < rounds.Length; index++)
+    {
+        rounds.GetString(index, round, sizeof(round));
+        int priority;
+        priorities.GetValue(round, priority);
+        if (priority > bestPriority)
+        {
+            bestPriority = priority;
+            strcopy(best, sizeof(best), round);
+        }
+    }
+    char origin[64];
+    char angle[64];
+    for (int index = 0; index < rounds.Length; index++)
+    {
+        rounds.GetString(index, round, sizeof(round));
+        if (!StrEqual(round, best))
+        {
+            continue;
+        }
+        origins.GetString(index, origin, sizeof(origin));
+        angles.GetString(index, angle, sizeof(angle));
+        PushAotSpawn(homeOrigins, homeAngles, origin, angle);
+    }
 }
 
 // A map whose spawn rooms belong to no team but to whoever holds a control
