@@ -105,7 +105,8 @@ const distance = (a: Vector, b: Vector) => Math.hypot(a[0] - b[0], a[1] - b[1], 
 /**
  * Where the robots come out, by the rule of spawns.inc: the map's own
  * "spawnbot" points when it has them; otherwise the hand-placed spawnbot
- * points of the map's file together with BLU's spawn points, first the ones
+ * points of the map's file together with BLU's spawn points: those of the
+ * round played first on a map with rounds (round_bluespawn), else the ones
  * no control point unlocks, then those of a point BLU holds at the start,
  * then all of them. A map whose spawn points belong to no team but to the
  * holder of their control point (tc_hydro) gets those of the BLU point
@@ -132,6 +133,10 @@ function findRobotSpawns(bsp: BspFile, file: MapFile | null): RobotSpawns {
 	const later: { owner: string; point: SpawnPoint }[] = [];
 	// Spawn points of no team that go with whoever holds their control point.
 	const ownerless: { owner: string; point: SpawnPoint }[] = [];
+	// BLU's spawn points of each round, and the round with the highest priority.
+	const perRound = new Map<string, SpawnPoint[]>();
+	const priority = (round: string) =>
+		Math.max(0, ...ofClass(bsp, "team_control_point_round").filter((entity) => value(entity, "targetname") === round).map((entity) => whole(entity, "cpr_priority")));
 	const seen = new Set<string>();
 	for (const entity of ofClass(bsp, "info_player_teamspawn")) {
 		const origin = parseVector(entityValue(entity, "origin"));
@@ -140,6 +145,8 @@ function findRobotSpawns(bsp: BspFile, file: MapFile | null): RobotSpawns {
 		const key = origin.join(" ");
 		const team = whole(entity, "TeamNum");
 		const owner = value(entity, "controlpoint");
+		const round = value(entity, "round_bluespawn");
+		if (round !== "" && (team === BLU || team === 0)) perRound.set(round, [...(perRound.get(round) ?? []), here]);
 		if (value(entity, "targetname") === "spawnbot") {
 			own.push(here);
 		} else if (whole(entity, "StartDisabled") !== 0 || seen.has(key)) {
@@ -148,7 +155,7 @@ function findRobotSpawns(bsp: BspFile, file: MapFile | null): RobotSpawns {
 			seen.add(key);
 			if (owner === "") home.push(here);
 			else later.push({ owner, point: here });
-		} else if (team === 0 && owner !== "") {
+		} else if (team === 0 && owner !== "" && round === "") {
 			seen.add(key);
 			ownerless.push({ owner, point: here });
 		}
@@ -164,8 +171,9 @@ function findRobotSpawns(bsp: BspFile, file: MapFile | null): RobotSpawns {
 		return summary(own, "map", 0, `the map has ${own.length} spawnbot points of its own, which AOT keeps as they are; spawnbot lines in the map's file are left out`);
 	}
 	const placed = (file?.spawns ?? []).filter((spawn) => spawn.name === "spawnbot").map((spawn) => point(spawn.origin, spawn.yaw));
-	let from = home;
-	let which = "BLU's spawn points that no control point unlocks";
+	const first = [...perRound.keys()].sort((a, b) => priority(b) - priority(a))[0];
+	let from = first === undefined ? home : (perRound.get(first) ?? []);
+	let which = first === undefined ? "BLU's spawn points that no control point unlocks" : `BLU's spawn points of ${first}, the round played first`;
 	if (from.length === 0) {
 		from = later.filter((spawn) => bluePoints.has(spawn.owner)).map((spawn) => spawn.point);
 		which = "the spawn points of the control points BLU holds at the start";

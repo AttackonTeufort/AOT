@@ -44,6 +44,8 @@ int g_UpgradeBought;
 int g_UpgradeSpent;
 float g_UpgradeSpeed[3];
 
+#include "ends.inc"
+
 void ResetMoney()
 {
     g_CashGround = -1;

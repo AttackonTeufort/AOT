@@ -6,7 +6,10 @@
 #define _AOT_SPAWNS_INCLUDED
 
 // AOT: robot spawn points added with the map's entities.
+// Where they come from on each kind of map is spawn_pick.inc.
 // Included from aot.sp.
+
+#include "spawn_pick.inc"
 
 #define AOT_MAX_SPAWN_COPIES 16
 // Every AOT map gets a few points for each spawn name the other missions on
@@ -165,8 +168,10 @@ void AppendAotSpawns(const char[] mapName, const char[] popfile, const char[] pl
     ArrayList ownerPoints = new ArrayList(ByteCountToCells(64));
     StringMap pointOrigins = new StringMap();
     ArrayList redPoints = new ArrayList(ByteCountToCells(64));
-    // Spawn points of no team that are BLU's in one round of a map with
-    // rounds (round_bluespawn, cp_premuda), and each round's priority.
+    // Spawn points that are BLU's in one round of a map with rounds
+    // (round_bluespawn), and each round's priority. They may be of no team
+    // (cp_premuda), be RED's in another round (cp_dustbowl's, with the colors
+    // mirrored) or wait disabled for the round's start.
     ArrayList roundOrigins = new ArrayList(ByteCountToCells(64));
     ArrayList roundAngles = new ArrayList(ByteCountToCells(64));
     ArrayList roundNames = new ArrayList(ByteCountToCells(64));
@@ -257,6 +262,12 @@ void AppendAotSpawns(const char[] mapName, const char[] popfile, const char[] pl
         {
             have.SetValue(targetname, 1);
         }
+        if (roundBlue[0] != '\0' && (team == 0 || team == view_as<int>(TFTeam_Blue)) && !placed && origin[0] != '\0')
+        {
+            roundOrigins.PushString(origin);
+            roundAngles.PushString(angle);
+            roundNames.PushString(roundBlue);
+        }
         if (StrEqual(targetname, "spawnbot"))
         {
             if (!attack)
@@ -277,13 +288,7 @@ void AppendAotSpawns(const char[] mapName, const char[] popfile, const char[] pl
                 laterPoints.PushString(controlPoint);
             }
         }
-        else if (team == 0 && roundBlue[0] != '\0' && !disabled && !placed && origin[0] != '\0')
-        {
-            roundOrigins.PushString(origin);
-            roundAngles.PushString(angle);
-            roundNames.PushString(roundBlue);
-        }
-        else if (team == 0 && controlPoint[0] != '\0' && !roundRed && !disabled && !placed && origin[0] != '\0' && ownerOrigins.FindString(origin) == -1)
+        else if (team == 0 && roundBlue[0] == '\0' && controlPoint[0] != '\0' && !roundRed && !disabled && !placed && origin[0] != '\0' && ownerOrigins.FindString(origin) == -1)
         {
             ownerOrigins.PushString(origin);
             ownerAngles.PushString(angle);
@@ -297,7 +302,10 @@ void AppendAotSpawns(const char[] mapName, const char[] popfile, const char[] pl
     int placed = attack ? 0 : AppendAotMapSpawns(mapName, botOrigins, botAngles, have, mapHasSpawnbot);
     if (!mapHasSpawnbot)
     {
-        // First the spawn points of a control point BLU holds at the start;
+        // On a map with rounds, BLU's spawn points of the first one: those
+        // of the later rounds are far from the points played now.
+        PickAotRoundSpawns(roundOrigins, roundAngles, roundNames, roundPriority, homeOrigins, homeAngles);
+        // Else the spawn points of a control point BLU holds at the start;
         // all of them only when the map has none of those.
         int dummyOwner;
         for (int pass = 0; pass < 2 && homeOrigins.Length == 0; pass++)
@@ -313,10 +321,6 @@ void AppendAotSpawns(const char[] mapName, const char[] popfile, const char[] pl
                 laterAngles.GetString(index, angle, sizeof(angle));
                 PushAotSpawn(homeOrigins, homeAngles, origin, angle);
             }
-        }
-        if (homeOrigins.Length == 0)
-        {
-            PickAotRoundSpawns(roundOrigins, roundAngles, roundNames, roundPriority, homeOrigins, homeAngles);
         }
         if (homeOrigins.Length == 0)
         {
@@ -381,115 +385,4 @@ void AppendAotSpawns(const char[] mapName, const char[] popfile, const char[] pl
     delete roundAngles;
     delete roundNames;
     delete roundPriority;
-}
-
-// A map whose spawn points belong to no team but are BLU's in one round
-// (round_bluespawn): the points of the round TF2 plays first, the one with
-// the highest priority (cpr_priority).
-void PickAotRoundSpawns(ArrayList origins, ArrayList angles, ArrayList rounds, StringMap priorities,
-    ArrayList homeOrigins, ArrayList homeAngles)
-{
-    char round[64];
-    char best[64];
-    int bestPriority = -2147483647;
-    for (int index = 0; index < rounds.Length; index++)
-    {
-        rounds.GetString(index, round, sizeof(round));
-        int priority;
-        priorities.GetValue(round, priority);
-        if (priority > bestPriority)
-        {
-            bestPriority = priority;
-            strcopy(best, sizeof(best), round);
-        }
-    }
-    char origin[64];
-    char angle[64];
-    for (int index = 0; index < rounds.Length; index++)
-    {
-        rounds.GetString(index, round, sizeof(round));
-        if (!StrEqual(round, best))
-        {
-            continue;
-        }
-        origins.GetString(index, origin, sizeof(origin));
-        angles.GetString(index, angle, sizeof(angle));
-        PushAotSpawn(homeOrigins, homeAngles, origin, angle);
-    }
-}
-
-// A map whose spawn rooms belong to no team but to whoever holds a control
-// point: the rooms of the BLU point farthest from RED's points, BLU's base
-// and not a forward room next to the mercs.
-void PickAotOwnerSpawns(ArrayList origins, ArrayList angles, ArrayList points, StringMap bluePoints, StringMap pointOrigins,
-    ArrayList redPoints, ArrayList homeOrigins, ArrayList homeAngles)
-{
-    char point[64];
-    char best[64];
-    char text[64];
-    float bestScore = -1.0;
-    int dummy;
-    for (int index = 0; index < points.Length; index++)
-    {
-        points.GetString(index, point, sizeof(point));
-        if (!bluePoints.GetValue(point, dummy) || !pointOrigins.GetString(point, text, sizeof(text)))
-        {
-            continue;
-        }
-        float at[3];
-        ParseAotOrigin(text, at);
-        // The distance to the nearest RED point.
-        float score = 1.0e9;
-        for (int red = 0; red < redPoints.Length; red++)
-        {
-            redPoints.GetString(red, text, sizeof(text));
-            float other[3];
-            ParseAotOrigin(text, other);
-            float distance = GetVectorDistance(at, other);
-            if (distance < score)
-            {
-                score = distance;
-            }
-        }
-        if (score > bestScore)
-        {
-            bestScore = score;
-            strcopy(best, sizeof(best), point);
-        }
-    }
-    if (bestScore < 0.0)
-    {
-        return;
-    }
-    char origin[64];
-    char angle[64];
-    for (int index = 0; index < points.Length; index++)
-    {
-        points.GetString(index, point, sizeof(point));
-        if (!StrEqual(point, best))
-        {
-            continue;
-        }
-        origins.GetString(index, origin, sizeof(origin));
-        angles.GetString(index, angle, sizeof(angle));
-        PushAotSpawn(homeOrigins, homeAngles, origin, angle);
-    }
-}
-
-// "x y z" from an entity's origin key.
-void ParseAotOrigin(const char[] text, float origin[3])
-{
-    int at;
-    char part[24];
-    for (int axis = 0; axis < 3; axis++)
-    {
-        origin[axis] = 0.0;
-        if (at == -1)
-        {
-            continue;
-        }
-        int next = BreakString(text[at], part, sizeof(part));
-        origin[axis] = StringToFloat(part);
-        at = next == -1 ? -1 : at + next;
-    }
 }

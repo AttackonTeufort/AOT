@@ -29,7 +29,6 @@
 // PlayTick() from its own wave event and tick.
 
 #include "restart.inc"
-#include "ends.inc"
 
 #define PLAY_OBJECTIVE 180
 #define PLAY_WIN 300

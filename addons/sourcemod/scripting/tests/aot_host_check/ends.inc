@@ -22,7 +22,7 @@
 //               events> next=<AOT's next wave: 0> did=<what the stand-in did>
 //               ok=<0|1>
 // Then the mission is loaded once more and the map goes on as without this.
-// Included from play.inc.
+// Included from money.inc.
 
 #define ENDS_CLOCK 20
 #define ENDS_WAIT 120
