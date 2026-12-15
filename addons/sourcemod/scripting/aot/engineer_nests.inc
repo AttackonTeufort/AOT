@@ -62,6 +62,8 @@ bool g_AotNestRangeSet;
 float g_NextAotNestAt;
 ConVar g_CvarAotNestForward;
 
+#include "nest_plan.inc"
+
 void InitAotEngineerNests()
 {
     g_CvarAotNestForward = FindConVar("tf_bot_engineer_mvm_sentry_hint_bomb_forward_range");
