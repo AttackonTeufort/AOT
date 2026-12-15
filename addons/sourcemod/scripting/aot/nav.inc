@@ -71,8 +71,7 @@ void InitAotNav()
 bool HasAotNavMesh(const char[] raw)
 {
     char path[PLATFORM_MAX_PATH];
-    FormatEx(path, sizeof(path), "maps/%s.nav", raw);
-    return FileExists(path, true);
+    return FindNavFile(raw, path, sizeof(path));
 }
 
 // At OnMapInit: a mesh that AOT made has loaded the map again, so sv_cheats

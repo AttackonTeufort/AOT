@@ -13,6 +13,7 @@ set -u
 cd /src
 T=/src/target; O=/src/dist/am; rm -rf $O; mkdir -p $O
 [ -x $T/tf2base/srcds_linux64 ] || { echo "AM-ERROR no staged TF2 in this lane"; exit 3; }
+[ "${AM_INST:-0}" -ge 1 ] || { echo "AM-ERROR AM_INST is the number of servers, 1 or more"; exit 2; }
 extra=()
 [ -n "${AM_MISSION:-}" ] && extra+=(--mission "$AM_MISSION")
 sweep=${AM_SWEEP:-0}

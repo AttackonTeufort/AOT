@@ -173,6 +173,24 @@ stock void ResolveNavFileLinks(ArrayList areas, ArrayList links)
     delete byId;
 }
 
+// The mesh TF2 loads for the map: maps/<map>.nav, else the maps/embed.nav that
+// a Workshop map packs because it doesn't know its own name there. False when
+// there is none.
+stock bool FindNavFile(const char[] map, char[] path, int maxlen)
+{
+    FormatEx(path, maxlen, "maps/%s.nav", map);
+    if (FileExists(path, true))
+    {
+        return true;
+    }
+    if (FileExists("maps/embed.nav", true))
+    {
+        strcopy(path, maxlen, "maps/embed.nav");
+        return true;
+    }
+    return false;
+}
+
 // Loads every area of the map's mesh. `areas` gets NavArea_Block cells per
 // row, `links` [area row, direction] per link. Both are new lists the caller
 // owns (deleted and replaced here). False with a reason when there is no
@@ -182,7 +200,7 @@ stock bool LoadNavFileAreas(const char[] map, ArrayList &areas, ArrayList &links
     delete areas;
     delete links;
     char path[PLATFORM_MAX_PATH];
-    FormatEx(path, sizeof(path), "maps/%s.nav", map);
+    FindNavFile(map, path, sizeof(path));
     // As TF2 does: the file in maps/ first, then the one inside the map.
     File file = OpenFile(path, "rb", true, "MOD");
     if (file == null)
