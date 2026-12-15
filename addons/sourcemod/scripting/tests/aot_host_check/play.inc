@@ -220,6 +220,7 @@ public void Event_PlayWaveComplete(Event event, const char[] name, bool dontBroa
     if (g_PlayArmed)
     {
         g_WaveWon = true;
+        MoneyWaveWon();
         PayloadWaveWon();
     }
 }
@@ -301,6 +302,7 @@ public Action Timer_Play(Handle timer)
     // Wave 2: the stand-in readies as a human presses F4, once the cabinets
     // were tried between waves.
     PayloadBetweenWaves();
+    MoneyTick(g_PlayTicks);
     if (g_PlayTicks == PLAY_CLOSETS_AFTER)
     {
         StartClosets("between", standIn);
@@ -370,6 +372,7 @@ Action EndPlay()
     PrintToServer("[HOSTCHECK] PLAY map=%s kind=%s captured=%d cart=%.0f gates=%d won=%d wave2=%d filler=%d robots=%d humans=%d killed=%d",
         map, g_PlayKind, g_Captured, g_CartFar, g_Gates, g_WaveWon, g_Wave2, g_Filler, RobotSide(), HumanSide(), g_Killed);
     PrintPayload(map, g_Captured);
+    PrintWaveCash(map);
     g_PlayStep = 0;
     StartWaveIcons();
     return Plugin_Stop;

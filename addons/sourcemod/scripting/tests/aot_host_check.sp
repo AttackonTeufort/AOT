@@ -27,7 +27,9 @@
 // NEST_EXTRA_SECONDS more), plays wave 1 to its end and readies for wave 2
 // ([HOSTCHECK] PLAY, aot_host_check/play.inc), then prints the robot icons
 // of every wave of the mission
-// ([HOSTCHECK] ICONS, aot_host_check/wave_icons.inc).
+// ([HOSTCHECK] ICONS, aot_host_check/wave_icons.inc). It reports the cash
+// left on the ground at the win and checks that a mission change takes the
+// upgrades back ([HOSTCHECK] WAVECASH and UPGRADES, aot_host_check/money.inc).
 // A map with no navigation mesh is first given one by AOT (its nav.inc); the
 // map loads again after that and the check starts over, after printing
 //   [HOSTCHECK] NAV map=<map> seconds=<how long the mesh took>
@@ -55,6 +57,7 @@
 #include "aot_host_check/play.inc"
 #include "aot_host_check/closet.inc"
 #include "aot_host_check/payload.inc"
+#include "aot_host_check/money.inc"
 
 #define MAPS_FILE "data/aot_host_check_maps.txt"
 // Seconds a map gets to load its mission before it is reported as not AOT.
@@ -141,6 +144,7 @@ public void OnMapStart()
     ResetClosets();
     ResetPayload();
     ResetNests();
+    ResetMoney();
     if (!g_Listed)
     {
         g_Listed = true;
@@ -396,6 +400,11 @@ Action Finish()
 // switches to it now; the next map waits a few seconds, in which TF2 loads it.
 void LeaveMap()
 {
+    // The upgrade check first (money.inc); it comes back here when done.
+    if (StartUpgrades())
+    {
+        return;
+    }
     char map[PLATFORM_MAX_PATH];
     char listed[AOT_MAX_MISSION];
     GetCurrentMap(map, sizeof(map));
