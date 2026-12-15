@@ -366,7 +366,7 @@ public Action Timer_Tick(Handle timer)
     MeasureRobots();
     WatchNests();
     bool building = g_NestEngineers > 0 && g_NestSentries == 0 && g_WaveTicks < WATCH_SECONDS + NEST_EXTRA_SECONDS;
-    return g_WaveTicks >= WATCH_SECONDS && !building ? Finish() : Plugin_Continue;
+    return g_WaveTicks >= WATCH_SECONDS && !building && !RobotsStayClose(g_WaveTicks - WATCH_SECONDS) ? Finish() : Plugin_Continue;
 }
 
 void WaitForWave(int standIn)

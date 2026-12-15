@@ -14,6 +14,12 @@
 
 #include "norobots.inc"
 
+// Robots no farther than this are watched CLOSE_EXTRA_SECONDS longer, and the
+// report says where they stand: 500 units is out of most spawn rooms, but a
+// closed gate just behind one also stops them there.
+#define CLOSE_UNITS 1200.0
+#define CLOSE_EXTRA_SECONDS 45
+
 int g_Spawned;
 // Seconds of the wave so far.
 int g_RobotTicks;
@@ -79,6 +85,23 @@ void SawObjectiveTrace(const char[] detail)
     }
 }
 
+// True while robots that all stayed near their spawn are to be watched on.
+bool RobotsStayClose(int extra)
+{
+    if (extra >= CLOSE_EXTRA_SECONDS || g_RobotsWon || g_Spawned == 0)
+    {
+        return false;
+    }
+    for (int client = 1; client <= MaxClients; client++)
+    {
+        if (g_Seen[client] && g_Far[client] >= CLOSE_UNITS)
+        {
+            return false;
+        }
+    }
+    return true;
+}
+
 // Robots that got at least far from their spawn, and the farthest one.
 int CountMovedRobots(float far, float &farthest)
 {
@@ -99,14 +122,14 @@ int CountMovedRobots(float far, float &farthest)
             farthest = g_Far[client];
         }
     }
-    if (moved == 0)
+    if (moved == 0 || (farthest < CLOSE_UNITS && !g_RobotsWon))
     {
         PrintStillRobots();
     }
     return moved;
 }
 
-// No robot got out: where each one is, where it came in and how far it can
+// No robot got out, or none got far: where each one is, where it came in and how far it can
 // walk on from there.
 //   [HOSTCHECK] STILL class=<n> from=<x>,<y>,<z> at=<x>,<y>,<z> far=<units>
 //   [HOSTCHECK] STILL-WAY from=<x>,<y>,<z> area=<nav area or none> reach=<areas
