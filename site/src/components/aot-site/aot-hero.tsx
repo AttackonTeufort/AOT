@@ -96,7 +96,7 @@ export async function AotHero() {
 
 			<div className="aot-hero__inner">
 				<p className="aot-hero__pre">
-					<a href={RENOWN_URL} rel="noopener">
+					<a href={RENOWN_URL}>
 						renown.tf
 					</a>{" "}
 					presents
