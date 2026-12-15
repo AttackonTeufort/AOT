@@ -83,6 +83,7 @@ void AppendAotLogic(const char[] mapName, const char[] raw)
     g_AotMapSwapped = WantsAotReversedLoad();
     WarnAotStripperLoaded();
     RemoveAotMapEntities(mapName);
+    RemoveAotModeScripts(mapName);
     // Other plugins make their own edits now: after the removals, and before
     // the robot spawns are placed, so a "spawnbot" they add counts as the
     // map's own.

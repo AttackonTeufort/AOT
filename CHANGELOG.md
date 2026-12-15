@@ -22,6 +22,7 @@ Humans on BLU now get the whole game reversed, on every map: the wave's robots p
 ### Fixed
 
 - **Attack/defend maps** (Dustbowl, Gravel Pit, Egypt and others): the robots stood in their spawn for the whole wave and never took a point. These maps mark the first point of each stage as needing only itself, which TF2 reads as free to take; AOT read it as a point still to take first, so the robots had no point to go for. AOT now reads it as TF2 does, and only aims at points of the stage being played. AOT also ends the setup clock that Mann vs. Machine keeps paused on such maps, so the map's own end-of-setup outputs run. It happened with the humans on either side.
+- **Saxton Hale and Zombie Infection maps** (vsh_, zi_): the game mode's script took the teams and the round over, so the robots joined the wrong team and no wave could be won. AOT now leaves that script out, and the map plays as a normal map with waves.
 - **Maps whose spawn rooms change with each round** (Premuda, Mojave): AOT found no spawn for the robots and no robot came out. AOT now uses the spawns the map gives BLU in the round it plays first. It happened with the humans on either side.
 
 ### Known limits with the humans on BLU
@@ -29,7 +30,7 @@ Humans on BLU now get the whole game reversed, on every map: the wave's robots p
 - A lost wave shows "BLU wins" on the scoreboard: TF2 ends a lost Mann vs. Machine wave with a win for its invaders' team, which is BLU.
 - When the last robot of a wave dies TF2 kills everyone on BLU, as it does robots that are left; you respawn at once.
 - RED's robots sound like human mercenaries, and Sentry Busters do not come for BLU's sentries.
-- A map that runs its own VScript keeps the script's own team checks; the server log names such maps. Painted props (a team-coloured door or sign) keep their colour.
+- A map that runs its own VScript (other than Saxton Hale and Zombie Infection) keeps the script's own team checks; the server log names such maps. Painted props (a team-coloured door or sign) keep their colour.
 
 ### Upgrading from 1.2.1
 

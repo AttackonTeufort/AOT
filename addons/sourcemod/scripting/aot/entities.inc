@@ -139,3 +139,37 @@ int AppendAotMapSpawns(const char[] mapName, ArrayList origins, ArrayList angles
     }
     return added;
 }
+
+// TF2's game modes that run on VScript, by the folder of their script: Versus
+// Saxton Hale (vsh_ maps) and Zombie Infection (zi_ maps). Their script takes
+// the teams and the round over (it moves players between RED and BLU and ends
+// the round itself), which leaves no Mann vs. Machine: the robots stood in
+// their spawn and no wave could be won. AOT leaves such a script out of the
+// map, so the map plays as a normal map with waves.
+static const char g_AotModeScripts[][] = {"vssaxtonhale/", "infection/"};
+
+void RemoveAotModeScripts(const char[] mapName)
+{
+    char classname[64];
+    char script[PLATFORM_MAX_PATH];
+    for (int index = EntityLump.Length() - 1; index >= 0; index--)
+    {
+        EntityLumpEntry entry = EntityLump.Get(index);
+        GetAotLumpKey(entry, "classname", classname, sizeof(classname));
+        GetAotLumpKey(entry, "vscripts", script, sizeof(script));
+        delete entry;
+        if (!StrEqual(classname, "logic_script", false) || script[0] == '\0')
+        {
+            continue;
+        }
+        for (int mode = 0; mode < sizeof(g_AotModeScripts); mode++)
+        {
+            if (StrContains(script, g_AotModeScripts[mode], false) == 0)
+            {
+                EntityLump.Erase(index);
+                LogMessage("AOT: %s runs the game mode script %s; AOT leaves it out, as it takes the teams and the round over", mapName, script);
+                break;
+            }
+        }
+    }
+}
