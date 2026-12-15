@@ -50,8 +50,9 @@ void PickAotRoundSpawns(ArrayList origins, ArrayList angles, ArrayList rounds, S
 }
 
 // A map whose spawn rooms belong to no team but to whoever holds a control
-// point: the rooms of the BLU point farthest from RED's points, BLU's base
-// and not a forward room next to the mercs.
+// point: the rooms of BLU's point in the round played first (tc_hydro), and
+// without rounds those of the BLU point farthest from RED's points, BLU's
+// base and not a forward room next to the mercs.
 void PickAotOwnerSpawns(ArrayList origins, ArrayList angles, ArrayList points, StringMap bluePoints, StringMap pointOrigins,
     ArrayList redPoints, ArrayList homeOrigins, ArrayList homeAngles)
 {
@@ -60,7 +61,11 @@ void PickAotOwnerSpawns(ArrayList origins, ArrayList angles, ArrayList points, S
     char text[64];
     float bestScore = -1.0;
     int dummy;
-    for (int index = 0; index < points.Length; index++)
+    if (SettleAotFirstRound(bluePoints, best, sizeof(best)) && points.FindString(best) != -1)
+    {
+        bestScore = 0.0;
+    }
+    for (int index = 0; index < points.Length && bestScore != 0.0; index++)
     {
         points.GetString(index, point, sizeof(point));
         if (!bluePoints.GetValue(point, dummy) || !pointOrigins.GetString(point, text, sizeof(text)))
@@ -105,6 +110,89 @@ void PickAotOwnerSpawns(ArrayList origins, ArrayList angles, ArrayList points, S
         angles.GetString(index, angle, sizeof(angle));
         PushAotSpawn(homeOrigins, homeAngles, origin, angle);
     }
+}
+
+// The round TF2 plays first, for a map whose spawn rooms go with its control
+// points. Hydro has six first rounds of one priority and TF2 draws one of them
+// after the map has loaded, when the robots' spawn points are long made; the
+// base farthest back is then shut off and the robots never leave it. So the
+// first of those rounds between a BLU and a RED point gets a higher priority
+// than the others, which keep theirs. point: BLU's point in that round.
+bool SettleAotFirstRound(StringMap bluePoints, char[] point, int maxlen)
+{
+    char value[256];
+    int best = -1;
+    int bestPriority = -1;
+    int ties;
+    for (int index = 0; index < EntityLump.Length(); index++)
+    {
+        EntityLumpEntry entry = EntityLump.Get(index);
+        GetAotLumpKey(entry, "classname", value, sizeof(value));
+        if (StrEqual(value, "team_control_point_round", false))
+        {
+            GetAotLumpKey(entry, "cpr_priority", value, sizeof(value));
+            int priority = StringToInt(value);
+            GetAotLumpKey(entry, "cpr_cp_names", value, sizeof(value));
+            char mine[64];
+            if (priority >= bestPriority && GetAotRoundPoint(value, bluePoints, mine, sizeof(mine)))
+            {
+                ties = priority > bestPriority ? 0 : ties + 1;
+                if (ties == 0)
+                {
+                    best = index;
+                    bestPriority = priority;
+                    strcopy(point, maxlen, mine);
+                }
+            }
+        }
+        delete entry;
+    }
+    if (best == -1)
+    {
+        return false;
+    }
+    if (ties > 0)
+    {
+        EntityLumpEntry entry = EntityLump.Get(best);
+        int key = entry.FindKey("cpr_priority");
+        if (key != -1)
+        {
+            IntToString(bestPriority + 1, value, sizeof(value));
+            entry.Update(key, NULL_STRING, value);
+        }
+        delete entry;
+    }
+    return true;
+}
+
+// BLU's point among a round's points ("cp_A cp_C"); false when the round has
+// no point of BLU's, or none of anybody else's to fight for.
+bool GetAotRoundPoint(const char[] names, StringMap bluePoints, char[] point, int maxlen)
+{
+    char name[64];
+    int dummy;
+    int at;
+    bool mine;
+    bool theirs;
+    while (at != -1)
+    {
+        int next = BreakString(names[at], name, sizeof(name));
+        at = next == -1 ? -1 : at + next;
+        if (name[0] == '\0')
+        {
+            continue;
+        }
+        if (bluePoints.GetValue(name, dummy))
+        {
+            mine = true;
+            strcopy(point, maxlen, name);
+        }
+        else
+        {
+            theirs = true;
+        }
+    }
+    return mine && theirs;
 }
 
 // "x y z" from an entity's origin key.
