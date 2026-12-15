@@ -146,7 +146,17 @@ int AppendAotMapSpawns(const char[] mapName, ArrayList origins, ArrayList angles
 // the round itself), which leaves no Mann vs. Machine: the robots stood in
 // their spawn and no wave could be won. AOT leaves such a script out of the
 // map, so the map plays as a normal map with waves.
-static const char g_AotModeScripts[][] = {"vssaxtonhale/", "infection/"};
+//
+// Hell of a Mann (hell_of_a_mann/hell.nut, vsh_outburst) belongs to Versus
+// Saxton Hale: it respawns VSH's players (VSH's GetValidMercs) and keeps one
+// random spawn group, killing every spawn point whose name starts with
+// "spawn". That took the robots' "spawnbot" points too, so the waves came with
+// no robots ("Invalid Where argument 'spawnbot'"). It goes with its mode.
+static const char g_AotModeScripts[][] = {"vssaxtonhale/", "infection/", "hell_of_a_mann/"};
+static const char g_AotModeScriptWhy[][] = {
+    "it takes the teams and the round over",
+    "it takes the teams and the round over",
+    "it belongs to Versus Saxton Hale and removes the robots' spawn points"};
 
 //
 // Mannpower (tf_logic_mannpower, ctf_hellfire, ctf_thundermountain) is the
@@ -185,7 +195,7 @@ void RemoveAotModeScripts(const char[] mapName)
             if (StrContains(script, g_AotModeScripts[mode], false) == 0)
             {
                 EntityLump.Erase(index);
-                LogMessage("AOT: %s runs the game mode script %s; AOT leaves it out, as it takes the teams and the round over", mapName, script);
+                LogMessage("AOT: %s runs the game mode script %s; AOT leaves it out, as %s", mapName, script, g_AotModeScriptWhy[mode]);
                 break;
             }
         }
