@@ -190,6 +190,9 @@ void AppendAotSpawns(const char[] mapName, const char[] popfile, const char[] pl
         // Placed by a plugin (AOT_AddSpawnPoint): not one of BLU's own rooms.
         bool placed;
         char roundBlue[64];
+        // RED's in a round (round_redspawn): plr_hightower's RED rooms are
+        // TeamNum BLU in the map and become RED's only when the round starts.
+        bool roundRed;
         int priority;
         for (int pair = 0; pair < entry.Length; pair++)
         {
@@ -204,6 +207,7 @@ void AppendAotSpawns(const char[] mapName, const char[] popfile, const char[] pl
             else if (StrEqual(key, "point_default_owner", false)) defaultOwner = StringToInt(value);
             else if (StrEqual(key, "hammerid", false)) placed = StringToInt(value) == AOT_PLACED_SPAWN_ID;
             else if (StrEqual(key, "round_bluespawn", false)) strcopy(roundBlue, sizeof(roundBlue), value);
+            else if (StrEqual(key, "round_redspawn", false)) roundRed = value[0] != '\0';
             else if (StrEqual(key, "cpr_priority", false)) priority = StringToInt(value);
         }
         delete entry;
@@ -243,7 +247,7 @@ void AppendAotSpawns(const char[] mapName, const char[] popfile, const char[] pl
         {
             PushAotSpawn(botOrigins, botAngles, origin, angle);
         }
-        else if (team == view_as<int>(TFTeam_Blue) && roundBlue[0] == '\0' && !disabled && !placed)
+        else if (team == view_as<int>(TFTeam_Blue) && roundBlue[0] == '\0' && !roundRed && !disabled && !placed)
         {
             if (controlPoint[0] == '\0')
             {
@@ -262,7 +266,7 @@ void AppendAotSpawns(const char[] mapName, const char[] popfile, const char[] pl
             roundAngles.PushString(angle);
             roundNames.PushString(roundBlue);
         }
-        else if (team == 0 && controlPoint[0] != '\0' && !disabled && !placed && origin[0] != '\0' && ownerOrigins.FindString(origin) == -1)
+        else if (team == 0 && controlPoint[0] != '\0' && !roundRed && !disabled && !placed && origin[0] != '\0' && ownerOrigins.FindString(origin) == -1)
         {
             ownerOrigins.PushString(origin);
             ownerAngles.PushString(angle);

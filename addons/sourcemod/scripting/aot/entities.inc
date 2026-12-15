@@ -148,16 +148,34 @@ int AppendAotMapSpawns(const char[] mapName, ArrayList origins, ArrayList angles
 // map, so the map plays as a normal map with waves.
 static const char g_AotModeScripts[][] = {"vssaxtonhale/", "infection/"};
 
+//
+// Mannpower (tf_logic_mannpower, ctf_hellfire, ctf_thundermountain) is the
+// same: its power-ups and grappling hooks are no part of Mann vs. Machine, and
+// TF2 keeps the mode (tf_powerup_mode) on for the next map, where the waves
+// then came with no robots (cp_foundry after ctf_hellfire). AOT leaves the
+// Mannpower logic out and turns the mode off on every AOT map.
 void RemoveAotModeScripts(const char[] mapName)
 {
     char classname[64];
     char script[PLATFORM_MAX_PATH];
+    ConVar powerupMode = FindConVar("tf_powerup_mode");
+    if (powerupMode != null && powerupMode.IntValue != 0)
+    {
+        powerupMode.IntValue = 0;
+        LogMessage("AOT: %s: Mannpower mode was still on from the map before; AOT turns it off (tf_powerup_mode 0)", mapName);
+    }
     for (int index = EntityLump.Length() - 1; index >= 0; index--)
     {
         EntityLumpEntry entry = EntityLump.Get(index);
         GetAotLumpKey(entry, "classname", classname, sizeof(classname));
         GetAotLumpKey(entry, "vscripts", script, sizeof(script));
         delete entry;
+        if (StrEqual(classname, "tf_logic_mannpower", false))
+        {
+            EntityLump.Erase(index);
+            LogMessage("AOT: %s is a Mannpower map; AOT leaves Mannpower out, as its power-ups and grappling hooks are no part of Mann vs. Machine", mapName);
+            continue;
+        }
         if (!StrEqual(classname, "logic_script", false) || script[0] == '\0')
         {
             continue;
