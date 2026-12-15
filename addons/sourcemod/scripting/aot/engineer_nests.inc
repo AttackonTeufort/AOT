@@ -210,10 +210,11 @@ bool PlanAotEngineerNests(ArrayList nests, bool last)
         LogMessage("AOT: no places for robot Engineers to build on %s (%s)", g_AotMap, reason);
         return true;
     }
-    // "BLU" is the robots' side and "RED" the defenders', swapped reversed.
+    // "BLU" is the robots' side and "RED" the humans', swapped when the robots
+    // play RED.
     ArrayList fromBlu = MeasureAotNavFromSpawns(areas, links, view_as<TFTeam>(GetAotRobotTeam()));
     // From each area on to RED's spawns: the robots' way goes there.
-    ArrayList fromRed = MeasureAotNavFromSpawns(areas, links, view_as<TFTeam>(GetAotDefendTeam()), true);
+    ArrayList fromRed = MeasureAotNavFromSpawns(areas, links, view_as<TFTeam>(GetAotTargetTeam()), true);
     bool found = fromBlu != null && fromRed != null;
     if (found)
     {
@@ -222,7 +223,7 @@ bool PlanAotEngineerNests(ArrayList nests, bool last)
     }
     else if (last)
     {
-        LogMessage("AOT: no places for robot Engineers to build on %s (no spawn of %s on the mesh)", g_AotMap, (fromBlu == null) != IsAotReversed() ? "BLU" : "RED");
+        LogMessage("AOT: no places for robot Engineers to build on %s (no spawn of %s on the mesh)", g_AotMap, (fromBlu == null) != IsAotRobotsRed() ? "BLU" : "RED");
     }
     delete fromBlu;
     delete fromRed;

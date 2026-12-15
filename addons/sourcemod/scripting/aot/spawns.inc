@@ -29,7 +29,8 @@ void PushAotSpawn(ArrayList origins, ArrayList angles, const char[] origin, cons
 void AppendAotSpawnEntry(const char[] name, const char[] origin, const char[] angle, int hammerId = 0)
 {
     EntityLumpEntry entry = AppendAotLumpEntry("info_player_teamspawn", name);
-    entry.Append("TeamNum", "3");
+    // RED's when the humans attack as BLU (blu_attack.inc): the robots play RED.
+    entry.Append("TeamNum", IsAotBluAttack() ? "2" : "3");
     entry.Append("origin", origin);
     entry.Append("angles", angle[0] != '\0' ? angle : "0 0 0");
     if (hammerId != 0)
@@ -130,6 +131,10 @@ void AppendAotSpawnCopies(const char[] name, ArrayList origins, ArrayList angles
 //   - a few points for each name the server's other missions use
 //     (spawn_catalog.inc), and spare points for a name none of them had
 //     (spawn_spare.inc).
+// With the humans attacking as BLU (blu_attack.inc) the map is read with its
+// colors mirrored, so "BLU" above is RED: the robots come from RED's base. The
+// map's own robot spawns and the file's hand-placed ones are for robots on
+// BLU's side, so they are left out.
 void AppendAotSpawns(const char[] mapName, const char[] popfile, const char[] planned = "")
 {
     StringMap names = new StringMap();
@@ -174,6 +179,7 @@ void AppendAotSpawns(const char[] mapName, const char[] popfile, const char[] pl
     char origin[64];
     char angle[64];
     char controlPoint[64];
+    bool attack = IsAotBluAttack();
     int length = EntityLump.Length();
     for (int index = 0; index < length; index++)
     {
@@ -191,7 +197,7 @@ void AppendAotSpawns(const char[] mapName, const char[] popfile, const char[] pl
         char roundBlue[64];
         // RED's in a round (round_redspawn): plr_hightower's RED rooms are
         // TeamNum BLU in the map and become RED's only when the round starts.
-        bool roundRed;
+        char roundRedName[64];
         int priority;
         for (int pair = 0; pair < entry.Length; pair++)
         {
@@ -206,10 +212,19 @@ void AppendAotSpawns(const char[] mapName, const char[] popfile, const char[] pl
             else if (StrEqual(key, "point_default_owner", false)) defaultOwner = StringToInt(value);
             else if (StrEqual(key, "hammerid", false)) placed = StringToInt(value) == AOT_PLACED_SPAWN_ID;
             else if (StrEqual(key, "round_bluespawn", false)) strcopy(roundBlue, sizeof(roundBlue), value);
-            else if (StrEqual(key, "round_redspawn", false)) roundRed = value[0] != '\0';
+            else if (StrEqual(key, "round_redspawn", false)) strcopy(roundRedName, sizeof(roundRedName), value);
             else if (StrEqual(key, "cpr_priority", false)) priority = StringToInt(value);
         }
         delete entry;
+        if (attack)
+        {
+            team = team >= 2 ? 5 - team : team;
+            defaultOwner = defaultOwner >= 2 ? 5 - defaultOwner : defaultOwner;
+            strcopy(value, sizeof(value), roundBlue);
+            strcopy(roundBlue, sizeof(roundBlue), roundRedName);
+            strcopy(roundRedName, sizeof(roundRedName), value);
+        }
+        bool roundRed = roundRedName[0] != '\0';
         if (StrEqual(classname, "team_control_point_round", false))
         {
             if (targetname[0] != '\0')
@@ -244,7 +259,10 @@ void AppendAotSpawns(const char[] mapName, const char[] popfile, const char[] pl
         }
         if (StrEqual(targetname, "spawnbot"))
         {
-            PushAotSpawn(botOrigins, botAngles, origin, angle);
+            if (!attack)
+            {
+                PushAotSpawn(botOrigins, botAngles, origin, angle);
+            }
         }
         else if (team == view_as<int>(TFTeam_Blue) && !roundRed && !disabled && !placed)
         {
@@ -276,7 +294,7 @@ void AppendAotSpawns(const char[] mapName, const char[] popfile, const char[] pl
     // they are. Any other map gets its hand-placed points and BLU's own
     // spawn rooms.
     bool mapHasSpawnbot = botOrigins.Length > 0;
-    int placed = AppendAotMapSpawns(mapName, botOrigins, botAngles, have, mapHasSpawnbot);
+    int placed = attack ? 0 : AppendAotMapSpawns(mapName, botOrigins, botAngles, have, mapHasSpawnbot);
     if (!mapHasSpawnbot)
     {
         // First the spawn points of a control point BLU holds at the start;
@@ -316,11 +334,11 @@ void AppendAotSpawns(const char[] mapName, const char[] popfile, const char[] pl
         if (botOrigins.Length > 0)
         {
             have.SetValue("spawnbot", 1);
-            LogMessage("AOT: %s has no robot spawns of its own; the robots come from %d hand-placed and %d BLU spawn points", mapName, placed, botOrigins.Length - placed);
+            LogMessage("AOT: %s has no robot spawns of its own; the robots come from %d hand-placed and %d %s spawn points", mapName, placed, botOrigins.Length - placed, attack ? "RED" : "BLU");
         }
         else
         {
-            LogError("AOT: %s has no robot spawns and no BLU spawn points to use", mapName);
+            LogError("AOT: %s has no robot spawns and no %s spawn points to use", mapName, attack ? "RED" : "BLU");
         }
     }
 

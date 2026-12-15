@@ -1,9 +1,9 @@
 ---
 title: Play on BLU
-description: Defend BLU against RED's robots in team mode, or attack with the robots in mixed mode. How to join BLU, what you can and cannot do there, and how to carry the bomb.
+description: Attack as BLU against RED's robots in team mode, or attack with the robots in mixed mode. How to join BLU, what you can and cannot do there, and how to carry the bomb.
 ---
 
-On AOT servers humans can play BLU. In team mode (the default) BLU is the defending side and the robots play RED; in mixed mode BLU humans attack with the robots. A server that keeps humans on RED (`aot_mode defend`) says so when you try.
+On AOT servers humans can play BLU. In team mode (the default) BLU attacks from its own base and the robots defend as RED; in mixed mode BLU humans attack with the robots. A server that keeps humans on RED (`aot_mode defend`) says so when you try.
 
 ## All humans on one side
 
@@ -12,7 +12,8 @@ By default (`aot_mode team`) every human plays the same side, never some on RED 
 - **Each map picks the side at random** when it loads (`aot_team_start`). The chat tells you which side it is when you spawn. Every map type can be played either way; only `mvm_` maps, made for robots on BLU, keep the humans on RED.
 - **Any team you pick means that side.** The team menu, `jointeam`, `!blu` and `!red` all put you on the humans' side; the chat says so if you asked for the other one. Spectator stays open.
 - **`!side` starts a vote** to switch every human to the other side, between waves. It needs 60% yes by default. An admin's `!side` switches at once; a switch asked for during a wave happens when that wave ends. The map then loads again with its teams the other way, and the mission starts from wave 1.
-- **With the humans on BLU the map is reversed.** It loads with its two teams swapped: the wave's robots play RED and come out of the attackers' base, and you defend the defenders' base as BLU. On Upward they push the cart, on Dustbowl they take the points, on 2Fort they take your intelligence, on King of the Hill they hold the hill. Doors, spawn rooms, resupply cabinets and the gates change sides with them. There are no extra bots. The wave starts 10 seconds after every BLU human has pressed F4.
+- **With the humans on BLU you attack** (`aot_blu_role attack`, the default). You spawn in BLU's own base and play BLU's own objective, and the wave's robots play RED, come out of RED's base and defend it. On Upward you push the cart, on Dustbowl you take the points, on 2Fort you carry RED's intelligence home, on King of the Hill you take the hill and hold it until BLU's clock runs out. Complete the objective, or destroy every robot of the wave, and you win the wave: the next one starts, with the cash still on the floor paid to you. Each wave gives you 8 minutes (`aot_attack_time`); the clock is at the bottom left, above your money. When it runs out the wave is lost. There are no Tanks, since they need a track to push on, and no extra bots. The wave starts 10 seconds after every BLU human has pressed F4.
+- **`aot_blu_role defend` reverses the map instead,** as in 1.3.0: it loads with its two teams swapped, the robots play RED and attack from BLU's base, and you defend RED's base as BLU.
 - **With the humans on BLU you collect the cash** the robots drop, since TF2 gives none to bots. Every BLU human gets each pickup, as RED shares cash.
 
 ## Join BLU (mixed mode)
@@ -60,7 +61,9 @@ A deploy stops when you leave the zone, are pushed away, die, change class or te
 | Cvar | Default | What it does |
 | --- | --- | --- |
 | `aot_mode` | `team` | `team`: all humans play one side, picked each map; a vote switches it. `mixed` lets each human pick RED or BLU. `defend` keeps humans on RED, as in TF2's own MvM. A change made during a wave waits for the end of that wave. |
-| `aot_team_start` | `random` | Team mode: the side the humans play when a map loads: `random`, `red` or `blu`. With the humans on BLU the map loads reversed. |
+| `aot_team_start` | `random` | Team mode: the side the humans play when a map loads: `random`, `red` or `blu`. |
+| `aot_blu_role` | `attack` | Team mode, humans on BLU: `attack`: you attack from BLU's base and the robots defend RED's. `defend`: the map loads with its teams swapped and the robots attack. A change takes effect when the next map loads. |
+| `aot_attack_time` | `480` | Humans attacking on BLU: seconds each wave gives them to complete the objective. `0`: no time limit. |
 | `aot_team_vote` | `1` | Team mode: players may vote to switch sides between waves (`!side`). `0`: only admins switch. A switch loads the map again; the mission starts from wave 1. |
 | `aot_team_vote_percent` | `0.6` | Share of yes votes, of those who voted, a side vote needs to pass (`0` to `1`). |
 | `aot_blu_humans_max` | `0` | Most humans on BLU at once. `0` means no cap: every human but RED's minimum may join BLU. Lowered between waves, the last players who joined BLU go back to RED. |

@@ -206,8 +206,10 @@ int StopAotMapTimers()
     return stopped;
 }
 
-// The humans' team may not capture the points the robots' team owns when the
-// round starts: RED from BLU's, or BLU from RED's when reversed.
+// The defending team may not capture the points the attacking team owns when
+// the round starts: RED from BLU's, or BLU from RED's when reversed. With the
+// humans attacking as BLU (blu_attack.inc) that keeps RED's robots out of
+// BLU's points.
 int LockAotRobotPointsFromHumans()
 {
     int resource = GetAotObjectiveResource();
@@ -215,7 +217,7 @@ int LockAotRobotPointsFromHumans()
     {
         return 0;
     }
-    int robots = GetAotRobotTeam();
+    int robots = GetAotAttackSide();
     int humans = GetAotDefendTeam();
     char input[8];
     FormatEx(input, sizeof(input), "%d 0", humans);

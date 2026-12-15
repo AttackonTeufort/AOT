@@ -10,6 +10,8 @@
 // play RED, with no filler bots: they spawn where they always do, in the
 // attackers' base (RED's now), and push the cart, take the points, the hill
 // or BLU's intel, while the humans defend as BLU. Every map type reverses.
+// With the humans attacking as BLU (blu_attack.inc) the robots play RED the
+// same way, only from RED's spawn rooms and guarding RED's base.
 // TF2's wave spawner always puts a robot on BLU (TF_TEAM_PVE_INVADERS) and
 // applies its items there, so a frame after it spawns AOT moves it to RED with
 // VScript's ForceChangeTeam where it stands: that keeps it alive, with its
@@ -52,7 +54,7 @@ void OnAotRobotTeamSpawn(int client)
         // TF2 respawned a RED robot in RED's base: it belongs on the bench.
         RequestFrame(Frame_AotBenchRobot, GetClientUserId(client));
     }
-    else if (team == view_as<int>(TFTeam_Blue) && IsAotReversed() && !IsAotMvmMap() && IsAotMvmGame())
+    else if (team == view_as<int>(TFTeam_Blue) && IsAotRobotsRed() && !IsAotMvmMap() && IsAotMvmGame())
     {
         RequestFrame(Frame_AotFlipRobot, GetClientUserId(client));
     }
@@ -83,7 +85,7 @@ bool IsAotRedRobot(int client)
 public void Frame_AotFlipRobot(int userid)
 {
     int client = GetClientOfUserId(userid);
-    if (!IsAotMissionBot(client) || !IsPlayerAlive(client) || GetClientTeam(client) != view_as<int>(TFTeam_Blue) || !IsAotReversed())
+    if (!IsAotMissionBot(client) || !IsPlayerAlive(client) || GetClientTeam(client) != view_as<int>(TFTeam_Blue) || !IsAotRobotsRed())
     {
         return;
     }
@@ -172,10 +174,10 @@ void BenchAotRobot(int client, const char[] why)
 void ClearAotRedRobots(const char[] why)
 {
     int benched;
-    bool reversed = IsAotReversed();
+    bool robotsRed = IsAotRobotsRed();
     for (int client = 1; client <= MaxClients; client++)
     {
-        if (IsAotMissionBot(client) && GetClientTeam(client) == view_as<int>(TFTeam_Red) && (reversed || IsAotRedRobot(client)))
+        if (IsAotMissionBot(client) && GetClientTeam(client) == view_as<int>(TFTeam_Red) && (robotsRed || IsAotRedRobot(client)))
         {
             BenchAotRobot(client, why);
             benched++;
@@ -192,7 +194,7 @@ void ClearAotRedRobots(const char[] why)
 // What invaders get for free, for RED's robots (modes.inc).
 void TickAotRobotTeam()
 {
-    if (!IsAotReversed())
+    if (!IsAotRobotsRed())
     {
         return;
     }

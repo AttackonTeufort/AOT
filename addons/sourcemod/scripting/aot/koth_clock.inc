@@ -17,7 +17,9 @@
 // anybody is capturing the hill, TF2 holds a clock at zero (overtime,
 // CTFGameRules::TimerMayExpire), and so does AOT: the wave is lost only once
 // the hill is quiet. Reversed (robot_team.inc) the robots are RED, so RED's
-// clock is theirs and BLU's is the one kept off.
+// clock is theirs and BLU's is the one kept off. With the humans attacking as
+// BLU (blu_attack.inc) BLU's clock runs while the humans hold the hill, and
+// when it runs out the humans win the wave.
 // What AOT changes:
 //   - the map's own win (a team owning the hill when its clock is out) is off
 //     with every control point win (map_rules.inc);
@@ -93,7 +95,7 @@ void TickAotKothClock()
     {
         RunAotBluKothClock(other, false);
     }
-    bool held = GetEntProp(point, Prop_Send, "m_iTeamNum") == GetAotRobotTeam();
+    bool held = GetEntProp(point, Prop_Send, "m_iTeamNum") == GetAotAttackSide();
     RunAotBluKothClock(clock, held);
     if (!held || GetAotClockLeft(clock) > 0.0 || IsAotPointBeingCaptured(point))
     {

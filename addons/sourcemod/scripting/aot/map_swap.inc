@@ -51,8 +51,9 @@ int GetAotStartSide()
 }
 
 // At OnMapInit, before the configs of the new map: the mode and side as the
-// cvars and the last switch left them. True when the map loads reversed.
-bool WantsAotReversedLoad()
+// cvars and the last switch left them. True when the map loads for humans on
+// BLU: reversed, or for BLU to attack (aot_blu_role, blu_attack.inc).
+bool WantsAotBluLoad()
 {
     char value[16];
     g_CvarAotMode.GetString(value, sizeof(value));
@@ -76,10 +77,17 @@ bool IsAotMapSwappable()
     return g_AotPlanned && !IsAotMvmMap();
 }
 
-// The humans' side needs the map loaded the other way.
+// The humans' side needs the map loaded the other way: the robot spawns are
+// placed, and the teams swapped, while the map loads. So does BLU in the
+// other aot_blu_role: the server's first map loads before aot.cfg sets it.
 bool AotSideNeedsReload(int side)
 {
-    return IsAotMapSwappable() && (side == view_as<int>(TFTeam_Blue)) != g_AotMapSwapped;
+    if (!IsAotMapSwappable())
+    {
+        return false;
+    }
+    bool blu = side == view_as<int>(TFTeam_Blue);
+    return blu != IsAotLoadedBlu() || (blu && IsAotBluAttack() != WantsAotBluAttack());
 }
 
 // Loads the map again with the humans on side.

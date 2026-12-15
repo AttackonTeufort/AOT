@@ -1,0 +1,197 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
+// Copyright (C) 2020-2026 Attack on Teufort contributors
+#if defined _AOT_HOST_CHECK_ATTACK_INCLUDED
+    #endinput
+#endif
+#define _AOT_HOST_CHECK_ATTACK_INCLUDED
+
+// The AOT host check with the humans attacking as BLU (aot_blu_role attack,
+// AOT's blu_attack.inc). The robots play RED and defend, so wave 1 is played
+// the other way round (play.inc):
+//  1. Watch: the robots alone for ATTACK_WATCH seconds. They leave RED's
+//     spawn for BLU's objective; a capture of theirs is counted as before.
+//  2. Objective: the stand-in completes BLU's objective, up to
+//     ATTACK_OBJECTIVE seconds, until TF2 says the wave is complete:
+//       - control points and payload: it takes RED's base point, the one the
+//         HUD marks as RED's (SetOwner, as the payload's last checkpoint does);
+//       - King of the Hill: it takes the hill and RED may no longer capture
+//         it, so BLU's clock runs out (180 seconds on Viaduct);
+//       - CTF: it picks up RED's intel and brings it to BLU's capture zone,
+//         where it deploys it as a human does.
+//     AOT must then win the wave for BLU and move the mission to wave 2.
+//  3. Wave 2, as before.
+// The PLAY line adds attack=<0|1> did=<what the stand-in did> attack_won=<0|1:
+// AOT's aot_attack_won trace> next=<the wave AOT moved to; 0 after the last>.
+// Included from aot_host_check.sp.
+
+#define ATTACK_WATCH 30
+#define ATTACK_OBJECTIVE 270
+// The stand-in walks into BLU's zone again this long after the last time, if
+// it still has the intel (a deploy takes about 4 seconds).
+#define ATTACK_ZONE_AGAIN 12.0
+
+char g_AttackDid[8];
+bool g_AttackWon;
+int g_AttackNext = -1;
+float g_AttackZoneAt;
+bool g_AttackHillLocked;
+
+void ResetAttack()
+{
+    strcopy(g_AttackDid, sizeof(g_AttackDid), "none");
+    g_AttackWon = false;
+    g_AttackNext = -1;
+    g_AttackZoneAt = -1000.0;
+    g_AttackHillLocked = false;
+}
+
+// The humans are on BLU and attack.
+bool IsAttackMode()
+{
+    ConVar role = FindConVar("aot_blu_role");
+    if (role == null || HumanSide() != view_as<int>(TFTeam_Blue))
+    {
+        return false;
+    }
+    char value[16];
+    role.GetString(value, sizeof(value));
+    return StrEqual(value, "attack", false);
+}
+
+// The side that owns the map's defences: RED when BLU's humans attack, else
+// the humans'.
+int DefendSide()
+{
+    return IsAttackMode() ? view_as<int>(TFTeam_Red) : HumanSide();
+}
+
+void AttackSawTrace(const char[] kind, const char[] detail)
+{
+    if (!StrEqual(kind, "aot_attack_won") || StrContains(detail, "result=ignored") != -1)
+    {
+        return;
+    }
+    g_AttackWon = true;
+    int at = StrContains(detail, "next=");
+    g_AttackNext = at != -1 ? StringToInt(detail[at + 5]) : -1;
+}
+
+// One second of the objective step.
+void AttackTick(int standIn)
+{
+    if (standIn <= 0 || GameRules_GetRoundState() != RoundState_RoundRunning)
+    {
+        return;
+    }
+    if (!IsPlayerAlive(standIn))
+    {
+        TF2_RespawnPlayer(standIn);
+        return;
+    }
+    if (GameRules_GetProp("m_bPlayingKoth"))
+    {
+        TakeAttackHill(standIn);
+    }
+    else if (!TakeAttackBasePoint(standIn))
+    {
+        CarryAttackIntel(standIn);
+    }
+}
+
+void SetAttackPointBlu(int point, int standIn, const char[] did)
+{
+    if (GetEntProp(point, Prop_Send, "m_iTeamNum") != view_as<int>(TFTeam_Blue))
+    {
+        SetVariantInt(view_as<int>(TFTeam_Blue));
+        AcceptEntityInput(point, "SetOwner", standIn, standIn);
+        strcopy(g_AttackDid, sizeof(g_AttackDid), did);
+    }
+}
+
+// RED's base point, taken. False when the map has none.
+bool TakeAttackBasePoint(int standIn)
+{
+    int resource = FindEntityByClassname(-1, "tf_objective_resource");
+    if (resource == -1)
+    {
+        return false;
+    }
+    int index = GetEntProp(resource, Prop_Send, "m_iBaseControlPoints", _, view_as<int>(TFTeam_Red));
+    int point = -1;
+    while (index >= 0 && (point = FindEntityByClassname(point, "team_control_point")) != -1)
+    {
+        if (GetEntProp(point, Prop_Data, "m_iPointIndex") == index)
+        {
+            SetAttackPointBlu(point, standIn, FindEntityByClassname(-1, "team_train_watcher") != -1 ? "cart" : "point");
+            return true;
+        }
+    }
+    return false;
+}
+
+void TakeAttackHill(int standIn)
+{
+    int point = FindEntityByClassname(-1, "team_control_point");
+    if (point == -1)
+    {
+        return;
+    }
+    if (!g_AttackHillLocked)
+    {
+        char pointName[64];
+        char areaPoint[64];
+        GetEntPropString(point, Prop_Data, "m_iName", pointName, sizeof(pointName));
+        int area = -1;
+        while ((area = FindEntityByClassname(area, "trigger_capture_area")) != -1)
+        {
+            GetEntPropString(area, Prop_Data, "m_iszCapPointName", areaPoint, sizeof(areaPoint));
+            if (StrEqual(areaPoint, pointName))
+            {
+                SetVariantString("2 0");
+                AcceptEntityInput(area, "SetTeamCanCap");
+                g_AttackHillLocked = true;
+            }
+        }
+    }
+    SetAttackPointBlu(point, standIn, "koth");
+}
+
+// RED's intel picked up, then brought to where BLU's own intel stands, in
+// BLU's capture zone.
+void CarryAttackIntel(int standIn)
+{
+    int red = -1;
+    int blu = -1;
+    int flag = -1;
+    while ((flag = FindEntityByClassname(flag, "item_teamflag")) != -1)
+    {
+        if (GetEntProp(flag, Prop_Send, "m_nType") != 0)
+        {
+            continue;
+        }
+        int team = GetEntProp(flag, Prop_Send, "m_iTeamNum");
+        red = team == view_as<int>(TFTeam_Red) && !GetEntProp(flag, Prop_Send, "m_bDisabled") ? flag : red;
+        blu = team == view_as<int>(TFTeam_Blue) ? flag : blu;
+    }
+    if (red == -1)
+    {
+        return;
+    }
+    float at[3];
+    if (GetEntPropEnt(standIn, Prop_Send, "m_hItem") != red)
+    {
+        GetEntPropVector(red, Prop_Data, "m_vecAbsOrigin", at);
+        at[2] += 8.0;
+        TeleportEntity(standIn, at, NULL_VECTOR, view_as<float>({0.0, 0.0, 0.0}));
+        return;
+    }
+    strcopy(g_AttackDid, sizeof(g_AttackDid), "flag");
+    if (blu == -1 || GetGameTime() - g_AttackZoneAt < ATTACK_ZONE_AGAIN)
+    {
+        return;
+    }
+    g_AttackZoneAt = GetGameTime();
+    GetEntPropVector(blu, Prop_Data, "m_vecAbsOrigin", at);
+    at[2] += 8.0;
+    TeleportEntity(standIn, at, NULL_VECTOR, view_as<float>({0.0, 0.0, 0.0}));
+}

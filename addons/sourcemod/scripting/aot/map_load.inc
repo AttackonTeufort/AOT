@@ -61,6 +61,7 @@ void GetAotLumpKey(EntityLumpEntry entry, const char[] key, char[] value, int ma
 void AppendAotLogic(const char[] mapName, const char[] raw)
 {
     g_AotMapSwapped = false;
+    g_AotBluAttack = false;
     if (IsAotMvmMapName(mapName) || !g_CvarAotEnabled.BoolValue)
     {
         return;
@@ -79,8 +80,12 @@ void AppendAotLogic(const char[] mapName, const char[] raw)
         return;
     }
     g_AotPlanned = true;
-    // Decided before the edits: the upgrade stations depend on it.
-    g_AotMapSwapped = WantsAotReversedLoad();
+    // Decided before the edits: the robot spawns and the upgrade stations
+    // depend on it. Humans on BLU attack from BLU's base, or defend it on the
+    // map loaded reversed (aot_blu_role).
+    bool blu = WantsAotBluLoad();
+    g_AotBluAttack = blu && WantsAotBluAttack();
+    g_AotMapSwapped = blu && !g_AotBluAttack;
     WarnAotStripperLoaded();
     RemoveAotMapEntities(mapName);
     RemoveAotModeScripts(mapName);

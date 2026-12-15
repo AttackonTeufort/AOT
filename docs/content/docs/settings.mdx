@@ -15,7 +15,9 @@ They live in `cfg/sourcemod/aot.cfg`.
 | `aot_nav_generate` | `1` | Make the navigation mesh of a map that has none, while nobody is on the server. It takes a few minutes for each map, once, and `sv_cheats` is on for those minutes. `0`: such a map stays a normal map until you make its mesh. |
 | `aot_marker_interval` | `25` | On maps with no flag (control points, King of the Hill, Payload) the robots walk to an invisible marker on a RED player. Seconds before it moves to another player. |
 | `aot_mode` | `team` | `team`: all humans play one side, picked each map; a vote switches it. `mixed`: each human picks RED or BLU. `defend`: humans play RED only, as in TF2's own MvM. See [Play on BLU](/blu). |
-| `aot_team_start` | `random` | Team mode: the side the humans play when a map loads: `random`, `red` or `blu`. With the humans on BLU the map loads reversed and the robots play RED. |
+| `aot_team_start` | `random` | Team mode: the side the humans play when a map loads: `random`, `red` or `blu`. With the humans on BLU the robots play RED (see `aot_blu_role`). |
+| `aot_blu_role` | `attack` | Team mode, humans on BLU: `attack`: BLU spawns in its own base and plays its own objective (pushes the cart, takes the points, carries RED's intelligence home, holds the hill) while the robots defend RED's base. `defend`: the map loads with its teams swapped and the robots attack, as in 1.3.0. See [Play on BLU](/blu). |
+| `aot_attack_time` | `480` | Humans attacking on BLU: seconds each wave gives them to complete the objective. When it runs out the wave is lost. `0`: no time limit. |
 | `aot_team_vote` | `1` | Team mode: players may vote to switch sides between waves (`!side`). `0`: only admins switch. |
 | `aot_team_vote_percent` | `0.6` | Share of yes votes, of those who voted, a side vote needs to pass (`0` to `1`). |
 | `aot_blu_humans_max` | `0` | Mixed mode: most humans on BLU at once. `0` means no cap; only `aot_red_humans_min` limits BLU. |

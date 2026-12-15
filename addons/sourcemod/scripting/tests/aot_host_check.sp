@@ -54,6 +54,7 @@
 #include "aot_host_check/robots.inc"
 #include "aot_host_check/nests.inc"
 #include "aot_host_check/points.inc"
+#include "aot_host_check/attack.inc"
 #include "aot_host_check/play.inc"
 #include "aot_host_check/closet.inc"
 #include "aot_host_check/payload.inc"
@@ -197,6 +198,7 @@ public void AOT_OnMapEdit(const char[] map)
 public void AOT_OnTrace(const char[] kind, const char[] detail)
 {
     PayloadSawTrace(kind);
+    AttackSawTrace(kind, detail);
     CashHudSawTrace(kind, detail, GetClientOfUserId(g_StandIn));
     if (StrEqual(kind, "aot_objective") && g_Wave && !g_Done)
     {
