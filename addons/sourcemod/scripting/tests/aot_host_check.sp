@@ -53,6 +53,8 @@
 #include "aot_host_check/nests.inc"
 #include "aot_host_check/points.inc"
 #include "aot_host_check/play.inc"
+#include "aot_host_check/closet.inc"
+#include "aot_host_check/payload.inc"
 
 #define MAPS_FILE "data/aot_host_check_maps.txt"
 // Seconds a map gets to load its mission before it is reported as not AOT.
@@ -136,6 +138,8 @@ public void OnMapStart()
     }
     ResetRobots();
     ResetPlay();
+    ResetClosets();
+    ResetPayload();
     ResetNests();
     if (!g_Listed)
     {
@@ -188,6 +192,7 @@ public void AOT_OnMapEdit(const char[] map)
 // robots took an objective (robots.inc).
 public void AOT_OnTrace(const char[] kind, const char[] detail)
 {
+    PayloadSawTrace(kind);
     if (StrEqual(kind, "aot_objective") && g_Wave && !g_Done)
     {
         SawObjectiveTrace(detail);
@@ -314,6 +319,7 @@ public void Event_Spawn(Event event, const char[] name, bool dontBroadcast)
         return;
     }
     SawRobotSpawn(client);
+    PayloadSawSpawn(client);
 }
 
 public Action Timer_Tick(Handle timer)

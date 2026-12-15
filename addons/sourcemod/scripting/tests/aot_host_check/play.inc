@@ -27,7 +27,10 @@
 
 #define PLAY_OBJECTIVE 180
 #define PLAY_WIN 300
-#define PLAY_WAVE2 60
+#define PLAY_WAVE2 90
+// Between waves, the cabinets are tried this long after the win: a payload
+// map's round restarts first (payload.inc).
+#define PLAY_CLOSETS_AFTER 8
 #define PLAY_GATE 10.0
 #define PLAY_MAX_TRAINS 4
 #define PLAY_MAX_DOORS 256
@@ -116,6 +119,7 @@ void PlayWaveBegan()
     }
     strcopy(g_PlayKind, sizeof(g_PlayKind), payload ? "pl" : (humans > 0 && robots == 0 ? "ad" : (ctf ? "ctf" : "other")));
     SnapshotDoors();
+    PayloadWaveBegan();
 }
 
 void SnapshotDoors()
@@ -196,6 +200,7 @@ public void Event_PlayCapture(Event event, const char[] name, bool dontBroadcast
     {
         g_Captured++;
         g_LastCapture = GetGameTime();
+        PayloadCaptured();
     }
 }
 
@@ -215,6 +220,7 @@ public void Event_PlayWaveComplete(Event event, const char[] name, bool dontBroa
     if (g_PlayArmed)
     {
         g_WaveWon = true;
+        PayloadWaveWon();
     }
 }
 
@@ -249,6 +255,7 @@ void StartPlay(bool wave)
     }
     g_PlayStep = (StrEqual(g_PlayKind, "pl") || StrEqual(g_PlayKind, "ad") || StrEqual(g_PlayKind, "ctf")) ? 1 : 2;
     g_PlayTicks = 0;
+    StartClosets("wave", StandIn());
     CreateTimer(1.0, Timer_Play, _, TIMER_REPEAT | TIMER_FLAG_NO_MAPCHANGE);
 }
 
@@ -291,7 +298,17 @@ public Action Timer_Play(Handle timer)
         }
         return Plugin_Continue;
     }
-    // Wave 2: the stand-in readies as a human presses F4.
+    // Wave 2: the stand-in readies as a human presses F4, once the cabinets
+    // were tried between waves.
+    PayloadBetweenWaves();
+    if (g_PlayTicks == PLAY_CLOSETS_AFTER)
+    {
+        StartClosets("between", standIn);
+    }
+    if (g_PlayTicks <= PLAY_CLOSETS_AFTER || ClosetBusy())
+    {
+        return Plugin_Continue;
+    }
     int resource = FindEntityByClassname(-1, "tf_objective_resource");
     if (resource != -1 && GetEntProp(resource, Prop_Send, "m_nMannVsMachineMaxWaveCount") <= 1)
     {
@@ -352,6 +369,7 @@ Action EndPlay()
     GetCurrentMap(map, sizeof(map));
     PrintToServer("[HOSTCHECK] PLAY map=%s kind=%s captured=%d cart=%.0f gates=%d won=%d wave2=%d filler=%d robots=%d humans=%d killed=%d",
         map, g_PlayKind, g_Captured, g_CartFar, g_Gates, g_WaveWon, g_Wave2, g_Filler, RobotSide(), HumanSide(), g_Killed);
+    PrintPayload(map, g_Captured);
     g_PlayStep = 0;
     StartWaveIcons();
     return Plugin_Stop;
