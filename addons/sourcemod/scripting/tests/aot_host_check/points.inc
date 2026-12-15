@@ -69,6 +69,10 @@ void DumpPoints(int tick)
                 GetEntProp(point, Prop_Data, "m_iPointIndex"), GetEntProp(point, Prop_Send, "m_iTeamNum"), GetEntProp(point, Prop_Data, "m_iDefaultOwner"));
         }
     }
+    if (tick == 1 || tick == 61)
+    {
+        DumpTimersAndGates(map, tick);
+    }
     int shown;
     for (int client = 1; client <= MaxClients && shown < 12; client++)
     {
@@ -80,5 +84,66 @@ void DumpPoints(int tick)
         GetClientAbsOrigin(client, at);
         PrintToServer("[HOSTCHECK] BOT map=%s t=%d team=%d class=%d at=%.0f,%.0f,%.0f", map, tick, GetClientTeam(client), GetEntProp(client, Prop_Send, "m_iClass"), at[0], at[1], at[2]);
         shown++;
+    }
+}
+
+// The map's round timers and the doors near the first robot, so a map where
+// the robots stand at a shut gate shows which timer should have opened it:
+//   [HOSTCHECK] TIMER map=<map> t=<s> name=<name> state=<0 setup|1 normal> disabled=<0|1> paused=<0|1> setup=<s> left=<s>
+//   [HOSTCHECK] DOOR map=<map> t=<s> class=<class> name=<name> state=<toggle state> dist=<units>
+void DumpTimersAndGates(const char[] map, int tick)
+{
+    char name[64];
+    PrintToServer("[HOSTCHECK] TIMER map=%s t=%d insetup=%d roundstate=%d", map, tick, GameRules_GetProp("m_bInSetup"), view_as<int>(GameRules_GetRoundState()));
+    int timer = -1;
+    while ((timer = FindEntityByClassname(timer, "team_round_timer")) != -1)
+    {
+        GetEntPropString(timer, Prop_Data, "m_iName", name, sizeof(name));
+        bool paused = GetEntProp(timer, Prop_Send, "m_bTimerPaused") != 0;
+        float left = paused ? GetEntPropFloat(timer, Prop_Send, "m_flTimeRemaining") : GetEntPropFloat(timer, Prop_Send, "m_flTimerEndTime") - GetGameTime();
+        PrintToServer("[HOSTCHECK] TIMER map=%s t=%d name=%s state=%d disabled=%d paused=%d setup=%d left=%.0f", map, tick, name,
+            GetEntProp(timer, Prop_Send, "m_nState"), GetEntProp(timer, Prop_Send, "m_bIsDisabled"), paused,
+            GetEntProp(timer, Prop_Send, "m_nSetupTimeLength"), left);
+    }
+    int robot = 0;
+    for (int client = 1; client <= MaxClients && robot == 0; client++)
+    {
+        if (IsClientInGame(client) && IsPlayerAlive(client) && AOT_IsMissionBot(client))
+        {
+            robot = client;
+        }
+    }
+    if (robot == 0)
+    {
+        return;
+    }
+    float from[3];
+    GetClientAbsOrigin(robot, from);
+    static const char classes[][] = {"func_door", "func_door_rotating", "func_brush", "func_respawnroomvisualizer"};
+    for (int c = 0; c < sizeof(classes); c++)
+    {
+        int entity = -1;
+        while ((entity = FindEntityByClassname(entity, classes[c])) != -1)
+        {
+            float at[3];
+            GetEntPropVector(entity, Prop_Data, "m_vecAbsOrigin", at);
+            float mins[3], maxs[3];
+            GetEntPropVector(entity, Prop_Send, "m_vecMins", mins);
+            GetEntPropVector(entity, Prop_Send, "m_vecMaxs", maxs);
+            for (int k = 0; k < 3; k++)
+            {
+                at[k] += (mins[k] + maxs[k]) / 2.0;
+            }
+            float dist = GetVectorDistance(at, from);
+            if (dist > 1200.0)
+            {
+                continue;
+            }
+            GetEntPropString(entity, Prop_Data, "m_iName", name, sizeof(name));
+            int state = HasEntProp(entity, Prop_Data, "m_toggle_state") ? GetEntProp(entity, Prop_Data, "m_toggle_state") : -1;
+            int solid = GetEntProp(entity, Prop_Send, "m_nSolidType");
+            PrintToServer("[HOSTCHECK] DOOR map=%s t=%d class=%s name=%s state=%d solid=%d team=%d dist=%.0f", map, tick, classes[c], name, state, solid,
+                GetEntProp(entity, Prop_Send, "m_iTeamNum"), dist);
+        }
     }
 }
