@@ -152,6 +152,35 @@ bool FindAotStuckExit(int client, int skip, float destination[3], char[] via, in
     return found;
 }
 
+// The nearest place on the mesh outside every spawn room, in place of a point
+// inside one. A robot can't walk into the defenders' spawn room, so with the
+// marker in there every robot of rd_asteroid stood still.
+void MoveAotPointOutOfSpawn(float point[3])
+{
+    PrepareAotExits();
+    if (!IsAotInRespawnRoom(point) || !LoadAotExitNav())
+    {
+        return;
+    }
+    float center[3];
+    float best[3];
+    float nearest = -1.0;
+    for (int area = 0; area < g_AotExitNav.Length; area++)
+    {
+        GetNavFileCenter(g_AotExitNav, area, center);
+        float distance = GetVectorDistance(center, point);
+        if ((nearest < 0.0 || distance < nearest) && GetNavFileWidth(g_AotExitNav, area) >= AOT_EXIT_NAV_WIDTH && !IsAotInRespawnRoom(center))
+        {
+            nearest = distance;
+            best = center;
+        }
+    }
+    if (nearest >= 0.0)
+    {
+        point = best;
+    }
+}
+
 // A row of the places list: x, y, z and the distance from the robot.
 void PushAotExitPlace(ArrayList places, const float origin[3], const float point[3])
 {

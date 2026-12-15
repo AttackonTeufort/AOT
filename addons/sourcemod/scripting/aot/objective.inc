@@ -392,6 +392,7 @@ void MoveAotMarker()
     }
     float origin[3];
     GetClientAbsOrigin(target, origin);
+    MoveAotPointOutOfSpawn(origin);
     origin[2] += 36.0;
     if (!PlaceAotMarker(origin))
     {
