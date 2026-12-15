@@ -10,7 +10,9 @@
 // emptied, then put inside each cabinet (func_regenerate) the humans may use,
 // one at a time: a cabinet works when it gave the health and the ammo back
 // (CRegenerateZone::Touch, CTFPlayer::Regenerate). TF2 lets a player use a
-// cabinet once every 3 seconds, so the cabinets are CLOSET_GAP apart.
+// cabinet once every 3 seconds: the stand-in stays in each cabinet for
+// CLOSET_READ, longer than that, so a touch on the way (its place between
+// cabinets may be inside one) cannot hide a cabinet that works.
 // Lines:
 //   [HOSTCHECK] CLOSETENT map=<map> i=<entity> team=<team> disabled=<0|1>
 //               at=<centre> station=<an upgrade station on the same brush>
@@ -25,7 +27,7 @@
 
 #define CLOSET_MAX 6
 #define CLOSET_GAP 4.0
-#define CLOSET_READ 1.0
+#define CLOSET_READ 3.5
 
 int g_Closets[CLOSET_MAX];
 bool g_ClosetInRoom[CLOSET_MAX];
@@ -211,7 +213,7 @@ public Action Timer_ClosetRead(Handle timer, int usable)
         PrintToServer("[HOSTCHECK] CLOSET map=%s phase=%s i=%d room=%d health=%d->%d ammo=%d->%d zone=%d state=%d ok=%d",
             map, g_ClosetPhase, cabinet, g_ClosetInRoom[g_ClosetNext], g_ClosetHealth, health, g_ClosetAmmo, ammo,
             GetEntProp(standIn, Prop_Send, "m_bInUpgradeZone"), view_as<int>(GameRules_GetRoundState()), ok);
-        // Out of the cabinet, so the next one is its first touch after the 3 s.
+        // Out of the cabinet until the next one.
         TeleportEntity(standIn, g_ClosetHome, NULL_VECTOR, g_ClosetStill);
     }
     g_ClosetNext++;
