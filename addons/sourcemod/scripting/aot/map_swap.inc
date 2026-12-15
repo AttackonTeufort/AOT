@@ -78,10 +78,16 @@ bool IsAotMapSwappable()
 }
 
 // The humans' side needs the map loaded the other way: the robot spawns are
-// placed, and the teams swapped, while the map loads.
+// placed, and the teams swapped, while the map loads. So does BLU in the
+// other aot_blu_role: the server's first map loads before aot.cfg sets it.
 bool AotSideNeedsReload(int side)
 {
-    return IsAotMapSwappable() && (side == view_as<int>(TFTeam_Blue)) != IsAotLoadedBlu();
+    if (!IsAotMapSwappable())
+    {
+        return false;
+    }
+    bool blu = side == view_as<int>(TFTeam_Blue);
+    return blu != IsAotLoadedBlu() || (blu && IsAotBluAttack() != WantsAotBluAttack());
 }
 
 // Loads the map again with the humans on side.

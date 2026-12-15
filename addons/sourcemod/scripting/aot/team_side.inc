@@ -77,6 +77,11 @@ void PickAotHumanSide(bool chosen)
         return;
     }
     int start = GetAotStartSide();
+    if (start == 0 && IsAotLoadedBlu())
+    {
+        // A random BLU stays BLU, in the role aot_blu_role asks for.
+        start = view_as<int>(TFTeam_Blue);
+    }
     if (chosen || start == 0 || !AotSideNeedsReload(start))
     {
         return;
