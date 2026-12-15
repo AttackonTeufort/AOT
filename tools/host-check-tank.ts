@@ -3,8 +3,12 @@
 // health that is the share of the track still ahead, never below a quarter
 // (tank_start.inc); on every other map AOT leaves it out (tank_live.inc).
 // Reads the [HOSTCHECK] TANK line of the check plugin
-// (tests/aot_host_check/tank.inc), which sends a Tank of its own on each map
-// where the humans defend, with the cart put halfway along its track.
+// (tests/aot_host_check/tank.inc), which plays a mission's wave with a Tank on
+// each map where the humans defend, with the cart put halfway along its track.
+// It runs only with AOT_CHECK_TANKS set.
+
+/** The server's arguments for it. */
+export const TANK_ARGS: readonly string[] = process.env.AOT_CHECK_TANKS ? ["-aot_host_check_tanks"] : [];
 
 export type Tank = {
 	ahead: number;
@@ -21,7 +25,7 @@ export type Tank = {
 const LEAST = 0.25;
 /** How far the health's share may be from the track's: the route also has the bends AOT adds. */
 const SHARE_SLACK = 0.1;
-/** Units from the cart a Tank may start: the cart counts as on the route within 256 of a node. */
+/** Units from the cart a Tank may start: the cart counts as on the route within 256 of a node, and it stands above it. */
 const START_SLACK = 400;
 
 /** Each map's last report, by map. */

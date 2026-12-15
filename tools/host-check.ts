@@ -49,7 +49,7 @@ import { iconProblems, iconSummary, readWaveIcons } from "./host-check-icons";
 import { nestProblems, nestSummary, readNests } from "./host-check-nests";
 import { cashHudProblems, cashHudSummary, readCashHud } from "./host-check-cash-hud";
 import { reportIntel } from "./host-check-intel";
-import { reportTanks } from "./host-check-tank";
+import { reportTanks, TANK_ARGS } from "./host-check-tank";
 import { holdFolder, installForCheck, restoreServer } from "./host-check-install";
 import { ENDS_ARGS, reportEnds } from "./host-check-ends";
 import { reportRestarts } from "./host-check-restart";
@@ -188,7 +188,7 @@ function startServer(server: string, port: number, map: string, onExit: (code: n
 	// is up: a LAN setting that changes between two maps makes the engine
 	// restart its Steam session at the next map change. An empty TF2 server
 	// sleeps, and SourceMod's timers sleep with it.
-	const args = ["-game", "tf", "-console", "-condebug", "-port", String(port), "+ip", "127.0.0.1", ...ENDS_ARGS];
+	const args = ["-game", "tf", "-console", "-condebug", "-port", String(port), "+ip", "127.0.0.1", ...ENDS_ARGS, ...TANK_ARGS];
 	args.push("+maxplayers", "32", "+sv_lan", "1", "+tf_allow_server_hibernation", "0", "+map", map);
 	const windows = process.platform === "win32";
 	// On Windows srcds needs a console of its own, or it stops at once with

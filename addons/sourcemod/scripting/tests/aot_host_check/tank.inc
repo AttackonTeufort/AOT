@@ -6,9 +6,11 @@
 #define _AOT_HOST_CHECK_TANK_INCLUDED
 
 // The AOT host check: a Tank on each map where the humans defend
-// (github.com/AttackonTeufort/AOT/issues/14). Few missions send one in their
-// first wave, so this sends its own between waves, before the upgrade check
-// loads the mission again (money.inc):
+// (github.com/AttackonTeufort/AOT/issues/14). Only on a server started with
+// -aot_host_check_tanks (host-check.ts does that when AOT_CHECK_TANKS is set):
+// it takes a minute or two. Few missions send a Tank in their first wave, so
+// this loads one that has a Tank in wave TANK_WAVE, jumps to that wave as an
+// admin would, starts it and kills the robots before the Tank:
 //  - on a payload map the cart is put about halfway along its track first. The
 //    Tank must start at the cart, with the share of its health that is the
 //    share of the track still ahead, and follow the track;
@@ -19,12 +21,18 @@
 //               skipped=<0|1 AOT left it out> there=<0|1 after that time>
 // Included from aot_host_check.sp.
 
-#define TANK_HEALTH 10000
+#define TANK_MISSION "int_stardust_crusade"
+#define TANK_WAVE 2
 #define TANK_SECONDS 10.0
+// Seconds for the mission to load, then for the wave to start and the Tank to come.
+#define TANK_LOAD 8
+#define TANK_WAIT_MOST 150
 #define TANK_MAX_TRACK 1024
 
 // 0 not run, 1 running, 2 done.
 int g_TankState;
+int g_TankTicks;
+char g_TankOwnMission[AOT_MAX_MISSION];
 bool g_TankSkipped;
 int g_TankAhead;
 int g_TankScaled;
@@ -48,6 +56,7 @@ void SawTankTrace(const char[] kind, const char[] detail)
     if (StrEqual(kind, "aot_tank_skip"))
     {
         g_TankSkipped = true;
+        TankCame(-1);
     }
     else if (StrEqual(kind, "aot_tank_health"))
     {
@@ -55,24 +64,31 @@ void SawTankTrace(const char[] kind, const char[] detail)
         g_TankScaled = at != -1 ? StringToInt(detail[at + 8]) : 0;
         at = StrContains(detail, " mission=");
         g_TankMission = at != -1 ? StringToInt(detail[at + 9]) : 0;
+        TankCame(FindEntityByClassname(-1, "tank_boss"));
     }
 }
 
 // From LeaveMap: true while the Tank is out; it calls LeaveMap again.
 bool StartTank()
 {
-    if (g_TankState != 0 || HumanSide() == view_as<int>(TFTeam_Blue))
+    if (g_TankState != 0 || HumanSide() == view_as<int>(TFTeam_Blue) || !FindCommandLineParam("-aot_host_check_tanks"))
     {
         return g_TankState == 1;
     }
+    g_TankState = 2;
+    if (StandIn() <= 0 || !AOT_GetMission(g_TankOwnMission, sizeof(g_TankOwnMission)) || !AOT_LoadMission(TANK_MISSION))
+    {
+        return false;
+    }
     g_TankState = 1;
+    g_TankTicks = 0;
+    g_TankSentRef = INVALID_ENT_REFERENCE;
     g_TankSkipped = false;
     g_TankScaled = 0;
     g_TankMission = 0;
     g_TankFromCart = 0.0;
-    g_TankAhead = MoveCartHalfway();
-    // The cart and what rides on it settle first.
-    CreateTimer(1.0, Timer_TankSend, _, TIMER_FLAG_NO_MAPCHANGE);
+    g_TankAhead = -1;
+    CreateTimer(1.0, Timer_Tank, _, TIMER_REPEAT | TIMER_FLAG_NO_MAPCHANGE);
     return true;
 }
 
@@ -153,40 +169,73 @@ int MoveCartHalfway()
     return run[count - 1] > 0.0 ? RoundToNearest(100.0 * (1.0 - run[half] / run[count - 1])) : 100;
 }
 
-public Action Timer_TankSend(Handle timer)
+// Each second until the Tank came or was left out.
+public Action Timer_Tank(Handle timer)
 {
-    char start[128];
-    float cart[3];
-    int train = FindTankCart(start, sizeof(start));
-    if (train != -1)
+    int standIn = StandIn();
+    g_TankTicks++;
+    if (standIn <= 0 || g_TankTicks > TANK_WAIT_MOST)
     {
-        GetEntPropVector(train, Prop_Data, "m_vecAbsOrigin", cart);
-    }
-    int tank = CreateEntityByName("tank_boss");
-    if (tank == -1)
-    {
-        g_TankState = 2;
-        LeaveMap();
+        ReportTank(false, 0.0);
         return Plugin_Stop;
     }
-    SetEntProp(tank, Prop_Data, "m_iMaxHealth", TANK_HEALTH);
-    SetEntProp(tank, Prop_Data, "m_iHealth", TANK_HEALTH);
-    g_TankSentRef = EntIndexToEntRef(tank);
-    DispatchSpawn(tank);
-    if (!g_TankSkipped)
+    if (g_TankSkipped || g_TankSentRef != INVALID_ENT_REFERENCE)
     {
-        GetEntPropVector(tank, Prop_Data, "m_vecAbsOrigin", g_TankFrom);
-        g_TankFromCart = train != -1 ? GetVectorDistance(g_TankFrom, cart) : 0.0;
+        CreateTimer(TANK_SECONDS, Timer_TankRead, _, TIMER_FLAG_NO_MAPCHANGE);
+        return Plugin_Stop;
     }
-    CreateTimer(TANK_SECONDS, Timer_TankRead, _, TIMER_FLAG_NO_MAPCHANGE);
-    return Plugin_Stop;
+    if (g_TankTicks < TANK_LOAD)
+    {
+        return Plugin_Continue;
+    }
+    if (g_TankTicks == TANK_LOAD)
+    {
+        int flags = GetCommandFlags("tf_mvm_jump_to_wave");
+        SetCommandFlags("tf_mvm_jump_to_wave", flags & ~FCVAR_CHEAT);
+        ServerCommand("tf_mvm_jump_to_wave %d", TANK_WAVE);
+        ServerExecute();
+        SetCommandFlags("tf_mvm_jump_to_wave", flags);
+        return Plugin_Continue;
+    }
+    if (IsBetweenWaves())
+    {
+        if (g_TankTicks % 5 == 1)
+        {
+            StandInAlive();
+            FakeClientCommand(standIn, "tournament_player_readystate 1");
+        }
+        return Plugin_Continue;
+    }
+    if (g_TankAhead == -1)
+    {
+        g_TankAhead = MoveCartHalfway();
+    }
+    KillRobots(standIn);
+    return Plugin_Continue;
+}
+
+// AOT placed the wave's first Tank, or took it out (-1).
+void TankCame(int tank)
+{
+    if (tank == -1 || g_TankSentRef != INVALID_ENT_REFERENCE)
+    {
+        return;
+    }
+    g_TankSentRef = EntIndexToEntRef(tank);
+    char start[128];
+    int train = FindTankCart(start, sizeof(start));
+    GetEntPropVector(tank, Prop_Data, "m_vecAbsOrigin", g_TankFrom);
+    if (train != -1)
+    {
+        float cart[3];
+        GetEntPropVector(train, Prop_Data, "m_vecAbsOrigin", cart);
+        g_TankFromCart = GetVectorDistance(g_TankFrom, cart);
+    }
 }
 
 public Action Timer_TankRead(Handle timer)
 {
-    char map[PLATFORM_MAX_PATH];
-    GetCurrentMap(map, sizeof(map));
-    int tank = EntRefToEntIndex(g_TankSentRef);
+    int tank = g_TankSentRef != INVALID_ENT_REFERENCE ? EntRefToEntIndex(g_TankSentRef) : -1;
     bool there = tank > MaxClients && IsValidEntity(tank);
     float moved;
     if (there)
@@ -195,12 +244,23 @@ public Action Timer_TankRead(Handle timer)
         GetEntPropVector(tank, Prop_Data, "m_vecAbsOrigin", now);
         moved = GetVectorDistance(now, g_TankFrom);
     }
+    ReportTank(there, moved);
+    return Plugin_Stop;
+}
+
+// The line, then the map's own mission again.
+void ReportTank(bool there, float moved)
+{
+    char map[PLATFORM_MAX_PATH];
+    GetCurrentMap(map, sizeof(map));
     PrintToServer("[HOSTCHECK] TANK map=%s payload=%d ahead=%d health=%d mission=%d start=%.0f moved=%.0f skipped=%d there=%d",
         map, g_TankAhead >= 0, g_TankAhead, g_TankScaled, g_TankMission, g_TankFromCart, moved, g_TankSkipped, there);
-    if (there)
-    {
-        RemoveEntity(tank);
-    }
+    AOT_LoadMission(g_TankOwnMission);
+    CreateTimer(float(TANK_LOAD), Timer_TankLeave, _, TIMER_FLAG_NO_MAPCHANGE);
+}
+
+public Action Timer_TankLeave(Handle timer)
+{
     g_TankState = 2;
     LeaveMap();
     return Plugin_Stop;
