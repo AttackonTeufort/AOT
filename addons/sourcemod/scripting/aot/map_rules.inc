@@ -27,7 +27,8 @@
 //   - the map's own game_round_win entities are removed, so nothing the map
 //     does (a timer running out, a relay) can end the round;
 //   - the map's round timers are switched off once their setup time is over,
-//     as mvm_ maps do with theirs (their setup still opens the map's doors),
+//     as mvm_ maps do with theirs (their setup still opens the map's doors;
+//     a setup the game keeps paused is ended by AOT, setup_gates.inc),
 //     and so is RED's King of the Hill clock; they would only count down to
 //     an end that no longer comes. BLU's King of the Hill clock stays: it is
 //     the attackers' objective (koth_clock.inc);
@@ -115,6 +116,7 @@ void TickAotMapRules()
     if (AreAotMapRulesWanted() && AotDue(g_NextAotMapRulesAt, 1.0))
     {
         ApplyAotMapRules("tick");
+        OpenAotSetupGates();
     }
 }
 

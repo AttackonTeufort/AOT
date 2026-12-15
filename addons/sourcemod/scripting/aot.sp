@@ -64,6 +64,7 @@
 #include "aot/bomb_effects.inc"
 #include "aot/bomb_carrier.inc"
 #include "aot/map_rules.inc"
+#include "aot/setup_gates.inc"
 #include "aot/nav_distance.inc"
 #include "aot/engineer_nests.inc"
 #include "aot/payload_spawns.inc"

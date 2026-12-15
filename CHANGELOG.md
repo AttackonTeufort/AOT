@@ -19,6 +19,10 @@ Humans on BLU now get the whole game reversed, on every map: the wave's robots p
 - **Switching sides loads the map again,** and the mission starts from wave 1: the teams are swapped as the map loads. `!side` and `sm_aot_side` say so; a switch asked for during a wave waits for the end of that wave.
 - `mvm_` maps keep the humans on RED: they are made for robots on BLU.
 
+### Fixed
+
+- **Attack/defend maps with a setup gate** (Dustbowl, Gravel Pit, Egypt and others): the game kept the map's setup clock paused in Mann vs. Machine, so the gates never opened and the robots stood in their spawn for the whole wave. AOT now ends the setup once the wave runs, and the map opens its own gates. It happened with the humans on either side.
+
 ### Known limits with the humans on BLU
 
 - A lost wave shows "BLU wins" on the scoreboard: TF2 ends a lost Mann vs. Machine wave with a win for its invaders' team, which is BLU.
