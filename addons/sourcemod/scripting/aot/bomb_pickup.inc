@@ -19,6 +19,8 @@
 // touches a flag at all while the mode is on, which also keeps RED from
 // sending their own dropped intel home on a server with
 // tf_flag_return_on_touch (a robot's dropped bomb stays where it fell).
+// Reversed (robot_team.inc) the sides swap: the defenders are on BLU, and
+// no BLU player touches a flag, while RED's robots carry BLU's intel.
 // Included from aot.sp.
 
 // teamplay_flag_event types.
@@ -39,7 +41,7 @@ void HandleAotBombFlagEntity(int entity, const char[] classname)
 
 public Action OnAotPickupFlagTouch(int flag, int other)
 {
-    bool red = IsAotClient(other) && GetClientTeam(other) == view_as<int>(TFTeam_Red) && IsAotMvmGame();
+    bool red = IsAotClient(other) && GetClientTeam(other) == GetAotDefendTeam() && IsAotMvmGame();
     // For BLU, only the flags BLU carries; BLU's own intel does nothing on a
     // touch.
     if (!red && (!IsAotBluHumanBetweenWaves(other) || !IsAotRobotGoalFlag(flag)))

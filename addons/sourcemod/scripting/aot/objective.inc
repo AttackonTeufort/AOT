@@ -15,6 +15,10 @@
 // none of these gets the marker on a living RED player instead, moved to
 // another one every aot_marker_interval seconds. A plugin that leads the
 // robots its own way turns it off with AOT_OnRobotMarker.
+// Reversed (robot_team.inc) the colors swap and nothing else: the robots on
+// RED go for BLU's intel and carry it to RED's capture zone, and the marker
+// goes on BLU's objective or a living BLU player. "RED's intel" below means
+// the defenders' intel.
 // Included from aot.sp.
 
 #define AOT_MARKER_NAME "aot_robot_marker"
@@ -37,10 +41,11 @@ float g_AotMarkerGoalAt[3];
 
 // ---- The map's own flags ------------------------------------------------------
 
-// RED's intel on a CTF map (CTF flag type, RED's team).
+// The defenders' intel on a CTF map (CTF flag type; RED's, or BLU's when
+// reversed).
 bool IsAotRedIntel(int flag)
 {
-    return GetEntProp(flag, Prop_Send, "m_nType") == 0 && GetEntProp(flag, Prop_Send, "m_iTeamNum") == view_as<int>(TFTeam_Red);
+    return GetEntProp(flag, Prop_Send, "m_nType") == 0 && GetEntProp(flag, Prop_Send, "m_iTeamNum") == GetAotDefendTeam();
 }
 
 // A flag the robots go for by themselves: RED's intel, or a bomb that is not
@@ -52,7 +57,7 @@ bool IsAotRobotGoalFlag(int flag)
         return false;
     }
     int type = GetEntProp(flag, Prop_Send, "m_nType");
-    return IsAotRedIntel(flag) || (type >= 1 && type <= 3 && GetEntProp(flag, Prop_Send, "m_iTeamNum") != view_as<int>(TFTeam_Red));
+    return IsAotRedIntel(flag) || (type >= 1 && type <= 3 && GetEntProp(flag, Prop_Send, "m_iTeamNum") != GetAotDefendTeam());
 }
 
 // Mann vs. Machine hands a flag that is home to a robot that spawned less
@@ -78,10 +83,24 @@ void FindAotRedIntel()
     int flag = -1;
     while ((flag = FindEntityByClassname(flag, "item_teamflag")) != -1 && g_AotRedIntelCount < AOT_MAX_RED_INTEL)
     {
-        if (flag != marker && IsAotRedIntel(flag))
+        if (flag == marker)
+        {
+            continue;
+        }
+        if (IsAotRedIntel(flag))
         {
             g_AotRedIntel[g_AotRedIntelCount++] = EntIndexToEntRef(flag);
             HideAotRedIntelFromRed(flag);
+        }
+        // Reversed, a robot is on BLU for one frame before it moves to RED
+        // (robot_team.inc), and then the robots' own intel is the enemy's
+        // and would be handed to it. Held as dropped instead, it drew every
+        // robot to it to send it home, which a robot cannot do in Mann vs.
+        // Machine: the in-game check saw them stand on it all wave on 2Fort.
+        // So it is switched off while the robots play RED; nobody needs it.
+        else if (GetEntProp(flag, Prop_Send, "m_nType") == 0 && GetEntProp(flag, Prop_Send, "m_iTeamNum") == GetAotRobotTeam())
+        {
+            KeepAotRobotIntelOff(flag);
         }
     }
     HoldAotRedIntelDropped();
@@ -91,21 +110,81 @@ void FindAotRedIntel()
     }
 }
 
+// The robots' own intel: off while reversed, on again otherwise if AOT
+// switched it off (a side switch between waves).
+void KeepAotRobotIntelOff(int flag)
+{
+    bool off = GetEntProp(flag, Prop_Send, "m_bDisabled") != 0;
+    if (IsAotReversed() && !off)
+    {
+        AcceptEntityInput(flag, "Disable");
+        RememberAotZoneOff(flag);
+        AotTrace("robot_intel_off", "flag=%d", flag);
+    }
+    else if (!IsAotReversed() && off && ForgetAotZoneOff(flag))
+    {
+        AcceptEntityInput(flag, "Enable");
+    }
+}
+
 // RED's capture zone on a CTF map is where RED's intel sits, and a robot
 // that picks the intel up there deploys it on the spot: the in-game check
 // saw it on 2Fort, Turbine and Foundry. RED never captures on AOT, so its
-// zones are off and the robots carry the intel to BLU's.
+// zones are off and the robots carry the intel to BLU's. Reversed, BLU's
+// zones are off and RED's, the robots' now, are on again if AOT turned them
+// off (a side switch between waves).
+#define AOT_MAX_ZONES_OFF 8
+int g_AotZonesOff[AOT_MAX_ZONES_OFF] = {INVALID_ENT_REFERENCE, ...};
+
 void DisableAotRedCaptureZones()
 {
+    int defend = GetAotDefendTeam();
     int zone = -1;
     while ((zone = FindEntityByClassname(zone, "func_capturezone")) != -1)
     {
-        if (GetEntProp(zone, Prop_Send, "m_iTeamNum") == view_as<int>(TFTeam_Red) && !GetEntProp(zone, Prop_Send, "m_bDisabled"))
+        int team = GetEntProp(zone, Prop_Send, "m_iTeamNum");
+        bool off = GetEntProp(zone, Prop_Send, "m_bDisabled") != 0;
+        if (team == defend && !off)
         {
             AcceptEntityInput(zone, "Disable");
-            AotTrace("red_zone_off", "zone=%d", zone);
+            RememberAotZoneOff(zone);
+            AotTrace("red_zone_off", "zone=%d team=%d", zone, team);
+        }
+        else if (team != defend && off && ForgetAotZoneOff(zone))
+        {
+            AcceptEntityInput(zone, "Enable");
+            AotTrace("zone_on", "zone=%d team=%d", zone, team);
         }
     }
+}
+
+void RememberAotZoneOff(int zone)
+{
+    int ref = EntIndexToEntRef(zone);
+    for (int index = 0; index < AOT_MAX_ZONES_OFF; index++)
+    {
+        int held = EntRefToEntIndex(g_AotZonesOff[index]);
+        if (held == INVALID_ENT_REFERENCE || g_AotZonesOff[index] == ref)
+        {
+            g_AotZonesOff[index] = ref;
+            return;
+        }
+    }
+}
+
+// True when AOT had turned this zone off.
+bool ForgetAotZoneOff(int zone)
+{
+    int ref = EntIndexToEntRef(zone);
+    for (int index = 0; index < AOT_MAX_ZONES_OFF; index++)
+    {
+        if (g_AotZonesOff[index] == ref)
+        {
+            g_AotZonesOff[index] = INVALID_ENT_REFERENCE;
+            return true;
+        }
+    }
+    return false;
 }
 
 void HoldAotRedIntelDropped()
@@ -253,7 +332,8 @@ void RemoveAotMarker()
     g_AotMarkerGoalIndex = -1;
 }
 
-// A living RED player for the robots to walk to: one out on the map before
+// A living defender (RED, or BLU when reversed) for the robots to walk to:
+// one out on the map before
 // one in a spawn room, which the robots cannot enter (a marker there left
 // them standing in their own spawn room on rd_asteroid and cp_steel), and a
 // human before a bot.
@@ -264,7 +344,7 @@ int FindAotMarkerTarget()
     int counts[4];
     for (int client = 1; client <= MaxClients; client++)
     {
-        if (!IsClientInGame(client) || GetClientTeam(client) != view_as<int>(TFTeam_Red) || !IsPlayerAlive(client))
+        if (!IsClientInGame(client) || GetClientTeam(client) != GetAotDefendTeam() || !IsPlayerAlive(client))
         {
             continue;
         }

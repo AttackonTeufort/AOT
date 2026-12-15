@@ -31,7 +31,7 @@
 #define AOT_PLUGIN
 #include <aot>
 
-#define AOT_VERSION "1.2.1"
+#define AOT_VERSION "1.3.0"
 
 #include "aot/core.inc"
 #include "aot/ini.inc"
@@ -57,11 +57,15 @@
 #include "aot/tank_chain.inc"
 #include "aot/tank_route.inc"
 #include "aot/tank_live.inc"
+#include "aot/tank_points.inc"
+#include "aot/tank_start.inc"
 #include "aot/humans.inc"
 #include "aot/bomb_pickup.inc"
 #include "aot/bomb_effects.inc"
 #include "aot/bomb_carrier.inc"
 #include "aot/map_rules.inc"
+#include "aot/nav_distance.inc"
+#include "aot/engineer_nests.inc"
 #include "aot/payload_spawns.inc"
 #include "aot/payload_reset.inc"
 #include "aot/outcome.inc"
@@ -74,6 +78,8 @@
 #include "aot/teams.inc"
 #include "aot/teams_keep.inc"
 #include "aot/team_side.inc"
+#include "aot/map_swap.inc"
+#include "aot/robot_team.inc"
 #include "aot/team_vote.inc"
 #include "aot/team_portrait.inc"
 #include "aot/blu_slots.inc"
@@ -131,6 +137,7 @@ public void OnPluginStart()
     InitAotPlayModes();
     InitAotPayloadSpawns();
     InitAotPayloadReset();
+    InitAotEngineerNests();
     InitAotDevCommands();
     InitAotVersion();
     // Loaded while a map runs: that map was not changed at load, so it stays
@@ -171,6 +178,7 @@ public void OnClientDisconnect(int client)
 public void OnMapEnd()
 {
     RemoveAotMarker();
+    SetAotNestRange(false);
     OnAotModesMapEnd();
     ResetAotMap();
 }
@@ -212,5 +220,6 @@ public Action Timer_AotTick(Handle timer)
     FindAotRedIntel();
     TickAotMarker();
     TickAotTank();
+    TickAotEngineerNests();
     return Plugin_Continue;
 }

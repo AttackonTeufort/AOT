@@ -16,7 +16,8 @@
 // it runs while BLU owns the hill in a wave and is paused otherwise. While
 // anybody is capturing the hill, TF2 holds a clock at zero (overtime,
 // CTFGameRules::TimerMayExpire), and so does AOT: the wave is lost only once
-// the hill is quiet.
+// the hill is quiet. Reversed (robot_team.inc) the robots are RED, so RED's
+// clock is theirs and BLU's is the one kept off.
 // What AOT changes:
 //   - the map's own win (a team owning the hill when its clock is out) is off
 //     with every control point win (map_rules.inc);
@@ -79,13 +80,20 @@ void TickAotKothClock()
     {
         return;
     }
-    int clock = GameRules_GetPropEnt("m_hBlueKothTimer");
+    bool reversed = IsAotReversed();
+    int clock = GameRules_GetPropEnt(reversed ? "m_hRedKothTimer" : "m_hBlueKothTimer");
     int point = FindEntityByClassname(-1, "team_control_point");
     if (clock <= MaxClients || !IsValidEntity(clock) || point == -1)
     {
         return;
     }
-    bool held = GetEntProp(point, Prop_Send, "m_iTeamNum") == view_as<int>(TFTeam_Blue);
+    // The humans' clock stays still, also after a side switch in a wave.
+    int other = GameRules_GetPropEnt(reversed ? "m_hBlueKothTimer" : "m_hRedKothTimer");
+    if (other > MaxClients && IsValidEntity(other))
+    {
+        RunAotBluKothClock(other, false);
+    }
+    bool held = GetEntProp(point, Prop_Send, "m_iTeamNum") == GetAotRobotTeam();
     RunAotBluKothClock(clock, held);
     if (!held || GetAotClockLeft(clock) > 0.0 || IsAotPointBeingCaptured(point))
     {
@@ -96,7 +104,7 @@ void TickAotKothClock()
     AotAttackersReachedObjective(IsAotClient(client) ? client : -1, FindAotCaptureArea(point), "koth");
 }
 
-// BLU's clock runs exactly while BLU holds the hill. Enable clears the
+// The robots' clock runs exactly while they hold the hill. Enable clears the
 // disabled flag the clocks have in Mann vs. Machine and resumes the clock.
 void RunAotBluKothClock(int clock, bool held)
 {

@@ -60,6 +60,7 @@ void GetAotLumpKey(EntityLumpEntry entry, const char[] key, char[] value, int ma
 // raw is the name the engine loads the map by, for its navigation mesh.
 void AppendAotLogic(const char[] mapName, const char[] raw)
 {
+    g_AotMapSwapped = false;
     if (IsAotMvmMapName(mapName) || !g_CvarAotEnabled.BoolValue)
     {
         return;
@@ -78,6 +79,8 @@ void AppendAotLogic(const char[] mapName, const char[] raw)
         return;
     }
     g_AotPlanned = true;
+    // Decided before the edits: the upgrade stations depend on it.
+    g_AotMapSwapped = WantsAotReversedLoad();
     WarnAotStripperLoaded();
     RemoveAotMapEntities(mapName);
     // Other plugins make their own edits now: after the removals, and before
@@ -93,6 +96,11 @@ void AppendAotLogic(const char[] mapName, const char[] raw)
         EntityLumpEntry logic = AppendAotLumpEntry("tf_logic_mann_vs_machine", "aot_logic");
         delete logic;
     }
+    // Last: AOT's own spawns and stations change sides with the map's.
+    if (g_AotMapSwapped)
+    {
+        SwapAotMapTeams(mapName);
+    }
     LogMessage("AOT: %s loads as Mann vs. Machine for mission %s", mapName, g_AotPopfile);
 }
 
@@ -100,7 +108,9 @@ void AppendAotLogic(const char[] mapName, const char[] raw)
 // As Potato's MvM plugins did, every RED resupply cabinet (func_regenerate)
 // gets a func_upgradestation on the same brush: touching the cabinet opens
 // the upgrade menu. When the mode lets humans play on BLU, BLU's cabinets get
-// one too, for them (blu_upgrades.inc). Added with the map's entities, like
+// one too, for them (blu_upgrades.inc). A map that loads reversed
+// (map_swap.inc) has its humans on BLU in RED's base: RED's cabinets get BLU's
+// stations, and the robots' cabinets none. Added with the map's entities, like
 // the MvM logic, so it exists only on an AOT map and TF2 keeps it through
 // round restarts.
 #define AOT_RED_UPGRADES_NAME "aot_upgrades"
@@ -113,7 +123,7 @@ void AppendAotUpgradeStations(const char[] mapName)
         // The map has its own.
         return;
     }
-    bool blu = AotCvarAllowsBluHumans();
+    bool blu = AotCvarAllowsBluHumans() && !g_AotMapSwapped;
     char classname[64];
     char team[8];
     char model[16];
@@ -140,7 +150,7 @@ void AppendAotUpgradeStations(const char[] mapName)
         {
             continue;
         }
-        EntityLumpEntry entry = AppendAotLumpEntry("func_upgradestation", forBlu ? AOT_BLU_UPGRADES_NAME : AOT_RED_UPGRADES_NAME);
+        EntityLumpEntry entry = AppendAotLumpEntry("func_upgradestation", forBlu || g_AotMapSwapped ? AOT_BLU_UPGRADES_NAME : AOT_RED_UPGRADES_NAME);
         entry.Append("model", model);
         entry.Append("start_disabled", "0");
         if (origin[0] != '\0')
@@ -152,7 +162,7 @@ void AppendAotUpgradeStations(const char[] mapName)
             entry.Append("angles", angles);
         }
         delete entry;
-        added[forBlu ? 1 : 0]++;
+        added[forBlu || g_AotMapSwapped ? 1 : 0]++;
     }
     LogMessage("AOT: %s gets upgrade stations on %d RED and %d BLU resupply cabinets", mapName, added[0], added[1]);
 }

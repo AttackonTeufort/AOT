@@ -25,6 +25,11 @@
 //   - Each wave starts from the spawn: every BLU human respawns when a wave
 //     begins, and when it ends, so nobody waits out the setup time on an
 //     objective.
+//   - Reversed (robot_team.inc), BLU's humans defend, as RED's do: no spawn
+//     protection (the room still opens the upgrade station) and no respawn
+//     when a wave begins, so the setup they built stays. They still respawn
+//     when a wave ends: TF2 kills every BLU player once a wave's last robots
+//     are out (CWave::ActiveWaveUpdate).
 // Included from aot.sp.
 
 ConVar g_CvarAotBluRespawnTime;
@@ -116,7 +121,10 @@ void RespawnAotDeadBluHumans()
 
 public void OnAotBluWaveBegin(Event event, const char[] name, bool dontBroadcast)
 {
-    RespawnAotBluHumans("wave_begin");
+    if (!IsAotReversed())
+    {
+        RespawnAotBluHumans("wave_begin");
+    }
 }
 
 // A won wave leaves BLU humans where they stood; a lost one restarts the
@@ -208,10 +216,11 @@ void TickAotBluSpawn()
 void UpdateAotBluSpawnState(int client)
 {
     bool inside = IsAotBluHuman(client) && IsPlayerAlive(client) && IsAotMvmGame() && IsAotInBluSpawnRoom(client);
-    if (inside != g_AotBluSpawnProtected[client])
+    bool protect = inside && !IsAotReversed();
+    if (protect != g_AotBluSpawnProtected[client])
     {
-        g_AotBluSpawnProtected[client] = inside;
-        if (inside)
+        g_AotBluSpawnProtected[client] = protect;
+        if (protect)
         {
             TF2_AddCondition(client, TFCond_UberchargedHidden, TFCondDuration_Infinite);
             AddAotPlayerAttribute(client, "no_attack", 1.0);
@@ -221,7 +230,7 @@ void UpdateAotBluSpawnState(int client)
             TF2_RemoveCondition(client, TFCond_UberchargedHidden);
             RemoveAotPlayerAttribute(client, "no_attack");
         }
-        AotTrace("blu_spawn_protect", "client=%d on=%d", client, inside);
+        AotTrace("blu_spawn_protect", "client=%d on=%d", client, protect);
     }
     SetAotSpawnUpgradeZone(client, inside);
 }

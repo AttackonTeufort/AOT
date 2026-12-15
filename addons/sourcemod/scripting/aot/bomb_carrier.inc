@@ -129,7 +129,7 @@ public void OnAotCarrierDeath(Event event, const char[] name, bool dontBroadcast
 public void Frame_AotStartCarrier(int userid)
 {
     int client = GetClientOfUserId(userid);
-    if (!IsAotBluHuman(client) || !IsPlayerAlive(client) || !IsAotMvmGame() || IsAotHumanCarrier(client))
+    if (!IsAotAttackingHuman(client) || !IsPlayerAlive(client) || !IsAotMvmGame() || IsAotHumanCarrier(client))
     {
         return;
     }
@@ -203,7 +203,7 @@ public Action Timer_AotCarriers(Handle timer)
             continue;
         }
         int flag = EntRefToEntIndex(g_AotCarrierFlag[client]);
-        if (!IsAotBluHuman(client) || !IsPlayerAlive(client) || flag == INVALID_ENT_REFERENCE || GetAotCarriedGoalFlag(client) != flag)
+        if (!IsAotAttackingHuman(client) || !IsPlayerAlive(client) || flag == INVALID_ENT_REFERENCE || GetAotCarriedGoalFlag(client) != flag)
         {
             StopAotBombCarrier(client, "lost");
             continue;

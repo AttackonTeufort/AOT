@@ -13,6 +13,11 @@
 // the number of BLU humans, as far as the server has client slots for the
 // robots, and gives the server its own value back when no human is on BLU,
 // at every map start, at map end and when the plugin unloads.
+// Reversed (robot_team.inc), the robots play RED, where TF2 does not count
+// them at all: the wave would spawn robot after robot. There the limit is
+// lowered by the robots on RED, so BLU's count plus RED's robots stays within
+// it, and robots waiting on spectator are never over it (TF2 kicks those,
+// CTFBotSpawner::Spawn).
 // Included from aot.sp.
 
 ConVar g_CvarAotMaxInvaders;
@@ -41,7 +46,8 @@ public void OnAotMaxInvadersChanged(ConVar convar, const char[] oldValue, const 
 void UpdateAotRobotSlots()
 {
     int humans = IsAotMvmGame() ? CountAotHumans(view_as<int>(TFTeam_Blue)) : 0;
-    if (humans == 0)
+    bool reversed = IsAotReversed() && IsAotMvmGame();
+    if (humans == 0 && !reversed)
     {
         RestoreAotRobotSlots();
         return;
@@ -53,16 +59,22 @@ void UpdateAotRobotSlots()
     int base = g_AotServerMaxInvaders;
     // Robots need client slots: those of players not on BLU (RED, spectators,
     // SourceTV, anyone still connecting) are not theirs.
+    // Reversed, the robots on RED are robots too.
     int taken;
+    int redRobots;
     for (int client = 1; client <= MaxClients; client++)
     {
         if (!IsClientConnected(client))
         {
             continue;
         }
-        bool robot = IsClientInGame(client) && IsFakeClient(client) && !g_AotTestHuman[client] && !IsClientSourceTV(client) && !IsClientReplay(client)
-            && GetClientTeam(client) != view_as<int>(TFTeam_Red);
-        if (!robot && !IsAotBluHuman(client))
+        bool bot = IsClientInGame(client) && IsFakeClient(client) && !g_AotTestHuman[client] && !IsClientSourceTV(client) && !IsClientReplay(client);
+        bool red = bot && GetClientTeam(client) == view_as<int>(TFTeam_Red);
+        if (red && reversed)
+        {
+            redRobots++;
+        }
+        if (!(bot && (!red || reversed)) && !IsAotBluHuman(client))
         {
             taken++;
         }
@@ -73,7 +85,8 @@ void UpdateAotRobotSlots()
     {
         limit = room > base ? room : base;
     }
-    SetAotMaxInvaders(limit, base, humans);
+    limit -= redRobots;
+    SetAotMaxInvaders(limit > 0 ? limit : 0, base, humans);
 }
 
 void RestoreAotRobotSlots()

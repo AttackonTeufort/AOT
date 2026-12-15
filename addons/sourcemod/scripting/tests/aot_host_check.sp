@@ -6,7 +6,7 @@
 //
 // It uses stock SourceMod and AOT's public API (include/aot.inc) only, the
 // way any plugin built on AOT does. On each map of the list it puts one
-// stand-in player on RED, readies it, waits for wave 1, watches the robots
+// stand-in player on the humans' side (RED, or BLU on a reversed map), readies it, waits for wave 1, watches the robots
 // for 45 seconds and prints one line:
 //   [HOSTCHECK] RESULT map=<map> active=<0|1> mission=<name> wave=<0|1>
 //               robots=<spawned> moved=<left spawn> farthest=<units> mode=<n>
@@ -21,7 +21,12 @@
 //                        that are not numbers>
 //               intact=<0|1: after the write the file still lists its
 //                       missions, and no temporary file is left>
-// After the watch it prints the robot icons of every wave of the mission
+// After the watch it reports the nests AOT made for the robot Engineers and
+// what they built ([HOSTCHECK] NESTS, aot_host_check/nests.inc; a watch that
+// saw a robot Engineer but no robot sentry yet goes on for up to
+// NEST_EXTRA_SECONDS more), plays wave 1 to its end and readies for wave 2
+// ([HOSTCHECK] PLAY, aot_host_check/play.inc), then prints the robot icons
+// of every wave of the mission
 // ([HOSTCHECK] ICONS, aot_host_check/wave_icons.inc).
 // A map with no navigation mesh is first given one by AOT (its nav.inc); the
 // map loads again after that and the check starts over, after printing
@@ -45,6 +50,9 @@
 #include "aot_host_check/wave_icons.inc"
 #include "aot_host_check/sweep.inc"
 #include "aot_host_check/robots.inc"
+#include "aot_host_check/nests.inc"
+#include "aot_host_check/points.inc"
+#include "aot_host_check/play.inc"
 
 #define MAPS_FILE "data/aot_host_check_maps.txt"
 // Seconds a map gets to load its mission before it is reported as not AOT.
@@ -58,6 +66,7 @@
 // Seconds of wave 1 the robots are watched, and how far counts as "left spawn".
 #define WATCH_SECONDS 45
 #define MOVED_UNITS 500.0
+#define NEST_EXTRA_SECONDS 45
 // The spawn point this plugin adds while a map loads, and the one it saves
 // to the map's file with sm_aot_spawn. No mission sends robots to them.
 #define EDIT_SPAWN "aot_host_check_edit"
@@ -126,6 +135,8 @@ public void OnMapStart()
         PrintToServer("[HOSTCHECK] NAV map=%s seconds=%.0f", map, GetEngineTime() - g_NavStartedAt);
     }
     ResetRobots();
+    ResetPlay();
+    ResetNests();
     if (!g_Listed)
     {
         g_Listed = true;
@@ -223,9 +234,9 @@ int StandIn()
     int client = GetClientOfUserId(g_StandIn);
     if (client > 0 && IsClientInGame(client))
     {
-        if (GetClientTeam(client) != view_as<int>(TFTeam_Red))
+        if (GetClientTeam(client) != HumanSide())
         {
-            JoinRed(client);
+            JoinSide(client);
         }
         return client;
     }
@@ -237,14 +248,41 @@ int StandIn()
         return 0;
     }
     g_StandIn = GetClientUserId(client);
-    JoinRed(client);
+    if (HumanSide() == view_as<int>(TFTeam_Blue))
+    {
+        // On a reversed map AOT counts BLU's humans for the ready-up: the
+        // stand-in has to be one (aot_test_human), before it joins.
+        ServerCommand("aot_test_human #%d 1", g_StandIn);
+        ServerExecute();
+    }
+    JoinSide(client);
     SDKHook(client, SDKHook_OnTakeDamage, OnStandInDamage);
     return client;
 }
 
-void JoinRed(int client)
+// Mission robots alive on RED now (a reversed map's robots play RED).
+int CountRedRobots()
 {
-    ChangeClientTeam(client, view_as<int>(TFTeam_Red));
+    int count;
+    for (int client = 1; client <= MaxClients; client++)
+    {
+        if (IsClientInGame(client) && IsPlayerAlive(client) && AOT_IsMissionBot(client) && GetClientTeam(client) == view_as<int>(TFTeam_Red))
+        {
+            count++;
+        }
+    }
+    return count;
+}
+
+// The humans' side: BLU on a map AOT loaded reversed, else RED.
+int HumanSide()
+{
+    return AOT_GetHumanTeam() == view_as<int>(TFTeam_Blue) ? view_as<int>(TFTeam_Blue) : view_as<int>(TFTeam_Red);
+}
+
+void JoinSide(int client)
+{
+    ChangeClientTeam(client, HumanSide());
     TF2_SetPlayerClass(client, TFClass_Soldier, false, true);
     TF2_RespawnPlayer(client);
 }
@@ -262,7 +300,10 @@ public void Event_Wave(Event event, const char[] name, bool dontBroadcast)
     {
         g_Wave = true;
         PrintToServer("[HOSTCHECK] wave 1 began %d s after the mission loaded", g_MissionTicks);
+        PlayWaveBegan();
+        return;
     }
+    PlaySawWaveBegin();
 }
 
 public void Event_Spawn(Event event, const char[] name, bool dontBroadcast)
@@ -293,6 +334,7 @@ public Action Timer_Tick(Handle timer)
     }
     g_MissionTicks++;
     int standIn = g_MissionTicks >= JOIN_AFTER ? StandIn() : 0;
+    PlayTick(standIn);
     if (!g_Wave)
     {
         WaitForWave(standIn);
@@ -300,7 +342,9 @@ public Action Timer_Tick(Handle timer)
     }
     g_WaveTicks++;
     MeasureRobots();
-    return g_WaveTicks >= WATCH_SECONDS ? Finish() : Plugin_Continue;
+    WatchNests();
+    bool building = g_NestEngineers > 0 && g_NestSentries == 0 && g_WaveTicks < WATCH_SECONDS + NEST_EXTRA_SECONDS;
+    return g_WaveTicks >= WATCH_SECONDS && !building ? Finish() : Plugin_Continue;
 }
 
 void WaitForWave(int standIn)
@@ -334,9 +378,11 @@ Action Finish()
     AOT_GetMission(mission, sizeof(mission));
     PrintToServer("[HOSTCHECK] RESULT map=%s active=%d mission=%s wave=%d robots=%d moved=%d farthest=%.0f mode=%d won=%d",
         map, AOT_IsActive(), mission, g_Wave, g_Spawned, moved, farthest, view_as<int>(AOT_GetMode()), g_RobotsWon);
+    PrintToServer("[HOSTCHECK] SIDE map=%s humans=%d robots_red=%d", map, HumanSide(), CountRedRobots());
     PrintFlags(GetClientOfUserId(g_StandIn));
+    PrintNests(map);
     g_First = RanExpectedMission(map, mission, g_StartMissions);
-    StartWaveIcons();
+    StartPlay(g_Wave);
     return Plugin_Stop;
 }
 

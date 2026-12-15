@@ -4,7 +4,9 @@
 // people who add maps and missions works there: the map file, the admin
 // commands, a plugin's map edit and a switch to the map's second mission.
 // It also reads the robot icons TF2 sends for every wave of the mission and
-// fails a map that names one TF2 does not ship (tools/host-check-icons.ts).
+// fails a map that names one TF2 does not ship (tools/host-check-icons.ts),
+// and checks the nests AOT makes for the robot Engineers and that they build
+// on them (tools/host-check-nests.ts).
 //
 //   bun tools/host-check.ts --server <srcds folder> [--maps ctf_2fort,pl_upward]
 //       [--pack <folder>] [--release <zip or folder>] [--port 27155]
@@ -44,6 +46,7 @@ import { type AotFile, repoRoot } from "./aot-files";
 import { CASES_MAP, CASES_TEXT, expectedProblemLines, pluginProblemLines } from "./map-file-cases";
 import { MAP_FILE_DIR, readMapFiles } from "./map-files";
 import { iconProblems, iconSummary, readWaveIcons } from "./host-check-icons";
+import { nestProblems, nestSummary, readNests } from "./host-check-nests";
 import { holdFolder, installForCheck, restoreServer } from "./host-check-install";
 import { missionRunFiles, reportSweep, sweepSeconds } from "./host-check-sweep";
 import { missionNameProblem } from "./mission-survey";
@@ -423,6 +426,14 @@ async function check(options: Options): Promise<boolean> {
 				: `pass  ${map}, wave panel: ${iconSummary(icons.get(map) ?? [])}`
 		);
 	}
+	const nests = readNests(log);
+	let nestsFailed = false;
+	for (const map of maps.filter((name) => results.get(name)?.active)) {
+		const problems = nestProblems(map, nests.get(map));
+		nestsFailed ||= problems.length > 0;
+		const found = nests.get(map);
+		console.log(problems.length > 0 || !found ? `FAIL  ${map}, Engineer nests: ${problems.join("; ")}` : `pass  ${map}, Engineer nests: ${nestSummary(found)}`);
+	}
 	const parityFailed = !reportParity(log);
 	const sweepFailed = options.sweep && !reportSweep(log, maps.filter((name) => results.has(name)));
 	if (failure) console.log(`FAIL  ${failure}`);
@@ -432,7 +443,7 @@ async function check(options: Options): Promise<boolean> {
 		for (const line of errors.slice(0, 20)) console.log(`  ${line}`);
 	}
 	console.log(`console log: ${relative(process.cwd(), join(options.out, "console.log"))}; the server's files are back as they were`);
-	return !failure && !extendFailed && !iconsFailed && !parityFailed && !sweepFailed && ownErrors.length === 0 && maps.every((map) => passed(results.get(map)));
+	return !failure && !extendFailed && !iconsFailed && !nestsFailed && !parityFailed && !sweepFailed && ownErrors.length === 0 && maps.every((map) => passed(results.get(map)));
 }
 
 /** Whether the plugin found problems in the cases file on the same lines as tools/map-files.ts. */

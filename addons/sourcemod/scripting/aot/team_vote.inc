@@ -65,9 +65,9 @@ public Action Command_AotSetSide(int client, int args)
     {
         AotDevPrint(client, "Humans play %s already", name);
     }
-    else if (side != view_as<int>(TFTeam_Red))
+    else if (side == view_as<int>(TFTeam_Blue) && !IsAotMapSwappable())
     {
-        AotDevPrint(client, "Humans play RED for now: BLU opens once the robots can play RED");
+        AotDevPrint(client, "Humans play RED on this map: it is made for robots on BLU");
     }
     else
     {
@@ -79,7 +79,7 @@ public Action Command_AotSetSide(int client, int args)
         }
         else
         {
-            AotDevPrint(client, "Humans play %s now", name);
+            AotDevPrint(client, "Humans play %s: the map loads again in 5 seconds", name);
         }
     }
     return AotDevDone(client);
@@ -100,9 +100,9 @@ public Action Command_AotSide(int client, int args)
     int side = GetAotOtherSide(g_AotHumanSide);
     char name[8];
     GetAotSideName(side, name, sizeof(name));
-    if (side != view_as<int>(TFTeam_Red))
+    if (side == view_as<int>(TFTeam_Blue) && !IsAotMapSwappable())
     {
-        PrintToChat(client, "[AOT] Humans play RED for now: BLU opens once the robots can play RED.");
+        PrintToChat(client, "[AOT] Humans play RED on this map: it is made for robots on BLU.");
     }
     else if (g_AotPendingSide == side)
     {
@@ -146,7 +146,14 @@ void StartAotSideVote(int client, int side)
         char info[8];
         IntToString(side, info, sizeof(info));
         Menu vote = new Menu(Menu_AotSideVote, MenuAction_End | MenuAction_VoteEnd | MenuAction_VoteCancel);
-        vote.SetTitle("All humans switch to RED?\n(defend against the robots)");
+        if (side == view_as<int>(TFTeam_Blue))
+        {
+            vote.SetTitle("All humans switch to BLU?\n(robots attack as RED; the map loads again, mission from wave 1)");
+        }
+        else
+        {
+            vote.SetTitle("All humans switch to RED?\n(the map loads again, mission from wave 1)");
+        }
         vote.AddItem(info, "Yes");
         vote.AddItem("no", "No");
         vote.ExitButton = false;

@@ -125,7 +125,7 @@ void GetAotZoneCenter(int zone, float center[3])
 // the zone's own touch checks.
 bool CanAotDeployIn(int client, int zone)
 {
-    if (!IsAotBluHuman(client) || !IsPlayerAlive(client) || !IsAotWaveRunning() || GetAotCarriedGoalFlag(client) == -1)
+    if (!IsAotAttackingHuman(client) || !IsPlayerAlive(client) || !IsAotWaveRunning() || GetAotCarriedGoalFlag(client) == -1)
     {
         return false;
     }
@@ -276,7 +276,7 @@ bool IsAotDeployStillOn(int client, char[] reason, int maxlen)
     int zone = EntRefToEntIndex(g_AotDeployZone[client]);
     int flag = EntRefToEntIndex(g_AotDeployFlag[client]);
     float origin[3];
-    if (!IsAotBluHuman(client) || !IsPlayerAlive(client))
+    if (!IsAotAttackingHuman(client) || !IsPlayerAlive(client))
     {
         strcopy(reason, maxlen, "death");
     }

@@ -2,6 +2,34 @@
 
 What changed in each Attack on Teufort release, for server owners. Each section is that release's notes on GitHub.
 
+## 1.3.0
+
+Humans on BLU now get the whole game reversed, on every map: the wave's robots play RED and attack, the humans defend as BLU, and there are no extra bots.
+
+### New
+
+- **The reversed map.** In team mode with the humans on BLU, the map loads with its two teams swapped. The robots come out of the attackers' spawn as RED and play the map's own objective: they push the cart on Payload maps, take the points in order on attack/defend maps such as Dustbowl and Gravel Pit, take BLU's intelligence on CTF maps, hold the hill on King of the Hill, and take your points on Badlands. Spawn rooms, doors, resupply cabinets, upgrade stations, control points and the map's gates change sides with the teams, with no map file of its own needed.
+- **The robots keep their perks on RED:** endless ammo and metal, a full cloak, uber in their spawn room. Tanks and gate robots play RED with them. A dead robot goes to spectator, as on BLU.
+- **The wave starts 10 seconds after every BLU human has pressed F4.**
+- **BLU humans collect the cash** the robots drop, since TF2 gives none to bots; every BLU human gets each pickup.
+- **`aot_team_start` is `random` again** by default, as in 1.2.0: each map picks RED or BLU for the humans. `red` keeps the humans on RED, `blu` reverses every map.
+
+### Changed
+
+- **Switching sides loads the map again,** and the mission starts from wave 1: the teams are swapped as the map loads. `!side` and `sm_aot_side` say so; a switch asked for during a wave waits for the end of that wave.
+- `mvm_` maps keep the humans on RED: they are made for robots on BLU.
+
+### Known limits with the humans on BLU
+
+- A lost wave shows "BLU wins" on the scoreboard: TF2 ends a lost Mann vs. Machine wave with a win for its invaders' team, which is BLU.
+- When the last robot of a wave dies TF2 kills everyone on BLU, as it does robots that are left; you respawn at once.
+- RED's robots sound like human mercenaries, and Sentry Busters do not come for BLU's sentries.
+- A map that runs its own VScript keeps the script's own team checks; the server log names such maps. Painted props (a team-coloured door or sign) keep their colour.
+
+### Upgrading from 1.2.1
+
+Updater installs it on its own. Without Updater, unzip over your server's `tf/` folder and change map. If your `aot.cfg` sets `aot_team_start "red"` from 1.2.1, change it to `random` or `blu` to play reversed maps.
+
 ## 1.2.1
 
 ### Changed

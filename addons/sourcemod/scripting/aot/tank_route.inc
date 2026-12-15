@@ -13,6 +13,7 @@
 void PlanAotTankRoute()
 {
     g_AotTankRoute.Clear();
+    ClearAotTankPoints();
     g_AotTankRoutePayload = false;
     strcopy(g_AotTankRouteKind, sizeof(g_AotTankRouteKind), "none");
     char reason[128];
@@ -33,6 +34,7 @@ void PlanAotTankRoute()
     if (g_AotTankRoute.Length < 2)
     {
         g_AotTankRoute.Clear();
+        ClearAotTankPoints();
         strcopy(g_AotTankRouteKind, sizeof(g_AotTankRouteKind), "none");
         LogMessage("AOT: no Tank route on %s (%s); Tanks of this mission are skipped here", g_AotMap, reason);
         AotTrace("aot_tank_route", "kind=none nodes=0 reason=%s", reason);
@@ -84,7 +86,7 @@ void PushAotTankPoint(const float point[3], bool last = false)
     g_AotTankRoute.PushArray(point, 3);
 }
 
-// The enabled BLU watcher of the current stage, and the track it watches.
+// The enabled watcher of the robots' team (BLU, RED reversed) of the current stage, and the track it watches.
 bool PlanAotTankPayloadRoute(char[] reason, int maxlen)
 {
     int watcher = -1;
@@ -95,7 +97,7 @@ bool PlanAotTankPayloadRoute(char[] reason, int maxlen)
         {
             continue;
         }
-        if (watcher == -1 || GetEntProp(entity, Prop_Send, "m_iTeamNum") == view_as<int>(TFTeam_Blue))
+        if (watcher == -1 || GetEntProp(entity, Prop_Send, "m_iTeamNum") == GetAotRobotTeam())
         {
             watcher = entity;
         }
@@ -197,6 +199,14 @@ bool PlanAotTankPayloadRoute(char[] reason, int maxlen)
         FormatEx(reason, maxlen, "the cart's track from %s has fewer than two nodes", startName);
         return false;
     }
+    // The checkpoints on it (tank_points.inc), from the cart's own nodes.
+    ArrayList track = new ArrayList();
+    for (int index = count - 1; index >= 0; index--)
+    {
+        track.Push(order[index]);
+    }
+    PlanAotTankPoints(watcher, track);
+    delete track;
     return true;
 }
 

@@ -107,6 +107,10 @@ void HideAotRedIntelFromRed(int flag)
 // goes to everyone as TF2 sends it; a loose one only past the hook below.
 public void SyncAotRedIntelSent(int flag)
 {
+    if (!IsAotRedIntel(flag))
+    {
+        return;
+    }
     int flags = GetEdictFlags(flag);
     if (GetEntProp(flag, Prop_Send, "m_nFlagStatus") == AOT_FLAG_STOLEN)
     {
@@ -162,19 +166,22 @@ bool IsAotHiddenIntel(int entity)
     return false;
 }
 
+// Reversed (robot_team.inc), the hidden intel is BLU's, kept from BLU and
+// shown to RED's robots; an intel that is no longer the robots' goal after a
+// side switch goes to everyone again.
 public Action OnAotRedIntelTransmit(int entity, int client)
 {
-    if (GetEntProp(entity, Prop_Send, "m_nFlagStatus") == AOT_FLAG_STOLEN || GetClientTeam(client) == view_as<int>(TFTeam_Blue))
+    if (!IsAotRedIntel(entity) || GetEntProp(entity, Prop_Send, "m_nFlagStatus") == AOT_FLAG_STOLEN || GetClientTeam(client) == GetAotRobotTeam())
     {
         return Plugin_Continue;
     }
     return Plugin_Handled;
 }
 
-// The return clock over a dropped RED intel: BLU's players only.
+// The return clock over a dropped RED intel: the robots' side only.
 public Action OnAotIntelIconTransmit(int entity, int client)
 {
-    return GetClientTeam(client) == view_as<int>(TFTeam_Blue) ? Plugin_Continue : Plugin_Handled;
+    return GetClientTeam(client) == GetAotRobotTeam() ? Plugin_Continue : Plugin_Handled;
 }
 
 // Every entity as it is made (aot.sp's OnEntityCreated): the return clock a

@@ -10,8 +10,10 @@
 //   - Payload: the cart of the stage being played, which they push by
 //     standing next to it;
 //   - King of the Hill: the hill;
-//   - control points: the next point BLU may capture, walking the chain from
-//     BLU's base point towards RED's, so the points fall in order.
+//   - control points: the next point the robots may capture, walking the
+//     chain from their base point towards the defenders', so the points fall
+//     in order (BLU towards RED, or RED towards BLU when reversed, as in
+//     robot_team.inc).
 // objective.inc puts the robots' marker there. A robot cannot path into RED's
 // spawn room (TF2's bot path cost refuses an enemy spawn room), so a marker on
 // a merc there left every robot standing in its own spawn room, where it
@@ -33,7 +35,7 @@ int FindAotPayloadWatcher()
         {
             continue;
         }
-        if (watcher == -1 || GetEntProp(entity, Prop_Send, "m_iTeamNum") == view_as<int>(TFTeam_Blue))
+        if (watcher == -1 || GetEntProp(entity, Prop_Send, "m_iTeamNum") == GetAotRobotTeam())
         {
             watcher = entity;
         }
@@ -59,16 +61,17 @@ int GetAotPointArray(int resource, const char[] prop, int element)
     return GetEntProp(resource, Prop_Send, prop, _, element);
 }
 
+// The point is the robots' side's (BLU's, or RED's when reversed).
 bool IsAotPointBlu(int resource, int index)
 {
-    return GetAotPointArray(resource, "m_iOwner", index) == view_as<int>(TFTeam_Blue);
+    return GetAotPointArray(resource, "m_iOwner", index) == GetAotRobotTeam();
 }
 
-// BLU may capture this point now: not BLU's, BLU is allowed to cap it, and
-// every point the map makes BLU take first is BLU's.
+// The robots' side may capture this point now: not theirs, the team is
+// allowed to cap it, and every point the map makes it take first is theirs.
 bool CanAotBluTakePoint(int resource, int index)
 {
-    int blu = view_as<int>(TFTeam_Blue);
+    int blu = GetAotRobotTeam();
     if (IsAotPointBlu(resource, index) || !GetAotPointArray(resource, "m_bTeamCanCap", index + blu * AOT_MAX_POINTS))
     {
         return false;
@@ -106,12 +109,13 @@ int FindAotGoalPointIndex()
         // The hill, held or not: the robots take it or stand on it.
         return 0;
     }
-    int bluBase = GetAotPointArray(resource, "m_iBaseControlPoints", view_as<int>(TFTeam_Blue));
-    int redBase = GetAotPointArray(resource, "m_iBaseControlPoints", view_as<int>(TFTeam_Red));
+    // bluBase is the robots' base point, redBase the defenders'.
+    int bluBase = GetAotPointArray(resource, "m_iBaseControlPoints", GetAotRobotTeam());
+    int redBase = GetAotPointArray(resource, "m_iBaseControlPoints", GetAotDefendTeam());
     if (bluBase >= 0 && bluBase < count && redBase >= 0 && redBase < count && bluBase != redBase)
     {
         // A chain of points between the two bases (five control points): the
-        // first one on the way to RED's base that is not BLU's.
+        // first one on the way to the defenders' base that is not the robots'.
         int step = redBase > bluBase ? 1 : -1;
         for (int index = bluBase; index != redBase + step; index += step)
         {

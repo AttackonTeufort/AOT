@@ -28,6 +28,8 @@ char g_AotMap[PLATFORM_MAX_PATH];
 // The map loaded as AOT: it was turned into Mann vs. Machine at OnMapInit and
 // has a mission (g_AotPopfile).
 bool g_AotPlanned;
+// This map loaded with its teams swapped (map_swap.inc): the robots play RED.
+bool g_AotMapSwapped;
 // The mission was loaded (tf_mvm_popfile) and AOT looks after the map.
 bool g_AotRuntime;
 char g_AotPopfile[AOT_MAX_MISSION];
@@ -135,10 +137,11 @@ public Action Timer_AotRemoveEntity(Handle timer, any ref)
     return Plugin_Stop;
 }
 
-// A robot: a mission bot (not a test's human stand-in) on BLU, alive.
+// A robot: a mission bot (not a test's human stand-in) on the robots' team
+// (BLU, or RED when reversed: robot_team.inc), alive.
 bool IsAotRobot(int client)
 {
-    return IsAotMissionBot(client) && GetClientTeam(client) == view_as<int>(TFTeam_Blue) && IsPlayerAlive(client);
+    return IsAotMissionBot(client) && GetClientTeam(client) == GetAotRobotTeam() && IsPlayerAlive(client);
 }
 
 // The wave being played, from the objective resource; 0 when unknown.

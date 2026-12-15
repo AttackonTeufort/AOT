@@ -185,7 +185,7 @@ void PayAotCaptureReward()
 {
     for (int client = 1; client <= MaxClients; client++)
     {
-        if (IsClientInGame(client) && GetClientTeam(client) == view_as<int>(TFTeam_Red))
+        if (IsClientInGame(client) && GetClientTeam(client) == GetAotDefendTeam())
         {
             SetEntProp(client, Prop_Send, "m_nCurrency", GetEntProp(client, Prop_Send, "m_nCurrency") + AOT_CAPTURE_REWARD);
         }

@@ -5,32 +5,60 @@
 #endif
 #define _AOT_ROBOT_GATEBOTS_INCLUDED
 
-// AOT: TF2's gate robots on a map with no gates.
+// AOT: TF2's gate robots on normal maps.
 // Included from aot.sp.
 //
 // The gate robots of robot_gatebot.pop (T_TFGateBot_*, used by TF2's
-// Mannhattan missions, the Upward mission and several 666 templates) are made
-// for Mannhattan: they ignore the bomb ("IgnoreFlag") and capture the map's
-// gate points. An AOT map has no gates, so they found nothing to go for and
-// stood in their spawn room, where they cannot be hurt, until stuck.inc
-// removed them. Every gate template has the attributes Mannhattan gives its
-// gate robots once the gates have fallen, RevertGateBotsBehavior: an ordinary
-// robot that goes for the bomb, here the robots' marker. On an AOT map every
-// robot is spawned with them (TF2's point_populator_interface,
-// ChangeDefaultEventAttributes); a robot whose template has no such
-// attributes spawns with its own, as before. Set as each wave begins, since a
-// new mission or a lost wave sets the default back.
+// Mannhattan missions, the Upward mission and several 666 templates) skip the
+// bomb ("IgnoreFlag") and push to the next control point TF2 lets their team take
+// ("BehaviorModifiers push": CTFBotPushToCapturePoint over the points
+// CollectCapturePoints finds). On Mannhattan those points are the gates. Once
+// the gates have fallen the map switches every robot to
+// RevertGateBotsBehavior: an ordinary robot that goes for the bomb, its hat
+// light off.
+// On AOT (owner, Dec 2026: gate robots should work as on Mannhattan). "BLU"
+// below is the robots' team: RED on a reversed map (robot_team.inc), where
+// TF2's CollectCapturePoints follows the robot's own team.
+//   - a control point or King of the Hill map while BLU still has a point to
+//     take: the gate robots keep their gate behaviour and go for the points,
+//     beside the robots that follow the marker to them (objective.inc); while
+//     BLU's points are only locked they wait up to AOT_GATEBOT_LOCKED_WAIT;
+//   - once no point is left for BLU, and from the start on CTF and payload
+//     maps (a payload point is taken by the cart, not by standing on it),
+//     every robot is switched to RevertGateBotsBehavior as Mannhattan does, so
+//     no gate robot stands in its spawn room with nothing to go for.
+// The switch goes through TF2's point_populator_interface: the default for
+// robots spawned from then on (ChangeDefaultEventAttributes) and once for the
+// robots already out (ChangeBotAttributes, which gives a robot its items
+// again). A robot whose template has no such attributes keeps its own. Each
+// wave starts with the gate behaviour again, since every wave starts with the
+// map's own points (map_rules.inc).
 
 #define AOT_GATEBOT_ATTRIBUTES "RevertGateBotsBehavior"
-// Seconds after a wave begins to switch the robots already out.
-#define AOT_GATEBOT_LATE 1.0
+#define AOT_GATEBOT_DEFAULT "Default"
+// Seconds the gate robots wait while BLU's points are only locked (a setup
+// time, a point that opens after another), before they go for the bomb.
+#define AOT_GATEBOT_LOCKED_WAIT 30.0
+#define AOT_GATE_NONE 0
+#define AOT_GATE_OPEN 1
+#define AOT_GATE_LOCKED 2
+// The objective resource's points per team, AOT_MAX_POINTS of map_rules.inc
+// (included after this file).
+#define AOT_GATE_MAX_POINTS 8
 
 // TF2 removes the interface at a round restart; a new one is made then.
 int g_AotPopulatorInterface = INVALID_ENT_REFERENCE;
+// This wave's robots were switched to the bomb.
+bool g_AotGateBotsReverted;
+// This wave's "go for the points" line was logged.
+bool g_AotGateBotsAnnounced;
+// When this wave's points for BLU were first seen all locked, or 0.0.
+float g_AotGateBotsLockedSince;
 
 void InitAotGateBots()
 {
     HookEvent("mvm_begin_wave", OnAotGateBotsWaveBegin, EventHookMode_PostNoCopy);
+    CreateTimer(1.0, Timer_AotGateBotsTick, _, TIMER_REPEAT);
 }
 
 public void OnAotGateBotsWaveBegin(Event event, const char[] name, bool dontBroadcast)
@@ -39,23 +67,65 @@ public void OnAotGateBotsWaveBegin(Event event, const char[] name, bool dontBroa
     {
         return;
     }
-    SetAotGateBotDefaults(false);
-    CreateTimer(AOT_GATEBOT_LATE, Timer_AotGateBotsLate, _, TIMER_FLAG_NO_MAPCHANGE);
+    // The gate behaviour back for this wave. AOT puts the map's points back
+    // as the wave begins (map_rules.inc), so whether there is one for BLU is
+    // first asked a second later, by the tick below.
+    g_AotGateBotsReverted = false;
+    g_AotGateBotsAnnounced = false;
+    g_AotGateBotsLockedSince = 0.0;
+    SendAotGateBotInput("ChangeDefaultEventAttributes", AOT_GATEBOT_DEFAULT);
 }
 
-public Action Timer_AotGateBotsLate(Handle timer)
+// Every second in a wave: with no point for BLU (none on this map, or the last
+// one taken or locked away) the robots are switched, as Mannhattan's last gate
+// does.
+public Action Timer_AotGateBotsTick(Handle timer)
 {
-    if (g_AotRuntime)
+    if (!g_AotRuntime || g_AotGateBotsReverted || !IsAotWaveRunning())
     {
-        SetAotGateBotDefaults(true);
+        return Plugin_Continue;
     }
-    return Plugin_Stop;
+    int gate = GetAotGateForBlu();
+    if (gate == AOT_GATE_LOCKED)
+    {
+        float now = GetGameTime();
+        if (g_AotGateBotsLockedSince <= 0.0)
+        {
+            g_AotGateBotsLockedSince = now;
+        }
+        if (now - g_AotGateBotsLockedSince < AOT_GATEBOT_LOCKED_WAIT)
+        {
+            return Plugin_Continue;
+        }
+        RevertAotGateBots("the robots' points stayed locked");
+        return Plugin_Continue;
+    }
+    g_AotGateBotsLockedSince = 0.0;
+    if (gate == AOT_GATE_OPEN)
+    {
+        if (!g_AotGateBotsAnnounced)
+        {
+            g_AotGateBotsAnnounced = true;
+            LogMessage("AOT: gate robots go for the control points on %s", g_AotMap);
+            AotTrace("robot_gatebots", "mode=gates");
+        }
+        return Plugin_Continue;
+    }
+    RevertAotGateBots(g_AotGateBotsAnnounced ? "the last point for the robots is gone" : "no point for the robots on this map");
+    return Plugin_Continue;
 }
 
-// The robots spawned from now on, and with robotsOut those already out (once
-// per wave: the input gives a robot its items again). blu_guard.inc keeps
-// ChangeBotAttributes away from BLU humans.
-void SetAotGateBotDefaults(bool robotsOut)
+void RevertAotGateBots(const char[] why)
+{
+    g_AotGateBotsReverted = true;
+    SendAotGateBotInput("ChangeDefaultEventAttributes", AOT_GATEBOT_ATTRIBUTES);
+    SendAotGateBotInput("ChangeBotAttributes", AOT_GATEBOT_ATTRIBUTES);
+    LogMessage("AOT: gate robots on %s go for the bomb (%s)", g_AotMap, why);
+    AotTrace("robot_gatebots", "mode=bomb why=%s", why);
+}
+
+// blu_guard.inc keeps ChangeBotAttributes away from the humans.
+void SendAotGateBotInput(const char[] input, const char[] attributes)
 {
     int entity = EntRefToEntIndex(g_AotPopulatorInterface);
     if (entity == INVALID_ENT_REFERENCE)
@@ -68,12 +138,44 @@ void SetAotGateBotDefaults(bool robotsOut)
         }
         g_AotPopulatorInterface = EntIndexToEntRef(entity);
     }
-    SetVariantString(AOT_GATEBOT_ATTRIBUTES);
-    AcceptEntityInput(entity, "ChangeDefaultEventAttributes");
-    if (robotsOut)
+    SetVariantString(attributes);
+    AcceptEntityInput(entity, input);
+}
+
+// AOT_GATE_OPEN with a control point BLU may take now, as TF2's
+// CollectCapturePoints sees it: not BLU's, BLU can capture it, and not locked
+// (a King of the Hill map's one point counts while locked, as there).
+// AOT_GATE_LOCKED when BLU's points are there but locked for now.
+// AOT_GATE_NONE on a payload map or with no point left for BLU.
+int GetAotGateForBlu()
+{
+    if (FindEntityByClassname(-1, "team_train_watcher") != -1)
     {
-        SetVariantString(AOT_GATEBOT_ATTRIBUTES);
-        AcceptEntityInput(entity, "ChangeBotAttributes");
+        return AOT_GATE_NONE;
     }
-    AotTrace("robot_gatebots", "attributes=%s robots_out=%d", AOT_GATEBOT_ATTRIBUTES, robotsOut);
+    int resource = GetAotObjectiveResource();
+    if (resource == -1)
+    {
+        return AOT_GATE_NONE;
+    }
+    int found = AOT_GATE_NONE;
+    int count = GetEntProp(resource, Prop_Send, "m_iNumControlPoints");
+    for (int index = 0; index < count && index < AOT_GATE_MAX_POINTS; index++)
+    {
+        if (GetEntProp(resource, Prop_Send, "m_iOwner", _, index) == GetAotRobotTeam())
+        {
+            continue;
+        }
+        if (!GetEntProp(resource, Prop_Send, "m_bTeamCanCap", _, index + GetAotRobotTeam() * AOT_GATE_MAX_POINTS))
+        {
+            continue;
+        }
+        if (count > 1 && GetEntProp(resource, Prop_Send, "m_bCPLocked", _, index))
+        {
+            found = AOT_GATE_LOCKED;
+            continue;
+        }
+        return AOT_GATE_OPEN;
+    }
+    return found;
 }

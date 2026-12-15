@@ -34,7 +34,9 @@ bool CreateAotSpawnCopy(int source, const char[] name)
         return false;
     }
     DispatchKeyValue(copy, "targetname", name);
-    DispatchKeyValue(copy, "TeamNum", "3");
+    char team[4];
+    IntToString(GetAotRobotTeam(), team, sizeof(team));
+    DispatchKeyValue(copy, "TeamNum", team);
     DispatchKeyValueVector(copy, "origin", origin);
     DispatchKeyValueVector(copy, "angles", angles);
     if (!DispatchSpawn(copy))
@@ -45,9 +47,10 @@ bool CreateAotSpawnCopy(int source, const char[] name)
     return true;
 }
 
+// A spawn point of the robots' team (RED on a reversed map, map_swap.inc).
 bool IsAotBlueSpawn(int entity)
 {
-    return GetEntProp(entity, Prop_Send, "m_iTeamNum") == view_as<int>(TFTeam_Blue);
+    return GetEntProp(entity, Prop_Send, "m_iTeamNum") == GetAotRobotTeam();
 }
 
 // A map that got no robot spawns at load (no "spawnbot" from AppendAotSpawns)

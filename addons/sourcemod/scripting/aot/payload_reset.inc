@@ -170,7 +170,7 @@ int CollectAotLeftoverCash()
     }
     for (int client = 1; client <= MaxClients; client++)
     {
-        if (IsClientInGame(client) && GetClientTeam(client) == view_as<int>(TFTeam_Red))
+        if (IsClientInGame(client) && GetClientTeam(client) == GetAotDefendTeam())
         {
             int currency = GetEntProp(client, Prop_Send, "m_nCurrency") + cash;
             SetEntProp(client, Prop_Send, "m_nCurrency", currency > AOT_MAX_CURRENCY ? AOT_MAX_CURRENCY : currency);

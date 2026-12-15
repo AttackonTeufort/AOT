@@ -47,8 +47,16 @@
 // The Tank counts a node as reached within 20 units; nodes closer than this
 // to the one before add nothing.
 #define AOT_TANK_NODE_SPACING 48.0
-// Seconds without progress before a Tank is moved on to its next node.
-#define AOT_TANK_STUCK_AFTER 20.0
+// Seconds without progress before a Tank is moved on to its next node. Nodes
+// are at most about 125 units apart, so even a slow Tank (speed 35) passes one
+// in under 4 seconds.
+#define AOT_TANK_STUCK_AFTER 8.0
+// A Tank this far above or below the track near it has left the track: TF2's
+// Tank climbs onto a low roof over the rails (pl_permafrost) or drops off a
+// bridge (pl_thundermountain). After this many seconds off the track it is
+// put back on the track at its next node.
+#define AOT_TANK_OFF_TRACK 128.0
+#define AOT_TANK_OFF_TRACK_AFTER 2.0
 // Seconds a Tank may sit at the end of its route before BLU is given the
 // round anyway (its deploy animation takes about 8 seconds).
 #define AOT_TANK_DEPLOY_GRACE 20.0
@@ -80,7 +88,7 @@ void InitAotTank()
     g_AotTankBombTargets = new StringMap();
     g_AotTankKilledTargets = new StringMap();
     g_AotTankRoute = new ArrayList(3);
-    g_AotTanks = new ArrayList(4);
+    g_AotTanks = new ArrayList(5);
     g_AotTankCartParts = new ArrayList(4);
     HookEventEx("teamplay_round_start", Event_AotTankRoundStart, EventHookMode_PostNoCopy);
     HookEventEx("mvm_begin_wave", Event_AotTankWaveBegin, EventHookMode_PostNoCopy);
