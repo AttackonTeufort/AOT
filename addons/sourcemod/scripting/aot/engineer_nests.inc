@@ -45,6 +45,8 @@
 #define AOT_NEST_TELE_MIN 128.0
 #define AOT_NEST_TELE_MAX 420.0
 #define AOT_NEST_FORWARD_RANGE 100000.0
+// Seconds to wait for both teams' spawns before a map gets no nest.
+#define AOT_NEST_TRIES 30
 
 // A planned nest: sentry x y z yaw, teleporter x y z.
 enum
@@ -61,6 +63,9 @@ enum
 
 ArrayList g_AotNests;
 char g_AotNestMap[PLATFORM_MAX_PATH];
+// The map planned for, and how often: no spawn of a team yet is tried again.
+char g_AotNestTryMap[PLATFORM_MAX_PATH];
+int g_AotNestTries;
 // The first nest made this round; gone means a round restart removed them.
 int g_AotNestEntity = INVALID_ENT_REFERENCE;
 bool g_AotNestRangeSet;
@@ -90,10 +95,20 @@ void TickAotEngineerNests()
     FormatEx(key, sizeof(key), "%s/%d", g_AotMap, GetAotRobotTeam());
     if (!StrEqual(g_AotNestMap, key))
     {
-        strcopy(g_AotNestMap, sizeof(g_AotNestMap), key);
+        if (!StrEqual(g_AotNestTryMap, key))
+        {
+            strcopy(g_AotNestTryMap, sizeof(g_AotNestTryMap), key);
+            g_AotNestTries = 0;
+        }
         delete g_AotNests;
         g_AotNests = new ArrayList(AotNest_Block);
-        PlanAotEngineerNests(g_AotNests);
+        // A map whose rooms change with each round (pl_goldrush) gives its
+        // teams their spawns only once the round starts: try again a while.
+        bool last = ++g_AotNestTries >= AOT_NEST_TRIES;
+        if (PlanAotEngineerNests(g_AotNests, last) || last)
+        {
+            strcopy(g_AotNestMap, sizeof(g_AotNestMap), key);
+        }
     }
     if (g_AotNests.Length > 0 && FindEntityByClassname(-1, "bot_hint_engineer_nest") == -1)
     {
@@ -184,7 +199,8 @@ int MakeAotNestHint(const char[] classname, const char[] name, const float origi
 
 // ---- Planning ----------------------------------------------------------------------
 
-void PlanAotEngineerNests(ArrayList nests)
+// False when a team has no spawn on the mesh yet; logged only when last.
+bool PlanAotEngineerNests(ArrayList nests, bool last)
 {
     ArrayList areas = null;
     ArrayList links = null;
@@ -192,18 +208,19 @@ void PlanAotEngineerNests(ArrayList nests)
     if (!LoadNavFileAreas(g_AotMap, areas, links, reason, sizeof(reason)))
     {
         LogMessage("AOT: no places for robot Engineers to build on %s (%s)", g_AotMap, reason);
-        return;
+        return true;
     }
     // "BLU" is the robots' side and "RED" the defenders', swapped reversed.
     ArrayList fromBlu = MeasureAotNavFromSpawns(areas, links, view_as<TFTeam>(GetAotRobotTeam()));
     // From each area on to RED's spawns: the robots' way goes there.
     ArrayList fromRed = MeasureAotNavFromSpawns(areas, links, view_as<TFTeam>(GetAotDefendTeam()), true);
-    if (fromBlu != null && fromRed != null)
+    bool found = fromBlu != null && fromRed != null;
+    if (found)
     {
         PickAotNestAreas(nests, areas, links, fromBlu, fromRed);
         LogMessage("AOT: %d places for robot Engineers to build on %s", nests.Length, g_AotMap);
     }
-    else
+    else if (last)
     {
         LogMessage("AOT: no places for robot Engineers to build on %s (no spawn of %s on the mesh)", g_AotMap, (fromBlu == null) != IsAotReversed() ? "BLU" : "RED");
     }
@@ -211,6 +228,7 @@ void PlanAotEngineerNests(ArrayList nests)
     delete fromRed;
     delete areas;
     delete links;
+    return found;
 }
 
 void PickAotNestAreas(ArrayList nests, ArrayList areas, ArrayList links, ArrayList fromBlu, ArrayList fromRed)

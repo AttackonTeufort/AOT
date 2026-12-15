@@ -18,10 +18,11 @@
 
 #define AOT_NAV_UNREACHED 999999.0
 
-// The walking distance between the nearest switched-on spawn of this team and
+// The walking distance between the nearest spawn this team uses now and
 // every area (AOT_NAV_UNREACHED where there is no way): from the spawns out to
 // the area, or with toSpawns from the area to the spawns. Null when no spawn
-// of the team stands on the mesh.
+// of the team stands on the mesh. A spawn tied to a control point is the
+// team's only while the team holds that point (IsAotTeamSpawnInUse).
 ArrayList MeasureAotNavFromSpawns(ArrayList areas, ArrayList links, TFTeam team, bool toSpawns = false)
 {
     // To the spawns: walk the links backwards from them.
@@ -41,7 +42,7 @@ ArrayList MeasureAotNavFromSpawns(ArrayList areas, ArrayList links, TFTeam team,
     int entity = -1;
     while ((entity = FindEntityByClassname(entity, "info_player_teamspawn")) != -1)
     {
-        if (GetEntProp(entity, Prop_Send, "m_iTeamNum") != view_as<int>(team) || GetEntProp(entity, Prop_Data, "m_bDisabled"))
+        if (!IsAotTeamSpawnInUse(entity, team))
         {
             continue;
         }
@@ -95,6 +96,34 @@ ArrayList MeasureAotNavFromSpawns(ArrayList areas, ArrayList links, TFTeam team,
     delete firsts;
     delete sources;
     return distances;
+}
+
+// A switched-on spawn of this team that TF2 would use now: one tied to a
+// control point (cp_foundry's forward rooms) counts only while the team holds
+// the point, else the far side's forward rooms would count as the team's.
+bool IsAotTeamSpawnInUse(int entity, TFTeam team)
+{
+    if (GetEntProp(entity, Prop_Send, "m_iTeamNum") != view_as<int>(team) || GetEntProp(entity, Prop_Data, "m_bDisabled"))
+    {
+        return false;
+    }
+    char point[64];
+    GetEntPropString(entity, Prop_Data, "m_iszControlPointName", point, sizeof(point));
+    if (point[0] == '\0')
+    {
+        return true;
+    }
+    char name[64];
+    int other = -1;
+    while ((other = FindEntityByClassname(other, "team_control_point")) != -1)
+    {
+        GetEntPropString(other, Prop_Data, "m_iName", name, sizeof(name));
+        if (StrEqual(name, point, false))
+        {
+            return GetEntProp(other, Prop_Send, "m_iTeamNum") == view_as<int>(team);
+        }
+    }
+    return true;
 }
 
 // The links turned around: for each area in turn, the areas with a link to
