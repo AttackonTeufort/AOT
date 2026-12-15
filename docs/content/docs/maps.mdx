@@ -58,6 +58,11 @@ mission = cp_gorge_adv_wormhole_wreck
 spawnbot = -1227.54 2196.81 -350.97
 spawnbot_giant = -1100 2196 -350 90
 
+[starts]
+; robots start here and not in their team's base
+blu = -900 2100 -350
+red = 1200 -1800 -350 180
+
 [remove]
 ; entities taken off the map while it loads
 name = door_lightblock
@@ -68,6 +73,7 @@ class = func_respawnroomvisualizer
 | --- | --- | --- |
 | `[missions]` | `mission = <name>` | The missions the map can run. The first one is the mission the map starts with. |
 | `[spawns]` | `<spawn name> = x y z` or `x y z yaw` | A robot spawn point. One line per point. `getpos` in the game console reads a position. |
+| `[starts]` | `blu = x y z` or `red = x y z`, with a yaw if you like | Where the robots start instead of in their team's base: `blu` when the humans defend as RED, `red` when the humans attack as BLU. For a map whose base is a closed room that players leave by a teleporter. |
 | `[remove]` | `name = <targetname>` or `class = <classname>` | Takes the map's entities with that name, or of that class, off the map. |
 
 A spawn name nobody places gets a copy of the `spawnbot` points.

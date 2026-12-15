@@ -119,7 +119,8 @@ bool CheckAotNavMesh(const char[] raw, const char[] mapName, bool robotsRed)
 {
     strcopy(g_AotNavRaw, sizeof(g_AotNavRaw), raw);
     ArrayList starts[2];
-    if (CollectAotStarts(robotsRed, starts))
+    bool known = CollectAotStarts(robotsRed, starts);
+    if (UseAotMapStarts(mapName, robotsRed, starts[0]) || known)
     {
         starts[0].GetArray(0, g_AotNavSeed, 3);
         g_AotNavSeeded = true;

@@ -10,7 +10,7 @@
 import { INI_LIMITS, parseMapFile } from "./map-files";
 import { missionNameProblem } from "./mission-survey";
 
-export type MapSection = "missions" | "spawns" | "remove";
+export type MapSection = "missions" | "spawns" | "starts" | "remove";
 
 const SAFE_SPAWN = /^[A-Za-z0-9_.-]+$/;
 const SECTION = /^\s*\[\s*([^\]]+?)\s*\]\s*(?:[ \t](?:;|\/\/).*)?$/;

@@ -227,16 +227,16 @@ const mapAddRemoval: Operation = {
 	writes: true,
 };
 
-const SECTIONS: readonly MapSection[] = ["missions", "spawns", "remove"];
+const SECTIONS: readonly MapSection[] = ["missions", "spawns", "starts", "remove"];
 
 const mapRemoveLine: Operation = {
 	command: ["map", "remove-line"],
 	description:
-		"Takes lines out of a map's file: the lines of one section with this key (mission in [missions]; a spawn name in [spawns]; name or class in [remove]) and, when value is given, this value. Everything else in the file stays as it was.",
+		"Takes lines out of a map's file: the lines of one section with this key (mission in [missions]; a spawn name in [spawns]; blu or red in [starts]; name or class in [remove]) and, when value is given, this value. Everything else in the file stays as it was.",
 	name: "map_remove_line",
 	params: [
 		MAP_PARAM,
-		{ choices: SECTIONS, description: "The section: missions, spawns or remove.", name: "section", required: true, type: "string" },
+		{ choices: SECTIONS, description: "The section: missions, spawns, starts or remove.", name: "section", required: true, type: "string" },
 		{ description: "The key of the lines to remove.", name: "key", required: true, type: "string" },
 		{ description: "Only lines with this value, for example one mission's name or one point's \"x y z\".", name: "value", type: "string" },
 		ROOT_PARAM,

@@ -19,6 +19,10 @@
 //   spawnbot = -1227.54 2196.81 -350.97         ; <spawn name> = x y z
 //   spawnbot_giant = -1100 2196 -350 90         ; or x y z yaw
 //
+//   [starts]                        ; where the robots start instead of in the team's base
+//   blu = -2336 -64 112 0           ; robots on BLU's side: x y z or x y z yaw
+//   red = 2336 -64 112 180          ; robots on RED's side (the humans attack as BLU)
+//
 //   [remove]                        ; entities taken off the map while it loads
 //   name = door_lightblock          ; by targetname
 //   class = func_respawnroomvisualizer          ; by class
@@ -31,6 +35,7 @@
 #define AOT_MAP_FILE_DIR "configs/aot/maps"
 #define AOT_MAP_SECTION_MISSIONS "missions"
 #define AOT_MAP_SECTION_SPAWNS "spawns"
+#define AOT_MAP_SECTION_STARTS "starts"
 #define AOT_MAP_SECTION_REMOVE "remove"
 
 // A name AOT puts in a path or a spawn point: letters, digits, "_", "-" and
@@ -189,6 +194,37 @@ bool ReadAotSpawnValue(const char[] value, char[] origin, int originLen, char[] 
     return true;
 }
 
+// The places a map's file gives the robots of a side to start from ([starts]),
+// for a map whose base is a closed room they can't leave (pd_circus, where a
+// player walks into a teleporter). They take the place of what the lists hold.
+// Returns how many; none leaves the lists alone.
+int ReadAotMapStarts(const char[] mapName, bool robotsRed, ArrayList origins, ArrayList angles)
+{
+    ArrayList file = ReadAotMapFile(mapName);
+    int found;
+    char origin[64];
+    char angle[64];
+    AotIniLine line;
+    for (int index = 0; file != null && index < file.Length; index++)
+    {
+        file.GetArray(index, line);
+        if (!IsAotMapLine(line, AOT_MAP_SECTION_STARTS, robotsRed ? "red" : "blu")
+            || !ReadAotSpawnValue(line.value, origin, sizeof(origin), angle, sizeof(angle)))
+        {
+            continue;
+        }
+        if (found++ == 0)
+        {
+            origins.Clear();
+            angles.Clear();
+        }
+        origins.PushString(origin);
+        angles.PushString(angle);
+    }
+    delete file;
+    return found;
+}
+
 // What is wrong with a map's file, one line of text each, for the error log
 // when the map loads and for sm_aot_check. Returns how many problems.
 int FindAotMapFileProblems(const char[] mapName, ArrayList problems)
@@ -249,6 +285,17 @@ int FindAotMapFileProblems(const char[] mapName, ArrayList problems)
                 FormatEx(text, sizeof(text), "line %d: %s = \"%s\" is not \"x y z\" or \"x y z yaw\"", line.number, line.key, line.value);
             }
         }
+        else if (StrEqual(line.section, AOT_MAP_SECTION_STARTS))
+        {
+            if (!StrEqual(line.key, "blu", false) && !StrEqual(line.key, "red", false))
+            {
+                FormatEx(text, sizeof(text), "line %d: [starts] takes \"blu = x y z\" and \"red = x y z\" lines, not \"%s\"", line.number, line.key);
+            }
+            else if (!ReadAotSpawnValue(line.value, origin, sizeof(origin), angles, sizeof(angles)))
+            {
+                FormatEx(text, sizeof(text), "line %d: %s = \"%s\" is not \"x y z\" or \"x y z yaw\"", line.number, line.key, line.value);
+            }
+        }
         else if (StrEqual(line.section, AOT_MAP_SECTION_REMOVE))
         {
             if (!StrEqual(line.key, "name", false) && !StrEqual(line.key, "class", false))
@@ -262,7 +309,7 @@ int FindAotMapFileProblems(const char[] mapName, ArrayList problems)
         }
         else
         {
-            FormatEx(text, sizeof(text), "line %d: [%s] is not a section AOT reads (missions, spawns, remove)", line.number, line.section);
+            FormatEx(text, sizeof(text), "line %d: [%s] is not a section AOT reads (missions, spawns, starts, remove)", line.number, line.section);
         }
         if (text[0] != '\0')
         {

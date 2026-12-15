@@ -58,7 +58,7 @@ describe("checkArgs", () => {
 	test("refuses unknown arguments, wrong types and values outside the choices", () => {
 		expect(() => checkArgs(operation("map_show"), { map: "a", what: 1 })).toThrow(ToolError);
 		expect(() => checkArgs(operation("map_show"), { map: 3 })).toThrow("must be a string");
-		expect(() => checkArgs(operation("map_remove_line"), { key: "k", map: "a", section: "nope" })).toThrow("must be one of missions, spawns, remove");
+		expect(() => checkArgs(operation("map_remove_line"), { key: "k", map: "a", section: "nope" })).toThrow("must be one of missions, spawns, starts, remove");
 		expect(checkArgs(operation("map_show"), { map: "a", root: null })).toEqual({ map: "a" });
 	});
 });

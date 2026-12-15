@@ -113,6 +113,29 @@ bool CollectAotStarts(bool robotsRed, ArrayList starts[2])
     return starts[0].Length > 0;
 }
 
+// The map's file can have the robots start elsewhere ([starts]).
+bool UseAotMapStarts(const char[] mapName, bool robotsRed, ArrayList starts)
+{
+    ArrayList origins = new ArrayList(ByteCountToCells(64));
+    ArrayList angles = new ArrayList(ByteCountToCells(64));
+    int count = ReadAotMapStarts(mapName, robotsRed, origins, angles);
+    char value[64];
+    float at[3];
+    for (int index = 0; index < count; index++)
+    {
+        origins.GetString(index, value, sizeof(value));
+        ParseAotOrigin(value, at);
+        if (index == 0)
+        {
+            starts.Clear();
+        }
+        starts.PushArray(at, 3);
+    }
+    delete origins;
+    delete angles;
+    return count > 0;
+}
+
 // On a map with rounds a team starts at its spawns of the first one.
 void KeepAotFirstRoundStarts(ArrayList rounds, ArrayList names, StringMap priorities, ArrayList starts)
 {

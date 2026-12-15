@@ -5,6 +5,8 @@
 //   mission = adv_wormhole_wreck
 //   [spawns]                     hand-placed robot spawn points
 //   spawnbot = x y z             or x y z yaw; the key is the spawn name
+//   [starts]                     where the robots start instead of in the team's base
+//   blu = x y z                  or x y z yaw; red = for robots on RED's side
 //   [remove]                     entities taken off the map while it loads
 //   name = door_lightblock
 //   class = func_respawnroomvisualizer
@@ -52,6 +54,8 @@ export type MapFile = {
 	removeClasses: string[];
 	removeNames: string[];
 	spawns: MapSpawn[];
+	/** [starts]: named blu or red, the side the robots are on. */
+	starts: MapSpawn[];
 };
 
 // SourceMod's TrimString and the plugin's comment rule know ASCII white space only.
@@ -118,7 +122,7 @@ function readSpawn(name: string, value: string): MapSpawn | null {
 
 /** A map file's text as the plugin understands it, with what is wrong with it. */
 export function parseMapFile(map: string, text: string): MapFile {
-	const file: MapFile = { map: map.toLowerCase(), missions: [], problems: [], removeClasses: [], removeNames: [], spawns: [] };
+	const file: MapFile = { map: map.toLowerCase(), missions: [], problems: [], removeClasses: [], removeNames: [], spawns: [], starts: [] };
 	for (const line of parseIni(text)) {
 		const at = `line ${line.number}:`;
 		if (line.tooLong) {
@@ -145,6 +149,15 @@ export function parseMapFile(map: string, text: string): MapFile {
 			} else {
 				file.spawns.push(spawn);
 			}
+		} else if (line.section === "starts") {
+			const start = readSpawn(line.key.toLowerCase(), line.value);
+			if (!["blu", "red"].includes(line.key.toLowerCase())) {
+				file.problems.push(`${at} [starts] takes "blu = x y z" and "red = x y z" lines, not "${line.key}"`);
+			} else if (start === null) {
+				file.problems.push(`${at} ${line.key} = "${line.value}" is not "x y z" or "x y z yaw"`);
+			} else {
+				file.starts.push(start);
+			}
 		} else if (line.section === "remove") {
 			const key = line.key.toLowerCase();
 			if (key !== "name" && key !== "class") {
@@ -157,7 +170,7 @@ export function parseMapFile(map: string, text: string): MapFile {
 				file.removeClasses.push(line.value.toLowerCase());
 			}
 		} else {
-			file.problems.push(`${at} [${line.section}] is not a section AOT reads (missions, spawns, remove)`);
+			file.problems.push(`${at} [${line.section}] is not a section AOT reads (missions, spawns, starts, remove)`);
 		}
 	}
 	return file;

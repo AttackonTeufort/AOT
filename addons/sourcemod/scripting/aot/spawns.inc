@@ -128,6 +128,8 @@ void AppendAotSpawnCopies(const char[] name, ArrayList origins, ArrayList angles
 //     can run as AOT without hand-placed spawns. Where the spawn rooms go
 //     with a control point and belong to no team (tc_hydro), the rooms of
 //     the BLU point farthest from RED's points;
+//     With [starts] in the map's file the robots start there instead of
+//     in BLU's base;
 //   - every other name the map's file places by hand: there;
 //   - every other name the mission, or another mission the map's file
 //     lists, uses: at the "spawnbot" points;
@@ -303,9 +305,10 @@ void AppendAotSpawns(const char[] mapName, const char[] popfile, const char[] pl
     int placed = attack ? 0 : AppendAotMapSpawns(mapName, botOrigins, botAngles, have, mapHasSpawnbot);
     if (!mapHasSpawnbot)
     {
+        // The map's file can say where they start, there and nowhere else.
         // On a map with rounds, BLU's spawn points of the first one: those
         // of the later rounds are far from the points played now.
-        PickAotRoundSpawns(roundOrigins, roundAngles, roundNames, roundPriority, homeOrigins, homeAngles);
+        if (ReadAotMapStarts(mapName, attack, homeOrigins, homeAngles) == 0) PickAotRoundSpawns(roundOrigins, roundAngles, roundNames, roundPriority, homeOrigins, homeAngles);
         // Else the spawn points of a control point BLU holds at the start;
         // all of them only when the map has none of those.
         int dummyOwner;

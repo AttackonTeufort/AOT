@@ -75,7 +75,7 @@ describe("the cases file the plugin reads in the in-game check", () => {
 			`[AOT] ${CASES_MAP}: configs/aot/maps/${CASES_MAP}.ini`,
 			"[AOT]   problem: the map itself (maps/x.bsp) is not on this server",
 			"[AOT]   problem: line 4: a = \"1e3 2 3\" is not \"x y z\" or \"x y z yaw\"",
-			"[AOT]   problem: line 29: [other] is not a section AOT reads (missions, spawns, remove)",
+			"[AOT]   problem: line 29: [other] is not a section AOT reads (missions, spawns, starts, remove)",
 			`[AOT] ${CASES_MAP}: 3 problems`,
 			"[AOT]   problem: line 99: from another check",
 		].join("\n");
@@ -108,6 +108,15 @@ describe("parseMapFile", () => {
 		expect(map.spawns.map((spawn) => spawn.name)).toEqual(["spawnbot", "spawnbot_giant"]);
 		expect(map.spawns[1]).toEqual({ name: "spawnbot_giant", origin: [0.5, 2, 3], yaw: 90 });
 		expect(map.problems).toHaveLength(8);
+	});
+
+	test("the robots of either side can start outside their base", () => {
+		const map = file("[starts]", "BLU = 1 2 3", "red = 4 5 6 180", "green = 1 2 3", "red = 1 2");
+		expect(map.starts).toEqual([
+			{ name: "blu", origin: [1, 2, 3], yaw: 0 },
+			{ name: "red", origin: [4, 5, 6], yaw: 180 },
+		]);
+		expect(map.problems.map((problem) => problem.split(":")[0])).toEqual(["line 4", "line 5"]);
 	});
 
 	test("refuses unsafe, unknown and too long names", () => {
