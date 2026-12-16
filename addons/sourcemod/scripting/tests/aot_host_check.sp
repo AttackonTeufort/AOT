@@ -419,9 +419,9 @@ Action Finish()
 // switches to it now; the next map waits a few seconds, in which TF2 loads it.
 void LeaveMap()
 {
-    // A switch of side at wave 2 (side.inc), the Tank, then the upgrade check
+    // A switch of side at wave 2 (side.inc), the Tank, a boss, then the upgrade check
     // (money.inc); each comes back here when done.
-    if (StartSideSwitch() || StartTank() || StartUpgrades())
+    if (StartSideSwitch() || StartTank() || StartBoss() || StartUpgrades())
     {
         return;
     }

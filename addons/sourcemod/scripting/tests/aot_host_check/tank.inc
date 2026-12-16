@@ -22,6 +22,7 @@
 // Included from aot_host_check.sp.
 
 #include "tank_size.inc"
+#include "boss.inc"
 
 #define TANK_MISSION "int_stardust_crusade"
 #define TANK_WAVE 2
@@ -46,6 +47,7 @@ float g_TankFrom[3];
 void ResetTank()
 {
     g_TankState = 0;
+    ResetBoss();
 }
 
 // AOT's traces of a Tank that spawned or was left out (tank_start.inc, tank_live.inc).

@@ -9,8 +9,10 @@
 // (host-check-walk.ts), is also measured next to the cart it stands in for
 // (TANKSIZE, tests/aot_host_check/tank_size.inc, and AOT's aot_tank_size trace).
 
-/** The server's arguments for it. */
-export const TANK_ARGS: readonly string[] = process.env.AOT_CHECK_TANKS ? ["-aot_host_check_tanks"] : [];
+import { BOSS_ARGS, reportBosses } from "./host-check-boss";
+
+/** The server's arguments for it, and for the boss fight (host-check-boss.ts). */
+export const TANK_ARGS: readonly string[] = [...(process.env.AOT_CHECK_TANKS ? ["-aot_host_check_tanks"] : []), ...BOSS_ARGS];
 
 export type Tank = {
 	ahead: number;
@@ -112,5 +114,5 @@ export function reportTanks(log: string): boolean {
 		fine &&= problems.length === 0;
 		console.log(problems.length > 0 ? `FAIL  ${map}, Tank: ${problems.join("; ")}` : `pass  ${map}, Tank: ${tankSummary(tank)}`);
 	}
-	return fine;
+	return reportBosses(log) && fine;
 }
