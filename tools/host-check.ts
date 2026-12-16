@@ -10,7 +10,7 @@
 //
 //   bun tools/host-check.ts --server <srcds folder> [--maps ctf_2fort,pl_upward]
 //       [--pack <folder>] [--release <zip or folder>] [--port 27155]
-//       [--with-plugins] [--out <folder>] [--mission <name>]
+//       [--with-plugins] [--out <folder>] [--mission <name>] [--default-mission <name>]
 //       [--sweep] [--sweep-missions a,b] [--catalogue <missions.cfg>]
 //   bun tools/host-check.ts --server <srcds folder> --restore
 //
@@ -26,6 +26,7 @@
 //                 moved aside for the run, so AOT is shown to run alone.
 // --out           where the run's console.log goes, default dist/host-check.
 // --mission       every map runs this mission instead of its own.
+// --default-mission  aot_default_mission for the run, or random; default AOT_DEFAULT_MISSION.
 // --sweep         after each map's check, load every mission of the catalogue
 //                 the map offers and check TF2 runs it (tools/host-check-sweep.ts);
 //                 --sweep-missions only these. --catalogue: the catalogue to
@@ -69,6 +70,7 @@ const MAPS_FILE = "addons/sourcemod/data/aot_host_check_maps.txt";
 
 type Options = {
 	catalogue: string;
+	defaultMission: string;
 	maps: string[];
 	mission: string;
 	out: string;
@@ -85,6 +87,7 @@ type Options = {
 function readArgs(argv: readonly string[]): Options {
 	const options: Options = {
 		catalogue: "",
+		defaultMission: "",
 		maps: [],
 		mission: "",
 		out: join(repoRoot, "dist/host-check"),
@@ -99,19 +102,14 @@ function readArgs(argv: readonly string[]): Options {
 	};
 	for (let index = 0; index < argv.length; index++) {
 		const name = argv[index];
-		if (name === "--restore") {
-			options.restore = true;
-			continue;
-		}
-		if (name === "--with-plugins" || name === "--sweep") {
+		if (name === "--with-plugins" || name === "--sweep" || name === "--restore") {
 			if (name === "--sweep") options.sweep = true;
+			else if (name === "--restore") options.restore = true;
 			else options.withPlugins = true;
 			continue;
 		}
 		const value = argv[++index];
-		if (value === undefined) {
-			throw new Error(`${name} needs a value`);
-		}
+		if (value === undefined) throw new Error(`${name} needs a value`);
 		if (name === "--server") options.server = resolve(value);
 		else if (name === "--maps") options.maps = value.split(",").filter(Boolean);
 		else if (name === "--release") options.release = resolve(value);
@@ -119,13 +117,12 @@ function readArgs(argv: readonly string[]): Options {
 		else if (name === "--port") options.port = Number(value);
 		else if (name === "--out") options.out = resolve(value);
 		else if (name === "--mission") options.mission = value;
+		else if (name === "--default-mission") options.defaultMission = value;
 		else if (name === "--sweep-missions") options.sweepMissions = value.split(",").filter(Boolean);
 		else if (name === "--catalogue") options.catalogue = resolve(value);
 		else throw new Error(`unknown option ${name}`);
 	}
-	if (!options.server) {
-		throw new Error("--server <srcds folder> is required");
-	}
+	if (!options.server) throw new Error("--server <srcds folder> is required");
 	if (options.mission && missionNameProblem(options.mission)) throw new Error(missionNameProblem(options.mission));
 	return options;
 }

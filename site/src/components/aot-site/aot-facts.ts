@@ -2,7 +2,7 @@
 // parts stay short. Facts about the mode follow the game-modes docs page
 // (the game-modes page of the Renown docs, "AOT routes inside the pool").
 
-import { AOT_CATALOGUE, AOT_DEFAULT_MISSION } from "@/lib/aot-data";
+import { AOT_CATALOGUE } from "@/lib/aot-data";
 import { VANILLA_MAPS } from "@/lib/vanilla-maps";
 
 const MAP_ART = "/assets/maps";
@@ -178,7 +178,7 @@ export const LOOKOUTS: Lookout[] = [
 
 export const FINE_PRINT: { q: string; a: string }[] = [
 	{
-		a: `Every map built into TF2, all ${VANILLA_MAPS.length} of them. 2Fort, Badlands, Foundry, Viaduct and Upward have a mission written for them. Every other map starts with ${AOT_DEFAULT_MISSION.label}, ${AOT_DEFAULT_MISSION.waves} waves. On any map, players can switch to any of ${AOT_CATALOGUE.everyMap} missions by vote or with !mission.`,
+		a: `Every map built into TF2, all ${VANILLA_MAPS.length} of them. 2Fort, Badlands, Foundry, Viaduct and Upward have a mission written for them. Each time a map loads, it starts with a random mission it can run. On any map, players can switch to any of ${AOT_CATALOGUE.everyMap} missions by vote or with !mission.`,
 		q: "Which maps are on the tour?",
 	},
 	{

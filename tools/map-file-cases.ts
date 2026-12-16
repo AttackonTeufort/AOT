@@ -28,6 +28,7 @@ const LINES = [
 	"../up = 1 2 3",
 	"[ Missions ]",
 	"mission = ../x",
+	"fixed = maybe",
 	`mission = ${"m".repeat(INI_LIMITS.mission + 1)}`,
 	"name = a",
 	"[remove]",

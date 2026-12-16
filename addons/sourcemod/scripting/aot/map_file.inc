@@ -11,9 +11,10 @@
 // One file holds everything AOT is told about one map, so a map is added to
 // a server (or shipped in a map pack) by dropping in one file:
 //
-//   [missions]                      ; the first one is the mission the map starts with
+//   [missions]                      ; the missions the map can run
 //   mission = adv_wormhole_wreck
 //   mission = int_stardust_crusade  ; more lines: missions the map can switch to
+//   fixed = yes                     ; always start with the first one, never a random one
 //
 //   [spawns]                        ; hand-placed robot spawn points
 //   spawnbot = -1227.54 2196.81 -350.97         ; <spawn name> = x y z
@@ -27,7 +28,10 @@
 //   name = door_lightblock          ; by targetname
 //   class = func_respawnroomvisualizer          ; by class
 //
-// A map with no file, or a file with no mission, runs aot_default_mission
+// With aot_default_mission "random" (the default) a map starts with a random
+// one of its missions or the catalogue's, unless its file says "fixed = yes";
+// with a mission name there, it starts with the first one its file lists. A
+// map with no file, or a file with no mission, runs aot_default_mission
 // (missions.inc). A
 // Workshop map's file is named after the map alone, without "workshop/" and
 // the ".ugc<id>" ending.
@@ -110,7 +114,30 @@ int GetAotMapMissions(const char[] mapName, ArrayList missions)
     return missions.Length;
 }
 
-// The mission a map's file starts the map with.
+// Whether a map's file says "fixed = yes" in [missions]: the map always
+// starts with the first mission it lists, never a random one.
+bool IsAotMapFileFixed(const char[] mapName)
+{
+    ArrayList file = ReadAotMapFile(mapName);
+    if (file == null)
+    {
+        return false;
+    }
+    bool fixed = false;
+    AotIniLine line;
+    for (int index = 0; index < file.Length; index++)
+    {
+        file.GetArray(index, line);
+        if (IsAotMapLine(line, AOT_MAP_SECTION_MISSIONS, "fixed"))
+        {
+            fixed = StrEqual(line.value, "yes", false);
+        }
+    }
+    delete file;
+    return fixed;
+}
+
+// The mission a map's file starts the map with when it is fixed.
 bool GetAotMapStartMission(const char[] mapName, char[] mission, int maxlen)
 {
     mission[0] = '\0';
@@ -253,9 +280,16 @@ int FindAotMapFileProblems(const char[] mapName, ArrayList problems)
         }
         else if (StrEqual(line.section, AOT_MAP_SECTION_MISSIONS))
         {
-            if (!StrEqual(line.key, "mission", false))
+            if (StrEqual(line.key, "fixed", false))
             {
-                FormatEx(text, sizeof(text), "line %d: [missions] takes \"mission = <name>\" lines, not \"%s\"", line.number, line.key);
+                if (!StrEqual(line.value, "yes", false) && !StrEqual(line.value, "no", false))
+                {
+                    FormatEx(text, sizeof(text), "line %d: fixed is yes or no, not \"%s\"", line.number, line.value);
+                }
+            }
+            else if (!StrEqual(line.key, "mission", false))
+            {
+                FormatEx(text, sizeof(text), "line %d: [missions] takes \"mission = <name>\" and \"fixed = yes\" lines, not \"%s\"", line.number, line.key);
             }
             else if (!AOT_IsSafePopfile(line.value))
             {

@@ -2,7 +2,7 @@
 
 import { type CSSProperties, useState } from "react";
 
-import { AOT_CATALOGUE, AOT_DEFAULT_MISSION, AOT_ROUTES } from "@/lib/aot-data";
+import { AOT_CATALOGUE, AOT_ROUTES } from "@/lib/aot-data";
 import { docsUrl } from "@/lib/site";
 import { AotCount } from "./aot-count";
 import {
@@ -17,7 +17,7 @@ import {
 // "Next stops": a station departures board of every map built into TF2, each
 // with its picture from the Team Fortress Wiki (lib/vanilla-maps.ts). The
 // maps with a mission written for them carry a green ticket; every other map
-// runs the default mission (AOT_DEFAULT_MISSION). Filter by kind of map, find one by name, sort
+// starts with a random mission each time it loads. Filter by kind of map, find one by name, sort
 // by newest or by name; the board shows a dozen until asked for more.
 // Styles: aot-site/board.css.
 
@@ -138,7 +138,7 @@ export function AotBoard() {
 					<p className="aot-board__lede">
 						Every map built into TF2 is a stop, from the 2007 originals to
 						this year's arrivals. {own} have a mission written for them.
-						The rest start with {AOT_DEFAULT_MISSION.label}. On any of them,
+						Each map load starts a random mission. On any of them,
 						players vote for one of {AOT_CATALOGUE.everyMap} missions, AOT's
 						and Valve's.
 					</p>

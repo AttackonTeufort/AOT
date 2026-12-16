@@ -302,36 +302,87 @@ bool IsAotMissionOnMap(const char[] mission, const char[] mapName)
     return !StrEqual(name, mission) && GetAotCatalogEntry(FindAotCatalogMission(name), entry) && entry.map[0] == '\0';
 }
 
-// aot_default_mission "random": a catalogue mission of a normal,
-// intermediate or advanced tier for this map, whose files are complete.
-// False when the catalogue has none; mission then stays as it was.
+// The mission each map ran last on this server (lower-case map -> mission),
+// at its load or a later switch, so the next random pick can skip it.
+StringMap g_AotLastMissions;
+
+void RememberAotLastMission(const char[] mapName, const char[] mission)
+{
+    if (g_AotLastMissions == null)
+    {
+        g_AotLastMissions = new StringMap();
+    }
+    char key[PLATFORM_MAX_PATH];
+    strcopy(key, sizeof(key), mapName);
+    LowerAotString(key);
+    g_AotLastMissions.SetString(key, mission);
+}
+
+bool GetAotLastMission(const char[] mapName, char[] mission, int maxlen)
+{
+    mission[0] = '\0';
+    if (g_AotLastMissions == null)
+    {
+        return false;
+    }
+    char key[PLATFORM_MAX_PATH];
+    strcopy(key, sizeof(key), mapName);
+    LowerAotString(key);
+    return g_AotLastMissions.GetString(key, mission, maxlen);
+}
+
+// aot_default_mission "random": a mission this map can run, picked anew each
+// time it loads. It is one its map file lists, or a catalogue mission for all
+// maps or for this one of a normal, intermediate or advanced tier, and its
+// files are complete. The mission the map ran last is picked only when no
+// other is complete. False when there is none; mission then stays as it was.
 bool PickAotRandomMission(const char[] mapName, char[] mission, int maxlen)
 {
-    EnsureAotMissionCatalog();
-    ArrayList picks = new ArrayList();
+    ArrayList entries = new ArrayList(sizeof(AotCatalogEntry));
+    GetAotAvailableMissions(mapName, entries);
+    char last[AOT_MAX_MISSION];
+    GetAotLastMission(mapName, last, sizeof(last));
+    ArrayList picks = new ArrayList(ByteCountToCells(AOT_MAX_MISSION));
+    bool lastOffered = false;
     AotCatalogEntry entry;
-    for (int index = 0; index < g_AotCatalog.Length; index++)
+    for (int index = 0; index < entries.Length; index++)
     {
-        g_AotCatalog.GetArray(index, entry);
-        if (IsAotCatalogEntryOnMap(entry, mapName) && GetAotTierRank(entry.tier) <= 2)
+        entries.GetArray(index, entry);
+        if (!entry.listed && GetAotTierRank(entry.tier) > 2)
         {
-            picks.Push(index);
+            continue;
         }
+        if (last[0] != '\0' && StrEqual(entry.name, last, false))
+        {
+            lastOffered = true;
+            continue;
+        }
+        picks.PushString(entry.name);
     }
+    delete entries;
+    int offered = picks.Length + (lastOffered ? 1 : 0);
+    char name[AOT_MAX_MISSION];
     char loadName[AOT_MAX_MISSION];
     bool found = false;
-    for (int tries = 0; tries < AOT_RANDOM_TRIES && picks.Length > 0 && !found; tries++)
+    while (picks.Length > 0 && !found)
     {
         int pick = GetURandomInt() % picks.Length;
-        g_AotCatalog.GetArray(picks.Get(pick), entry);
+        picks.GetString(pick, name, sizeof(name));
         picks.Erase(pick);
-        AOT_GetPopfileLoadName(mapName, entry.name, loadName, sizeof(loadName));
+        AOT_GetPopfileLoadName(mapName, name, loadName, sizeof(loadName));
         found = AOT_ArePopfileBasesPresent(loadName);
     }
     delete picks;
+    if (!found && lastOffered)
+    {
+        strcopy(name, sizeof(name), last);
+        AOT_GetPopfileLoadName(mapName, name, loadName, sizeof(loadName));
+        found = AOT_ArePopfileBasesPresent(loadName);
+    }
     if (found)
     {
-        strcopy(mission, maxlen, entry.name);
+        strcopy(mission, maxlen, name);
+        LogMessage("AOT: %s picks the random mission %s, of %d it can run (last time: %s)", mapName, name, offered, last[0] != '\0' ? last : "none");
     }
     return found;
 }

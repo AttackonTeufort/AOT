@@ -69,7 +69,8 @@ Action CheckAotMapWithoutFile(int client, const char[] map)
     char loadName[AOT_MAX_MISSION];
     AOT_GetPopfileLoadName(map, mission, loadName, sizeof(loadName));
     int problemCount = CheckAotMapOnServer(client, map, true);
-    if (!AOT_ArePopfileBasesPresent(loadName))
+    // random has no file of its own: each load picks a complete mission.
+    if (!StrEqual(mission, AOT_RANDOM_MISSION, false) && !AOT_ArePopfileBasesPresent(loadName))
     {
         AotDevPrint(client, "  problem: the default mission's file scripts/population/%s.pop is missing or incomplete", loadName);
         problemCount++;

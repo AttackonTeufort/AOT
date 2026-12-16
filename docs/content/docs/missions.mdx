@@ -62,9 +62,15 @@ TF2 crashes on the next round start when a mission file or one of its `#base` fi
 
 ## The default mission
 
-A map with no mission of its own runs `aot_default_mission`. It is `int_big_apple_barricade` unless you change it: six waves, no Tanks, and robots that all come from `spawnbot`, so it fits any map. Set the cvar to another shared template to change it for every such map, or to nothing to leave those maps as normal maps.
+`aot_default_mission` is `random` unless you change it. Each time a map loads, it starts with a random mission it can run: one its map file lists, or a normal, intermediate or advanced mission of the catalogue. It is not the mission the map ran last time when the map has another. A mission whose files are incomplete is skipped. When none is complete, the map runs `int_big_apple_barricade`: six waves, no Tanks, and robots that all come from `spawnbot`, so it fits any map.
 
-A map picks its mission in this order: `aot_popfile`, the first mission of its map file, a mission a plugin names in `AOT_OnPlanMission`, then `aot_default_mission`.
+To fix a mission on purpose:
+
+- One map: add `fixed = yes` under `[missions]` in its map file. It then always starts with the first mission listed.
+- Every map: set `aot_default_mission` to a mission name. Maps whose file lists missions start with their first one, and the others run that mission. Set it to nothing to leave maps without a mission of their own as normal maps.
+- One mission everywhere: set `aot_popfile` (above).
+
+A map picks its mission in this order: `aot_popfile`, the first mission of its map file when that is fixed, a mission a plugin names in `AOT_OnPlanMission`, then `aot_default_mission`. A match maker that plans a mission therefore always gets it.
 
 ## Tanks
 

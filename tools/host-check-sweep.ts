@@ -23,7 +23,9 @@ import { readFile, writeFile } from "node:fs/promises";
 import { join } from "node:path";
 
 import { type AotFile, repoRoot } from "./aot-files";
+import { defaultMission } from "./map-files";
 import { CATALOGUE_FILE, readCatalogue } from "./mission-list";
+import { missionNameProblem } from "./mission-survey";
 
 /** Its presence turns the sweep on; its lines, if any, are the only missions swept. */
 export const SWEEP_FILE = "addons/sourcemod/data/aot_host_check_sweep.txt";
@@ -132,12 +134,14 @@ export function reportSweep(log: string, maps: readonly string[]): boolean {
 	return ok;
 }
 
-export type MissionRunOptions = { catalogue: string; mission: string; sweep: boolean; sweepMissions: string[] };
+export type MissionRunOptions = { catalogue: string; defaultMission: string; mission: string; sweep: boolean; sweepMissions: string[] };
 
 /**
- * The files a --mission or --sweep run installs over the release: the sweep
- * switch, the catalogue when the release has none yet, and aot.cfg with the
- * chosen mission. Written under out.
+ * The files a run installs over the release: the sweep switch, the catalogue
+ * when the release has none yet, and aot.cfg with the chosen mission
+ * (--mission) and aot_default_mission. That is the plugin's fallback mission
+ * unless --default-mission names another or "random", so a check plays the
+ * same missions each time. Written under out.
  */
 export async function missionRunFiles(options: MissionRunOptions, release: string, out: string): Promise<AotFile[]> {
 	const files: AotFile[] = [];
@@ -151,11 +155,18 @@ export async function missionRunFiles(options: MissionRunOptions, release: strin
 			files.push({ from: catalogue, to: CATALOGUE_FILE });
 		}
 	}
-	if (options.mission) {
+	if (existsSync(join(release, CONFIG_FILE))) {
 		const config = join(out, "aot.cfg");
-		const text = await readFile(join(release, CONFIG_FILE), "utf8");
-		if (!/^aot_popfile\s/m.test(text)) throw new Error(`${CONFIG_FILE} of the release does not set aot_popfile`);
-		await writeFile(config, text.replace(/^aot_popfile\s.*$/m, `aot_popfile "${options.mission}"`));
+		let text = await readFile(join(release, CONFIG_FILE), "utf8");
+		if (options.mission) {
+			if (!/^aot_popfile\s/m.test(text)) throw new Error(`${CONFIG_FILE} of the release does not set aot_popfile`);
+			text = text.replace(/^aot_popfile\s.*$/m, `aot_popfile "${options.mission}"`);
+		}
+		const fallback = options.defaultMission || (await defaultMission(repoRoot));
+		if (fallback !== "random" && missionNameProblem(fallback)) throw new Error(missionNameProblem(fallback));
+		const line = `aot_default_mission "${fallback}"`;
+		text = /^aot_default_mission\s/m.test(text) ? text.replace(/^aot_default_mission\s.*$/m, line) : `${text.trimEnd()}\n${line}\n`;
+		await writeFile(config, text);
 		files.push({ from: config, to: CONFIG_FILE });
 	}
 	return files;

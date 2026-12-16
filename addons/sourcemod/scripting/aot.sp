@@ -134,7 +134,7 @@ public void OnPluginStart()
 {
     g_CvarAotEnabled = CreateConVar("aot_enabled", "1", "Run normal maps as Mann vs. Machine (read while a map loads)", FCVAR_NOTIFY);
     g_CvarAotPopfile = CreateConVar("aot_popfile", "auto", "One mission for every map; auto runs each map's own (configs/aot/maps/<map>.ini)");
-    g_CvarAotDefaultMission = CreateConVar("aot_default_mission", AOT_DEFAULT_MISSION, "Mission for a map whose file lists none, or that has no file, so every normal map runs AOT; empty: such maps stay normal");
+    g_CvarAotDefaultMission = CreateConVar("aot_default_mission", AOT_RANDOM_MISSION, "random: each map load picks a mission the map can run, also on maps whose file lists missions; a mission name: maps whose file lists none run it, the others their first; empty: those maps stay normal");
     g_CvarAotMarkerInterval = CreateConVar("aot_marker_interval", "25.0", "Seconds before the robots' marker moves to another RED player on maps with no flag", _, true, 5.0);
     CreateConVar("aot_version", AOT_VERSION, "Attack on Teufort version", FCVAR_NOTIFY | FCVAR_DONTRECORD);
     AutoExecConfig(true, "aot");

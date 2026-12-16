@@ -50,19 +50,23 @@ bool IsMapFileIntact(const char[] map, int startMissions)
 }
 
 // The map ran the first mission its file lists or, with none listed, the
-// server's aot_default_mission.
+// server's aot_default_mission. With that "random": any mission the map can
+// run.
 bool RanExpectedMission(const char[] map, const char[] mission, int startMissions)
 {
     char expected[AOT_MAX_MISSION];
+    ConVar fallback = FindConVar("aot_default_mission");
+    if (fallback != null)
+    {
+        fallback.GetString(expected, sizeof(expected));
+        if (StrEqual(expected, "random", false))
+        {
+            return mission[0] != '\0' && AOT_IsMissionOnMap(mission, map);
+        }
+    }
     if (startMissions == 0)
     {
-        ConVar fallback = FindConVar("aot_default_mission");
-        if (fallback == null)
-        {
-            return false;
-        }
-        fallback.GetString(expected, sizeof(expected));
-        return StrEqual(expected, mission, false);
+        return fallback != null && StrEqual(expected, mission, false);
     }
     return AOT_GetMapMission(map, 0, expected, sizeof(expected)) && StrEqual(expected, mission, false);
 }

@@ -3,6 +3,7 @@
 # checkout), from the all-maps lane script, with what a mission run adds:
 #   AM_MAPS     comma list of maps;  AM_INST  servers at once in this lane;  AM_TAG  lane label for the report
 #   AM_MISSION  every map runs this mission instead of its own (host-check --mission)
+#   AM_DEFAULT_MISSION  aot_default_mission for the lane, e.g. random (host-check --default-mission)
 #   AM_SIDE     red, blu or random: the release's aot_team_start for this lane
 #   AM_BLU_ROLE attack or defend: the release's aot_blu_role (defend: with humans on BLU every map loads reversed)
 #   AM_SWEEP    1: after each map's check, load every mission of the catalogue the map offers (host-check --sweep);
@@ -19,6 +20,7 @@ T=/src/target; O=/src/dist/am; rm -rf $O; mkdir -p $O
 [ "${AM_INST:-0}" -ge 1 ] || { echo "AM-ERROR AM_INST is the number of servers, 1 or more"; exit 2; }
 extra=()
 [ -n "${AM_MISSION:-}" ] && extra+=(--mission "$AM_MISSION")
+[ -n "${AM_DEFAULT_MISSION:-}" ] && extra+=(--default-mission "$AM_DEFAULT_MISSION")
 [ "${AM_PLUGINS:-0}" = 1 ] && extra+=(--with-plugins)
 [ -z "${AM_OVERLAY:-}" ] || [ -f "$AM_OVERLAY" ] || { echo "AM-ERROR no overlay $AM_OVERLAY"; exit 2; }
 sweep=${AM_SWEEP:-0}

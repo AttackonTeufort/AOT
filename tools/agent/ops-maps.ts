@@ -59,7 +59,12 @@ async function startMission(root: string, map: string, file: MapFile | null) {
 		file: popfile,
 		name,
 		problems: survey === null ? [`mission ${name} has no file in scripts/population`] : survey.problems,
-		source: listed === undefined ? "aot_default_mission, as the map's file lists no mission" : "the first mission of the map's file",
+		source:
+			listed === undefined
+				? "aot_default_mission when it names a mission; by default (random) each load picks one the map can run"
+				: file?.fixed
+					? "the first mission of the map's file, which says fixed = yes"
+					: "the first mission of the map's file when aot_default_mission names a mission; by default (random) each load picks one the map can run",
 		spawnNames: survey?.spawnNames ?? [],
 		waves: survey?.waves.length ?? 0,
 	};

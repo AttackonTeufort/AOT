@@ -9,14 +9,19 @@
 // Included from aot.sp.
 //
 // A map's mission comes from, in this order: the aot_popfile override, the
-// first mission of the map's file (configs/aot/maps/<map>.ini, map_file.inc),
-// a mission another plugin plans for the map (AOT_OnPlanMission), or
-// aot_default_mission, which every other playable map runs. It is chosen
-// while the map loads, so its spawn points come with the map, and loaded once
-// the configs have run.
+// first mission of the map's file (configs/aot/maps/<map>.ini, map_file.inc)
+// when the owner fixed it, a mission another plugin plans for the map
+// (AOT_OnPlanMission), or aot_default_mission. That is "random" unless the
+// owner sets it: each load then picks a mission the map can run, from its
+// file's list and the catalogue, never the one it ran last when there is
+// another (PickAotRandomMission). A map's file mission is fixed when
+// aot_default_mission is not "random", or when the file says "fixed = yes".
+// It is chosen while the map loads, so its spawn points come with the map,
+// and loaded once the configs have run.
 
-// The mission a map with neither a listed nor a planned one runs, so any TF2
-// map, stock or not, is AOT without a map file. The robots come from where
+// The mission a map runs when aot_default_mission is "random" but finds no
+// complete mission for it, so any TF2 map, stock or not, is AOT without a
+// map file. The robots come from where
 // BLU spawns (spawns.inc), and the mission is adapted to the map when it
 // loads (no Tank waves off payload maps). An intermediate mission, light
 // enough for small arena maps.
@@ -41,8 +46,8 @@ bool GetAotDefaultMission(const char[] mapName, char[] popfile, int maxlen)
     return true;
 }
 
-// The mission the aot_popfile override or the map's file names for a map.
-bool FindAotListedMission(const char[] mapName, char[] popfile, int maxlen)
+// The mission the aot_popfile override names for every map.
+bool FindAotPopfileOverride(char[] popfile, int maxlen)
 {
     popfile[0] = '\0';
     if (g_CvarAotPopfile != null)
@@ -54,7 +59,40 @@ bool FindAotListedMission(const char[] mapName, char[] popfile, int maxlen)
             return true;
         }
     }
-    return GetAotMapStartMission(mapName, popfile, maxlen);
+    popfile[0] = '\0';
+    return false;
+}
+
+// The mission the aot_popfile override or the map's file names for a map.
+bool FindAotListedMission(const char[] mapName, char[] popfile, int maxlen)
+{
+    return FindAotPopfileOverride(popfile, maxlen) || GetAotMapStartMission(mapName, popfile, maxlen);
+}
+
+// Whether a map starts with the first mission of its file instead of a random
+// one: aot_default_mission is not "random" (the owner set one mission, or
+// none), the file says "fixed = yes", or the map is one aot_default_mission
+// skips (IsAotUnplayableMapName), which only its file makes AOT.
+bool IsAotMapMissionFixed(const char[] mapName)
+{
+    char setting[AOT_MAX_MISSION];
+    if (g_CvarAotDefaultMission != null)
+    {
+        g_CvarAotDefaultMission.GetString(setting, sizeof(setting));
+        TrimString(setting);
+    }
+    return !StrEqual(setting, AOT_RANDOM_MISSION, false) || IsAotUnplayableMapName(mapName) || IsAotMapFileFixed(mapName);
+}
+
+// The mission a map must run: the aot_popfile override, or its file's first
+// when that is fixed. False when the map's mission is picked at random.
+bool FindAotFixedMission(const char[] mapName, char[] popfile, int maxlen)
+{
+    if (FindAotPopfileOverride(popfile, maxlen))
+    {
+        return true;
+    }
+    return IsAotMapMissionFixed(mapName) && GetAotMapStartMission(mapName, popfile, maxlen);
 }
 
 // Whether a map would run as AOT with the current settings (AOT_IsAotMap).
@@ -82,17 +120,23 @@ bool AskAotPlannedMission(const char[] mapName, char[] popfile, int maxlen)
     return AOT_IsSafePopfile(popfile);
 }
 
-// Two missions can be meant for a loading map: the listed one and the one a
+// Two missions can be meant for a loading map: the fixed one and the one a
 // plugin plans to switch to. Both get their spawn points, since TF2 refuses
 // a mission whose spawn points are not part of the map ("Invalid Where
-// argument"). The map runs the listed mission, or the planned one when it
-// has none, or aot_default_mission when it has neither (g_AotPopfile).
+// argument"). The map runs the fixed mission, or the planned one when it
+// has none, or aot_default_mission when it has neither (g_AotPopfile): a
+// planned mission wins over a random pick, so a plugin such as a match
+// maker gets the mission it asks for.
 // loadName is the file of the mission the map runs, plannedLoad the file of
 // the other one or "". False when the map has no complete mission.
+// g_AotRandomPick: the map's mission is a random pick of aot_default_mission.
+bool g_AotRandomPick;
+
 bool PlanAotMission(const char[] mapName, char[] loadName, char[] plannedLoad, int maxlen)
 {
+    g_AotRandomPick = false;
     char listedMission[AOT_MAX_MISSION];
-    bool listed = FindAotListedMission(mapName, listedMission, sizeof(listedMission));
+    bool listed = FindAotFixedMission(mapName, listedMission, sizeof(listedMission));
     if (listed)
     {
         AOT_GetPopfileLoadName(mapName, listedMission, loadName, maxlen);
@@ -124,8 +168,8 @@ bool PlanAotMission(const char[] mapName, char[] loadName, char[] plannedLoad, i
 }
 
 // The map runs aot_default_mission, when that is on and its file is complete.
-// "random" picks a catalogue mission for the map (mission_catalog.inc) each
-// time the map loads.
+// "random" picks a mission the map can run (mission_catalog.inc) each time
+// the map loads; with none complete it runs AOT_DEFAULT_MISSION.
 bool PlanAotDefaultMission(const char[] mapName, char[] loadName, int maxlen)
 {
     char mission[AOT_MAX_MISSION];
@@ -133,9 +177,11 @@ bool PlanAotDefaultMission(const char[] mapName, char[] loadName, int maxlen)
     {
         return false;
     }
+    char setting[AOT_MAX_MISSION];
+    strcopy(setting, sizeof(setting), mission);
     if (StrEqual(mission, AOT_RANDOM_MISSION, false) && !PickAotRandomMission(mapName, mission, sizeof(mission)))
     {
-        LogError("AOT: %s runs %s: the mission catalogue %s has no complete mission of a normal, intermediate or advanced tier for it", mapName, AOT_DEFAULT_MISSION, AOT_MISSION_CATALOG);
+        LogError("AOT: %s runs %s: neither its map file nor the mission catalogue %s has a complete mission of a normal, intermediate or advanced tier for it", mapName, AOT_DEFAULT_MISSION, AOT_MISSION_CATALOG);
         strcopy(mission, sizeof(mission), AOT_DEFAULT_MISSION);
     }
     AOT_GetPopfileLoadName(mapName, mission, loadName, maxlen);
@@ -145,6 +191,7 @@ bool PlanAotDefaultMission(const char[] mapName, char[] loadName, int maxlen)
         return false;
     }
     strcopy(g_AotPopfile, sizeof(g_AotPopfile), mission);
+    g_AotRandomPick = StrEqual(setting, AOT_RANDOM_MISSION, false);
     return true;
 }
 
@@ -183,7 +230,7 @@ int EnsureAotLogic()
 }
 
 // Once the configs have run: the map loads the mission chosen for it, or the
-// one the aot_popfile override or the map's file names now.
+// one the aot_popfile override or the map's fixed file mission names now.
 void StartAotMission()
 {
     if (!g_AotPlanned || g_AotRuntime)
@@ -191,9 +238,21 @@ void StartAotMission()
         return;
     }
     char mission[AOT_MAX_MISSION];
-    if (!FindAotListedMission(g_AotMap, mission, sizeof(mission)))
+    if (!FindAotFixedMission(g_AotMap, mission, sizeof(mission)))
     {
         strcopy(mission, sizeof(mission), g_AotPopfile);
+        // aot.cfg ran after this map, the first since the server started,
+        // was planned with the plugin's default: a mission it names wins.
+        char setting[AOT_MAX_MISSION];
+        char loadName[AOT_MAX_MISSION];
+        if (g_AotRandomPick && GetAotDefaultMission(g_AotMap, setting, sizeof(setting)) && !StrEqual(setting, AOT_RANDOM_MISSION, false))
+        {
+            AOT_GetPopfileLoadName(g_AotMap, setting, loadName, sizeof(loadName));
+            if (AOT_IsSafePopfile(setting) && AOT_ArePopfileBasesPresent(loadName))
+            {
+                strcopy(mission, sizeof(mission), setting);
+            }
+        }
     }
     if (!LoadAotMission(mission))
     {
@@ -229,6 +288,7 @@ bool LoadAotMission(const char[] mission)
     RememberAotSpawnNames(loadName);
     g_AotRuntime = true;
     strcopy(g_AotPopfile, sizeof(g_AotPopfile), mission);
+    RememberAotLastMission(g_AotMap, mission);
     AskAotPopfile(loadName);
     LogMessage("AOT: %s runs mission %s (file %s.pop)", g_AotMap, mission, loadName);
     Call_StartForward(g_AotLoadedForward);

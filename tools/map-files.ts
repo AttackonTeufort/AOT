@@ -47,8 +47,10 @@ export type MapSpawn = { name: string; origin: [number, number, number]; yaw: nu
 export type MapFile = {
 	/** The map, from the file's name, in lower case. */
 	map: string;
-	/** In the file's order, each once; the first is the mission the map starts with. */
+	/** In the file's order, each once; the first is the mission the map starts with when it is fixed. */
 	missions: string[];
+	/** [missions] fixed = yes: the map always starts with its first mission, never a random one. */
+	fixed?: boolean;
 	/** What is wrong with the file, one line of text each. */
 	problems: string[];
 	removeClasses: string[];
@@ -131,8 +133,12 @@ export function parseMapFile(map: string, text: string): MapFile {
 		} else if (line.bad) {
 			file.problems.push(`${at} "${line.value}" is not "key = value"`);
 		} else if (line.section === "missions") {
-			if (line.key.toLowerCase() !== "mission") {
-				file.problems.push(`${at} [missions] takes "mission = <name>" lines, not "${line.key}"`);
+			if (line.key.toLowerCase() === "fixed") {
+				const value = line.value.toLowerCase();
+				if (value === "yes" || value === "no") file.fixed = value === "yes";
+				else file.problems.push(`${at} fixed is yes or no, not "${line.value}"`);
+			} else if (line.key.toLowerCase() !== "mission") {
+				file.problems.push(`${at} [missions] takes "mission = <name>" and "fixed = yes" lines, not "${line.key}"`);
 			} else if (!SAFE_MISSION.test(line.value)) {
 				file.problems.push(`${at} mission "${line.value}" may only have letters, digits, _ and -`);
 			} else if (line.value.length > INI_LIMITS.mission) {

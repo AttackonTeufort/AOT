@@ -55,6 +55,13 @@ describe("parseIni", () => {
 		]);
 	});
 
+	test("fixed = yes or no in [missions] fixes the map's first mission", () => {
+		expect(file("[missions]", "mission = a", "fixed = yes").fixed).toBe(true);
+		expect(file("[missions]", "fixed = No").fixed).toBe(false);
+		expect(file("[missions]", "mission = a").fixed).toBeUndefined();
+		expect(file("[missions]", "fixed = 1").problems).toEqual(['line 2: fixed is yes or no, not "1"']);
+	});
+
 	test("trims ASCII white space only, as SourceMod does", () => {
 		expect(parseIni("[remove]\nname = a ")[0]?.value).toBe("a ");
 	});
@@ -62,7 +69,7 @@ describe("parseIni", () => {
 
 describe("the cases file the plugin reads in the in-game check", () => {
 	test("has a problem on exactly these lines", () => {
-		expect(expectedProblemLines()).toEqual([4, 5, 6, 7, 8, 9, 10, 11, 14, 15, 17, 18, 19, 21, 23, 24, 25, 26, 27, 29]);
+		expect(expectedProblemLines()).toEqual([4, 5, 6, 7, 8, 9, 10, 11, 14, 15, 17, 18, 19, 20, 22, 24, 25, 26, 27, 28, 30]);
 		expect(parseMapFile(CASES_MAP, CASES_TEXT).spawns.map((spawn) => spawn.name)).toEqual([
 			"spawnbot",
 			"spawnbot_giant",
