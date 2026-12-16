@@ -35,8 +35,10 @@
 #define AOT_NEST_NAME "aot_nest_%d"
 #define AOT_NEST_LIMIT 8
 #define AOT_NEST_FORWARD_RANGE 100000.0
-// Seconds to wait for both teams' spawns before a map gets no nest.
-#define AOT_NEST_TRIES 30
+// A map with no place for a nest yet is tried again this often, this many
+// seconds apart: its teams may have no spawns yet, or the other team's.
+#define AOT_NEST_TRIES 15
+#define AOT_NEST_AGAIN 3.0
 
 // A planned nest: sentry x y z yaw, teleporter x y z.
 enum
@@ -53,7 +55,7 @@ enum
 
 ArrayList g_AotNests;
 char g_AotNestMap[PLATFORM_MAX_PATH];
-// The map planned for, and how often: no spawn of a team yet is tried again.
+// The map planned for, and how often: one with no place yet is tried again.
 char g_AotNestTryMap[PLATFORM_MAX_PATH];
 int g_AotNestTries;
 // The first nest made this round; gone means a round restart removed them.
@@ -97,15 +99,21 @@ void TickAotEngineerNests()
         delete g_AotNests;
         g_AotNests = new ArrayList(AotNest_Block);
         // A map whose rooms change with each round (pl_goldrush) gives its
-        // teams their spawns only once the round starts: try again a while.
+        // teams their spawns only once the round starts, and on
+        // plr_hightower RED's rooms are BLU's until then: try again a while.
         bool last = ++g_AotNestTries >= AOT_NEST_TRIES;
         if (PlanAotEngineerNests(g_AotNests, last) || last)
         {
             strcopy(g_AotNestMap, sizeof(g_AotNestMap), key);
         }
+        else
+        {
+            g_NextAotNestAt = GetGameTime() + AOT_NEST_AGAIN;
+        }
     }
-    if (g_AotNests.Length > 0 && FindEntityByClassname(-1, "bot_hint_engineer_nest") == -1)
+    if (g_AotNests.Length > 0)
     {
+        RemoveAotMapNests();
         MakeAotEngineerNests(g_AotNests);
     }
 }
@@ -132,6 +140,18 @@ void SetAotNestRange(bool wide)
 
 // ---- Making the entities ----------------------------------------------------------
 
+// A normal map can have a few nests of its own that nobody finished:
+// pl_breadspace's are for RED only and most have no sentry or teleporter. AOT's
+// take their place.
+void RemoveAotMapNests()
+{
+    int entity = -1;
+    while ((entity = FindEntityByClassname(entity, "bot_hint_engineer_nest")) != -1)
+    {
+        AcceptEntityInput(entity, "Kill");
+    }
+}
+
 void MakeAotEngineerNests(ArrayList nests)
 {
     float nest[AotNest_Block];
@@ -157,7 +177,7 @@ void MakeAotEngineerNests(ArrayList nests)
         int entity = MakeAotNestHint("bot_hint_engineer_nest", name, middle, nest[AotNest_Yaw]);
         if (entity != -1 && made++ == 0)
         {
-            g_AotNestEntity = EntIndexToEntRef(entity);
+            g_AotNestEntity = AotEntRef(entity);
         }
     }
     if (made == 0)
@@ -195,7 +215,7 @@ int MakeAotNestHint(const char[] classname, const char[] name, const float origi
 
 // ---- Planning ----------------------------------------------------------------------
 
-// False when a team has no spawn on the mesh yet; logged only when last.
+// False when the map has no place for a nest yet; logged only when last.
 bool PlanAotEngineerNests(ArrayList nests, bool last)
 {
     ArrayList areas = null;
@@ -206,24 +226,32 @@ bool PlanAotEngineerNests(ArrayList nests, bool last)
         LogMessage("AOT: no places for robot Engineers to build on %s (%s)", g_AotMap, reason);
         return true;
     }
-    // "BLU" is the robots' side and "RED" the humans', swapped when the robots
-    // play RED.
-    ArrayList fromBlu = MeasureAotNavFromSpawns(areas, links, view_as<TFTeam>(GetAotRobotTeam()));
-    // From each area on to RED's spawns: the robots' way goes there.
-    ArrayList fromRed = MeasureAotNavFromSpawns(areas, links, view_as<TFTeam>(GetAotTargetTeam()), true);
-    bool found = fromBlu != null && fromRed != null;
-    if (fromBlu == null && last)
+    bool spawns;
+    // From the spawns, then from just outside the spawn rooms.
+    for (int outside = 0; outside < 2 && nests.Length == 0; outside++)
+    {
+        // "BLU" is the robots' side and "RED" the humans', swapped when the
+        // robots play RED.
+        ArrayList fromBlu = MeasureAotNavFromSpawns(areas, links, view_as<TFTeam>(GetAotRobotTeam()), false, outside == 1);
+        // From each area on to RED's spawns: the robots' way goes there.
+        ArrayList fromRed = MeasureAotNavFromSpawns(areas, links, view_as<TFTeam>(GetAotTargetTeam()), true, outside == 1);
+        spawns = spawns || fromBlu != null;
+        if (fromBlu != null && (fromRed != null || last))
+        {
+            PlanAotNests(nests, areas, links, fromBlu, fromRed);
+        }
+        delete fromBlu;
+        delete fromRed;
+    }
+    if (nests.Length > 0 || (last && spawns))
+    {
+        LogMessage("AOT: %d places for robot Engineers to build on %s", nests.Length, g_AotMap);
+    }
+    else if (last)
     {
         LogMessage("AOT: no places for robot Engineers to build on %s (no spawn of %s on the mesh)", g_AotMap, IsAotRobotsRed() ? "RED" : "BLU");
     }
-    else if (fromBlu != null && (found || last))
-    {
-        PlanAotNests(nests, areas, links, fromBlu, fromRed);
-        LogMessage("AOT: %d places for robot Engineers to build on %s", nests.Length, g_AotMap);
-    }
-    delete fromBlu;
-    delete fromRed;
     delete areas;
     delete links;
-    return found;
+    return nests.Length > 0;
 }

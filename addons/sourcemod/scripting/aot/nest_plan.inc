@@ -259,7 +259,7 @@ bool FindAotNestTeleporter(ArrayList areas, ArrayList links, ArrayList fromBlu, 
         }
         // Robots leaving the teleporter must have a way on to RED too.
         if ((far || apart >= AOT_NEST_TELE_MIN) && view_as<float>(fromRed.Get(back)) < AOT_NAV_UNREACHED
-            && !(areas.Get(back, NavArea_Flags) & AOT_EXIT_NAV_AVOID) && IsAotNestSpotFree(tele))
+            && !(areas.Get(back, NavArea_Flags) & AOT_EXIT_NAV_AVOID) && IsAotNestSpotFree(tele) && !IsAotNestMiddleInRoom(sentry, tele))
         {
             return true;
         }
@@ -269,6 +269,15 @@ bool FindAotNestTeleporter(ArrayList areas, ArrayList links, ArrayList fromBlu, 
         }
     }
     return false;
+}
+
+// The nest itself stands between its sentry and its teleporter.
+bool IsAotNestMiddleInRoom(const float sentry[3], const float tele[3])
+{
+    float middle[3];
+    AddVectors(sentry, tele, middle);
+    ScaleVector(middle, 0.5);
+    return IsAotInRespawnRoom(middle);
 }
 
 bool IsAotNavAreaOver(ArrayList areas, int area, const float point[3])

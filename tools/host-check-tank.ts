@@ -5,7 +5,9 @@
 // Reads the [HOSTCHECK] TANK line of the check plugin
 // (tests/aot_host_check/tank.inc), which plays a mission's wave with a Tank on
 // each map where the humans defend, with the cart put halfway along its track.
-// It runs only with AOT_CHECK_TANKS set.
+// It runs only with AOT_CHECK_TANKS set. Every Tank, BLU's too
+// (host-check-walk.ts), is also measured next to the cart it stands in for
+// (TANKSIZE, tests/aot_host_check/tank_size.inc, and AOT's aot_tank_size trace).
 
 /** The server's arguments for it. */
 export const TANK_ARGS: readonly string[] = process.env.AOT_CHECK_TANKS ? ["-aot_host_check_tanks"] : [];
@@ -59,9 +61,52 @@ export function tankSummary(tank: Tank): string {
 	return `${tank.health} of ${tank.mission} health with ${tank.ahead}% of the track ahead, ${tank.start} units from the cart, moved ${tank.moved}`;
 }
 
+export type TankSize = { cart: number[]; now: number[]; parts: number[]; through: number; throughFull: number; nodes: number; when: string };
+
+/** Units a Tank may be longer or wider than the cart: one scale fits both sides only roughly. */
+const SIZE_SLACK = 40;
+
+/** Every measured Tank, by map. */
+export function readTankSizes(log: string): Map<string, TankSize[]> {
+	const found = new Map<string, TankSize[]>();
+	let cart: number[] = [];
+	const pattern = /aot_tank_size .*? cart_long=(\d+) cart_wide=(\d+) cart_high=(\d+)|\[HOSTCHECK\] TANKSIZE map=(\S+) when=(\w+) scale=\S+ long=(\d+) wide=(\d+) high=(\d+) parts=(\d+)\/(\d+) nodes=(\d+) through=(\d+) through_full=(\d+)/g;
+	for (const match of log.matchAll(pattern)) {
+		if (match[4] === undefined) {
+			cart = match.slice(1, 4).map(Number);
+			continue;
+		}
+		const [long, wide, high, sized, parts, nodes, through, throughFull] = match.slice(6).map(Number) as [number, number, number, number, number, number, number, number];
+		const size = { cart, nodes, now: [long, wide, high], parts: [sized, parts], through, throughFull, when: match[5] as string };
+		found.set(match[4], [...(found.get(match[4]) ?? []), size]);
+	}
+	return found;
+}
+
+export function tankSizeProblems(size: TankSize): string[] {
+	const problems: string[] = [];
+	const [long = 0, wide = 0] = size.now;
+	const [cartLong = 0, cartWide = 0] = size.cart;
+	if (long > cartLong + SIZE_SLACK || wide > cartWide + SIZE_SLACK) problems.push(`it is ${long} by ${wide}, the cart ${cartLong} by ${cartWide}`);
+	if (size.parts[0] !== size.parts[1]) problems.push(`${size.parts[0]} of its ${size.parts[1]} parts have its size`);
+	if (size.through > size.throughFull) problems.push(`it is in a wall at ${size.through} of ${size.nodes} nodes, at TF2's size at ${size.throughFull}`);
+	return problems;
+}
+
 /** Prints one line for each map that sent a Tank; true when every one is fine. */
 export function reportTanks(log: string): boolean {
 	let fine = true;
+	for (const [map, sizes] of readTankSizes(log)) {
+		for (const size of sizes) {
+			const problems = tankSizeProblems(size);
+			fine &&= problems.length === 0;
+			console.log(
+				problems.length > 0
+					? `FAIL  ${map}, Tank size (${size.when}): ${problems.join("; ")}`
+					: `pass  ${map}, Tank size (${size.when}): ${size.now.join(" x ")}, the cart ${size.cart.join(" x ")}; in a wall or ceiling at ${size.through} of ${size.nodes} nodes, ${size.throughFull} at TF2's size`
+			);
+		}
+	}
 	for (const [map, tank] of readTanks(log)) {
 		const problems = tankProblems(tank);
 		fine &&= problems.length === 0;

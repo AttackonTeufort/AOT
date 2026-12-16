@@ -140,7 +140,7 @@ bool WinAotRoundForBlu()
     SetVariantInt(view_as<int>(TFTeam_Blue));
     AcceptEntityInput(roundWin, "SetTeam");
     AcceptEntityInput(roundWin, "RoundWin");
-    CreateTimer(1.0, Timer_AotRemoveEntity, EntIndexToEntRef(roundWin), TIMER_FLAG_NO_MAPCHANGE);
+    CreateTimer(1.0, Timer_AotRemoveEntity, AotEntRef(roundWin), TIMER_FLAG_NO_MAPCHANGE);
     AotTrace("aot_wave_lost", "by=aot wave=%d", GetAotWave());
     return true;
 }
@@ -226,7 +226,7 @@ public void OnAotOutcomeFlagEvent(Event event, const char[] name, bool dontBroad
     DataPack pack = new DataPack();
     pack.WriteCell(GetClientUserId(client));
     int zone = FindAotCaptureZone(client);
-    pack.WriteCell(zone != -1 ? EntIndexToEntRef(zone) : INVALID_ENT_REFERENCE);
+    pack.WriteCell(zone != -1 ? AotEntRef(zone) : INVALID_ENT_REFERENCE);
     pack.WriteCell(intel);
     RequestFrame(Frame_AotFlagCaptured, pack);
 }
@@ -270,7 +270,7 @@ public void OnAotOutcomePointCaptured(Event event, const char[] name, bool dontB
 // can reach the game rules (Badlands, Foundry).
 public void OnAotPointOwnedByBlu(const char[] output, int caller, int activator, float delay)
 {
-    if (g_AotResettingPoints || caller <= MaxClients || !IsValidEntity(caller))
+    if (g_AotResettingPoints || !IsAotThing(caller))
     {
         return;
     }
@@ -279,7 +279,7 @@ public void OnAotPointOwnedByBlu(const char[] output, int caller, int activator,
     {
         g_AotPointCapper[index] = -1;
     }
-    RequestFrame(Frame_AotPointOwnedByBlu, EntIndexToEntRef(caller));
+    RequestFrame(Frame_AotPointOwnedByBlu, AotEntRef(caller));
 }
 
 public void Frame_AotPointOwnedByBlu(any ref)

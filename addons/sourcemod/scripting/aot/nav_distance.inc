@@ -23,7 +23,10 @@
 // the area, or with toSpawns from the area to the spawns. Null when no spawn
 // of the team stands on the mesh. A spawn tied to a control point is the
 // team's only while the team holds that point (IsAotTeamSpawnInUse).
-ArrayList MeasureAotNavFromSpawns(ArrayList areas, ArrayList links, TFTeam team, bool toSpawns = false)
+// With outside the way starts at the nearest area outside every spawn room: the
+// mesh of koth_slime and pl_wutville_event has no way out of a room, and the
+// robots are put outside it (stuck.inc).
+ArrayList MeasureAotNavFromSpawns(ArrayList areas, ArrayList links, TFTeam team, bool toSpawns = false, bool outside = false)
 {
     // To the spawns: walk the links backwards from them.
     ArrayList firsts = null;
@@ -39,6 +42,7 @@ ArrayList MeasureAotNavFromSpawns(ArrayList areas, ArrayList links, TFTeam team,
     }
     // A binary heap of [distance, area]; old rows are skipped when popped.
     ArrayList heap = new ArrayList(2);
+    ArrayList rooms = new ArrayList();
     int entity = -1;
     while ((entity = FindEntityByClassname(entity, "info_player_teamspawn")) != -1)
     {
@@ -49,12 +53,23 @@ ArrayList MeasureAotNavFromSpawns(ArrayList areas, ArrayList links, TFTeam team,
         float origin[3];
         GetEntPropVector(entity, Prop_Data, "m_vecAbsOrigin", origin);
         int area = FindAotNavAreaAt(areas, origin);
+        if (outside)
+        {
+            // Many spawns stand on one area: each area is looked from once.
+            if (rooms.FindValue(area) != -1)
+            {
+                continue;
+            }
+            rooms.Push(area);
+            area = FindAotNavAreaOutside(areas, origin);
+        }
         if (area != -1 && view_as<float>(distances.Get(area)) > 0.0)
         {
             distances.Set(area, 0.0);
             PushAotNavHeap(heap, 0.0, area);
         }
     }
+    delete rooms;
     if (heap.Length == 0)
     {
         delete heap;
@@ -96,6 +111,27 @@ ArrayList MeasureAotNavFromSpawns(ArrayList areas, ArrayList links, TFTeam team,
     delete firsts;
     delete sources;
     return distances;
+}
+
+// The nearest area with a way on that a robot can be put on outside every spawn
+// room, as stuck.inc does; -1 when there is none.
+int FindAotNavAreaOutside(ArrayList areas, const float point[3])
+{
+    int best = -1;
+    float nearest;
+    float center[3];
+    for (int area = 0; area < areas.Length; area++)
+    {
+        GetNavFileCenter(areas, area, center);
+        float distance = GetVectorDistance(center, point);
+        if ((best == -1 || distance < nearest) && areas.Get(area, NavArea_Links) > 0 && !(areas.Get(area, NavArea_Flags) & AOT_EXIT_NAV_AVOID)
+            && GetNavFileWidth(areas, area) >= AOT_EXIT_NAV_WIDTH && !IsAotInRespawnRoom(center))
+        {
+            nearest = distance;
+            best = area;
+        }
+    }
+    return best;
 }
 
 // A switched-on spawn of this team that TF2 would use now: one tied to a

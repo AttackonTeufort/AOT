@@ -276,7 +276,8 @@ bool CanAotJoinBlu(int client, char[] reason, int maxlen)
     return true;
 }
 
-void MoveAotHumanToBlu(int client)
+// menu: the human picks a class; a switch of side keeps the class played.
+void MoveAotHumanToBlu(int client, bool menu = true)
 {
     // A human who comes from spectator has no money yet: a stop on RED gives
     // the same money every RED player has (blu_cash.inc).
@@ -291,7 +292,10 @@ void MoveAotHumanToBlu(int client)
     SetAotClientTeam(client, view_as<int>(TFTeam_Blue));
     g_AotWantsBlu[client] = true;
     g_AotBluSince[client] = GetGameTime();
-    ShowVGUIPanel(client, "class_blue");
+    if (menu || TF2_GetPlayerClass(client) == TFClass_Unknown)
+    {
+        ShowVGUIPanel(client, "class_blue");
+    }
     UpdateAotRobotSlots();
     AotTrace("blu_join", "client=%d team=%d currency=%d", client, GetClientTeam(client), GetEntProp(client, Prop_Send, "m_nCurrency"));
 }
@@ -311,11 +315,11 @@ void JoinAotRed(int client)
 
 // TF2's own move: GetTeamAssignmentOverride gives the human RED's money and
 // checks RED's size.
-void MoveAotHumanToRed(int client, const char[] why)
+void MoveAotHumanToRed(int client, const char[] why, bool menu = true)
 {
     g_AotWantsBlu[client] = false;
     ChangeClientTeam(client, view_as<int>(TFTeam_Red));
-    if (GetClientTeam(client) == view_as<int>(TFTeam_Red))
+    if (GetClientTeam(client) == view_as<int>(TFTeam_Red) && (menu || TF2_GetPlayerClass(client) == TFClass_Unknown))
     {
         ShowVGUIPanel(client, "class_red");
     }

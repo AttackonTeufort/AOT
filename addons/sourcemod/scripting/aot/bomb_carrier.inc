@@ -142,7 +142,7 @@ public void Frame_AotStartCarrier(int userid)
 
 void StartAotBombCarrier(int client, int flag)
 {
-    g_AotCarrierFlag[client] = EntIndexToEntRef(flag);
+    g_AotCarrierFlag[client] = AotEntRef(flag);
     g_AotCarrierPulseAt[client] = 0.0;
     float now = GetGameTime();
     if (IsAotGiant(client))

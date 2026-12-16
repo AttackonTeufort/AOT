@@ -9,7 +9,8 @@
 // place another robot of this map walked to right after leaving a spawn room,
 // which is ground the robots can walk on; else the nearest area of the map's
 // navigation mesh outside every spawn room. Either way the robot must have
-// room to stand there.
+// room to stand there and a way on foot to the robots' goal: under the spawn
+// room of cp_priderock_rc1, which robots leave by a jump pad, is a pit.
 // Included from aot.sp.
 
 #include <navfile>
@@ -24,10 +25,17 @@
 #define AOT_EXIT_NAV_AVOID (NAVFILE_MESH_CROUCH | NAVFILE_MESH_JUMP | NAVFILE_MESH_NO_JUMP | NAVFILE_MESH_STOP)
 // Margin around a spawn room's box that still counts as inside it.
 #define AOT_EXIT_ROOM_MARGIN 16.0
+// The areas with a way to the goal count when they are at least this share of
+// the mesh, and are looked up again when the goal is this far from where it was.
+#define AOT_EXIT_REACH_SHARE 0.25
+#define AOT_EXIT_REACH_MOVED 256.0
 
 ArrayList g_AotExits;
 ArrayList g_AotExitNav;
 ArrayList g_AotExitNavLinks;
+// For each area, whether a robot can walk from it to the goal at g_AotExitReachAt.
+ArrayList g_AotExitReach;
+float g_AotExitReachAt[3];
 // The map the lists above belong to; the nav file is read once per map.
 char g_AotExitMap[PLATFORM_MAX_PATH];
 bool g_AotExitNavTried;
@@ -41,6 +49,7 @@ void PrepareAotExits()
     delete g_AotExits;
     delete g_AotExitNav;
     delete g_AotExitNavLinks;
+    delete g_AotExitReach;
     g_AotExits = new ArrayList(3);
     g_AotExitNavTried = false;
     strcopy(g_AotExitMap, sizeof(g_AotExitMap), g_AotMap);
@@ -110,25 +119,83 @@ bool LoadAotExitNav()
         LogMessage("AOT: robots stuck in a spawn room on %s can only go where other robots walked out (%s)", g_AotMap, reason);
         return false;
     }
-    // Only the areas are needed.
-    delete g_AotExitNavLinks;
     return true;
+}
+
+// The areas a robot can walk to its goal from, by the mesh's links. Null when
+// there is no goal, or so few areas lead to it that the mesh is in pieces.
+ArrayList FindAotExitReach()
+{
+    int marker = GetAotMarker();
+    if (marker == -1 || !LoadAotExitNav() || g_AotExitNav.Length == 0)
+    {
+        return null;
+    }
+    float goal[3];
+    GetEntPropVector(marker, Prop_Data, "m_vecAbsOrigin", goal);
+    if (g_AotExitReach == null || GetVectorDistance(goal, g_AotExitReachAt) > AOT_EXIT_REACH_MOVED)
+    {
+        g_AotExitReachAt = goal;
+        delete g_AotExitReach;
+        g_AotExitReach = new ArrayList();
+        for (int area = 0; area < g_AotExitNav.Length; area++)
+        {
+            g_AotExitReach.Push(false);
+        }
+        ArrayList firsts = null;
+        ArrayList sources = ReverseAotNavLinks(g_AotExitNav, g_AotExitNavLinks, firsts);
+        ArrayList found = new ArrayList();
+        int start = FindAotNavAreaAt(g_AotExitNav, goal);
+        if (start != -1)
+        {
+            g_AotExitReach.Set(start, true);
+            found.Push(start);
+        }
+        for (int next = 0; next < found.Length; next++)
+        {
+            int area = found.Get(next);
+            int last = firsts.Get(area + 1);
+            for (int link = firsts.Get(area); link < last; link++)
+            {
+                int other = sources.Get(link);
+                if (!g_AotExitReach.Get(other))
+                {
+                    g_AotExitReach.Set(other, true);
+                    found.Push(other);
+                }
+            }
+        }
+        AotTrace("robot_exit_reach", "areas=%d of=%d x=%.0f y=%.0f z=%.0f", found.Length, g_AotExitNav.Length, goal[0], goal[1], goal[2]);
+        // The last cell: how many.
+        g_AotExitReach.Push(found.Length);
+        delete found;
+        delete firsts;
+        delete sources;
+    }
+    int count = g_AotExitReach.Get(g_AotExitReach.Length - 1);
+    return float(count) >= AOT_EXIT_REACH_SHARE * float(g_AotExitNav.Length) ? g_AotExitReach : null;
 }
 
 // A place for this robot with room for it: the skip-th nearest place other
 // robots walked out to ("exit"), else the skip-th nearest nav area ("nav").
-// False when there is none.
+// Only places with a way to the goal, when the mesh tells. False when there is
+// none.
 bool FindAotStuckExit(int client, int skip, float destination[3], char[] via, int maxlen)
 {
     PrepareAotExits();
     float origin[3];
     GetClientAbsOrigin(client, origin);
     ArrayList places = new ArrayList(4);
+    ArrayList reach = FindAotExitReach();
     float point[3];
     for (int index = 0; index < g_AotExits.Length; index++)
     {
         g_AotExits.GetArray(index, point, 3);
-        PushAotExitPlace(places, origin, point);
+        int under = reach != null ? FindAotNavAreaAt(g_AotExitNav, point) : -1;
+        if (under == -1 || reach.Get(under))
+        {
+            PushAotExitPlace(places, origin, point);
+        }
     }
     strcopy(via, maxlen, "exit");
     bool found = PickAotExitPlace(client, places, skip, destination);
@@ -139,7 +206,7 @@ bool FindAotStuckExit(int client, int skip, float destination[3], char[] via, in
         for (int area = 0; area < g_AotExitNav.Length; area++)
         {
             if ((g_AotExitNav.Get(area, NavArea_Flags) & AOT_EXIT_NAV_AVOID) || (g_AotExitNav.Get(area, NavArea_TfFlags) & NAVFILE_TF_NO_SPAWNING)
-                || GetNavFileWidth(g_AotExitNav, area) < AOT_EXIT_NAV_WIDTH)
+                || GetNavFileWidth(g_AotExitNav, area) < AOT_EXIT_NAV_WIDTH || (reach != null && !reach.Get(area)))
             {
                 continue;
             }

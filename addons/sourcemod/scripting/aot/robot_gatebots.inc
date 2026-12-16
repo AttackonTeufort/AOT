@@ -136,7 +136,7 @@ void SendAotGateBotInput(const char[] input, const char[] attributes)
             LogError("AOT could not create a point_populator_interface on %s", g_AotMap);
             return;
         }
-        g_AotPopulatorInterface = EntIndexToEntRef(entity);
+        g_AotPopulatorInterface = AotEntRef(entity);
     }
     SetVariantString(attributes);
     AcceptEntityInput(entity, input);

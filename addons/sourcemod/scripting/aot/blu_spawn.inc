@@ -16,6 +16,10 @@
 //     the death screen counts down, and on its tick respawns a dead BLU human
 //     with a class that many seconds after its death, or at once after a
 //     move to BLU. Robots use neither: TF2 spawns them from the mission.
+//     With the humans attacking as BLU (blu_attack.inc) the map's own respawn
+//     times count instead, as in a normal match: aot_blu_respawn_time -1 (the
+//     default) leaves BLU's wave to the map, which changes it along the way,
+//     and AOT only helps a human TF2 forgot.
 //   - Spawn protection: robots leaving their spawn are invulnerable
 //     (CTFBotMainAction::Update adds TF_COND_INVULNERABLE_HIDE_UNLESS_DAMAGED
 //     in a spawn room nav area). A BLU human inside a BLU respawn room is
@@ -32,6 +36,11 @@
 //     are out (CWave::ActiveWaveUpdate).
 // Included from aot.sp.
 
+// BLU's respawn wave in seconds where the map's own does not count.
+#define AOT_BLU_RESPAWN_TIME 5.0
+// TF2's respawn wave for a dead human is this late: AOT respawns the human.
+#define AOT_BLU_RESPAWN_LATE 3.0
+
 ConVar g_CvarAotBluRespawnTime;
 // Protected in BLU's spawn right now.
 bool g_AotBluSpawnProtected[MAXPLAYERS + 1];
@@ -41,7 +50,7 @@ float g_AotBluDiedAt[MAXPLAYERS + 1];
 
 void InitAotBluSpawn()
 {
-    g_CvarAotBluRespawnTime = CreateConVar("aot_blu_respawn_time", "5", "Seconds of BLU's respawn wave on Mann vs. Machine maps (humans on BLU)", _, true, 0.0);
+    g_CvarAotBluRespawnTime = CreateConVar("aot_blu_respawn_time", "-1", "Seconds of BLU's respawn wave with humans on BLU. -1: the map's own while they attack, 5 in every other mode", _, true, -1.0);
     g_CvarAotBluRespawnTime.AddChangeHook(OnAotBluRespawnTimeChanged);
     HookEvent("teamplay_round_start", OnAotBluSpawnRoundStart, EventHookMode_PostNoCopy);
     HookEvent("mvm_begin_wave", OnAotBluWaveBegin, EventHookMode_PostNoCopy);
@@ -71,9 +80,46 @@ void ApplyAotBluRespawnTime()
     {
         return;
     }
-    SetVariantFloat(g_CvarAotBluRespawnTime.FloatValue);
+    if (IsAotMapRespawnTime())
+    {
+        AotTrace("blu_respawn_time", "seconds=%.1f source=map", GetAotBluWaveTime());
+        return;
+    }
+    SetVariantFloat(GetAotBluRespawnTime());
     AcceptEntityInput(rules, "SetBlueTeamRespawnWaveTime");
-    AotTrace("blu_respawn_time", "seconds=%.1f", g_CvarAotBluRespawnTime.FloatValue);
+    AotTrace("blu_respawn_time", "seconds=%.1f source=aot", GetAotBluRespawnTime());
+}
+
+// BLU's respawn wave is the map's: the humans attack, on a normal map.
+bool IsAotMapRespawnTime()
+{
+    return g_CvarAotBluRespawnTime.FloatValue < 0.0 && IsAotBluAttack() && AreAotMapRulesWanted();
+}
+
+float GetAotBluRespawnTime()
+{
+    float seconds = g_CvarAotBluRespawnTime.FloatValue;
+    return seconds < 0.0 ? AOT_BLU_RESPAWN_TIME : seconds;
+}
+
+// TF2's time between BLU's respawn waves now: the map's, or mp_respawnwavetime
+// when it sets none.
+float GetAotBluWaveTime()
+{
+    float seconds = GameRules_GetPropFloat("m_TeamRespawnWaveTimes", view_as<int>(TFTeam_Blue));
+    if (seconds < 0.0)
+    {
+        ConVar waves = FindConVar("mp_respawnwavetime");
+        seconds = waves != null ? waves.FloatValue : AOT_BLU_RESPAWN_TIME;
+    }
+    return seconds;
+}
+
+// How long a dead BLU human waits for AOT. On the map's own times TF2's wave
+// comes first, at most two waves after the death.
+float GetAotBluRespawnWait()
+{
+    return IsAotMapRespawnTime() ? GetAotBluWaveTime() * 2.0 + AOT_BLU_RESPAWN_LATE : GetAotBluRespawnTime();
 }
 
 // A Dead Ringer's fake death is no death.
@@ -98,6 +144,7 @@ void RespawnAotDeadBluHumans()
         return;
     }
     float now = GetGameTime();
+    float wait = GetAotBluRespawnWait();
     for (int client = 1; client <= MaxClients; client++)
     {
         if (!IsAotBluHuman(client) || IsPlayerAlive(client) || TF2_GetPlayerClass(client) == TFClass_Unknown)
@@ -108,7 +155,7 @@ void RespawnAotDeadBluHumans()
         // as none.
         bool died = g_AotBluDiedAt[client] > 0.0 && g_AotBluDiedAt[client] <= now;
         float dead = died ? now - g_AotBluDiedAt[client] : 0.0;
-        if (died && dead < g_CvarAotBluRespawnTime.FloatValue)
+        if (died && dead < wait)
         {
             continue;
         }

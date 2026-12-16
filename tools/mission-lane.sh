@@ -7,6 +7,9 @@
 #   AM_BLU_ROLE attack or defend: the release's aot_blu_role (defend: with humans on BLU every map loads reversed)
 #   AM_SWEEP    1: after each map's check, load every mission of the catalogue the map offers (host-check --sweep);
 #               a comma list: only these missions. Empty or 0: no sweep.
+#   AM_OVERLAY  a tar laid out like tf/ (addons/, cfg/), unpacked over each server: another server's own extensions and
+#               settings, such as Rafmod's (sigsegv-mvm), which a stock server does not have
+#   AM_PLUGINS  1: the overlay's plugins stay loaded beside AOT (host-check --with-plugins)
 # Needs /src/target/tf2base, staged by stage-vm.sh. Bots only, sv_lan 1, 127.0.0.1; nothing joins.
 # Every lane's output goes to tools/mission-collect.ts, which makes the table of missions x maps.
 set -u
@@ -16,6 +19,8 @@ T=/src/target; O=/src/dist/am; rm -rf $O; mkdir -p $O
 [ "${AM_INST:-0}" -ge 1 ] || { echo "AM-ERROR AM_INST is the number of servers, 1 or more"; exit 2; }
 extra=()
 [ -n "${AM_MISSION:-}" ] && extra+=(--mission "$AM_MISSION")
+[ "${AM_PLUGINS:-0}" = 1 ] && extra+=(--with-plugins)
+[ -z "${AM_OVERLAY:-}" ] || [ -f "$AM_OVERLAY" ] || { echo "AM-ERROR no overlay $AM_OVERLAY"; exit 2; }
 sweep=${AM_SWEEP:-0}
 if [ "$sweep" = 1 ]; then extra+=(--sweep); elif [ -n "$sweep" ] && [ "$sweep" != 0 ]; then extra+=(--sweep --sweep-missions "$sweep"); fi
 echo "AM-LANE $AM_TAG: $(echo "$AM_MAPS" | tr , '\n' | grep -c .) maps on $AM_INST servers, $(nproc) cpus, mission=${AM_MISSION:-own} sweep=$sweep"
@@ -83,6 +88,7 @@ for k in $(seq 0 $((AM_INST - 1))); do
 	S=$T/i$k
 	rm -rf $S && cp -al $T/tf2base $S
 	rm -rf $S/tf/addons $S/tf/cfg && cp -a $T/tf2base/tf/addons $T/tf2base/tf/cfg $S/tf/
+	[ -n "${AM_OVERLAY:-}" ] && tar -xf "$AM_OVERLAY" -C $S/tf
 	# The server itself, not srcds_run: a crash ends the check instead of a silent restart, and a kill reaches it.
 	rm -f $S/srcds_run_64
 	printf '#!/bin/bash\ncd "$(dirname "$0")"\nexport LD_LIBRARY_PATH="$PWD:$PWD/bin:${LD_LIBRARY_PATH:-}"\nexec ./srcds_linux "$@"\n' > $S/srcds_run_64

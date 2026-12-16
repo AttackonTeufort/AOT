@@ -43,6 +43,9 @@ int g_RestartMoney[2];
 float g_RestartSpeed[2];
 int g_RestartEnt[3][RESTART_MAX];
 float g_RestartAt[2][RESTART_MAX][3];
+// The intel stood at its place when it was noted (m_nFlagStatus 0): one that a
+// robot of wave 1 left lying somewhere is only looked at for being home again.
+bool g_RestartHome[RESTART_MAX];
 int g_RestartOwner[RESTART_MAX];
 int g_RestartMoved[3];
 bool g_RestartHooked;
@@ -109,7 +112,8 @@ int ListRestartEnts(int kind, int[] list)
 }
 
 // A cart the round follows. Other trains are the map's scenery, which drives
-// on its own (koth_overcast_final's boat, cp_snowplow's trains).
+// on its own (koth_overcast_final's boat, cp_snowplow's trains, which have a
+// watcher that is off).
 bool IsWatchedTrain(int train)
 {
     char name[64];
@@ -118,6 +122,10 @@ bool IsWatchedTrain(int train)
     int watcher = -1;
     while (name[0] != '\0' && (watcher = FindEntityByClassname(watcher, "team_train_watcher")) != -1)
     {
+        if (HasEntProp(watcher, Prop_Data, "m_bDisabled") && GetEntProp(watcher, Prop_Data, "m_bDisabled"))
+        {
+            continue;
+        }
         GetEntPropString(watcher, Prop_Data, "m_iszTrain", watched, sizeof(watched));
         if (StrEqual(name, watched, false))
         {
@@ -142,6 +150,10 @@ void NoteRestartState(int standIn)
             if (i < count && kind < 2)
             {
                 GetEntPropVector(list[i], Prop_Data, "m_vecAbsOrigin", g_RestartAt[kind][i]);
+                if (kind == 1)
+                {
+                    g_RestartHome[i] = IsRestartFlagHome(list[i]);
+                }
             }
             else if (i < count)
             {
@@ -149,6 +161,14 @@ void NoteRestartState(int standIn)
             }
         }
     }
+}
+
+// At home, or held there by AOT as a dropped one that does not go home for
+// minutes (aot/red_intel.inc), so robots may take it.
+bool IsRestartFlagHome(int flag)
+{
+    int status = GetEntProp(flag, Prop_Send, "m_nFlagStatus");
+    return status == 0 || (status == 2 && GetEntPropFloat(flag, Prop_Send, "m_flResetTime") - GetGameTime() > 120.0);
 }
 
 // How far the furthest cart is from where it was (0), how many flags are not
@@ -182,9 +202,11 @@ int MeasureRestart(int kind)
         {
             result = RoundToFloor(gap) > result ? RoundToFloor(gap) : result;
         }
-        else
+        else if (!IsRestartFlagHome(list[i]) || (g_RestartHome[at] && gap > RESTART_NEAR))
         {
-            result += gap > RESTART_NEAR ? 1 : 0;
+            result++;
+            PrintToServer("[HOSTCHECK] RESTART-FLAG id=%d step=%d home=%d status=%d team=%d off=%.0f at=%.0f,%.0f,%.0f", id, g_RestartStep, g_RestartHome[at],
+                GetEntProp(list[i], Prop_Send, "m_nFlagStatus"), GetEntProp(list[i], Prop_Send, "m_iTeamNum"), gap, now[0], now[1], now[2]);
         }
     }
     return result;

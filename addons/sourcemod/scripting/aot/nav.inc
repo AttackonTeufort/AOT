@@ -44,6 +44,9 @@ bool g_AotNavWanted;
 bool g_AotNavSeeded;
 float g_AotNavSeed[3];
 char g_AotNavRaw[PLATFORM_MAX_PATH];
+// The robots of the other side could walk too: the mesh reaches where they
+// would start (side_live.inc).
+bool g_AotNavOtherSide;
 bool g_AotNavGatesOpen;
 // In real seconds: the game's clock stands still while the server sleeps.
 float g_NextAotNavAt;
@@ -118,6 +121,7 @@ void KeepAotNavAwake(bool awake)
 bool CheckAotNavMesh(const char[] raw, const char[] mapName, bool robotsRed)
 {
     strcopy(g_AotNavRaw, sizeof(g_AotNavRaw), raw);
+    g_AotNavOtherSide = false;
     ArrayList starts[2];
     bool known = CollectAotStarts(robotsRed, starts);
     if (UseAotMapStarts(mapName, robotsRed, starts[0]) || known)
@@ -134,7 +138,7 @@ bool CheckAotNavMesh(const char[] raw, const char[] mapName, bool robotsRed)
     }
     else
     {
-        usable = CheckAotNavStarts(raw, mapName, starts);
+        usable = CheckAotNavStarts(raw, mapName, robotsRed, starts);
     }
     delete starts[0];
     delete starts[1];
@@ -142,7 +146,7 @@ bool CheckAotNavMesh(const char[] raw, const char[] mapName, bool robotsRed)
 }
 
 // The mesh is there: false when it has no area where the robots start.
-bool CheckAotNavStarts(const char[] raw, const char[] mapName, ArrayList starts[2])
+bool CheckAotNavStarts(const char[] raw, const char[] mapName, bool robotsRed, ArrayList starts[2])
 {
     ArrayList areas = null;
     ArrayList links = null;
@@ -151,11 +155,17 @@ bool CheckAotNavStarts(const char[] raw, const char[] mapName, ArrayList starts[
     {
         // TF2 may still read it.
         LogMessage("AOT: the navigation mesh of %s was not checked (%s)", mapName, reason);
+        g_AotNavOtherSide = true;
         return true;
     }
     // A file with robot spawns placed by hand knows better.
     bool robots = IsAotNavAtStarts(areas, starts[0]) || HasAotMapFileSpawns(mapName);
     bool humans = IsAotNavAtStarts(areas, starts[1]);
+    // After a switch of sides the robots start where the humans do now, or
+    // where the map's file says.
+    ArrayList other = new ArrayList(3);
+    g_AotNavOtherSide = UseAotMapStarts(mapName, !robotsRed, other) ? IsAotNavAtStarts(areas, other) : (humans || (robotsRed && HasAotMapFileSpawns(mapName)));
+    delete other;
     delete areas;
     delete links;
     if (robots && humans)

@@ -25,6 +25,9 @@
 // TF2 finds a robot's spawn point by name among the points that are on, at
 // the point's current place (CSpawnLocation), so moving the point is enough.
 // A round restart makes the map's points again at their places from the map.
+// With the humans attacking as BLU the robots are RED, and on a later stage of a
+// map (attack_stages.inc) RED's room of the first stage is out of the fight:
+// all of AOT's robot points go to RED's points that are on, and follow them.
 // Included from aot.sp.
 
 #define AOT_FORWARD_MAX 64
@@ -52,6 +55,7 @@ void ResetAotPayloadSpawns()
     delete g_AotHomeSpawns;
     delete g_AotMovableSpawns;
     g_AotForwardSnapshotAt = 0.0;
+    g_AotSpawnRoomAt = 0.0;
     g_AotForwardKey[0] = '\0';
 }
 
@@ -59,6 +63,7 @@ public void OnAotPayloadRoundStart(Event event, const char[] name, bool dontBroa
 {
     ResetAotPayloadSpawns();
     g_AotForwardSnapshotAt = GetGameTime() + AOT_FORWARD_SNAPSHOT_DELAY;
+    g_AotSpawnRoomAt = GetGameTime() + AOT_SPAWN_ROOM_DELAY;
 }
 
 // One of the map's own spawn points: from the map's entity list (a Hammer
@@ -67,20 +72,13 @@ public void OnAotPayloadRoundStart(Event event, const char[] name, bool dontBroa
 bool IsAotMapOwnSpawn(int entity)
 {
     int hammer = GetEntProp(entity, Prop_Data, "m_iHammerID");
-    if (hammer == 0 || hammer == AOT_PLACED_SPAWN_ID || (hammer >= AOT_SPARE_HAMMER_BASE && hammer < AOT_SPARE_HAMMER_BASE + AOT_SPARE_SLOTS))
+    if (hammer == 0 || hammer == AOT_PLACED_SPAWN_ID || GetAotSpawnIdSide(hammer) != 0)
     {
         return false;
     }
     char name[64];
     GetEntPropString(entity, Prop_Data, "m_iName", name, sizeof(name));
     return strncmp(name, "spawnbot", 8, false) != 0;
-}
-
-// A spawn point is a server-only entity: past the networked ones, where
-// FindEntityByClassname already returns a reference.
-int AotSpawnRef(int entity)
-{
-    return entity < 0 ? entity : EntIndexToEntRef(entity);
 }
 
 bool IsAotSpawnOn(int entity)
@@ -97,7 +95,7 @@ void TickAotPayloadSpawns()
     if (g_AotForwardSnapshotAt > 0.0 && GetGameTime() >= g_AotForwardSnapshotAt)
     {
         g_AotForwardSnapshotAt = 0.0;
-        if (AreAotMapRulesWanted() && FindEntityByClassname(-1, "team_train_watcher") != -1)
+        if (AreAotMapRulesWanted() && (FindEntityByClassname(-1, "team_train_watcher") != -1 || GetAotStage() > 0))
         {
             TakeAotHomeSpawns();
         }
@@ -112,19 +110,24 @@ void TickAotPayloadSpawns()
     int entity = -1;
     while (count < AOT_FORWARD_MAX && (entity = FindEntityByClassname(entity, "info_player_teamspawn")) != -1)
     {
-        if (IsAotSpawnOn(entity) && IsAotMapOwnSpawn(entity) && g_AotHomeSpawns.FindValue(AotSpawnRef(entity)) == -1)
+        if (IsAotSpawnOn(entity) && IsAotMapOwnSpawn(entity) && g_AotHomeSpawns.FindValue(AotEntRef(entity)) == -1)
         {
             targets[count++] = entity;
             Format(key, sizeof(key), "%s%d,", key, entity);
         }
     }
-    if (StrEqual(key, g_AotForwardKey))
+    if (StrEqual(key, g_AotForwardKey) || (count == 0 && GetAotStage() > 0))
     {
         return;
     }
     strcopy(g_AotForwardKey, sizeof(g_AotForwardKey), key);
     int moved = MoveAotRobotSpawns(targets, count);
-    if (count > 0)
+    CheckAotSpawnRoom();
+    if (GetAotStage() > 0)
+    {
+        LogMessage("AOT: stage %d of %s: %d robot spawn points moved to RED's %d spawn points", GetAotStage() + 1, g_AotMap, moved, count);
+    }
+    else if (count > 0)
     {
         LogMessage("AOT: BLU moved forward on %s; %d robot spawn points moved to BLU's %d new spawn points", g_AotMap, moved, count);
     }
@@ -135,7 +138,8 @@ void TickAotPayloadSpawns()
     AotTrace("aot_forward_spawns", "forward=%d moved=%d", count, moved);
 }
 
-// BLU's first room and AOT's robot points in it.
+// BLU's first room and AOT's robot points in it. On a later stage (the humans
+// attack) no room counts as the first: every robot point moves.
 void TakeAotHomeSpawns()
 {
     delete g_AotHomeSpawns;
@@ -145,11 +149,11 @@ void TakeAotHomeSpawns()
     ArrayList places = new ArrayList(3);
     float origin[3];
     int entity = -1;
-    while ((entity = FindEntityByClassname(entity, "info_player_teamspawn")) != -1)
+    while (GetAotStage() <= 0 && (entity = FindEntityByClassname(entity, "info_player_teamspawn")) != -1)
     {
         if (IsAotSpawnOn(entity) && IsAotMapOwnSpawn(entity))
         {
-            g_AotHomeSpawns.Push(AotSpawnRef(entity));
+            g_AotHomeSpawns.Push(AotEntRef(entity));
             GetEntPropVector(entity, Prop_Data, "m_vecAbsOrigin", origin);
             places.PushArray(origin);
         }
@@ -165,15 +169,20 @@ void TakeAotHomeSpawns()
             continue;
         }
         GetEntPropVector(entity, Prop_Data, "m_vecAbsOrigin", origin);
-        for (int slot = 0; slot < places.Length; slot++)
+        // On a later stage each point has a slot of its own.
+        int slots = GetAotStage() > 0 ? g_AotMovableSpawns.Length + 1 : places.Length;
+        for (int slot = GetAotStage() > 0 ? slots - 1 : 0; slot < slots; slot++)
         {
-            places.GetArray(slot, place);
-            if (GetVectorDistance(origin, place) > 1.0)
+            if (GetAotStage() <= 0)
             {
-                continue;
+                places.GetArray(slot, place);
+                if (GetVectorDistance(origin, place) > 1.0)
+                {
+                    continue;
+                }
             }
             GetEntPropVector(entity, Prop_Data, "m_angAbsRotation", angles);
-            row[0] = AotSpawnRef(entity);
+            row[0] = AotEntRef(entity);
             row[1] = slot;
             row[2] = origin[0];
             row[3] = origin[1];

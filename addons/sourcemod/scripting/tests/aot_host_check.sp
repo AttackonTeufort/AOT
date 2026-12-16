@@ -53,6 +53,7 @@
 #include <tf2>
 #include <tf2_stocks>
 #include <aot>
+int g_StandIn;
 #include "aot_host_check/map_state.inc"
 #include "aot_host_check/wave_icons.inc"
 #include "aot_host_check/sweep.inc"
@@ -67,6 +68,7 @@
 #include "aot_host_check/money.inc"
 #include "aot_host_check/intel.inc"
 #include "aot_host_check/tank.inc"
+#include "aot_host_check/side.inc"
 
 #define MAPS_FILE "data/aot_host_check_maps.txt"
 // Seconds a map gets to load its mission before it is reported as not AOT.
@@ -90,7 +92,6 @@
 // A map file of tricky lines tools/host-check.ts installs (tools/map-file-cases.ts).
 #define CASES_MAP "aot_host_check_cases"
 
-int g_StandIn;
 int g_Ticks;
 int g_MissionTicks;
 int g_WaveTicks;
@@ -156,6 +157,7 @@ public void OnMapStart()
     ResetCashHud();
     ResetNests();
     ResetMoney();
+    ResetSide();
     ResetIntel();
     if (!g_Listed)
     {
@@ -417,8 +419,9 @@ Action Finish()
 // switches to it now; the next map waits a few seconds, in which TF2 loads it.
 void LeaveMap()
 {
-    // The Tank, then the upgrade check (money.inc); both come back here when done.
-    if (StartTank() || StartUpgrades())
+    // A switch of side at wave 2 (side.inc), the Tank, then the upgrade check
+    // (money.inc); each comes back here when done.
+    if (StartSideSwitch() || StartTank() || StartUpgrades())
     {
         return;
     }

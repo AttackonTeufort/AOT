@@ -86,7 +86,7 @@ void PlanAotTankPoints(int watcher, ArrayList track)
         int point = -1;
         while ((point = FindEntityByClassname(point, "team_control_point")) != -1)
         {
-            if (GetEntProp(point, Prop_Data, "m_iDefaultOwner") == GetAotRobotTeam())
+            if (GetEntProp(point, Prop_Data, "m_iDefaultOwner") == GetAotAttackSide())
             {
                 continue;
             }
@@ -153,7 +153,7 @@ public int SortAotTankPointsFound(int index1, int index2, Handle array, Handle h
 
 void AddAotTankPointFound(ArrayList found, int position, int point)
 {
-    int reference = EntIndexToEntRef(point);
+    int reference = AotEntRef(point);
     for (int row = 0; row < found.Length; row++)
     {
         if (found.Get(row, 1) == reference)
@@ -180,7 +180,7 @@ void TakeAotTankPoints(int tank, int best)
             break;
         }
         int point = EntRefToEntIndex(g_AotTankPoints.Get(row, 1));
-        if (point == INVALID_ENT_REFERENCE || GetEntProp(point, Prop_Send, "m_iTeamNum") == GetAotRobotTeam())
+        if (point == INVALID_ENT_REFERENCE || GetEntProp(point, Prop_Send, "m_iTeamNum") == GetAotAttackSide())
         {
             continue;
         }
@@ -190,9 +190,9 @@ void TakeAotTankPoints(int tank, int best)
             continue;
         }
         GetEntPropString(point, Prop_Data, "m_iName", name, sizeof(name));
-        SetVariantInt(GetAotRobotTeam());
+        SetVariantInt(GetAotAttackSide());
         AcceptEntityInput(point, "SetOwner", tank, tank);
-        if (GetEntProp(point, Prop_Send, "m_iTeamNum") == GetAotRobotTeam())
+        if (GetEntProp(point, Prop_Send, "m_iTeamNum") == GetAotAttackSide())
         {
             LogMessage("AOT: a Tank on %s took checkpoint %s (point %d)", g_AotMap, name, index);
             AotTrace("aot_tank_point", "point=%d name=%s node=%d", index, name, best + 1);

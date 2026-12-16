@@ -22,6 +22,11 @@
 // it. A round restart (a lost wave, payload_reset.inc) makes the timers again,
 // and a new timer gets its output at the next wave. mvm_ maps keep their
 // rules (AreAotMapRulesWanted).
+// TF2 marks the nav areas behind a closed door as blocked and looks at the
+// doors again when the setup ends (its event teamplay_setup_finished, or a
+// point that is captured or unlocked). An output fired by AOT sends no event,
+// so the robots stood in front of the open gates for the whole wave. AOT sends
+// TF2's event too (nav_refresh.inc).
 // Called once a second from map_rules.inc. Included from aot.sp.
 
 // RT_STATE_SETUP in the SDK's shareddefs.h.
@@ -37,6 +42,7 @@ void OpenAotSetupGates()
         return;
     }
     char name[64];
+    bool ended = false;
     int timer = -1;
     while ((timer = FindEntityByClassname(timer, "team_round_timer")) != -1)
     {
@@ -52,6 +58,11 @@ void OpenAotSetupGates()
             FireEntityOutput(timer, "On1SecRemain", timer);
         }
         FireEntityOutput(timer, "OnSetupFinished", timer);
+        ended = true;
+    }
+    if (ended)
+    {
+        RefreshAotNav("teamplay_setup_finished", "setup");
     }
 }
 
@@ -69,7 +80,7 @@ bool IsAotStuckSetupTimer(int timer)
 // it, so its output never fires every second).
 bool RememberAotEndedSetupTimer(int timer)
 {
-    int ref = EntIndexToEntRef(timer);
+    int ref = AotEntRef(timer);
     int free = -1;
     for (int slot = 0; slot < AOT_MAX_SETUP_TIMERS; slot++)
     {

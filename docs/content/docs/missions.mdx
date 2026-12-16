@@ -70,6 +70,8 @@ A map picks its mission in this order: `aot_popfile`, the first mission of its m
 
 Tanks come only to payload maps. A Tank follows the cart's track there. On every other map AOT removes each Tank as it spawns, and the wave goes on without it. `sm_aot_tank_route` shows the route on the current map.
 
+A Tank is as big as the map's cart, so it fits where the cart fits, and it takes each checkpoint on its way as the cart does. `aot_tank_size` sets one size for every map instead.
+
 The five tour missions send no Tanks. The shared templates `adv_wormhole_wreck` and `exp_outworld_oppression` do, so a payload map that uses one of them gets Tanks.
 
 ## The shipped missions

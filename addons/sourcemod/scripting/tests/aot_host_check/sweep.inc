@@ -159,6 +159,7 @@ public Action Timer_SweepCheck(Handle timer)
     char popfile[PLATFORM_MAX_PATH];
     char reason[256];
     g_SweepNames.GetString(g_SweepAt, name, sizeof(name));
+    OpenSweepMenu();
     int expected = g_SweepWaves.Get(g_SweepAt);
     AOT_GetMission(running, sizeof(running));
     GetRunningPopfile(popfile, sizeof(popfile));
@@ -199,6 +200,27 @@ public Action Timer_SweepCheck(Handle timer)
     g_SweepAt++;
     NextSweepMission();
     return Plugin_Stop;
+}
+
+// A player types !missions after every switch; AOT says in the console what the
+// menu had (OpenAotMissionMenu), and host-check-sweep.ts counts those lines.
+// The stand-in may be gone by now, so any bot types it.
+void OpenSweepMenu()
+{
+    int typist = GetClientOfUserId(g_StandIn);
+    for (int client = 1; client <= MaxClients && typist == 0; client++)
+    {
+        if (IsClientInGame(client) && IsFakeClient(client) && !IsClientSourceTV(client))
+        {
+            typist = client;
+        }
+    }
+    if (typist == 0)
+    {
+        PrintToServer("[HOSTCHECK] no bot could type sm_missions");
+        return;
+    }
+    FakeClientCommand(typist, "sm_missions");
 }
 
 // TF2 keeps the file's path as tf_mvm_popfile found it, with or without its folder.

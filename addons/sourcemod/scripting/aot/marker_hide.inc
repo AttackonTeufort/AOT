@@ -41,7 +41,7 @@ public void KeepAotEntityUnsent(int entity)
 }
 
 // ---- RED's intel on a CTF map ------------------------------------------------
-// The robots go for RED's intel (objective.inc), and RED saw it in their base
+// The robots go for RED's intel (red_intel.inc), and RED saw it in their base
 // and on their HUD. Until 1.0.0 AOT took both intels off a CTF map and gave
 // the robots a bomb of their own, so RED never saw an intel (players asked for
 // that back). Now RED is not sent their intel while nobody carries it: not at
@@ -75,7 +75,7 @@ float g_AotIntelLeaveAt[AOT_MAX_RED_INTEL];
 // player's game has it yet): hooked once.
 void HideAotRedIntelFromRed(int flag, bool fresh = false)
 {
-    int ref = EntIndexToEntRef(flag);
+    int ref = AotEntRef(flag);
     int free = -1;
     for (int index = 0; index < AOT_MAX_RED_INTEL; index++)
     {
@@ -114,7 +114,7 @@ void HideAotRedIntelFromRed(int flag, bool fresh = false)
     }
 }
 
-// Every frame (objective.inc) and after the flag's thinks: a carried intel
+// Every frame (red_intel.inc) and after the flag's thinks: a carried intel
 // goes to everyone as TF2 sends it; a loose one to nobody, once RED's game no
 // longer shows it.
 public void SyncAotRedIntelSent(int flag)
@@ -243,7 +243,7 @@ void SyncAotHiddenIntel()
 
 int FindAotHiddenIntel(int entity)
 {
-    int ref = EntIndexToEntRef(entity);
+    int ref = AotEntRef(entity);
     for (int index = 0; index < AOT_MAX_RED_INTEL; index++)
     {
         if (g_AotHiddenIntel[index] == ref)

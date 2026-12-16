@@ -12,8 +12,9 @@
 //     hold the hill, carry RED's intel to BLU's zone), and the robots play
 //     RED from RED's spawn rooms (spawns.inc, robot_team.inc), defending:
 //     they walk to the marker on BLU's objective, or on a BLU human
-//     (objective.inc). There is nothing for a Tank to push, so Tanks are
-//     skipped (tank_route.inc).
+//     (objective.inc). A Tank of the mission is BLU's: on a payload map it
+//     goes along the cart's track for the humans, and the robots shoot it
+//     down (tank_live.inc, robot_goal.inc).
 //   - defend: the map loads with its teams swapped (map_swap.inc) and the
 //     robots attack, as on RED.
 // A wave of the mission is the defenders' wave, and Mann vs. Machine ends a
@@ -26,35 +27,21 @@
 //     tf_mvm_jump_to_wave, or ends it with tf_mvm_force_victory after the
 //     last wave. Both are cheat commands: AOT lifts the cheat flag for the
 //     one call and puts it back, and sv_cheats stays 0;
-//   - running out of time loses it: each wave has aot_attack_time seconds,
-//     shown to BLU over the money, and then BLU wins the round, which is a
+//   - running out of time loses it: the map's own round timer runs in each
+//     wave (attack_timer.inc), and at its end BLU wins the round, which is a
 //     failed wave in Mann vs. Machine (outcome.inc), restarted from its
 //     checkpoint.
+// On a map with stages each wave is one stage (attack_stages.inc).
 // Included from aot.sp.
 
-// Where the clock shows, just over the money (blu_hud.inc).
-#define AOT_ATTACK_HUD_Y 0.895
-// The clock turns red with this many seconds left.
-#define AOT_ATTACK_HUD_WARN 60
-
 ConVar g_CvarAotBluRole;
-ConVar g_CvarAotAttackTime;
-Handle g_AotAttackHud;
-// When the running wave's time is up; 0.0 when no clock runs.
-float g_AotAttackEndsAt;
 // The objective that won the wave, for the frame that moves the mission on.
 char g_AotAttackWonBy[8];
-bool g_AotAttackHudShown[MAXPLAYERS + 1];
 
 void InitAotBluAttack()
 {
     g_CvarAotBluRole = CreateConVar("aot_blu_role", "attack", "Team mode with the humans on BLU: attack (BLU's own base and objective, the robots defend RED's) or defend (the map loads with its teams swapped and the robots attack)");
-    g_CvarAotAttackTime = CreateConVar("aot_attack_time", "480", "Attacking as BLU: seconds BLU has in each wave to complete the objective before the wave is lost (0: no limit)", _, true, 0.0);
-    g_AotAttackHud = CreateHudSynchronizer();
-    HookEvent("mvm_begin_wave", OnAotAttackWaveBegin, EventHookMode_PostNoCopy);
-    HookEvent("teamplay_round_start", OnAotAttackClockStop, EventHookMode_PostNoCopy);
-    HookEvent("mvm_wave_complete", OnAotAttackClockStop, EventHookMode_PostNoCopy);
-    HookEvent("mvm_wave_failed", OnAotAttackClockStop, EventHookMode_PostNoCopy);
+    g_CvarAotBluTankHealth = CreateConVar("aot_blu_tank_health", "0.35", "Attacking as BLU: share of its mission health BLU's Tank has, so that the robots can stop it (0.05-10)", _, true, 0.05, true, 10.0);
 }
 
 // Read while the map loads (map_load.inc): BLU's humans attack.
@@ -74,89 +61,6 @@ bool WantsAotBluAttack()
     return true;
 }
 
-// ---- The wave's clock -------------------------------------------------------------
-
-public void OnAotAttackWaveBegin(Event event, const char[] name, bool dontBroadcast)
-{
-    g_AotAttackEndsAt = 0.0;
-    if (!IsAotBluAttack() || !IsAotMvmGame())
-    {
-        return;
-    }
-    int seconds = g_CvarAotAttackTime.IntValue;
-    if (seconds > 0)
-    {
-        g_AotAttackEndsAt = GetGameTime() + float(seconds);
-        PrintToChatAll("[AOT] Wave %d: BLU has %d:%02d to complete the objective. Or destroy every robot.", GetAotWave(), seconds / 60, seconds % 60);
-    }
-    AotTrace("aot_attack_clock", "wave=%d seconds=%d", GetAotWave(), seconds);
-}
-
-public void OnAotAttackClockStop(Event event, const char[] name, bool dontBroadcast)
-{
-    g_AotAttackEndsAt = 0.0;
-}
-
-// Seconds left in the running wave; -1 when no clock runs.
-int GetAotAttackSecondsLeft()
-{
-    if (g_AotAttackEndsAt <= 0.0)
-    {
-        return -1;
-    }
-    float left = g_AotAttackEndsAt - GetGameTime();
-    return left > 0.0 ? RoundToCeil(left) : 0;
-}
-
-// On the play modes' tick (modes.inc).
-void TickAotAttackClock()
-{
-    int left = IsAotBluAttack() && IsAotWaveRunning() ? GetAotAttackSecondsLeft() : -1;
-    ShowAotAttackClock(left);
-    if (left != 0 || g_AotObjectiveReached)
-    {
-        return;
-    }
-    g_AotAttackEndsAt = 0.0;
-    g_AotObjectiveReached = true;
-    LogMessage("AOT: BLU's time ran out on %s in wave %d; the wave is lost", g_AotMap, GetAotWave());
-    AotTrace("aot_attack_lost", "wave=%d", GetAotWave());
-    PrintToChatAll("[AOT] Time is up! BLU did not complete the objective, so the wave starts again.");
-    WinAotRoundForBlu();
-}
-
-void ShowAotAttackClock(int left)
-{
-    for (int client = 1; client <= MaxClients; client++)
-    {
-        bool show = left >= 0 && IsAotBluHuman(client) && TF2_GetPlayerClass(client) != TFClass_Unknown;
-        if (!show)
-        {
-            if (g_AotAttackHudShown[client] && IsAotClient(client))
-            {
-                ClearSyncHud(client, g_AotAttackHud);
-            }
-            g_AotAttackHudShown[client] = false;
-            continue;
-        }
-        if (left <= AOT_ATTACK_HUD_WARN)
-        {
-            SetHudTextParams(AOT_BLU_HUD_X, AOT_ATTACK_HUD_Y, AOT_BLU_HUD_HOLD, 255, 96, 80, 255, 0, 0.0, 0.0, 0.0);
-        }
-        else
-        {
-            SetHudTextParams(AOT_BLU_HUD_X, AOT_ATTACK_HUD_Y, AOT_BLU_HUD_HOLD, 235, 235, 235, 255, 0, 0.0, 0.0, 0.0);
-        }
-        ShowSyncHudText(client, g_AotAttackHud, "Time left %d:%02d", left / 60, left % 60);
-        g_AotAttackHudShown[client] = true;
-    }
-}
-
-void ForgetAotAttackClient(int client)
-{
-    g_AotAttackHudShown[client] = false;
-}
-
 // ---- A won wave ---------------------------------------------------------------------
 
 // BLU's humans completed the objective in the running wave (outcome.inc).
@@ -164,7 +68,7 @@ void ForgetAotAttackClient(int client)
 void WinAotAttackWave(const char[] objective)
 {
     strcopy(g_AotAttackWonBy, sizeof(g_AotAttackWonBy), objective);
-    g_AotAttackEndsAt = 0.0;
+    StopAotAttackTimer();
     RequestFrame(Frame_AotAttackWaveWon);
 }
 
@@ -187,6 +91,7 @@ public void Frame_AotAttackWaveWon()
         PrintToChatAll("[AOT] Objective complete! BLU wins wave %d. Get ready for wave %d.", wave, wave + 1);
         char next[8];
         IntToString(wave + 1, next, sizeof(next));
+        AskAotStageForWave(wave + 1);
         RunAotCheatCommand("tf_mvm_jump_to_wave", next);
         return;
     }

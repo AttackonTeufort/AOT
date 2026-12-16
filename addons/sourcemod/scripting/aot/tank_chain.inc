@@ -26,7 +26,7 @@ bool EnsureAotTankWorld()
     }
     EnsureAotTankRelays();
     int head = EntRefToEntIndex(g_AotTankChainHead);
-    if (head > MaxClients && IsValidEntity(head))
+    if (IsAotThing(head))
     {
         return g_AotTankRoute.Length >= 2;
     }
@@ -67,6 +67,7 @@ bool EnsureAotTankWorld()
             }
             return false;
         }
+        HookSingleEntityOutput(nodes[index], "OnPass", OnAotTankNodePassed, false);
         if (first == -1)
         {
             first = nodes[index];
@@ -77,9 +78,41 @@ bool EnsureAotTankWorld()
     {
         ActivateEntity(nodes[index]);
     }
-    g_AotTankChainHead = EntIndexToEntRef(first);
+    g_AotTankChainHead = AotEntRef(first);
     BuildAotTankHeads(first);
     return true;
+}
+
+// The map moved on to another track after the route was planned
+// (attack_replay.inc): a new route, on the watcher that is on now. Not with a
+// Tank already under way.
+void ReplanAotTankRoute()
+{
+    if (!g_AotTankRoutePlanned || (g_AotTanks != null && g_AotTanks.Length > 0))
+    {
+        return;
+    }
+    char name[128];
+    int node = -1;
+    while ((node = FindEntityByClassname(node, "path_track")) != -1)
+    {
+        GetEntPropString(node, Prop_Data, "m_iName", name, sizeof(name));
+        any unused;
+        if (GetEntProp(node, Prop_Data, "m_iHammerID") == 0 && (strncmp(name, AOT_TANK_NODE, strlen(AOT_TANK_NODE)) == 0 || g_AotTankStartNames.GetValue(name, unused)))
+        {
+            RemoveEntity(node);
+        }
+    }
+    g_AotTankRoutePlanned = false;
+    g_AotTankChainHead = INVALID_ENT_REFERENCE;
+    // TF2 takes the removed nodes away at the end of the frame, and the new
+    // ones need their names.
+    RequestFrame(Frame_AotReplanTankRoute);
+}
+
+public void Frame_AotReplanTankRoute()
+{
+    EnsureAotTankWorldAhead();
 }
 
 int CreateAotTankNode(const char[] name, const char[] target, const float origin[3])
@@ -218,7 +251,7 @@ void AotTankRobotsWin(const char[] how)
         return;
     }
     g_AotTankDeployHandled = true;
-    LogMessage("AOT: a Tank deployed its bomb on %s (%s); RED loses the wave", g_AotMap, how);
+    LogMessage("AOT: a Tank deployed its bomb on %s (%s); %s", g_AotMap, how, IsAotBluAttack() ? "BLU's humans win the wave" : "RED loses the wave");
     AotTrace("aot_tank_deploy", "how=%s wave=%d", how, GetAotWave());
     AotAttackersReachedObjective(-1, -1, "tank");
 }

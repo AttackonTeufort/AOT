@@ -101,6 +101,9 @@ export function readSweep(log: string): SweepResult[] {
 export const sweepLine = (entry: SweepResult) =>
 	`SWEEP map=${entry.map} mission=${entry.mission} result=${entry.result} waves=${entry.waves}/${entry.expected} reason=${entry.reason}`;
 
+/** How often a player's !missions after a switch opened a menu with a mission in it (sweep.inc's OpenSweepMenu). */
+export const menusOpened = (log: string): number => [...log.matchAll(/\[AOT\] mission menu for a bot: [1-9]\d* choices/g)].length;
+
 /** Prints the sweep; false when a mission failed or a swept map did not finish its sweep. */
 export function reportSweep(log: string, maps: readonly string[]): boolean {
 	const results = readSweep(log);
@@ -113,6 +116,9 @@ export function reportSweep(log: string, maps: readonly string[]): boolean {
 			ok = false;
 		}
 	}
+	const menus = menusOpened(log);
+	if (results.length > 0) console.log(`${menus < results.length ? "FAIL" : "pass"}  mission menu: opened again after ${menus} of ${results.length} switches`);
+	ok &&= menus >= results.length;
 	let missions = 0;
 	let seconds = 0;
 	for (const match of log.matchAll(/\[HOSTCHECK\] SWEEP-DONE map=(\S+) missions=(\d+) seconds=(\d+)/g)) {

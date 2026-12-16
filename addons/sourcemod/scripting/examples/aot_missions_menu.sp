@@ -2,8 +2,8 @@
 // Copyright (C) 2020-2026 Attack on Teufort contributors
 // Example plugin built on Attack on Teufort: a menu of the missions the
 // current map can run, from AOT's mission catalogue. Everybody may look
-// (sm_missions, or !missions in chat); an admin who may change maps picks one
-// and the map switches to it. AOT's own !mission menu does the same with a
+// (sm_missionlist, or !missionlist in chat); an admin who may change maps picks one
+// and the map switches to it. AOT's own !missions menu does the same with a
 // vote for players; this shows how to build one's own.
 //
 // It shows the part of AOT's API that deals with missions:
@@ -33,13 +33,13 @@ public Plugin myinfo =
     name = "AOT missions menu",
     author = "AOT contributors",
     description = "Example: list and switch the missions of an Attack on Teufort map",
-    version = "1.1.0",
+    version = "1.1.1",
     url = ""
 };
 
 public void OnPluginStart()
 {
-    RegConsoleCmd("sm_missions", Command_Missions, "The missions this map can run");
+    RegConsoleCmd("sm_missionlist", Command_Missions, "The missions this map can run");
 }
 
 // The map file's missions first, then the catalogue's that this map can run.

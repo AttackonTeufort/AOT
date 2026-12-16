@@ -33,6 +33,8 @@
 //     (players lost their uncollected cash this way in 1.1.2). It is counted
 //     as picked up between waves, as TF2 counts a late pickup, so every RED
 //     player gets it now and again from TF2's sum at the round start.
+// A wave won by the humans attacking as BLU restarts the round by itself
+// (blu_attack.inc), so the cart is back already and nothing happens here.
 // Included from aot.sp.
 
 // The round restarts this long after the won wave: TF2 has taken the wave's
@@ -52,6 +54,8 @@ bool g_AotCartResetting;
 bool g_AotWonWaveMoving;
 // The mission is over: its last wave was won.
 bool g_AotMissionWon;
+// When the round last started.
+float g_AotPayloadRoundAt;
 
 void InitAotPayloadReset()
 {
@@ -75,6 +79,7 @@ void ResetAotPayloadReset()
 {
     g_AotCartResetting = false;
     g_AotMissionWon = false;
+    g_AotPayloadRoundAt = 0.0;
 }
 
 public void OnAotPayloadWaveWon(Event event, const char[] name, bool dontBroadcast)
@@ -94,6 +99,7 @@ public void OnAotPayloadMissionWon(Event event, const char[] name, bool dontBroa
 public void OnAotPayloadResetRoundStart(Event event, const char[] name, bool dontBroadcast)
 {
     g_AotCartResetting = false;
+    g_AotPayloadRoundAt = GetGameTime();
 }
 
 public void OnAotPayloadResetWaveBegin(Event event, const char[] name, bool dontBroadcast)
@@ -118,6 +124,20 @@ public Action Timer_AotCartReset(Handle timer)
     else if (IsAotWaveRunning() || GameRules_GetRoundState() != RoundState_BetweenRounds)
     {
         strcopy(skip, sizeof(skip), "not_between_waves");
+    }
+    else if (g_AotPayloadRoundAt > 0.0 && GetGameTime() - g_AotPayloadRoundAt < AOT_CART_RESET_DELAY + 0.5)
+    {
+        strcopy(skip, sizeof(skip), "round_restarted");
+    }
+    else if (IsAotSideSwitchDue())
+    {
+        // The switch restarts the round too (side_live.inc).
+        strcopy(skip, sizeof(skip), "side_switch");
+    }
+    else if (IsAotStageChangeDue())
+    {
+        // The next stage's own restart puts the cart there (attack_stages.inc).
+        strcopy(skip, sizeof(skip), "next_stage");
     }
     else if (progress < AOT_CART_MOVED)
     {

@@ -21,6 +21,8 @@
 //               skipped=<0|1 AOT left it out> there=<0|1 after that time>
 // Included from aot_host_check.sp.
 
+#include "tank_size.inc"
+
 #define TANK_MISSION "int_stardust_crusade"
 #define TANK_WAVE 2
 #define TANK_SECONDS 10.0
@@ -108,6 +110,8 @@ int FindTankNamed(const char[] classname, const char[] wanted)
 }
 
 // The cart the robots push: what BLU's train watcher of this stage watches.
+char g_TankGoal[128];
+
 int FindTankCart(char[] start, int maxlen)
 {
     char train[128];
@@ -121,12 +125,14 @@ int FindTankCart(char[] start, int maxlen)
         }
         GetEntPropString(watcher, Prop_Data, "m_iszTrain", train, sizeof(train));
         GetEntPropString(watcher, Prop_Data, "m_iszStartNode", start, maxlen);
+        GetEntPropString(watcher, Prop_Data, "m_iszGoalNode", g_TankGoal, sizeof(g_TankGoal));
         cart = FindTankNamed("func_tracktrain", train);
     }
     return cart;
 }
 
-// Puts the cart on the node nearest half of its track. The share of the track
+// Puts the cart on the node nearest half of its stage's track, which ends at
+// the watcher's goal: on pl_goldrush the path runs on through all three stages. The share of the track
 // ahead of it in percent, -1 on a map without a cart.
 int MoveCartHalfway()
 {
@@ -142,12 +148,18 @@ int MoveCartHalfway()
     int count;
     float last[3];
     float now[3];
-    while (node > MaxClients && count < TANK_MAX_TRACK)
+    char name[128];
+    while (node != -1 && count < TANK_MAX_TRACK)
     {
         GetEntPropVector(node, Prop_Data, "m_vecAbsOrigin", now);
         run[count] = count > 0 ? run[count - 1] + GetVectorDistance(last, now) : 0.0;
         nodes[count++] = node;
         last = now;
+        GetEntPropString(node, Prop_Data, "m_iName", name, sizeof(name));
+        if (g_TankGoal[0] != '\0' && StrEqual(name, g_TankGoal, false))
+        {
+            break;
+        }
         node = GetEntPropEnt(node, Prop_Data, "m_pnext");
         for (int seen = 0; seen < count; seen++)
         {
@@ -162,7 +174,6 @@ int MoveCartHalfway()
     {
         half++;
     }
-    char name[128];
     GetEntPropString(nodes[half], Prop_Data, "m_iName", name, sizeof(name));
     SetVariantString(name);
     AcceptEntityInput(cart, "TeleportToPathTrack");
@@ -210,8 +221,70 @@ public Action Timer_Tank(Handle timer)
     {
         g_TankAhead = MoveCartHalfway();
     }
+    if (g_TankTicks % 15 == 0)
+    {
+        PrintTankWait();
+    }
     KillRobots(standIn);
     return Plugin_Continue;
+}
+
+void SetTankCvar(const char[] name, int value)
+{
+    ConVar cvar = FindConVar(name);
+    if (cvar != null)
+    {
+        cvar.Flags &= ~FCVAR_CHEAT;
+        cvar.SetInt(value);
+    }
+}
+
+// While no Tank has come: the robots there are, and where they can spawn. Past
+// the usual wait, TF2 also says why it spawns none (tf_populator_debug).
+//   [HOSTCHECK] TANK-WAIT t=<seconds> alive=<robots alive> dead=<robots dead>
+//               parked=<AOT's bots on no team> spawns=<points on of those of the robots' team>
+void PrintTankWait()
+{
+    if (g_TankTicks == 60)
+    {
+        SetTankCvar("developer", 1);
+        SetTankCvar("tf_populator_debug", 1);
+        SetTankCvar("tf_debug_placement_failure", 1);
+    }
+    int alive;
+    int dead;
+    int parked;
+    for (int client = 1; client <= MaxClients; client++)
+    {
+        if (!IsClientInGame(client) || !AOT_IsMissionBot(client))
+        {
+            continue;
+        }
+        if (GetClientTeam(client) != RobotSide())
+        {
+            parked++;
+        }
+        else if (IsPlayerAlive(client))
+        {
+            alive++;
+        }
+        else
+        {
+            dead++;
+        }
+    }
+    int on;
+    int all;
+    int spawn = -1;
+    while ((spawn = FindEntityByClassname(spawn, "info_player_teamspawn")) != -1)
+    {
+        if (GetEntProp(spawn, Prop_Data, "m_iTeamNum") == RobotSide())
+        {
+            all++;
+            on += GetEntProp(spawn, Prop_Data, "m_bDisabled") ? 0 : 1;
+        }
+    }
+    PrintToServer("[HOSTCHECK] TANK-WAIT t=%d round_state=%d alive=%d dead=%d parked=%d killed=%d spawns=%d/%d", g_TankTicks, GameRules_GetRoundState(), alive, dead, parked, g_Killed, on, all);
 }
 
 // AOT placed the wave's first Tank, or took it out (-1).
@@ -243,6 +316,10 @@ public Action Timer_TankRead(Handle timer)
         float now[3];
         GetEntPropVector(tank, Prop_Data, "m_vecAbsOrigin", now);
         moved = GetVectorDistance(now, g_TankFrom);
+    }
+    if (there)
+    {
+        PrintTankSize(tank, "spawn");
     }
     ReportTank(there, moved);
     return Plugin_Stop;

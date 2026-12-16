@@ -102,10 +102,16 @@ void PlaceAotTankStart()
     delete snapshot;
 }
 
-// After the Tank spawned with its mission health: scaled to the track ahead.
+// aot_blu_tank_health (blu_attack.inc).
+ConVar g_CvarAotBluTankHealth;
+
+// After the Tank spawned with its mission health: scaled to the track ahead,
+// and for BLU's Tank to the robots, who do far less damage to one than a RED
+// team with upgrades: one alone lost 34 to 100% of its health over a whole
+// track at mission health 28000.
 void ScaleAotTankHealth(int tank, int row)
 {
-    g_AotTanks.Set(row, g_AotTankStartNode, 1);
+    SetAotTankNode(row, g_AotTankStartNode);
     int health = GetEntProp(tank, Prop_Data, "m_iHealth");
     int max = GetEntProp(tank, Prop_Data, "m_iMaxHealth");
     if (max <= 0)
@@ -114,9 +120,17 @@ void ScaleAotTankHealth(int tank, int row)
     }
     float share = GetAotTankRouteShareFrom(g_AotTankStartNode);
     int scaled = max;
+    float factor = 1.0;
     if (g_AotTankStartNode > 0)
     {
-        float factor = share > AOT_TANK_MIN_HEALTH_SHARE ? share : AOT_TANK_MIN_HEALTH_SHARE;
+        factor = share > AOT_TANK_MIN_HEALTH_SHARE ? share : AOT_TANK_MIN_HEALTH_SHARE;
+    }
+    if (IsAotBluAttack())
+    {
+        factor *= g_CvarAotBluTankHealth.FloatValue;
+    }
+    if (factor != 1.0)
+    {
         scaled = RoundToCeil(float(max) * factor);
         if (scaled < 1)
         {

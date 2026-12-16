@@ -18,14 +18,10 @@ void PlanAotTankRoute()
     strcopy(g_AotTankRouteKind, sizeof(g_AotTankRouteKind), "none");
     char reason[128];
     // Tanks run only on payload maps, along the cart's track (owner, 1 Dec
-    // 2026). Every other map has no route, so its Tanks are kept out. With the
-    // humans attacking as BLU (blu_attack.inc) the robots defend, and a Tank
-    // has nothing to push: kept out too.
-    if (IsAotBluAttack())
-    {
-        strcopy(reason, sizeof(reason), "the humans attack");
-    }
-    else if (FindEntityByClassname(-1, "team_train_watcher") != -1)
+    // 2026). Every other map has no route, so its Tanks are kept out. The Tank
+    // is the attackers': with the humans attacking as BLU (blu_attack.inc) it
+    // goes BLU's way for them, and RED's robots shoot it down.
+    if (FindEntityByClassname(-1, "team_train_watcher") != -1)
     {
         g_AotTankRoutePayload = true;
         if (PlanAotTankPayloadRoute(reason, sizeof(reason)))
@@ -92,7 +88,7 @@ void PushAotTankPoint(const float point[3], bool last = false)
     g_AotTankRoute.PushArray(point, 3);
 }
 
-// The enabled watcher of the robots' team (BLU, RED reversed) of the current stage, and the track it watches.
+// The enabled watcher of the attacking team (BLU, RED reversed) of the current stage, and the track it watches.
 bool PlanAotTankPayloadRoute(char[] reason, int maxlen)
 {
     int watcher = -1;
@@ -103,7 +99,7 @@ bool PlanAotTankPayloadRoute(char[] reason, int maxlen)
         {
             continue;
         }
-        if (watcher == -1 || GetEntProp(entity, Prop_Send, "m_iTeamNum") == GetAotRobotTeam())
+        if (watcher == -1 || GetEntProp(entity, Prop_Send, "m_iTeamNum") == GetAotAttackSide())
         {
             watcher = entity;
         }
@@ -158,7 +154,7 @@ bool PlanAotTankPayloadRoute(char[] reason, int maxlen)
         links[1] = GetEntPropEnt(node, Prop_Data, "m_paltpath");
         for (int link = 0; link < 2; link++)
         {
-            if (links[link] > MaxClients && nodes.FindValue(links[link]) == -1)
+            if (IsAotThing(links[link]) && nodes.FindValue(links[link]) == -1)
             {
                 nodes.Push(links[link]);
                 parents.Push(cursor);
@@ -173,7 +169,7 @@ bool PlanAotTankPayloadRoute(char[] reason, int maxlen)
         nodes.Clear();
         parents.Clear();
         int node = start;
-        while (node > MaxClients && nodes.FindValue(node) == -1 && nodes.Length < AOT_TANK_MAX_TRACK)
+        while (IsAotThing(node) && nodes.FindValue(node) == -1 && nodes.Length < AOT_TANK_MAX_TRACK)
         {
             parents.Push(nodes.Length - 1);
             nodes.Push(node);

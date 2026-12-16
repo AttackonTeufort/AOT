@@ -9,8 +9,11 @@
 // humans (AOT's blu_attack.inc), after the upgrade check loaded the mission
 // again (money.inc). Only on a server started with -aot_host_check_ends
 // (host-check.ts does that when AOT_CHECK_ENDS is set): it takes minutes.
-//  1. The clock: aot_attack_time is ENDS_CLOCK seconds, wave 1 is started and
-//     nobody attacks. The wave must be lost once and come back as wave 1.
+//  1. The clock: BLU's time in wave 1 is ENDS_CLOCK seconds and nobody
+//     attacks. The map's own round timer is set to it just after the wave
+//     began; on a map without one it is aot_attack_time, and on a hill RED
+//     holds it (walk.inc, ExpireAttackClock). The wave must be lost once and
+//     come back as wave 1.
 //  2. The last wave: the stand-in jumps to it as an admin would
 //     (tf_mvm_jump_to_wave) and completes BLU's objective. AOT must report
 //     the wave and the mission as won, once each.
@@ -21,10 +24,14 @@
 //               last_won=<mvm_wave_complete events> mission=<mvm_mission_complete
 //               events> next=<AOT's next wave: 0> did=<what the stand-in did>
 //               ok=<0|1>
-// Then the mission is loaded once more and the map goes on as without this.
+// Then the mission is loaded once more and played wave after wave (walk.inc).
 // Included from money.inc.
 
+#include "walk.inc"
+
 #define ENDS_CLOCK 20
+// The map's timer runs this long after the wave began (AOT's attack_timer.inc).
+#define ENDS_CLOCK_AFTER 5
 #define ENDS_WAIT 120
 #define ENDS_OBJECTIVE 300
 
@@ -53,6 +60,7 @@ void ResetEnds()
         HookEvent("mvm_mission_complete", Event_EndsMission, EventHookMode_PostNoCopy);
     }
     g_EndsStep = 0;
+    ResetWalk();
 }
 
 public void Event_EndsBegin(Event event, const char[] name, bool dontBroadcast)
@@ -155,6 +163,10 @@ public Action Timer_Ends(Handle timer)
             {
                 NextEndsStep(3);
             }
+            else if (g_EndsTicks == ENDS_CLOCK_AFTER)
+            {
+                ExpireAttackClock(RoundToNearest(float(ENDS_CLOCK) - (GetGameTime() - g_EndsBegan)));
+            }
         }
         case 3:
         {
@@ -222,6 +234,9 @@ Action EndEnds()
 
 public Action Timer_EndsLeave(Handle timer)
 {
-    LeaveMap();
+    if (!StartWalk())
+    {
+        LeaveMap();
+    }
     return Plugin_Stop;
 }

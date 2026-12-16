@@ -229,11 +229,91 @@ bool LoadAotMission(const char[] mission)
     RememberAotSpawnNames(loadName);
     g_AotRuntime = true;
     strcopy(g_AotPopfile, sizeof(g_AotPopfile), mission);
-    ServerCommand("tf_mvm_popfile %s", loadName);
+    AskAotPopfile(loadName);
     LogMessage("AOT: %s runs mission %s (file %s.pop)", g_AotMap, mission, loadName);
     Call_StartForward(g_AotLoadedForward);
     Call_PushString(g_AotMap);
     Call_PushString(mission);
     Call_Finish();
     return true;
+}
+
+// ---- did TF2 take the mission? -----------------------------------------------------
+
+// Rafmod refuses every tf_mvm_popfile in the first ten seconds of a fresh
+// server ("Could not find a valid population file"), and the map then had no
+// robots. So AOT looks what TF2 runs, and asks again until it is the mission.
+#define AOT_POPFILE_LOOK 2.0
+#define AOT_POPFILE_LOOKS 10
+
+char g_AotAskedPopfile[AOT_MAX_MISSION];
+Handle g_AotPopfileTimer;
+int g_AotPopfileLooks;
+
+void InitAotPopfileCheck()
+{
+    AddCommandListener(OnAotPopfileCommand, "tf_mvm_popfile");
+}
+
+void AskAotPopfile(const char[] loadName)
+{
+    strcopy(g_AotAskedPopfile, sizeof(g_AotAskedPopfile), loadName);
+    g_AotPopfileLooks = 0;
+    delete g_AotPopfileTimer;
+    g_AotPopfileTimer = CreateTimer(AOT_POPFILE_LOOK, Timer_AotPopfileCheck, _, TIMER_REPEAT);
+    ServerCommand("tf_mvm_popfile %s", loadName);
+}
+
+void ForgetAotPopfileCheck()
+{
+    delete g_AotPopfileTimer;
+}
+
+// Somebody else picks a mission meanwhile: theirs stays.
+public Action OnAotPopfileCommand(int client, const char[] command, int args)
+{
+    char asked[AOT_MAX_MISSION];
+    GetCmdArg(1, asked, sizeof(asked));
+    if (args > 0 && g_AotPopfileTimer != null && !StrEqual(asked, g_AotAskedPopfile, false))
+    {
+        delete g_AotPopfileTimer;
+    }
+    return Plugin_Continue;
+}
+
+public Action Timer_AotPopfileCheck(Handle timer)
+{
+    if (!g_AotPlanned || IsAotWaveRunning() || IsAotPopfileLoaded(g_AotAskedPopfile))
+    {
+        g_AotPopfileTimer = null;
+        return Plugin_Stop;
+    }
+    if (++g_AotPopfileLooks > AOT_POPFILE_LOOKS)
+    {
+        LogError("AOT: TF2 does not load the mission file %s.pop on %s: no robots come", g_AotAskedPopfile, g_AotMap);
+        g_AotPopfileTimer = null;
+        return Plugin_Stop;
+    }
+    if (g_AotPopfileLooks == 1)
+    {
+        LogMessage("AOT: TF2 has not loaded %s.pop on %s yet; AOT asks again", g_AotAskedPopfile, g_AotMap);
+    }
+    ServerCommand("tf_mvm_popfile %s", g_AotAskedPopfile);
+    return Plugin_Continue;
+}
+
+// TF2 keeps the file's path as it found it, with or without its folder.
+bool IsAotPopfileLoaded(const char[] loadName)
+{
+    int resource = FindEntityByClassname(-1, "tf_objective_resource");
+    if (resource == -1)
+    {
+        return false;
+    }
+    char running[PLATFORM_MAX_PATH];
+    char file[PLATFORM_MAX_PATH];
+    GetEntPropString(resource, Prop_Send, "m_iszMvMPopfileName", running, sizeof(running));
+    FormatEx(file, sizeof(file), "%s.pop", loadName);
+    int at = strlen(running) - strlen(file);
+    return at >= 0 && StrEqual(running[at], file, false) && (at == 0 || running[at - 1] == '/' || running[at - 1] == '\\');
 }

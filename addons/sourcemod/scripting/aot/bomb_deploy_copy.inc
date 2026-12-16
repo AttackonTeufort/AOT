@@ -104,9 +104,9 @@ void ShowAotDeployCopy(int client, int flag, int zone)
         // Unseen, but its bones move the copy.
         SetEntityRenderMode(prop, RENDER_NONE);
         int look = CreateAotDeployLook(client, prop);
-        g_AotDeployLook[client] = look == -1 ? INVALID_ENT_REFERENCE : EntIndexToEntRef(look);
+        g_AotDeployLook[client] = look == -1 ? INVALID_ENT_REFERENCE : AotEntRef(look);
     }
-    g_AotDeployProp[client] = EntIndexToEntRef(prop);
+    g_AotDeployProp[client] = AotEntRef(prop);
     if (flag != -1)
     {
         AttachAotFlag(flag, prop);
@@ -211,7 +211,7 @@ void HideAotEntity(int entity, ArrayList hidden)
     if ((effects & AOT_EF_NODRAW) == 0)
     {
         SetEntProp(entity, Prop_Send, "m_fEffects", effects | AOT_EF_NODRAW);
-        hidden.Push(EntIndexToEntRef(entity));
+        hidden.Push(AotEntRef(entity));
     }
 }
 

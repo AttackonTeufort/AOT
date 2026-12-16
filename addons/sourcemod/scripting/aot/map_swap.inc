@@ -25,8 +25,9 @@
 //     a team number given to SetTeam, SetOwner, SetTeamCanCap or SetWinner;
 //   - which round a spawn point belongs to (round_redspawn, round_bluespawn).
 // A map's VScript cannot be read here; such a map is logged.
-// A side switch loads the map again, so the mission starts over from wave 1
-// (team_side.inc). Included from aot.sp, after team_side.inc.
+// A switch to or from this side loads the map again, so the mission starts
+// over from wave 1 (team_side.inc). A switch to an attacking BLU does not
+// (side_live.inc). Included from aot.sp, after team_side.inc.
 
 // ---- The side at load ----------------------------------------------------------
 
@@ -77,8 +78,9 @@ bool IsAotMapSwappable()
     return g_AotPlanned && !IsAotMvmMap();
 }
 
-// The humans' side needs the map loaded the other way: the robot spawns are
-// placed, and the teams swapped, while the map loads. So does BLU in the
+// The humans' side needs the map loaded the other way, unless the switch can
+// be made live (side_live.inc, asked first): the robot spawns are placed, and
+// the teams swapped, while the map loads. So does BLU in the
 // other aot_blu_role: the server's first map loads before aot.cfg sets it.
 bool AotSideNeedsReload(int side)
 {

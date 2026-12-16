@@ -2,6 +2,39 @@
 
 What changed in each Attack on Teufort release, for server owners. Each section is that release's notes on GitHub.
 
+## 1.5.0
+
+Humans attacking on BLU now play by the map's own rules: its clock, its respawn times, its stages. Tanks are back, on BLU's side, and `!side` switches without loading the map again.
+
+### New
+
+- **The map's own round timer.** A wave on BLU runs on the timer the map brings, on TF2's own clock at the top of the screen: 4:30 on Dustbowl and Gold Rush, 9:00 on Thunder Mountain, with the time the map adds for each point or checkpoint, TF2's overtime and the announcer's countdown. King of the Hill keeps its two clocks. AOT's own `Time left` text is gone. Only a map without a timer, such as 2Fort, gets AOT's time (`aot_attack_time`, 8 minutes), on the same clock.
+- **Stages.** Maps with stages (Dustbowl, Gold Rush, Hoodoo, Thunder Mountain and others) play them in order, one per wave, and start again at the first after the last. Win a wave and the next stage opens with its own doors, spawns, points and cart. A lost wave plays the same stage again. Before, BLU played stage 1 every wave.
+- **Tanks on BLU's side.** On payload maps a wave's Tank is now BLU and drives the cart's track for you, and the robots go for it and shoot it. It has 35% of its mission health (`aot_blu_tank_health`), so the robots can stop a Tank nobody protects. A Tank that reaches the end wins the wave; if the robots destroy it, the wave goes on with the cart.
+- **`!side` without a map reload.** Switching between RED and an attacking BLU keeps the map running: the round restarts at the same wave, everyone keeps their class, credits and upgrades, and the robots come out of the other base from then on. Only a switch to or from a defending BLU (`aot_blu_role defend`) still loads the map again. Tested with bots only so far.
+
+### Changed
+
+- **Tanks are the size of the payload cart.** TF2's Tank is far wider than a cart's track, so on payload maps it went through walls, gates and ceilings. The Tank and its collision box now shrink to the cart of the map it is on, for both sides. `aot_tank_size` sets one size for every map instead; `1` is TF2's own.
+- **The map's own respawn times.** Humans attacking on BLU respawn as the map says, in TF2's respawn waves. `aot_blu_respawn_time` is now `-1`, which means just that (5 seconds when BLU does not attack). A server whose `aot.cfg` still has `5` keeps 5 seconds.
+
+### Fixed
+
+- **Picking up cash on BLU no longer risks a trip to the spectators.** For a moment after each pickup the game saw that player on RED, and a team change in that moment sent them to the spectators. Their team is right again at once, and the same cash is never paid twice.
+- **Robots come on more maps.** Robots walk up to a spawn room with the defenders in it instead of standing in their own, go for a point whose middle is off the navigation mesh, and start on the ground on zi_woods and vsh_outburst. The gates of rd_asteroid open when a wave starts, Hydro starts at the point of its first round, and a map file can say where the robots start (`[starts]`, used for pd_circus, koth_krampus, vsh_distillery and vsh_maul). A Workshop map's own embedded mesh counts as its mesh.
+- **A wave no longer stops because one robot has no room to spawn.** TF2 kept trying the same corner of a spawn room, so on Gold Rush the Tank never came. Each robot spawn point is now checked for room and moved if it has none.
+- **No stray intelligence icon on hold-the-flag maps** such as htf_marshlands.
+- **Robot Engineers build nests on more maps:** small and narrow ones, maps whose spawn rooms have no way out on the navigation mesh (koth_slime, pl_wutville_event), and maps with unfinished nests of their own (pl_breadspace).
+- **A robot put outside its spawn room can walk on from there.** It was put on the nearest ground, which on cp_priderock_rc1 is a pit under the room. Now it only goes where the mesh has a way to the robots' goal.
+- **Humans can buy upgrades on maps with no resupply cabinet.**
+- **No more script error after a won wave on payload maps** (`WinAotRoundForBlu`), and the entity that restarts the round no longer stays on the map.
+- **cp_freaky_fair** runs with TF2's own upgrades and no longer stops the server.
+- **Robots leave their spawn room as soon as a wave starts.** On maps with setup gates, such as Upward, Badwater and Frostward, AOT opened the gates for the wave, but TF2 still counted the way out as closed. The robots stood in their spawn room for half a minute until AOT moved them. TF2 now looks at the gates again when they open.
+- **Robots on payload maps go for the cart on servers with Rafmod.** Rafmod can save entity slots by creating some map entities without one, and AOT's orders to the robots were lost on those, so they ignored the cart. Tanks, stages and the cart's track had the same weakness.
+- **The mission also loads on a fresh server with Rafmod.** Rafmod refuses every mission in a map's first ten seconds, and the map then had no robots. AOT now checks that TF2 runs the mission and asks again until it does.
+- **`!missions` opens the mission menu,** the same as `!mission`. Only `!mission` worked, so typing `!missions` showed nothing. When the menu cannot open, chat says so.
+- **Players hear the robots:** their footsteps, engines and the Sentry Buster are loaded on every map.
+
 ## 1.4.1
 
 ### Fixed

@@ -53,7 +53,7 @@ export function readRestarts(log: string): Map<string, Restart> {
 }
 
 /** What did not come back; empty when the wave restarted as it should. */
-export function restartProblems(report: Restart | undefined): string[] {
+export function restartProblems(report: Restart | undefined, map = ""): string[] {
 	if (report === undefined) return [];
 	const problems: string[] = [];
 	if (report.early !== 0) problems.push("AOT_RestartWave did not return false between waves");
@@ -64,7 +64,9 @@ export function restartProblems(report: Restart | undefined): string[] {
 	if (report.wave[1] !== report.wave[0]) problems.push(`wave ${report.wave[0]} came back as wave ${report.wave[1]}`);
 	if (report.money[2] !== report.money[0]) problems.push(`the $${report.money[0]} from before the wave came back as $${report.money[2]}`);
 	if (Math.abs(report.speed[2] - report.speed[0]) > 1) problems.push("the upgrades bought in the wave stayed");
-	if (report.cart[1] > CART_NEAR) problems.push(`the cart is ${report.cart[1]} units from where it was`);
+	// A race map picks where its carts start anew each round (plr_hightower_event),
+	// and cp_snowplow's train drives on its own: only a payload map's cart waits.
+	if (report.cart[1] > CART_NEAR && map.startsWith("pl_")) problems.push(`the cart is ${report.cart[1]} units from where it was`);
 	if (report.points[1] > 0) problems.push(`${report.points[1]} points kept their new owner`);
 	if (report.flags[1] > 0) problems.push(`${report.flags[1]} intels are not where they were`);
 	return problems;
@@ -82,7 +84,7 @@ export function reportRestarts(log: string, maps: readonly string[]): boolean {
 	const found = readRestarts(log);
 	let fine = true;
 	for (const map of maps) {
-		const problems = restartProblems(found.get(map));
+		const problems = restartProblems(found.get(map), map);
 		fine &&= problems.length === 0;
 		console.log(problems.length > 0 ? `FAIL  ${map}, wave restart: ${problems.join("; ")}` : `pass  ${map}, wave restart: ${restartSummary(found.get(map))}`);
 	}

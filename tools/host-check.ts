@@ -51,8 +51,10 @@ import { cashHudProblems, cashHudSummary, readCashHud } from "./host-check-cash-
 import { reportIntel } from "./host-check-intel";
 import { reportTanks, TANK_ARGS } from "./host-check-tank";
 import { holdFolder, installForCheck, restoreServer } from "./host-check-install";
-import { ENDS_ARGS, reportEnds } from "./host-check-ends";
+import { ENDS_ARGS, endsSeconds, reportEnds } from "./host-check-ends";
+import { reportSides, SIDE_ARGS, sideSeconds } from "./host-check-side";
 import { reportRestarts } from "./host-check-restart";
+import { reportStands } from "./host-check-stands";
 import { missionRunFiles, reportSweep, sweepSeconds } from "./host-check-sweep";
 import { missionNameProblem } from "./mission-survey";
 import { COMPILERS, compilePlugin, run, windowsTar } from "./sourcemod";
@@ -188,7 +190,7 @@ function startServer(server: string, port: number, map: string, onExit: (code: n
 	// is up: a LAN setting that changes between two maps makes the engine
 	// restart its Steam session at the next map change. An empty TF2 server
 	// sleeps, and SourceMod's timers sleep with it.
-	const args = ["-game", "tf", "-console", "-condebug", "-port", String(port), "+ip", "127.0.0.1", ...ENDS_ARGS, ...TANK_ARGS];
+	const args = ["-game", "tf", "-console", "-condebug", "-port", String(port), "+ip", "127.0.0.1", ...ENDS_ARGS, ...TANK_ARGS, ...SIDE_ARGS];
 	args.push("+maxplayers", "32", "+sv_lan", "1", "+tf_allow_server_hibernation", "0", "+map", map);
 	const windows = process.platform === "win32";
 	// On Windows srcds needs a console of its own, or it stops at once with
@@ -315,6 +317,9 @@ async function watch(log: string, maps: string[], stopped: () => string | null, 
 		}
 		reported = results.size;
 		if (text.includes("[HOSTCHECK] DONE")) return "";
+		// A server without the map it is sent to stays where it is, with nothing more to report.
+		const missing = /(?:map load|changelevel) failed: (\S+) not found/i.exec(text)?.[1];
+		if (missing) return `the server stopped (it has no map ${missing})`;
 		const exit = stopped();
 		if (exit !== null) return `the server stopped (${exit})`;
 		if (Date.now() > deadline) return "the check ran out of time";
@@ -391,7 +396,7 @@ async function check(options: Options): Promise<boolean> {
 		stop = startServer(options.server, options.port, maps[0] as string, (code) => {
 			exit = code === null ? "exit code unknown" : `exit code ${code > 0xffff ? `0x${(code >>> 0).toString(16)}` : code}`;
 		});
-		failure = await watch(join(tf, "console.log"), maps, () => exit, sweepSeconds(options, maps.length));
+		failure = await watch(join(tf, "console.log"), maps, () => exit, sweepSeconds(options, maps.length) + endsSeconds(maps.length) + sideSeconds(maps.length));
 		errors = await newErrorLines(tf, errorsBefore);
 	} finally {
 		await undo();
@@ -451,6 +456,7 @@ async function check(options: Options): Promise<boolean> {
 	const tankFailed = !reportTanks(log);
 	const restartFailed = !reportRestarts(log, maps.filter((name) => results.get(name)?.active));
 	const endsFailed = !reportEnds(log);
+	const sideFailed = [reportSides(log), reportStands(log)].includes(false);
 	const parityFailed = !reportParity(log);
 	const sweepFailed = options.sweep && !reportSweep(log, maps.filter((name) => results.has(name)));
 	if (failure) console.log(`FAIL  ${failure}`);
@@ -460,7 +466,7 @@ async function check(options: Options): Promise<boolean> {
 		for (const line of errors.slice(0, 20)) console.log(`  ${line}`);
 	}
 	console.log(`console log: ${relative(process.cwd(), join(options.out, "console.log"))}; the server's files are back as they were`);
-	return !failure && !extendFailed && !iconsFailed && !nestsFailed && !cashFailed && !restartFailed && !endsFailed && !intelFailed && !tankFailed && !parityFailed && !sweepFailed && ownErrors.length === 0 && maps.every((map) => passed(results.get(map)));
+	return !failure && !extendFailed && !iconsFailed && !nestsFailed && !cashFailed && !restartFailed && !endsFailed && !sideFailed && !intelFailed && !tankFailed && !parityFailed && !sweepFailed && ownErrors.length === 0 && maps.every((map) => passed(results.get(map)));
 }
 
 /** Whether the plugin found problems in the cases file on the same lines as tools/map-files.ts. */

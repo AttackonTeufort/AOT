@@ -62,6 +62,7 @@ void AppendAotLogic(const char[] mapName, const char[] raw)
 {
     g_AotMapSwapped = false;
     g_AotBluAttack = false;
+    g_AotBothSides = false;
     if (IsAotMvmMapName(mapName) || !g_CvarAotEnabled.BoolValue)
     {
         return;
@@ -87,6 +88,7 @@ void AppendAotLogic(const char[] mapName, const char[] raw)
     // map loaded reversed (aot_blu_role).
     g_AotBluAttack = blu && WantsAotBluAttack();
     g_AotMapSwapped = blu && !g_AotBluAttack;
+    g_AotBothSides = CanAotLoadBothSides();
     WarnAotStripperLoaded();
     RemoveAotMapEntities(mapName);
     RemoveAotModeScripts(mapName);

@@ -147,10 +147,10 @@ public Action OnAotZoneTouch(int zone, int other)
         // Like a robot's contact with the zone. The deploy makes entities,
         // so it starts outside the touch.
         g_AotDeployState[other] = AOT_DEPLOY_STARTING;
-        g_AotDeployZone[other] = EntIndexToEntRef(zone);
+        g_AotDeployZone[other] = AotEntRef(zone);
         DataPack pack = new DataPack();
         pack.WriteCell(GetClientUserId(other));
-        pack.WriteCell(EntIndexToEntRef(zone));
+        pack.WriteCell(AotEntRef(zone));
         RequestFrame(Frame_AotStartDeploy, pack);
     }
     return Plugin_Continue;
@@ -183,7 +183,7 @@ public void Frame_AotStartDeploy(DataPack pack)
     }
     int flag = GetAotCarriedGoalFlag(client);
     float now = GetGameTime();
-    g_AotDeployFlag[client] = EntIndexToEntRef(flag);
+    g_AotDeployFlag[client] = AotEntRef(flag);
     g_AotDeployStartedAt[client] = now;
     g_AotDeployAt[client] = now + GetAotDeployCvar(g_CvarAotDeployDelay, 0.0);
     g_AotDeployState[client] = AOT_DEPLOY_DELAY;

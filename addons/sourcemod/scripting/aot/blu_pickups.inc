@@ -20,10 +20,15 @@
 //     BLU humans get RED's earnings another way (blu_cash.inc).
 //     Team mode with every human on BLU is the exception: RED has only the
 //     robots there (robot_team.inc), and TF2 gives no cash to a bot
-//     (CCurrencyPack::MyTouch), so the cash would burn up. A BLU human's touch then counts as RED's: for that
-//     one touch the human's team reads RED, TF2 books the pack as collected
-//     (the mission's stats), and the human's own share is
-//     taken back, as every BLU human gets it from the stats (blu_cash.inc).
+//     (CCurrencyPack::MyTouch), so the cash would burn up. A BLU human's
+//     touch then counts as RED's: for that one touch the human's team reads
+//     RED, TF2 books the pack as collected (the mission's stats), and the
+//     human's own share is taken back, as every BLU human gets it from the
+//     stats (blu_cash.inc). The team must be BLU again before anything else
+//     runs: TF2 sends a human it finds on a full RED to the spectators. TF2
+//     removes a collected pack in the touch and then often skips the touch's
+//     post hook, so the pack's removal, in the same frame, ends the touch
+//     too.
 //   - Ammo: BLU humans keep the robots' bottomless primary, secondary and
 //     metal ammo (CTFPlayer::RemoveAmmo takes none from MvM invaders). That
 //     is TF2's rule for the whole attacking team, and matching it exactly the
@@ -42,6 +47,7 @@ bool g_AotPackTouchMvmOff;
 // and the money it had before the touch; 0 when none.
 int g_AotCashTouchClient;
 int g_AotCashTouchMoney;
+int g_AotCashTouchPack = INVALID_ENT_REFERENCE;
 // The cash pack each human was last refused, and when: a human standing in
 // a pile of packs touches them all every frame, so a refusal is traced once
 // per pack and at most once a second.
@@ -100,10 +106,11 @@ public Action OnAotCashTouch(int pack, int other)
     {
         g_AotCashTouchClient = other;
         g_AotCashTouchMoney = GetEntProp(other, Prop_Send, "m_nCurrency");
+        g_AotCashTouchPack = AotEntRef(pack);
         SetEntProp(other, Prop_Send, "m_iTeamNum", view_as<int>(TFTeam_Red));
         return Plugin_Continue;
     }
-    int ref = EntIndexToEntRef(pack);
+    int ref = AotEntRef(pack);
     float now = GetGameTime();
     if (g_AotRefusedCash[other] != ref && (now - g_AotRefusedCashAt[other] >= 1.0 || now < g_AotRefusedCashAt[other]))
     {
@@ -116,25 +123,26 @@ public Action OnAotCashTouch(int pack, int other)
 
 public void OnAotCashTouchPost(int pack, int other)
 {
-    int client = g_AotCashTouchClient;
-    if (client == 0 || client != other)
+    if (g_AotCashTouchClient == other)
     {
-        return;
-    }
-    g_AotCashTouchClient = 0;
-    SetEntProp(client, Prop_Send, "m_iTeamNum", view_as<int>(TFTeam_Blue));
-    int gained = GetEntProp(client, Prop_Send, "m_nCurrency") - g_AotCashTouchMoney;
-    if (gained > 0)
-    {
-        SetEntProp(client, Prop_Send, "m_nCurrency", g_AotCashTouchMoney);
-        AotTrace("blu_cash_pickup", "client=%d pack=%d amount=%d", client, pack, gained);
-        SyncAotBluCash();
+        EndAotCashTouch("touch");
     }
 }
 
-// A cash touch whose second half never ran leaves its human reading RED. On
-// the play modes' tick (team_side.inc).
-void EndAotCashTouch()
+// The pack of the open touch is gone (OnEntityDestroyed, aot.sp).
+void OnAotCashPackDestroyed(int entity)
+{
+    if (g_AotCashTouchClient != 0 && EntRefToEntIndex(g_AotCashTouchPack) == entity)
+    {
+        EndAotCashTouch("pack_gone");
+    }
+}
+
+// The touch is over: the human's team reads BLU again, and the share TF2 gave
+// it goes back, as the stats pay every BLU human. Also at the start of the
+// next frame and on the play modes' tick (team_side.inc), for a touch that
+// neither hook ended.
+void EndAotCashTouch(const char[] by)
 {
     int client = g_AotCashTouchClient;
     if (client == 0)
@@ -142,8 +150,17 @@ void EndAotCashTouch()
         return;
     }
     g_AotCashTouchClient = 0;
-    if (IsAotClient(client) && GetEntProp(client, Prop_Send, "m_iTeamNum") == view_as<int>(TFTeam_Red) && g_AotWantsBlu[client])
+    g_AotCashTouchPack = INVALID_ENT_REFERENCE;
+    if (!IsAotClient(client) || !g_AotWantsBlu[client] || GetEntProp(client, Prop_Send, "m_iTeamNum") != view_as<int>(TFTeam_Red))
     {
-        SetEntProp(client, Prop_Send, "m_iTeamNum", view_as<int>(TFTeam_Blue));
+        return;
+    }
+    SetEntProp(client, Prop_Send, "m_iTeamNum", view_as<int>(TFTeam_Blue));
+    int gained = GetEntProp(client, Prop_Send, "m_nCurrency") - g_AotCashTouchMoney;
+    if (gained > 0)
+    {
+        SetEntProp(client, Prop_Send, "m_nCurrency", g_AotCashTouchMoney);
+        AotTrace("blu_cash_pickup", "client=%d amount=%d ended_by=%s", client, gained, by);
+        SyncAotBluCash();
     }
 }

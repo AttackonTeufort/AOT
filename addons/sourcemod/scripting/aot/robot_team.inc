@@ -259,7 +259,7 @@ bool IsAotInTeamSpawnRoom(const float point[3], int team)
 
 // ---- A side switch ----------------------------------------------------------
 
-// The humans changed side (team_side.inc): the old defenders' intel goes
+// The humans changed side (side_live.inc, team_side.inc): the old defenders' intel goes
 // home if it lies dropped, the capture zones and point locks follow, and the
 // spawn exits robots remembered (stuck_exits.inc) are of the other base.
 void OnAotRobotTeamChanged()

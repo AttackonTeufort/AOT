@@ -9,6 +9,10 @@
 //               engineers=<robot Engineers seen in the watch>
 //               sentries=<most robot sentries up at once>
 //               teleporters=<most robot teleporters up at once>
+//               areas=<areas of the map's navigation mesh, on a map without
+//               a nest, else 0>
+
+#include <navfile>
 
 int g_NestEngineers;
 int g_NestSentries;
@@ -96,8 +100,20 @@ void PrintNests(const char[] map)
             nearBlu = NearestSpawn(origin, TFTeam_Blue, nearBlu);
         }
     }
-    PrintToServer("[HOSTCHECK] NESTS map=%s nests=%d paired=%d in_spawn=%d near_red=%.0f near_blu=%.0f engineers=%d sentries=%d teleporters=%d",
-        map, nests, paired, inSpawn, nests > 0 ? nearRed : 0.0, nests > 0 ? nearBlu : 0.0, g_NestEngineers, g_NestSentries, g_NestTeleporters);
+    PrintToServer("[HOSTCHECK] NESTS map=%s nests=%d paired=%d in_spawn=%d near_red=%.0f near_blu=%.0f engineers=%d sentries=%d teleporters=%d areas=%d",
+        map, nests, paired, inSpawn, nests > 0 ? nearRed : 0.0, nests > 0 ? nearBlu : 0.0, g_NestEngineers, g_NestSentries, g_NestTeleporters,
+        nests > 0 ? 0 : CountNavAreas(map));
+}
+
+int CountNavAreas(const char[] map)
+{
+    ArrayList areas = null;
+    ArrayList links = null;
+    char reason[128];
+    int count = LoadNavFileAreas(map, areas, links, reason, sizeof(reason)) ? areas.Length : 0;
+    delete areas;
+    delete links;
+    return count;
 }
 
 int FindNestHint(const char[] classname, const char[] name)

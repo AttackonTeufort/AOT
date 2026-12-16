@@ -31,7 +31,9 @@
 //     a setup the game keeps paused is ended by AOT, setup_gates.inc),
 //     and so is RED's King of the Hill clock; they would only count down to
 //     an end that no longer comes. BLU's King of the Hill clock stays: it is
-//     the attackers' objective (koth_clock.inc);
+//     the attackers' objective (koth_clock.inc). With the humans attacking
+//     as BLU the map's timer is BLU's time in each wave and runs
+//     (attack_timer.inc), and so do both King of the Hill clocks;
 //   - RED cannot capture the points BLU owns at the start (on symmetrical
 //     maps such as Badlands). The robots come from BLU's side; RED defends
 //     and may take the middle back, but not BLU's spawn points.
@@ -46,7 +48,8 @@
 // fire only once. A lost wave is that restart (the game_round_win in
 // outcome.inc resets the map), and after a won wave AOT restarts the round
 // the same way (payload_reset.inc), so every wave starts at the beginning of
-// the track. CTF captures are set
+// the track. On a map with stages (attack_stages.inc) the points of the stages
+// before the one being played are BLU's. CTF captures are set
 // back to zero at each wave start and after each capture (outcome.inc).
 // mvm_ maps are made for Mann vs. Machine and keep their rules.
 // Included from aot.sp.
@@ -181,6 +184,8 @@ int RemoveAotMapRoundWins()
 
 // The map's round timers once their setup time is over, and the humans' King
 // of the Hill clock (the robots' is the attackers' clock, koth_clock.inc).
+// With the humans attacking, the running wave's timer is BLU's time
+// (attack_timer.inc), and the hill's other clock is the robots'.
 // Disable pauses a timer and takes it off the HUD; the hill's capture outputs
 // resume a clock, so they are checked again every second.
 int StopAotMapTimers()
@@ -190,7 +195,11 @@ int StopAotMapTimers()
     int timer = -1;
     while ((timer = FindEntityByClassname(timer, "team_round_timer")) != -1)
     {
-        bool koth = timer == redKoth;
+        if (IsAotAttackTimer(timer))
+        {
+            continue;
+        }
+        bool koth = timer == redKoth && !IsAotBluAttack();
         bool mapTimer = GetEntProp(timer, Prop_Data, "m_iHammerID") != 0 && GetEntProp(timer, Prop_Send, "m_nState") == AOT_TIMER_NORMAL;
         if (!koth && !mapTimer)
         {
@@ -249,7 +258,7 @@ int LockAotRobotPointsFromHumans()
 
 void RememberAotLockedArea(int area, int team)
 {
-    int ref = EntIndexToEntRef(area);
+    int ref = AotEntRef(area);
     int free = -1;
     for (int slot = 0; slot < AOT_MAX_LOCKED_AREAS; slot++)
     {
@@ -300,18 +309,30 @@ void UnlockAotHumanPoints()
 }
 
 // Every point back to the owner the map gives it. Not on a payload map (see
-// the top of this file).
+// the top of this file). On a later stage of a map (attack_stages.inc) the
+// points of the stages before it are the attackers', on every map.
 void ResetAotControlPoints(const char[] when)
 {
-    if (FindEntityByClassname(-1, "team_train_watcher") != -1)
+    bool payload = FindEntityByClassname(-1, "team_train_watcher") != -1;
+    if (payload && !HasAotStages())
     {
+        return;
+    }
+    if (HasAotStages() && StrEqual(when, "wave_complete"))
+    {
+        // The round restarts for the next stage (payload_reset.inc).
         return;
     }
     int reset;
     int point = -1;
     while ((point = FindEntityByClassname(point, "team_control_point")) != -1)
     {
-        int owner = GetEntProp(point, Prop_Data, "m_iDefaultOwner");
+        bool earlier = IsAotEarlierStagePoint(point);
+        if (payload && !earlier)
+        {
+            continue;
+        }
+        int owner = earlier ? GetAotAttackSide() : GetEntProp(point, Prop_Data, "m_iDefaultOwner");
         if (GetEntProp(point, Prop_Send, "m_iTeamNum") == owner)
         {
             continue;
@@ -324,7 +345,7 @@ void ResetAotControlPoints(const char[] when)
     }
     if (reset > 0)
     {
-        LogMessage("AOT: %d control points of %s back to their owners at the %s", reset, g_AotMap, StrEqual(when, "wave_start") ? "wave start" : "end of the wave");
+        LogMessage("AOT: %d control points of %s back to their owners at the %s", reset, g_AotMap, StrEqual(when, "wave_complete") ? "end of the wave" : "wave start");
     }
     AotTrace("aot_points_reset", "when=%s count=%d", when, reset);
 }

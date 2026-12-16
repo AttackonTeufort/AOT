@@ -119,14 +119,14 @@ int AppendAotMapSpawns(const char[] mapName, ArrayList origins, ArrayList angles
         {
             if (!ownSpawnbot)
             {
-                AppendAotSpawnEntry("spawnbot", origin, angle);
+                AppendAotSpawnEntry("spawnbot", origin, angle, false);
                 PushAotSpawn(origins, angles, origin, angle);
                 added++;
             }
         }
         else if (!mapHas.GetValue(line.key, dummy))
         {
-            AppendAotSpawnEntry(line.key, origin, angle);
+            AppendAotSpawnEntry(line.key, origin, angle, false);
             have.SetValue(line.key, 1);
             named++;
         }
@@ -152,16 +152,20 @@ int AppendAotMapSpawns(const char[] mapName, ArrayList origins, ArrayList angles
 // random spawn group, killing every spawn point whose name starts with
 // "spawn". That took the robots' "spawnbot" points too, so the waves came with
 // no robots ("Invalid Where argument 'spawnbot'"). It goes with its mode.
-static const char g_AotModeScripts[][] = {"vssaxtonhale/", "infection/", "hell_of_a_mann/"};
+// Blood Money (freakscript.nut, cp_freaky_fair, on an info_target) has its own
+// money and removes tf_mann_vs_machine_stats at each round start. TF2's
+// population manager keeps using the removed stats, so the server stopped when
+// a wave started.
+static const char g_AotModeScripts[][] = {"vssaxtonhale/", "infection/", "hell_of_a_mann/", "freakscript"};
 static const char g_AotModeScriptWhy[][] = {
     "it takes the teams and the round over",
     "it takes the teams and the round over",
-    "it belongs to Versus Saxton Hale and removes the robots' spawn points"};
+    "it belongs to Versus Saxton Hale and removes the robots' spawn points",
+    "it has its own money and removes the stats TF2 counts a wave's credits with"};
 
 // A map can bring its own upgrades list for its own game mode (cp_freaky_fair
 // gives its gamerules SetCustomUpgradesFile). A mission's robots and the
-// credits are made for TF2's list, and with the map's list TF2 damaged its
-// memory and the server stopped when a wave started.
+// credits are made for TF2's list.
 void RemoveAotMapUpgrades(const char[] mapName, EntityLumpEntry entry)
 {
     char key[64];
@@ -206,7 +210,7 @@ void RemoveAotModeScripts(const char[] mapName)
             LogMessage("AOT: %s is a Mannpower map; AOT leaves Mannpower out, as its power-ups and grappling hooks are no part of Mann vs. Machine", mapName);
             continue;
         }
-        if (!StrEqual(classname, "logic_script", false) || script[0] == '\0')
+        if (script[0] == '\0' || (!StrEqual(classname, "logic_script", false) && !StrEqual(classname, "info_target", false)))
         {
             continue;
         }

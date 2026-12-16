@@ -12,7 +12,8 @@
 //   sm_aot_side [red|blu]    admin (change-map flag): the side now, or switch to it
 //
 // An admin's !side switches at once. A vote that passes while a wave started
-// meanwhile switches when that wave ends. The mission goes on at its wave.
+// meanwhile switches when that wave ends. The mission goes on at its wave
+// (side_live.inc), except where the map has to load again (map_swap.inc).
 
 #define AOT_SIDE_VOTE_TIME 20
 
@@ -71,11 +72,16 @@ public Action Command_AotSetSide(int client, int args)
     }
     else
     {
+        bool live = CanAotSwitchLive(side);
         RequestAotHumanSide(side);
         GetAotSideName(side, name, sizeof(name));
         if (IsAotWaveRunning())
         {
             AotDevPrint(client, "Humans play %s when this wave ends", name);
+        }
+        else if (live)
+        {
+            AotDevPrint(client, "Humans play %s: the round restarts and the mission goes on at wave %d", name, GetAotWave());
         }
         else
         {
@@ -146,14 +152,9 @@ void StartAotSideVote(int client, int side)
         char info[8];
         IntToString(side, info, sizeof(info));
         Menu vote = new Menu(Menu_AotSideVote, MenuAction_End | MenuAction_VoteEnd | MenuAction_VoteCancel);
-        if (side == view_as<int>(TFTeam_Blue))
-        {
-            vote.SetTitle("All humans switch to BLU?\n(robots attack as RED; the map loads again, mission from wave 1)");
-        }
-        else
-        {
-            vote.SetTitle("All humans switch to RED?\n(the map loads again, mission from wave 1)");
-        }
+        bool attack = side == view_as<int>(TFTeam_Blue) && WantsAotBluAttack();
+        vote.SetTitle("All humans switch to %s?\n(you %s; %s)", name, attack ? "attack" : "defend",
+            CanAotSwitchLive(side) ? "same wave, credits and upgrades stay" : "the map loads again, mission from wave 1");
         vote.AddItem(info, "Yes");
         vote.AddItem("no", "No");
         vote.ExitButton = false;

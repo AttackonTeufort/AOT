@@ -1,6 +1,6 @@
 import { expect, test } from "bun:test";
 
-import { complaint, readSweep, sweepLine } from "./host-check-sweep";
+import { complaint, menusOpened, readSweep, sweepLine } from "./host-check-sweep";
 
 const begin = (mission: string) => `[HOSTCHECK] SWEEP-BEGIN map=ctf_2fort mission=${mission}`;
 const line = (mission: string, result: string, waves: string, reason: string) =>
@@ -39,4 +39,8 @@ test("the server's everyday lines are not complaints", () => {
 test("the lanes' line reads back the same", () => {
 	const [entry] = readSweep([begin("adv_a"), line("adv_a", "fail", "5/7", "TF2 counts 5 waves, the catalogue 7")].join("\n"));
 	expect(sweepLine(entry as NonNullable<typeof entry>)).toBe("SWEEP map=ctf_2fort mission=adv_a result=fail waves=5/7 reason=TF2 counts 5 waves, the catalogue 7");
+});
+
+test("a mission menu counts only when it has a mission to pick", () => {
+	expect(menusOpened("[AOT] mission menu for a bot: 3 choices\n[AOT] mission menu for a bot: 0 choices\n[AOT] mission menu for a bot: 12 choices")).toBe(2);
 });

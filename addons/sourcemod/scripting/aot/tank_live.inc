@@ -12,6 +12,11 @@
 
 void HandleAotTankEntityCreated(int entity, const char[] classname)
 {
+    if (StrEqual(classname, "tank_destruction") && IsAotTankWanted())
+    {
+        SDKHook(entity, SDKHook_SpawnPost, OnAotTankWreckSpawned);
+        return;
+    }
     if (!StrEqual(classname, "tank_boss") || !IsAotTankWanted())
     {
         return;
@@ -41,9 +46,8 @@ public void OnAotTankSkipped(int entity)
 public void OnAotTankSpawned(int entity)
 {
     SDKHook(entity, SDKHook_OnTakeDamage, OnAotTankDamage);
-    int row = g_AotTanks.Push(EntIndexToEntRef(entity));
-    g_AotTanks.Set(row, 0, 1);
-    g_AotTanks.Set(row, GetGameTime(), 2);
+    int row = g_AotTanks.Push(AotEntRef(entity));
+    SetAotTankNode(row, 0);
     g_AotTanks.Set(row, 0.0, 3);
     g_AotTanks.Set(row, 0.0, 4);
     // The Tank spawns on BLU (TF_TEAM_PVE_INVADERS); on a reversed map it
@@ -53,6 +57,7 @@ public void OnAotTankSpawned(int entity)
         SetEntProp(entity, Prop_Send, "m_iTeamNum", GetAotRobotTeam());
     }
     ScaleAotTankHealth(entity, row);
+    SizeAotTank(entity);
     if (g_AotTankRoutePayload)
     {
         HideAotTankCart();
@@ -131,7 +136,26 @@ void HideAotTankCartPart(int entity)
 {
     char classname[64];
     GetEntityClassname(entity, classname, sizeof(classname));
-    int row = g_AotTankCartParts.Push(EntIndexToEntRef(entity));
+    // The cart's sparks and lamps have no solid type to keep (pl_badwater): a
+    // particle effect stops, the rest of them cannot be seen without the cart.
+    bool particles = StrEqual(classname, "info_particle_system");
+    if (!particles && (!HasEntProp(entity, Prop_Send, "m_nSolidType") || !HasEntProp(entity, Prop_Send, "m_nRenderMode")))
+    {
+        return;
+    }
+    int row = g_AotTankCartParts.Push(AotEntRef(entity));
+    if (particles)
+    {
+        int active = GetEntProp(entity, Prop_Send, "m_bActive");
+        g_AotTankCartParts.Set(row, -2, 1);
+        g_AotTankCartParts.Set(row, -1, 2);
+        g_AotTankCartParts.Set(row, active, 3);
+        if (active)
+        {
+            AcceptEntityInput(entity, "Stop");
+        }
+        return;
+    }
     if (StrEqual(classname, "trigger_capture_area"))
     {
         int disabled = GetEntProp(entity, Prop_Data, "m_bDisabled");
@@ -156,11 +180,19 @@ void RestoreAotTankCart()
     for (int row = 0; row < g_AotTankCartParts.Length; row++)
     {
         int entity = EntRefToEntIndex(g_AotTankCartParts.Get(row, 0));
-        if (entity <= MaxClients || !IsValidEntity(entity))
+        if (!IsAotThing(entity))
         {
             continue;
         }
         int solid = g_AotTankCartParts.Get(row, 1);
+        if (solid == -2)
+        {
+            if (g_AotTankCartParts.Get(row, 3))
+            {
+                AcceptEntityInput(entity, "Start");
+            }
+            continue;
+        }
         if (solid == -1)
         {
             if (!g_AotTankCartParts.Get(row, 3))
@@ -238,14 +270,47 @@ float GetAotTankTrackGap(const float point[3], int index)
     return 0.0;
 }
 
-// Puts a Tank on its next node, past whatever held it.
+// A Tank is past node index now and heads for the one after it.
+void SetAotTankNode(int row, int index)
+{
+    g_AotTanks.Set(row, index, 1);
+    g_AotTanks.Set(row, GetGameTime(), 2);
+    g_AotTanks.Set(row, -1.0, 5);
+}
+
+// TF2's Tank fires OnPass on each node it reaches, and only then turns to the
+// next one. Which node is nearest says nothing about that: where a track winds
+// back beside itself (pl_thundermountain), a much later node is right next to
+// an early stretch.
+public void OnAotTankNodePassed(const char[] output, int caller, int activator, float delay)
+{
+    if (!IsAotThing(activator))
+    {
+        return;
+    }
+    int row = g_AotTanks.FindValue(AotEntRef(activator));
+    char name[64];
+    GetEntPropString(caller, Prop_Data, "m_iName", name, sizeof(name));
+    if (row == -1 || strncmp(name, AOT_TANK_NODE, strlen(AOT_TANK_NODE)) != 0)
+    {
+        return;
+    }
+    int index = StringToInt(name[strlen(AOT_TANK_NODE)]) - 1;
+    if (index > g_AotTanks.Get(row, 1) && index < g_AotTankRoute.Length)
+    {
+        SetAotTankNode(row, index);
+        AotTrace("aot_tank_node", "entity=%d node=%d nodes=%d", activator, index + 1, g_AotTankRoute.Length);
+    }
+}
+
+// Puts a Tank on its next node, past whatever held it: TF2 counts that node as
+// reached and sends the Tank on to the one after it.
 void MoveAotTankOn(int row, int tank, int best, float now)
 {
     float next[3];
     g_AotTankRoute.GetArray(best + 1, next, 3);
     next[2] += 8.0;
     TeleportEntity(tank, next, NULL_VECTOR, NULL_VECTOR);
-    g_AotTanks.Set(row, best + 1, 1);
     g_AotTanks.Set(row, now, 2);
     g_AotTanks.Set(row, 0.0, 4);
 }
@@ -281,18 +346,11 @@ void TickAotTank()
         float origin[3];
         GetEntPropVector(tank, Prop_Data, "m_vecAbsOrigin", origin);
         int best = g_AotTanks.Get(row, 1);
-        int nearest = FindAotTankNode(origin, best);
-        if (nearest > best)
-        {
-            g_AotTanks.Set(row, nearest, 1);
-            g_AotTanks.Set(row, now, 2);
-            best = nearest;
-        }
         TakeAotTankPoints(tank, best);
         float end[3];
         g_AotTankRoute.GetArray(g_AotTankRoute.Length - 1, end, 3);
         float flat = SquareRoot((end[0] - origin[0]) * (end[0] - origin[0]) + (end[1] - origin[1]) * (end[1] - origin[1]));
-        if (flat < 64.0)
+        if (flat < 64.0 && best + 2 >= g_AotTankRoute.Length)
         {
             float endAt = g_AotTanks.Get(row, 3);
             if (endAt <= 0.0)
@@ -308,6 +366,16 @@ void TickAotTank()
         if (best + 1 >= g_AotTankRoute.Length)
         {
             continue;
+        }
+        float next[3];
+        g_AotTankRoute.GetArray(best + 1, next, 3);
+        next[2] = origin[2];
+        float left = GetVectorDistance(origin, next);
+        float least = g_AotTanks.Get(row, 5);
+        if (least < 0.0 || left <= least - AOT_TANK_STEP)
+        {
+            g_AotTanks.Set(row, left, 5);
+            g_AotTanks.Set(row, now, 2);
         }
         float gap = GetAotTankTrackGap(origin, best);
         if (FloatAbs(gap) > AOT_TANK_OFF_TRACK)

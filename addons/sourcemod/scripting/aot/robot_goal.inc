@@ -14,6 +14,9 @@
 //     chain from their base point towards the defenders', so the points fall
 //     in order (BLU towards RED, or RED towards BLU when reversed, as in
 //     robot_team.inc).
+// With the humans attacking as BLU the robots defend, and the place is where BLU
+// is to be stopped: a Tank of BLU's while one is out, else the same cart, hill
+// or point.
 // objective.inc puts the robots' marker there. A robot cannot path into RED's
 // spawn room (TF2's bot path cost refuses an enemy spawn room), so a marker on
 // a merc there left every robot standing in its own spawn room, where it
@@ -193,12 +196,38 @@ void DropAotGoalToGround(float origin[3])
     }
 }
 
-// The robots' goal on this map: where to put the marker, what it is ("cart",
-// "hill" or "point") and the point index (-1 for a cart). False when the map
+// BLU's Tank, for the robots that defend against it; -1 when none is out.
+int FindAotTankToStop()
+{
+    if (!IsAotBluAttack() || g_AotTanks == null)
+    {
+        return -1;
+    }
+    for (int row = 0; row < g_AotTanks.Length; row++)
+    {
+        int tank = EntRefToEntIndex(g_AotTanks.Get(row, 0));
+        if (tank != INVALID_ENT_REFERENCE)
+        {
+            return tank;
+        }
+    }
+    return -1;
+}
+
+// The robots' goal on this map: where to put the marker, what it is ("tank",
+// "cart", "hill" or "point") and the point index (-1 for a cart or a Tank). False when the map
 // has neither a cart nor a point.
 bool FindAotRobotGoal(float origin[3], char[] kind, int maxlen, int &index)
 {
     index = -1;
+    int tank = FindAotTankToStop();
+    if (tank != -1)
+    {
+        strcopy(kind, maxlen, "tank");
+        GetEntPropVector(tank, Prop_Data, "m_vecAbsOrigin", origin);
+        DropAotGoalToGround(origin);
+        return true;
+    }
     int cart = FindAotPayloadCart();
     if (cart != -1)
     {

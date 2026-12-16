@@ -1,10 +1,16 @@
 // The host check's two other ends of a wave with the humans attacking as BLU:
 // the clock that runs out, and the last wave's win, which wins the mission
 // (tests/aot_host_check/ends.inc). It runs only with AOT_CHECK_ENDS set in
-// the environment, for it takes a few minutes a map.
+// the environment, for it takes many minutes a map. The walk through the
+// mission's waves (host-check-walk.ts) runs after it.
+
+import { reportWalks } from "./host-check-walk";
 
 /** The server option that turns it on; the check plugin looks for it. */
 export const ENDS_ARGS: readonly string[] = process.env.AOT_CHECK_ENDS ? ["-aot_host_check_ends"] : [];
+
+/** Seconds it adds to a map: a few waves, each with the time the map gives BLU. */
+export const endsSeconds = (maps: number): number => (ENDS_ARGS.length > 0 ? maps * 1800 : 0);
 
 /** Seconds the loss may be off the clock: AOT looks every half second, TF2 ends the round after that. */
 const CLOCK_NEAR = 3;
@@ -35,7 +41,7 @@ export function endsProblems(ends: Ends): string[] {
 
 /** Prints each map that ran it; whether every one ended its waves right. */
 export function reportEnds(log: string): boolean {
-	let fine = true;
+	let fine = reportWalks(log);
 	for (const [map, ends] of readEnds(log)) {
 		const problems = endsProblems(ends);
 		fine &&= problems.length === 0;

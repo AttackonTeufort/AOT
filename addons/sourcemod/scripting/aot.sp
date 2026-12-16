@@ -31,13 +31,14 @@
 #define AOT_PLUGIN
 #include <aot>
 
-#define AOT_VERSION "1.4.1"
+#define AOT_VERSION "1.5.0"
 
 #include "aot/core.inc"
 #include "aot/ini.inc"
 #include "aot/map_file.inc"
 #include "aot/mission_catalog.inc"
 #include "aot/objective.inc"
+#include "aot/red_intel.inc"
 #include "aot/marker_hide.inc"
 #include "aot/spawn_names.inc"
 #include "aot/spawn_catalog.inc"
@@ -50,6 +51,7 @@
 #include "aot/robot_gatebots.inc"
 #include "aot/nav.inc"
 #include "aot/fit.inc"
+#include "aot/nav_refresh.inc"
 #include "aot/stuck_exits.inc"
 #include "aot/stuck.inc"
 #include "aot/tank.inc"
@@ -57,6 +59,7 @@
 #include "aot/tank_chain.inc"
 #include "aot/tank_route.inc"
 #include "aot/tank_live.inc"
+#include "aot/tank_size.inc"
 #include "aot/tank_points.inc"
 #include "aot/tank_start.inc"
 #include "aot/humans.inc"
@@ -67,6 +70,7 @@
 #include "aot/setup_gates.inc"
 #include "aot/nav_distance.inc"
 #include "aot/engineer_nests.inc"
+#include "aot/spawn_room.inc"
 #include "aot/payload_spawns.inc"
 #include "aot/payload_reset.inc"
 #include "aot/outcome.inc"
@@ -92,7 +96,11 @@
 #include "aot/spawn_station.inc"
 #include "aot/blu_hud.inc"
 #include "aot/blu_attack.inc"
+#include "aot/attack_timer.inc"
+#include "aot/attack_stages.inc"
+#include "aot/attack_replay.inc"
 #include "aot/blu_guard.inc"
+#include "aot/side_live.inc"
 #include "aot/modes.inc"
 #include "aot/natives.inc"
 #include "aot/dev.inc"
@@ -195,8 +203,14 @@ public void OnEntityCreated(int entity, const char[] classname)
     OnAotModesEntityCreated(entity, classname);
 }
 
+public void OnEntityDestroyed(int entity)
+{
+    OnAotCashPackDestroyed(entity);
+}
+
 void ResetAotMap()
 {
+    ForgetAotPopfileCheck();
     g_AotPlanned = false;
     g_AotRuntime = false;
     g_AotRedIntelCount = 0;
@@ -205,6 +219,7 @@ void ResetAotMap()
     ResetAotSpareSpawns();
     ResetAotPayloadSpawns();
     ResetAotPayloadReset();
+    ResetAotAttackStages();
 }
 
 // The shared tick: each module runs at its own pace.
@@ -218,6 +233,7 @@ public Action Timer_AotTick(Handle timer)
     }
     TickAotSpawnPoints();
     TickAotPayloadSpawns();
+    TickAotSpawnRoom();
     TickAotGiantFit();
     TickAotStuckRobots();
     TickAotFieldRobots();

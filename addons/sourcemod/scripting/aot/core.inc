@@ -33,6 +33,10 @@ bool g_AotMapSwapped;
 // This map loaded for humans attacking as BLU (blu_attack.inc): the map keeps
 // its teams and the robots play RED, defending RED's base.
 bool g_AotBluAttack;
+// This map loaded with robot spawn points in both bases, so the humans can
+// switch between defending as RED and attacking as BLU without loading it
+// again (side_live.inc).
+bool g_AotBothSides;
 // The mission was loaded (tf_mvm_popfile) and AOT looks after the map.
 bool g_AotRuntime;
 char g_AotPopfile[AOT_MAX_MISSION];
@@ -78,6 +82,22 @@ bool IsAotMvmMap()
 }
 
 // ---- Entities -----------------------------------------------------------------
+
+// An entity without a networked slot has no index: SourceMod hands out its
+// reference (negative) in place of one. TF2 makes a few classes that way, and
+// Rafmod (sigsegv-mvm) makes many more so to save slots: path_track,
+// game_round_win, point_populator_interface, the Engineer hints. So any entity
+// is kept through AotEntRef, and "> MaxClients" is never asked of one.
+int AotEntRef(int entity)
+{
+    return entity < 0 ? entity : EntIndexToEntRef(entity);
+}
+
+// A valid entity that is neither a player nor the world.
+bool IsAotThing(int entity)
+{
+    return entity != -1 && (entity < 0 || entity > MaxClients) && IsValidEntity(entity);
+}
 
 // The next entity after start with this targetname, or -1.
 int FindAotEntityByName(const char[] name, const char[] classname = "*", int start = -1)

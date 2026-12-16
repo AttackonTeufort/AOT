@@ -16,6 +16,16 @@
 // the server use (spawn_catalog.inc), so a mission switched to later on the
 // same map (AOT_LoadMission) finds its spawn points after a lost wave too.
 #define AOT_COMMON_SPAWN_COPIES 4
+// The spare slots for a mission switched to after the load (spawn_spare.inc).
+#define AOT_SPARE_SLOTS 8
+// A slot's points carry this number plus the slot as their Hammer ID. It
+// comes with the map on every round restart, unlike a name set later, and no
+// map's own entities reach it.
+// The next AOT_SPARE_SLOTS numbers are the same slots for robots on RED.
+#define AOT_SPARE_HAMMER_BASE 2100007300
+// AOT's other robot spawn points: this number for robots on BLU, one more for
+// robots on RED.
+#define AOT_SIDE_HAMMER_BASE 2100007320
 
 void PushAotSpawn(ArrayList origins, ArrayList angles, const char[] origin, const char[] angle)
 {
@@ -28,20 +38,18 @@ void PushAotSpawn(ArrayList origins, ArrayList angles, const char[] origin, cons
     angles.PushString(angle);
 }
 
-// hammerId marks the point for the code that finds it again (spawn_spare.inc).
-void AppendAotSpawnEntry(const char[] name, const char[] origin, const char[] angle, int hammerId = 0)
+// robotsRed: a point for robots on RED, when the humans attack as BLU
+// (blu_attack.inc). The Hammer ID says which side it is for, or which spare
+// slot it belongs to (spareSlot, spawn_spare.inc).
+void AppendAotSpawnEntry(const char[] name, const char[] origin, const char[] angle, bool robotsRed, int spareSlot = -1)
 {
     EntityLumpEntry entry = AppendAotLumpEntry("info_player_teamspawn", name);
-    // RED's when the humans attack as BLU (blu_attack.inc): the robots play RED.
-    entry.Append("TeamNum", IsAotBluAttack() ? "2" : "3");
+    entry.Append("TeamNum", robotsRed ? "2" : "3");
     entry.Append("origin", origin);
     entry.Append("angles", angle[0] != '\0' ? angle : "0 0 0");
-    if (hammerId != 0)
-    {
-        char id[16];
-        IntToString(hammerId, id, sizeof(id));
-        entry.Append("hammerid", id);
-    }
+    char id[16];
+    IntToString(spareSlot >= 0 ? AOT_SPARE_HAMMER_BASE + spareSlot + (robotsRed ? AOT_SPARE_SLOTS : 0) : AOT_SIDE_HAMMER_BASE + view_as<int>(robotsRed), id, sizeof(id));
+    entry.Append("hammerid", id);
     delete entry;
 }
 
@@ -65,7 +73,7 @@ void CollectAotListedSpawnNames(const char[] mapName, StringMap names)
 
 // A few points for each spawn name the other missions on the server use that
 // the map has not got yet (have), up to AOT_MAX_CATALOG_NAMES names.
-void AppendAotCatalogSpawns(const char[] mapName, StringMap have, ArrayList origins, ArrayList angles)
+void AppendAotCatalogSpawns(const char[] mapName, StringMap have, ArrayList origins, ArrayList angles, bool robotsRed)
 {
     if (origins.Length == 0)
     {
@@ -88,7 +96,7 @@ void AppendAotCatalogSpawns(const char[] mapName, StringMap have, ArrayList orig
             skipped++;
             continue;
         }
-        AppendAotSpawnCopies(name, origins, angles, AOT_COMMON_SPAWN_COPIES);
+        AppendAotSpawnCopies(name, origins, angles, AOT_COMMON_SPAWN_COPIES, robotsRed);
         have.SetValue(name, 1);
         added++;
     }
@@ -104,7 +112,7 @@ void AppendAotCatalogSpawns(const char[] mapName, StringMap have, ArrayList orig
 }
 
 // A robot spawn point named name at each of the first limit robot spawns.
-void AppendAotSpawnCopies(const char[] name, ArrayList origins, ArrayList angles, int limit, int hammerId = 0)
+void AppendAotSpawnCopies(const char[] name, ArrayList origins, ArrayList angles, int limit, bool robotsRed, int spareSlot = -1)
 {
     char origin[64];
     char angle[64];
@@ -112,7 +120,7 @@ void AppendAotSpawnCopies(const char[] name, ArrayList origins, ArrayList angles
     {
         origins.GetString(spawn, origin, sizeof(origin));
         angles.GetString(spawn, angle, sizeof(angle));
-        AppendAotSpawnEntry(name, origin, angle, hammerId);
+        AppendAotSpawnEntry(name, origin, angle, robotsRed, spareSlot);
     }
 }
 
@@ -140,7 +148,19 @@ void AppendAotSpawnCopies(const char[] name, ArrayList origins, ArrayList angles
 // colors mirrored, so "BLU" above is RED: the robots come from RED's base. The
 // map's own robot spawns and the file's hand-placed ones are for robots on
 // BLU's side, so they are left out.
+// A map the humans can switch sides on gets the points of both sides; those
+// of the side not played go as TF2 makes them (side_live.inc).
 void AppendAotSpawns(const char[] mapName, const char[] popfile, const char[] planned = "")
+{
+    if (g_AotBothSides)
+    {
+        AppendAotSideSpawns(mapName, popfile, planned, !IsAotBluAttack());
+    }
+    AppendAotSideSpawns(mapName, popfile, planned, IsAotBluAttack());
+}
+
+// The robot spawn points of one side.
+void AppendAotSideSpawns(const char[] mapName, const char[] popfile, const char[] planned, bool attack)
 {
     StringMap names = new StringMap();
     AOT_CollectSpawnNames(popfile, names);
@@ -187,7 +207,6 @@ void AppendAotSpawns(const char[] mapName, const char[] popfile, const char[] pl
     char origin[64];
     char angle[64];
     char controlPoint[64];
-    bool attack = IsAotBluAttack();
     int length = EntityLump.Length();
     for (int index = 0; index < length; index++)
     {
@@ -202,6 +221,8 @@ void AppendAotSpawns(const char[] mapName, const char[] popfile, const char[] pl
         bool disabled;
         // Placed by a plugin (AOT_AddSpawnPoint): not one of BLU's own rooms.
         bool placed;
+        // AOT's own, of the other side's robots.
+        bool otherSide;
         char roundBlue[64];
         // RED's in a round (round_redspawn): plr_hightower's RED rooms are
         // TeamNum BLU in the map and become RED's only when the round starts.
@@ -218,7 +239,12 @@ void AppendAotSpawns(const char[] mapName, const char[] popfile, const char[] pl
             else if (StrEqual(key, "StartDisabled", false)) disabled = StringToInt(value) != 0;
             else if (StrEqual(key, "controlpoint", false)) strcopy(controlPoint, sizeof(controlPoint), value);
             else if (StrEqual(key, "point_default_owner", false)) defaultOwner = StringToInt(value);
-            else if (StrEqual(key, "hammerid", false)) placed = StringToInt(value) == AOT_PLACED_SPAWN_ID;
+            else if (StrEqual(key, "hammerid", false))
+            {
+                int hammer = StringToInt(value);
+                placed = hammer == AOT_PLACED_SPAWN_ID;
+                otherSide = GetAotSpawnIdSide(hammer) != 0;
+            }
             else if (StrEqual(key, "round_bluespawn", false)) strcopy(roundBlue, sizeof(roundBlue), value);
             else if (StrEqual(key, "round_redspawn", false)) strcopy(roundRedName, sizeof(roundRedName), value);
             else if (StrEqual(key, "cpr_priority", false)) priority = StringToInt(value);
@@ -257,11 +283,12 @@ void AppendAotSpawns(const char[] mapName, const char[] popfile, const char[] pl
             }
             continue;
         }
-        if (!StrEqual(classname, "info_player_teamspawn", false))
+        if (!StrEqual(classname, "info_player_teamspawn", false) || otherSide)
         {
             continue;
         }
-        if (targetname[0] != '\0')
+        // The map's robot points are for robots on BLU's side.
+        if (targetname[0] != '\0' && !(attack && strncmp(targetname, "spawnbot", 8, false) == 0))
         {
             have.SetValue(targetname, 1);
         }
@@ -336,7 +363,7 @@ void AppendAotSpawns(const char[] mapName, const char[] popfile, const char[] pl
         {
             fromOrigins.GetString(index, origin, sizeof(origin));
             fromAngles.GetString(index, angle, sizeof(angle));
-            AppendAotSpawnEntry("spawnbot", origin, angle);
+            AppendAotSpawnEntry("spawnbot", origin, angle, attack);
             PushAotSpawn(botOrigins, botAngles, origin, angle);
         }
         if (botOrigins.Length > 0)
@@ -360,7 +387,7 @@ void AppendAotSpawns(const char[] mapName, const char[] popfile, const char[] pl
         {
             continue;
         }
-        AppendAotSpawnCopies(name, botOrigins, botAngles, botOrigins.Length);
+        AppendAotSpawnCopies(name, botOrigins, botAngles, botOrigins.Length, attack);
         if (botOrigins.Length > 0)
         {
             LogMessage("AOT: mission %s needs spawn point %s; added at the %d robot spawns", popfile, name, botOrigins.Length);
@@ -368,8 +395,8 @@ void AppendAotSpawns(const char[] mapName, const char[] popfile, const char[] pl
         have.SetValue(name, 1);
     }
     delete snapshot;
-    AppendAotCatalogSpawns(mapName, have, botOrigins, botAngles);
-    AppendAotSpareSpawns(botOrigins, botAngles);
+    AppendAotCatalogSpawns(mapName, have, botOrigins, botAngles, attack);
+    AppendAotSpareSpawns(botOrigins, botAngles, attack);
     delete names;
     delete have;
     delete botOrigins;

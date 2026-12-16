@@ -50,10 +50,16 @@ bool IsAotRedIntel(int flag)
     return GetEntProp(flag, Prop_Send, "m_nType") == 0 && GetAotFlagTeam(flag) == GetAotDefendTeam();
 }
 
-// The attacking side's own intel on a CTF map.
+// An intel nobody has a use for on AOT: the attacking side's own on a CTF map,
+// or one of no team (htf_marshlands: both teams fight over it and hold it).
 bool IsAotAttackersOwnIntel(int flag)
 {
-    return GetEntProp(flag, Prop_Send, "m_nType") == 0 && GetAotFlagTeam(flag) == GetAotAttackSide();
+    if (GetEntProp(flag, Prop_Send, "m_nType") != 0)
+    {
+        return false;
+    }
+    int team = GetAotFlagTeam(flag);
+    return team == 0 || team == GetAotAttackSide();
 }
 
 // A map entity gets its team only after it has spawned (CBaseEntity::Activate);
@@ -75,74 +81,6 @@ bool IsAotRobotGoalFlag(int flag)
     }
     int type = GetEntProp(flag, Prop_Send, "m_nType");
     return IsAotRedIntel(flag) || (type >= 1 && type <= 3 && GetEntProp(flag, Prop_Send, "m_iTeamNum") != GetAotDefendTeam());
-}
-
-// Mann vs. Machine hands a flag that is home to a robot that spawned less
-// than a second ago, without a touch (CTFBotFetchFlag), as an mvm_ map's
-// bomb waits in the robots' spawn. RED's intel would jump into BLU's spawn
-// room and the robots would never enter RED's base. So while it is home it
-// counts as dropped where it lies, and the robots walk to it. Held every
-// frame: a robot can spawn in the frame the intel goes home again.
-#define AOT_MAX_RED_INTEL 4
-int g_AotRedIntel[AOT_MAX_RED_INTEL];
-int g_AotRedIntelCount;
-
-// RED's intel flags of the map, found again every tick: a round restart
-// makes new ones.
-void FindAotRedIntel()
-{
-    g_AotRedIntelCount = 0;
-    if (!g_AotRuntime)
-    {
-        return;
-    }
-    int marker = GetAotMarker();
-    int flag = -1;
-    while ((flag = FindEntityByClassname(flag, "item_teamflag")) != -1 && g_AotRedIntelCount < AOT_MAX_RED_INTEL)
-    {
-        if (flag == marker)
-        {
-            continue;
-        }
-        if (IsAotRedIntel(flag))
-        {
-            // The attackers' own until a side switch: on again.
-            if (ForgetAotZoneOff(flag))
-            {
-                AcceptEntityInput(flag, "Enable");
-            }
-            g_AotRedIntel[g_AotRedIntelCount++] = EntIndexToEntRef(flag);
-            HideAotRedIntelFromRed(flag);
-        }
-        // Reversed, a robot is on BLU for one frame before it moves to RED
-        // (robot_team.inc), and then the robots' own intel is the enemy's
-        // and would be handed to it. Held as dropped instead, it drew every
-        // robot to it to send it home, which a robot cannot do in Mann vs.
-        // Machine: the in-game check saw them stand on it all wave on 2Fort.
-        // Nobody takes this intel on any side, and its icon was on every
-        // player's HUD all game. So it is switched off.
-        else if (IsAotAttackersOwnIntel(flag))
-        {
-            KeepAotRobotIntelOff(flag);
-        }
-    }
-    HoldAotRedIntelDropped();
-    if (g_AotRedIntelCount > 0)
-    {
-        DisableAotRedCaptureZones();
-    }
-}
-
-// The attacking side's own intel: off, and so left out of every HUD.
-void KeepAotRobotIntelOff(int flag)
-{
-    if (!GetEntProp(flag, Prop_Send, "m_bDisabled"))
-    {
-        SetEntProp(flag, Prop_Send, "m_bVisibleWhenDisabled", 0);
-        AcceptEntityInput(flag, "Disable");
-        RememberAotZoneOff(flag);
-        AotTrace("robot_intel_off", "flag=%d", flag);
-    }
 }
 
 // RED's capture zone on a CTF map is where RED's intel sits, and a robot
@@ -178,7 +116,7 @@ void DisableAotRedCaptureZones()
 
 void RememberAotZoneOff(int zone)
 {
-    int ref = EntIndexToEntRef(zone);
+    int ref = AotEntRef(zone);
     for (int index = 0; index < AOT_MAX_ZONES_OFF; index++)
     {
         int held = EntRefToEntIndex(g_AotZonesOff[index]);
@@ -193,7 +131,7 @@ void RememberAotZoneOff(int zone)
 // True when AOT had turned this zone off.
 bool ForgetAotZoneOff(int zone)
 {
-    int ref = EntIndexToEntRef(zone);
+    int ref = AotEntRef(zone);
     for (int index = 0; index < AOT_MAX_ZONES_OFF; index++)
     {
         if (g_AotZonesOff[index] == ref)
@@ -203,30 +141,6 @@ bool ForgetAotZoneOff(int zone)
         }
     }
     return false;
-}
-
-void HoldAotRedIntelDropped()
-{
-    for (int index = 0; index < g_AotRedIntelCount; index++)
-    {
-        int flag = EntRefToEntIndex(g_AotRedIntel[index]);
-        if (flag == INVALID_ENT_REFERENCE || GetEntProp(flag, Prop_Send, "m_bDisabled") || GetEntProp(flag, Prop_Send, "m_nFlagStatus") != 0)
-        {
-            continue;
-        }
-        SetEntProp(flag, Prop_Send, "m_nFlagStatus", AOT_FLAG_DROPPED);
-        // A dropped flag goes home when this runs out; it is home already.
-        SetEntPropFloat(flag, Prop_Send, "m_flResetTime", GetGameTime() + 3600.0);
-    }
-}
-
-public void OnGameFrame()
-{
-    if (g_AotRedIntelCount > 0 && g_AotRuntime)
-    {
-        HoldAotRedIntelDropped();
-        SyncAotHiddenIntel();
-    }
 }
 
 bool HasAotRobotGoalFlag()
@@ -325,7 +239,7 @@ int CreateAotMarker()
     HideAotMarkerFromPlayers(entity);
     SDKHook(entity, SDKHook_StartTouch, OnAotMarkerTouch);
     SDKHook(entity, SDKHook_Touch, OnAotMarkerTouch);
-    g_AotMarker = EntIndexToEntRef(entity);
+    g_AotMarker = AotEntRef(entity);
     return entity;
 }
 

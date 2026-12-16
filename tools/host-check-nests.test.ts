@@ -15,6 +15,7 @@ test("reads each map's nests from the console, the last line winning", () => {
 	const found = readNests(log);
 	expect([...found.keys()]).toEqual(["pl_upward", "ctf_2fort"]);
 	expect(found.get("pl_upward")).toEqual({
+		areas: 0,
 		engineers: 1,
 		inSpawn: 0,
 		nearBlu: 980,
@@ -33,6 +34,16 @@ test("good nests have no problem and read as one line", () => {
 	expect(nestSummary(nests)).toBe(
 		"6 nests, none in a spawn room (closest 1410 units from a RED spawn, 980 from a BLU one), 1 robot Engineers built up to 1 sentries and 1 teleporters"
 	);
+});
+
+test("a mesh of a few areas needs no nest", () => {
+	const zero = "nests=0 paired=0 in_spawn=0 near_red=0 near_blu=0 engineers=0 sentries=0 teleporters=0";
+	const tiny = readNests(line("vsh_skirmish", `${zero} areas=1`)).get("vsh_skirmish");
+	expect(nestProblems("vsh_skirmish", tiny)).toEqual([]);
+	if (tiny === undefined) throw new Error("no nests read");
+	expect(nestSummary(tiny)).toBe("none, the map's navigation mesh has only 1 areas");
+	const big = readNests(line("koth_slime", `${zero} areas=900`)).get("koth_slime");
+	expect(nestProblems("koth_slime", big)).toEqual(["AOT made no nest"]);
 });
 
 test("names nests missing, unpaired, in a spawn room, or an Engineer that built nothing", () => {

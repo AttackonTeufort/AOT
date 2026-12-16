@@ -11,7 +11,8 @@
 // A robot in its spawn room cannot be hurt, and a wave ends only when every
 // robot is gone. The causes found on AOT maps are fixed where they are: a
 // goal the robots could not reach (objective.inc, robot_goal.inc) and giants
-// too big for a door (fit.inc). A robot that still stands in its spawn room
+// too big for a door (fit.inc). A robot that stands for AOT_STUCK_LOOK seconds
+// makes TF2 look at the doors of the map again (setup_gates.inc). A robot that still stands in its spawn room
 // for AOT_STUCK_AFTER seconds without getting anywhere is put outside it
 // (stuck_exits.inc); after AOT_STUCK_MOVES moves that did not help, or when
 // there is no place to put it, it is removed so the wave can end. Each use
@@ -22,6 +23,7 @@
 // Not stuck while it gets somewhere: it moved this far in AOT_STUCK_STILL s.
 #define AOT_STUCK_RADIUS 96.0
 #define AOT_STUCK_STILL 10.0
+#define AOT_STUCK_LOOK 5.0
 #define AOT_STUCK_MOVES 2
 
 float g_NextAotStuckAt;
@@ -49,6 +51,10 @@ void TickAotStuckRobots()
     }
     float now = GetGameTime();
     bool watch = g_AotRuntime && GameRules_GetRoundState() == RoundState_RoundRunning;
+    if (!watch)
+    {
+        ForgetAotNavLooks();
+    }
     for (int client = 1; client <= MaxClients; client++)
     {
         if (!watch || !IsAotRobot(client))
@@ -86,6 +92,10 @@ void TickAotStuckRobots()
         {
             g_AotStuckAnchor[client] = origin;
             g_AotStuckAnchorAt[client] = now;
+        }
+        else if (now - g_AotStuckAnchorAt[client] >= AOT_STUCK_LOOK)
+        {
+            LookAotNavAgain();
         }
         if (now - g_AotInSpawnSince[client] >= AOT_STUCK_AFTER && now - g_AotStuckAnchorAt[client] >= AOT_STUCK_STILL)
         {

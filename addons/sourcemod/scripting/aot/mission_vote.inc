@@ -10,7 +10,7 @@
 //
 //   sm_aot_missions [filter]   anyone: the missions this map can run, in the console
 //   sm_aot_mission <name>      admin (change-map flag): switch this map to a mission now
-//   sm_mission [name]          players (!mission): a menu by tier, then by mission
+//   sm_mission, sm_missions [name]   players (!mission, !missions): a menu by tier, then by mission
 //
 // An admin's pick in the menu switches at once. Anyone else's starts
 // SourceMod's yes/no vote (aot_mission_vote), between waves only: a new
@@ -31,13 +31,15 @@ float g_AotVotePassedAt;
 
 void InitAotMissionCommands()
 {
-    g_CvarAotMissionVote = CreateConVar("aot_mission_vote", "1", "Players may vote to switch the AOT mission between waves (sm_mission, !mission); admins always switch at once", _, true, 0.0, true, 1.0);
+    g_CvarAotMissionVote = CreateConVar("aot_mission_vote", "1", "Players may vote to switch the AOT mission between waves (!mission, !missions); admins always switch at once", _, true, 0.0, true, 1.0);
     g_CvarAotMissionVotePercent = CreateConVar("aot_mission_vote_percent", "0.6", "Share of yes votes, of those who voted, a mission vote needs to pass", _, true, 0.0, true, 1.0);
     RegConsoleCmd("sm_aot_missions", Command_AotMissions, "sm_aot_missions [filter]: the missions this map can run");
     RegAdminCmd("sm_aot_mission", Command_AotMission, ADMFLAG_CHANGEMAP, "sm_aot_mission <name>: switch this AOT map to a mission now");
     RegConsoleCmd("sm_mission", Command_Mission, "sm_mission [name]: pick this map's next mission from a menu (a vote, between waves)");
+    RegConsoleCmd("sm_missions", Command_Mission, "sm_missions [name]: the same as sm_mission");
     HookEvent("mvm_wave_complete", OnAotMissionWaveEnd, EventHookMode_PostNoCopy);
     HookEvent("mvm_wave_failed", OnAotMissionWaveEnd, EventHookMode_PostNoCopy);
+    InitAotPopfileCheck();
     InitAotGateBots();
 }
 
@@ -155,7 +157,31 @@ public Action Command_Mission(int client, int args)
     return Plugin_Handled;
 }
 
+// Chat says so when a menu cannot open; without it a player only sees nothing
+// happen.
+// SourceMod shows bots no menu, so for one, which only the host check sends
+// here, the server console says what it would have seen.
+void OpenAotMissionMenu(Menu menu, int client)
+{
+    if (IsFakeClient(client))
+    {
+        PrintToServer("[AOT] mission menu for a bot: %d choices", menu.ItemCount);
+        delete menu;
+        return;
+    }
+    if (!menu.Display(client, MENU_TIME_FOREVER) && IsClientInGame(client))
+    {
+        PrintToChat(client, "[AOT] The mission menu could not open now. Close any other menu and type !mission again.");
+    }
+}
+
 void ShowAotTierMenu(int client)
+{
+    OpenAotMissionMenu(BuildAotTierMenu(), client);
+}
+
+// The menu of the tiers this map has missions of.
+Menu BuildAotTierMenu()
 {
     int counts[sizeof(g_AotTierNames)];
     ArrayList entries = GetAotMenuMissions();
@@ -187,7 +213,7 @@ void ShowAotTierMenu(int client)
         menu.AddItem("", "This map has no mission to switch to", ITEMDRAW_DISABLED);
     }
     delete entries;
-    menu.Display(client, MENU_TIME_FOREVER);
+    return menu;
 }
 
 public int Menu_AotTiers(Menu menu, MenuAction action, int client, int item)
@@ -206,6 +232,12 @@ public int Menu_AotTiers(Menu menu, MenuAction action, int client, int item)
 }
 
 void ShowAotTierMissions(int client, int rank)
+{
+    OpenAotMissionMenu(BuildAotTierMissions(rank), client);
+}
+
+// The menu of one tier's missions; the running one cannot be picked.
+Menu BuildAotTierMissions(int rank)
 {
     char tier[32];
     GetAotTierName(rank, tier, sizeof(tier));
@@ -234,7 +266,7 @@ void ShowAotTierMissions(int client, int rank)
         menu.AddItem(entry.name, text, running ? ITEMDRAW_DISABLED : ITEMDRAW_DEFAULT);
     }
     delete entries;
-    menu.Display(client, MENU_TIME_FOREVER);
+    return menu;
 }
 
 public int Menu_AotMissions(Menu menu, MenuAction action, int client, int item)
