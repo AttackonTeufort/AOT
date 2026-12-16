@@ -95,6 +95,7 @@
 #include "aot/blu_upgrades.inc"
 #include "aot/spawn_station.inc"
 #include "aot/blu_hud.inc"
+#include "aot/payload_hud.inc"
 #include "aot/blu_attack.inc"
 #include "aot/attack_timer.inc"
 #include "aot/attack_stages.inc"
@@ -242,5 +243,6 @@ public Action Timer_AotTick(Handle timer)
     TickAotTank();
     TickAotEngineerNests();
     TickAotSpawnStations();
+    TickAotPayloadHud();
     return Plugin_Continue;
 }
