@@ -161,19 +161,36 @@ void GetAotWatcherLink(int watcher, const char[] field, int link, char[] value, 
 }
 
 // The payload watcher of a stage, by its first checkpoint; -1 on other maps.
+// A payload race has two in each stage (Pipeline, Nightfall): the attacking
+// side's comes first, as it is BLU's cart whose stages were won.
 int FindAotStageWatcher(int stage)
 {
-    char name[64];
+    int found = -1;
     int watcher = -1;
     while ((watcher = FindEntityByClassname(watcher, "team_train_watcher")) != -1)
     {
-        GetAotWatcherLink(watcher, "m_iszLinkedCPs", 0, name, sizeof(name));
-        if (IsAotStagePoint(stage, name))
+        if (!IsAotStageWatcher(watcher, stage))
+        {
+            continue;
+        }
+        if (GetEntProp(watcher, Prop_Data, "m_iTeamNum") == GetAotAttackSide())
         {
             return watcher;
         }
+        if (found == -1)
+        {
+            found = watcher;
+        }
     }
-    return -1;
+    return found;
+}
+
+// The watcher's first checkpoint is one of the stage's points.
+bool IsAotStageWatcher(int watcher, int stage)
+{
+    char name[64];
+    GetAotWatcherLink(watcher, "m_iszLinkedCPs", 0, name, sizeof(name));
+    return IsAotStagePoint(stage, name);
 }
 
 int FindAotWatcherCart(int watcher)
@@ -222,15 +239,35 @@ void TickAotStageReplay()
     }
 }
 
-// The cart on this stage's track. The first node's own outputs fire here: the
-// cart does not roll over it.
+// Every cart of this stage (two in a payload race) on its track. The first
+// node's own outputs fire here: the cart does not roll over it.
 void PlaceAotStageCart()
 {
-    int watcher = FindAotStageWatcher(g_AotStage);
-    int cart = watcher != -1 ? FindAotWatcherCart(watcher) : -1;
-    if (cart == -1)
+    int placed = 0;
+    int watcher = -1;
+    while ((watcher = FindEntityByClassname(watcher, "team_train_watcher")) != -1)
+    {
+        if (IsAotStageWatcher(watcher, g_AotStage) && PlaceAotWatcherCart(watcher))
+        {
+            placed++;
+        }
+    }
+    if (placed == 0)
     {
         return;
+    }
+    HoldAotStage();
+    // The Tank's route was planned as the round started, on the watcher of
+    // that moment.
+    ReplanAotTankRoute();
+}
+
+bool PlaceAotWatcherCart(int watcher)
+{
+    int cart = FindAotWatcherCart(watcher);
+    if (cart == -1)
+    {
+        return false;
     }
     char node[64];
     GetEntPropString(watcher, Prop_Data, "m_iszStartNode", node, sizeof(node));
@@ -238,21 +275,18 @@ void PlaceAotStageCart()
     if (track == -1)
     {
         LogError("AOT: stage %d of %s has no start for its cart (%s)", g_AotStage + 1, g_AotMap, node);
-        return;
+        return false;
     }
     AcceptEntityInput(cart, "Stop");
     FireEntityOutput(track, "OnPass", cart);
     SetVariantString(node);
     AcceptEntityInput(cart, "TeleportToPathTrack");
-    HoldAotStage();
-    // The Tank's route was planned as the round started, on the watcher of
-    // that moment.
-    ReplanAotTankRoute();
-    AotTrace("aot_stage_cart", "stage=%d node=%s", g_AotStage + 1, node);
+    AotTrace("aot_stage_cart", "stage=%d node=%s team=%d", g_AotStage + 1, node, GetEntProp(watcher, Prop_Data, "m_iTeamNum"));
+    return true;
 }
 
-// Only this stage's watcher is on, and the cart's capture area is on and takes
-// this stage's first point, until BLU has it. Safe to repeat.
+// Only this stage's watchers are on, and the cart's capture area is on and
+// takes this stage's first point, until BLU has it. Safe to repeat.
 void HoldAotStage()
 {
     int wanted = FindAotStageWatcher(g_AotStage);
@@ -264,7 +298,7 @@ void HoldAotStage()
     while ((watcher = FindEntityByClassname(watcher, "team_train_watcher")) != -1)
     {
         bool disabled = GetEntProp(watcher, Prop_Data, "m_bDisabled") != 0;
-        if (disabled == (watcher == wanted))
+        if (disabled == IsAotStageWatcher(watcher, g_AotStage))
         {
             AcceptEntityInput(watcher, disabled ? "Enable" : "Disable");
         }

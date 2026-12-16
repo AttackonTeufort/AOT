@@ -6,8 +6,10 @@
 #define _AOT_ATTACK_STAGES_INCLUDED
 
 // AOT: the stages of a map, while the humans attack as BLU (blu_attack.inc).
-// Dustbowl, Thunder Mountain, Goldrush, Hoodoo and Egypt play in stages: a
-// team_control_point_round for each, in the order of their priority. In a
+// Any map whose rounds have an order plays in stages: a
+// team_control_point_round for each, in the order of their priority. AOT
+// reads them from the map's own entities, with no list of maps: Dustbowl,
+// Gold Rush, Egypt, Pipeline and Workshop maps alike. In a
 // normal match BLU wins a stage and the next one starts. Every round end in
 // Mann vs. Machine loses the wave, so until 1.5.0 each wave was the first
 // stage again. Now each wave is one stage, in order:
