@@ -32,6 +32,14 @@ It builds the plugin with SourceMod 1.12 and 1.13, checks every map file and mis
 
 Changes players will notice get a line in `CHANGELOG.md`. More in [Build from source](https://aot.titan.tf/docs/build/).
 
+## Working on an issue
+
+`status:in-progress` means somebody is working on the issue **right now**. [Issues being worked on now](https://github.com/AttackOnTeufort/AOT/issues?q=is%3Aopen+label%3Astatus%3Ain-progress).
+
+- Put the label on when you start, with a one-line comment: who, and what comes first.
+- Take it off when you stop, get blocked or finish. Use `status:blocked` with the reason when the issue waits on something.
+- After 24 hours with no comment, commit, pull request or label change on the issue, the label comes off by itself ([`stale-in-progress.yml`](./.github/workflows/stale-in-progress.yml)).
+
 ## Reporting a mission credit
 
 If your mission is in AOT and the credit is wrong, or you want it removed, [open an issue](https://github.com/AttackOnTeufort/AOT/issues). It is fixed in the next release.
