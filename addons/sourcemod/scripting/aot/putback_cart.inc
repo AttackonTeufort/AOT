@@ -1,0 +1,142 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
+// Copyright (C) 2020-2026 Attack on Teufort contributors
+#if defined _AOT_PUTBACK_CART_INCLUDED
+    #endinput
+#endif
+#define _AOT_PUTBACK_CART_INCLUDED
+
+// AOT: the cart and the control points of a payload map put back
+// (putback.inc). The cart goes to the start node of its watcher's track, or
+// to the node it spawned on when that is not where it stood at the round
+// start; a cart farther than AOT_PUTBACK_CART_RANGE from there is not back.
+// Included from aot.sp before putback.inc.
+
+#define AOT_PUTBACK_CART_RANGE 64.0
+
+// True when the cart and the points are at their start.
+bool CheckAotCartsBack(char[] why, int maxlen)
+{
+    float progress = GetAotCartProgress();
+    if (progress > g_AotRecordProgress + 0.01)
+    {
+        FormatEx(why, maxlen, "the cart is %.0f%% along its track", progress * 100.0);
+        return false;
+    }
+    int watcher = -1;
+    while ((watcher = FindEntityByClassname(watcher, "team_train_watcher")) != -1)
+    {
+        int cart = GetAotRecordedState(watcher, AotThingState::disabled) == 1 ? -1 : FindAotWatcherCart(watcher);
+        if (cart != -1 && GetAotCartDrift(cart) > AOT_PUTBACK_CART_RANGE)
+        {
+            FormatEx(why, maxlen, "the cart is %.0f units from its start", GetAotCartDrift(cart));
+            return false;
+        }
+    }
+    int point = -1;
+    while ((point = FindEntityByClassname(point, "team_control_point")) != -1)
+    {
+        int owner = GetEntProp(point, Prop_Send, "m_iTeamNum");
+        if (owner != GetAotPointStartOwner(point))
+        {
+            FormatEx(why, maxlen, "point %d did not go back to its owner (team %d, not %d)", GetEntProp(point, Prop_Data, "m_iPointIndex"), owner, GetAotPointStartOwner(point));
+            return false;
+        }
+    }
+    return true;
+}
+
+bool PutAotCartsBack(char[] why, int maxlen)
+{
+    char node[64];
+    char spawn[64];
+    int moved;
+    int watcher = -1;
+    while ((watcher = FindEntityByClassname(watcher, "team_train_watcher")) != -1)
+    {
+        // A map with stages has a watcher for each: the one on at the round
+        // start has the cart's first track.
+        if (GetAotRecordedState(watcher, AotThingState::disabled) == 1)
+        {
+            continue;
+        }
+        int cart = FindAotWatcherCart(watcher);
+        GetEntPropString(watcher, Prop_Data, "m_iszStartNode", node, sizeof(node));
+        if (cart == -1 || node[0] == '\0' || FindAotEntityByName(node, "path_track") == -1)
+        {
+            FormatEx(why, maxlen, "the cart has no named start (%s)", node);
+            return false;
+        }
+        float drift = SendAotCartTo(cart, node);
+        GetEntPropString(cart, Prop_Data, "m_target", spawn, sizeof(spawn));
+        if (drift > AOT_PUTBACK_CART_RANGE && !StrEqual(spawn, node) && FindAotEntityByName(spawn, "path_track") != -1)
+        {
+            // The node the cart spawned on: a watcher's start can be another.
+            drift = SendAotCartTo(cart, spawn);
+            strcopy(node, sizeof(node), spawn);
+        }
+        AotTrace("aot_putback_cart", "cart=%d node=%s drift=%.0f", GetEntProp(cart, Prop_Data, "m_iHammerID"), node, drift);
+        if (drift > AOT_PUTBACK_CART_RANGE)
+        {
+            FormatEx(why, maxlen, "the cart is %.0f units from its start", drift);
+            return false;
+        }
+        moved++;
+    }
+    if (moved == 0)
+    {
+        strcopy(why, maxlen, "no watcher was on at the round start");
+    }
+    return moved > 0;
+}
+
+float SendAotCartTo(int cart, const char[] node)
+{
+    AcceptEntityInput(cart, "Stop");
+    SetVariantString(node);
+    AcceptEntityInput(cart, "TeleportToPathTrack");
+    AcceptEntityInput(cart, "Stop");
+    return GetAotCartDrift(cart);
+}
+
+// How far a cart is from where it was at the round start.
+float GetAotCartDrift(int cart)
+{
+    AotThingState state;
+    int index = g_AotThings.FindValue(AotEntRef(cart), AotThingState::ref);
+    if (index == -1)
+    {
+        return 0.0;
+    }
+    g_AotThings.GetArray(index, state);
+    float at[3];
+    GetEntPropVector(cart, Prop_Data, "m_vecAbsOrigin", at);
+    return GetVectorDistance(at, state.origin);
+}
+
+int PutAotPointsBack()
+{
+    int reset;
+    int point = -1;
+    while ((point = FindEntityByClassname(point, "team_control_point")) != -1)
+    {
+        int owner = GetAotPointStartOwner(point);
+        if (GetEntProp(point, Prop_Send, "m_iTeamNum") == owner)
+        {
+            continue;
+        }
+        g_AotResettingPoints = true;
+        SetVariantInt(owner);
+        AcceptEntityInput(point, "SetOwner");
+        g_AotResettingPoints = false;
+        AotTrace("aot_putback_point", "index=%d owner=%d now=%d", GetEntProp(point, Prop_Data, "m_iPointIndex"), owner, GetEntProp(point, Prop_Send, "m_iTeamNum"));
+        reset++;
+    }
+    return reset;
+}
+
+// Its owner at the round start (attackers' on stages before), else the map's.
+int GetAotPointStartOwner(int point)
+{
+    int team = GetAotRecordedState(point, AotThingState::team);
+    return team != AOT_NO_STATE ? team : GetEntProp(point, Prop_Data, "m_iDefaultOwner");
+}

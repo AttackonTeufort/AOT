@@ -210,7 +210,7 @@ public void AOT_OnMapEdit(const char[] map)
 // robots took an objective (robots.inc).
 public void AOT_OnTrace(const char[] kind, const char[] detail)
 {
-    PayloadSawTrace(kind);
+    PayloadSawTrace(kind, detail);
     AttackSawTrace(kind, detail);
     SawTankTrace(kind, detail);
     CashHudSawTrace(kind, detail, GetClientOfUserId(g_StandIn));

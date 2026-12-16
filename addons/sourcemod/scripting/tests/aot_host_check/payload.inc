@@ -40,6 +40,8 @@ float g_CartAfter;
 float g_CartStart[3];
 bool g_CartKnown;
 
+#include "putback.inc"
+
 void ResetPayload()
 {
     g_FirstCount = 0;
@@ -51,6 +53,7 @@ void ResetPayload()
     g_CartAtWin = -1.0;
     g_CartAfter = -1.0;
     g_CartKnown = false;
+    ResetPutback();
 }
 
 // From PlayWaveBegan: where the cart starts.
@@ -61,6 +64,7 @@ void PayloadWaveBegan()
     if (g_CartKnown)
     {
         GetEntPropVector(train, Prop_Data, "m_vecAbsOrigin", g_CartStart);
+        NotePutback(false);
     }
 }
 
@@ -103,7 +107,7 @@ void PayloadBetweenWaves()
     }
 }
 
-void PayloadSawTrace(const char[] kind)
+void PayloadSawTrace(const char[] kind, const char[] detail)
 {
     if (StrEqual(kind, "aot_forward_spawns"))
     {
@@ -112,6 +116,7 @@ void PayloadSawTrace(const char[] kind)
     else if (StrEqual(kind, "aot_cart_reset"))
     {
         g_CartResets++;
+        PutbackSawTrace(detail);
     }
 }
 

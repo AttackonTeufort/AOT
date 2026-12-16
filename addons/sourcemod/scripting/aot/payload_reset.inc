@@ -6,20 +6,22 @@
 #define _AOT_PAYLOAD_RESET_INCLUDED
 
 // AOT: on a payload map the cart goes back to the start after a won wave.
-// Each wave starts from the map's own layout (map_rules.inc). A payload map's
-// cart, its checkpoints and the spawn rooms and doors they open cannot be put
-// back one by one: the path_track and relay outputs fire only once. Only a
-// round restart makes them again, and a lost wave is one (outcome.inc). Until
-// 1.1.1 a won wave left the cart where the robots had pushed it, so the next
-// wave started part way down the track (a tester's report). Now:
-//   - a moment after a won wave, when the cart has moved, the round restarts
-//     the way a lost wave restarts it: BLU wins with a full map reset. TF2
-//     then makes the cart, the points and the rooms again and restores the
-//     checkpoint it took when the wave was won, so the wave number, the money
-//     and the upgrades stay as they were at the win (CPopulationManager::
-//     Initialize);
+// Each wave starts from the map's own layout (map_rules.inc). On a payload map
+// that is the cart, its checkpoints and the spawn rooms and doors they open.
+//   - A moment after a won wave, when the cart has moved, AOT puts all of it
+//     back by itself (putback.inc): nobody spawns again, nothing is said,
+//     the wave number and the upgrades are not touched, and each human gets
+//     the money a round start would give (putback_money.inc).
+//   - When that fails on a map, the round restarts in its place, the way a
+//     lost wave restarts it, and the log says why: BLU wins with a full map
+//     reset. TF2 then makes the cart, the points and the rooms again and
+//     restores the checkpoint it took when the wave was won, so the wave
+//     number, the money and the upgrades stay as they were at the win
+//     (CPopulationManager::Initialize).
+// Both happen:
 //   - not after the mission's last wave, not once the next wave has started,
 //     and not when the cart never left its start;
+// The restart:
 //   - nothing of a lost wave reaches the players: nobody lost anything. Mann
 //     vs. Machine says "wave failed" four ways, and none is sent: the round
 //     win's events and sounds, its MvM panel (pve_win_panel, the "wave
@@ -52,6 +54,10 @@ bool g_AotCartResetting;
 // BLU's won wave moves the mission on with one of TF2's commands, which
 // resets the mission and with it fires mvm_wave_failed (blu_attack.inc).
 bool g_AotWonWaveMoving;
+// This map could not be put back once: its rounds restart.
+bool g_AotPutBackFailed;
+// The round it was last put back in.
+float g_AotPutBackRound;
 // The mission is over: its last wave was won.
 bool g_AotMissionWon;
 // When the round last started.
@@ -79,6 +85,7 @@ void ResetAotPayloadReset()
 {
     g_AotCartResetting = false;
     g_AotMissionWon = false;
+    g_AotPutBackFailed = false;
     g_AotPayloadRoundAt = 0.0;
 }
 
@@ -100,6 +107,7 @@ public void OnAotPayloadResetRoundStart(Event event, const char[] name, bool don
 {
     g_AotCartResetting = false;
     g_AotPayloadRoundAt = GetGameTime();
+    g_AotRecordAt = GetGameTime() + AOT_PUTBACK_RECORD_DELAY;
 }
 
 public void OnAotPayloadResetWaveBegin(Event event, const char[] name, bool dontBroadcast)
@@ -107,6 +115,11 @@ public void OnAotPayloadResetWaveBegin(Event event, const char[] name, bool dont
     g_AotMissionWon = false;
     // A restart that never came must not hide the wave's own loss.
     g_AotCartResetting = false;
+    if (g_AotThings == null)
+    {
+        // The map's first wave can come with no round start.
+        RecordAotMap();
+    }
 }
 
 public Action Timer_AotCartReset(Handle timer)
@@ -148,6 +161,47 @@ public Action Timer_AotCartReset(Handle timer)
         AotTrace("aot_cart_reset", "wave=%d progress=%.3f result=skipped reason=%s", GetAotWave(), progress, skip);
         return Plugin_Stop;
     }
+    char why[96];
+    if (!g_AotPutBackFailed && PutAotMapBack(why, sizeof(why)))
+    {
+        g_AotPutBackRound = g_AotPayloadRoundAt;
+        int paid = PutAotMoneyBack();
+        AotTrace("aot_cart_reset", "wave=%d progress=%.3f result=put_back paid=%d", GetAotWave(), progress, paid);
+        CreateTimer(AOT_PUTBACK_CHECK_DELAY, Timer_AotPutBackCheck, false, TIMER_FLAG_NO_MAPCHANGE);
+        CreateTimer(AOT_PUTBACK_LAST_DELAY, Timer_AotPutBackCheck, true, TIMER_FLAG_NO_MAPCHANGE);
+        return Plugin_Stop;
+    }
+    RestartAotForCart(progress, why);
+    return Plugin_Stop;
+}
+
+// last: the map's own waiting relays are done by now.
+public Action Timer_AotPutBackCheck(Handle timer, any last)
+{
+    char why[96];
+    if (g_AotThings == null || g_AotCartResetting || IsAotWaveRunning() || GameRules_GetRoundState() != RoundState_BetweenRounds || g_AotPayloadRoundAt != g_AotPutBackRound)
+    {
+        return Plugin_Stop;
+    }
+    if (!CheckAotMapBack(why, sizeof(why)))
+    {
+        RestartAotForCart(GetAotCartProgress(), why);
+    }
+    else if (last)
+    {
+        AotTrace("aot_putback_done", "wave=%d", GetAotWave());
+    }
+    return Plugin_Stop;
+}
+
+// The map could not be put back: the round restarts.
+void RestartAotForCart(float progress, const char[] why)
+{
+    if (!g_AotPutBackFailed)
+    {
+        g_AotPutBackFailed = true;
+        LogMessage("AOT: %s cannot be put back between waves (%s); its round restarts after a won wave", g_AotMap, why);
+    }
     int cash = CollectAotLeftoverCash();
     LogMessage("AOT: wave won on %s with the cart %.0f%% along its track; the round restarts to put the cart back ($%d left on the ground goes to the team)", g_AotMap, progress * 100.0, cash);
     AotTrace("aot_cart_reset", "wave=%d progress=%.3f cash=%d result=restart", GetAotWave(), progress, cash);
@@ -164,7 +218,6 @@ public Action Timer_AotCartReset(Handle timer)
     {
         g_AotCartResetting = false;
     }
-    return Plugin_Stop;
 }
 
 // The cash RED has not picked up yet (the objective resource's world money,

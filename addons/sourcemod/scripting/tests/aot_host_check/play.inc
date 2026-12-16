@@ -13,8 +13,8 @@
 //  2. Win: the stand-in kills every robot and Tank of the wave, up to
 //     PLAY_WIN seconds, until TF2 says the wave is complete.
 //  3. Wave 2: the stand-in readies, up to PLAY_WAVE2 seconds, until wave 2
-//     begins. Nobody starts it by hand. Then wave 2 is restarted
-//     (restart.inc).
+//     begins. Nobody starts it by hand. On a payload map the robots push
+//     the cart again (putback.inc). Then wave 2 is restarted (restart.inc).
 // One line a map:
 //   [HOSTCHECK] PLAY map=<map> kind=<pl|ad|ctf|other> captured=<points the
 //               robots took, or intel they captured> cart=<units> gates=<doors opened after a capture>
@@ -101,14 +101,7 @@ int RobotSide()
 void PlayWaveBegan()
 {
     g_PlayArmed = true;
-    int count = 0;
-    int train = -1;
-    while ((train = FindEntityByClassname(train, "func_tracktrain")) != -1 && count < PLAY_MAX_TRAINS)
-    {
-        g_Trains[count] = EntIndexToEntRef(train);
-        GetEntPropVector(train, Prop_Data, "m_vecAbsOrigin", g_TrainStart[count]);
-        count++;
-    }
+    int count = NotePlayTrains();
     bool payload = count > 0 && FindEntityByClassname(-1, "team_train_watcher") != -1;
     int humans = 0;
     int robots = 0;
@@ -129,6 +122,19 @@ void PlayWaveBegan()
     strcopy(g_PlayKind, sizeof(g_PlayKind), payload ? "pl" : (humans > 0 && robots == 0 ? "ad" : (ctf ? "ctf" : "other")));
     SnapshotDoors();
     PayloadWaveBegan();
+}
+
+int NotePlayTrains()
+{
+    int count = 0;
+    int train = -1;
+    while ((train = FindEntityByClassname(train, "func_tracktrain")) != -1 && count < PLAY_MAX_TRAINS)
+    {
+        g_Trains[count] = EntIndexToEntRef(train);
+        GetEntPropVector(train, Prop_Data, "m_vecAbsOrigin", g_TrainStart[count]);
+        count++;
+    }
+    return count;
 }
 
 void SnapshotDoors()
@@ -241,6 +247,10 @@ void PlaySawWaveBegin()
     {
         int resource = FindEntityByClassname(-1, "tf_objective_resource");
         g_Wave2 = (resource == -1 || GetEntProp(resource, Prop_Send, "m_nMannVsMachineWaveCount") >= 2) ? 1 : 0;
+        if (g_Wave2 == 1)
+        {
+            PutbackSawWave2();
+        }
     }
 }
 
@@ -343,6 +353,10 @@ public Action Timer_Play(Handle timer)
     if (g_PlayTicks == PLAY_CLOSETS_AFTER)
     {
         StartClosets("between", standIn);
+    }
+    if (PutbackTick())
+    {
+        return Plugin_Continue;
     }
     if (RestartTick(standIn, g_PlayTicks > PLAY_CLOSETS_AFTER && !ClosetBusy(), g_Wave2 == 1))
     {

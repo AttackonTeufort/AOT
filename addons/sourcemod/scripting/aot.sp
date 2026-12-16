@@ -72,6 +72,9 @@
 #include "aot/engineer_nests.inc"
 #include "aot/spawn_room.inc"
 #include "aot/payload_spawns.inc"
+#include "aot/putback_record.inc"
+#include "aot/putback_cart.inc"
+#include "aot/putback.inc"
 #include "aot/payload_reset.inc"
 #include "aot/outcome.inc"
 #include "aot/koth_clock.inc"
@@ -92,6 +95,7 @@
 #include "aot/blu_rules.inc"
 #include "aot/blu_pickups.inc"
 #include "aot/blu_cash.inc"
+#include "aot/putback_money.inc"
 #include "aot/blu_upgrades.inc"
 #include "aot/spawn_station.inc"
 #include "aot/blu_hud.inc"
@@ -150,6 +154,7 @@ public void OnPluginStart()
     InitAotPlayModes();
     InitAotPayloadSpawns();
     InitAotPayloadReset();
+    InitAotWallets();
     InitAotEngineerNests();
     InitAotDevCommands();
     InitAotVersion();
@@ -169,6 +174,7 @@ public void OnMapInit(const char[] mapName)
     FinishAotNavGenerate();
     NormalizeAotMapName(mapName, g_AotMap, sizeof(g_AotMap));
     AppendAotLogic(g_AotMap, mapName);
+    ReadAotPutBackMap();
 }
 
 public void OnMapStart()
@@ -220,6 +226,7 @@ void ResetAotMap()
     ResetAotSpareSpawns();
     ResetAotPayloadSpawns();
     ResetAotPayloadReset();
+    ResetAotRecord();
     ResetAotAttackStages();
 }
 
@@ -234,6 +241,7 @@ public Action Timer_AotTick(Handle timer)
     }
     TickAotSpawnPoints();
     TickAotPayloadSpawns();
+    TickAotRecord();
     TickAotSpawnRoom();
     TickAotGiantFit();
     TickAotStuckRobots();

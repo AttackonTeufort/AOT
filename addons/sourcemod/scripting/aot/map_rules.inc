@@ -43,12 +43,11 @@
 // A capture between waves loses nothing (outcome.inc), and every
 // control point goes back to its owner from the map at each wave start and
 // end, as the bomb goes home: each wave starts from the map's own layout.
-// A payload map's cart, checkpoints and the rooms and doors they move cannot
-// be put back without a round restart: their relays and path_track outputs
-// fire only once. A lost wave is that restart (the game_round_win in
-// outcome.inc resets the map), and after a won wave AOT restarts the round
-// the same way (payload_reset.inc), so every wave starts at the beginning of
-// the track. On a map with stages (attack_stages.inc) the points of the stages
+// A payload map's cart, checkpoints and the rooms and doors they move go back
+// to the start too: a lost wave restarts the round (the game_round_win in
+// outcome.inc resets the map), and after a won wave AOT puts them back by
+// itself (payload_reset.inc), so every wave starts at the beginning of the
+// track. On a map with stages (attack_stages.inc) the points of the stages
 // before the one being played are BLU's. CTF captures are set
 // back to zero at each wave start and after each capture (outcome.inc).
 // mvm_ maps are made for Mann vs. Machine and keep their rules.
