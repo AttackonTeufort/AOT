@@ -2,6 +2,20 @@
 
 What changed in each Attack on Teufort release, for server owners. Each section is that release's notes on GitHub.
 
+## 1.5.1
+
+A won wave on a payload map no longer restarts the round, the HUD shows the cart, and each map load picks a new mission.
+
+### New
+
+- **The cart goes back without a round restart.** After a won wave on a payload map, AOT puts the cart, its control points, doors, setup timer, respawn times and money back where a round start would, so the next wave starts at once. Maps that cannot be put back this way, such as Frontier, keep the round restart.
+- **Random missions.** `aot_default_mission` is now `random`: each map load starts a mission the map can run, never the one it ran last. A map file with `fixed = yes`, or a mission name in `aot_default_mission`, still locks a map to one mission.
+
+### Fixed
+
+- **Payload HUD.** Payload maps show the cart's track and checkpoints instead of the control point row, and payload race maps show both carts.
+- **Stages on payload race maps.** Both carts of each stage are placed and held, the attacking side's first. Stages come from any map's own rounds, with no list of maps.
+
 ## 1.5.0
 
 Humans attacking on BLU now play by the map's own rules: its clock, its respawn times, its stages. Tanks are back, on BLU's side, and `!side` switches without loading the map again.
