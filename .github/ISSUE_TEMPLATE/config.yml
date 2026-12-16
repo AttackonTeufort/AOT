@@ -1,0 +1,8 @@
+blank_issues_enabled: false
+contact_links:
+  - name: Docs
+    url: https://aot.titan.tf/docs/
+    about: Install, settings, maps and missions.
+  - name: Questions and help
+    url: https://titan.tf/discord
+    about: Ask on the titan.tf Discord.
