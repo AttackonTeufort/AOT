@@ -4,11 +4,12 @@ What changed in each Attack on Teufort release, for server owners. Each section 
 
 ## 1.5.2
 
-Fixes maps without robots on a server that was empty when the map loaded.
+Fixes maps without robots on a server that was empty when the map loaded, and robots that stood in their spawn room on control point maps.
 
 ### Fixed
 
 - **Missions on an empty server.** An empty TF2 server sleeps. With Rafmod (sigsegv-mvm) installed, a map that loaded on a sleeping server never got its mission, so the first player to join found no robots. AOT now keeps asking, and the mission loads about 10 seconds after that player joins. The server log says `TF2 has loaded <mission>.pop` when it does.
+- **Gate robots on control point, King of the Hill and arena maps.** The Mannhattan-style gate robots had no capture zone to walk to on these maps, so about ten of them stood in their spawn room each wave until AOT moved them out. They now walk to AOT's marker on the point, keeping their hats and items.
 
 ## 1.5.1
 
