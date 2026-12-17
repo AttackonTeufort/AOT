@@ -11,7 +11,8 @@ import { useEffect } from "react";
 // no CSS, so their drawings are paused here: one running anywhere on the page
 // has the browser draw 60 frames a second, even at the top of the page.
 
-const PARTS = ".aot > main > *";
+/** The parts of the page, and the header's hero (its tower fires and embers). */
+const PARTS = ".aot > main > *, .aot-hero";
 
 /** Pauses or resumes the SVG animations inside a part of the page. */
 function holdDrawings(part: Element, away: boolean) {

@@ -219,6 +219,7 @@
 	@supports ((animation-timeline: view()) and (animation-range: entry)) {
 		/* ----- Header layers on scroll ----- */
 		.aot-hero__photo,
+		.aot-siege--fires,
 		.aot-title,
 		.aot-hero__dek,
 		.aot-hero__robot,
@@ -229,7 +230,8 @@
 			animation-range: 0 100svh;
 		}
 
-		.aot-hero__photo {
+		.aot-hero__photo,
+		.aot-siege--fires {
 			animation-name: aot-hero-sky;
 		}
 

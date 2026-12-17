@@ -1,0 +1,204 @@
+/* The castle hero under siege (AOT #18, Designer's layers). Inside
+ * .aot-hero__sky, right after <picture> (components/aot-site/aot-hero.tsx):
+ * a static dusk, then .aot-siege--fires (moves with the photo on scroll,
+ * scroll.css) holding the tower glow and 8 embers. CSS only, no canvas and no
+ * JS loop; transform and opacity only, so the compositor does the work. The
+ * photo's grade lives with .aot-hero__photo in base-and-hero.css. */
+
+.aot-siege {
+	position: absolute;
+	inset: 0;
+	pointer-events: none;
+}
+
+/* 1. Dusk: static. Night at the top, a burning orange band behind the towers. */
+.aot-siege--dusk {
+	background: linear-gradient(
+		180deg,
+		rgba(22, 33, 42, 0.9) 0%,
+		rgba(120, 44, 36, 0.55) 18%,
+		rgba(232, 133, 61, 0.38) 30%,
+		rgba(232, 133, 61, 0) 46%
+	);
+	mix-blend-mode: hard-light;
+}
+
+:root.light .aot-siege--dusk {
+	background: linear-gradient(
+		180deg,
+		rgba(234, 217, 179, 0.7) 0%,
+		rgba(232, 133, 61, 0.22) 24%,
+		rgba(232, 133, 61, 0) 42%
+	);
+	mix-blend-mode: normal;
+}
+
+/* 2. Tower fires: one static paint, an opacity flicker only (no repaint). */
+.aot-siege--glow {
+	--fire-a: 76% 42%; /* the right round tower */
+	--fire-b: 26% 43%; /* the left gatehouse roof */
+	--fire-c: 50% 47%; /* the wall walk behind the dek */
+	background:
+		radial-gradient(
+			9% 7% at var(--fire-a),
+			rgba(255, 130, 40, 0.95),
+			rgba(255, 100, 30, 0.35) 45%,
+			transparent 70%
+		),
+		radial-gradient(
+			8% 6% at var(--fire-b),
+			rgba(255, 130, 40, 0.9),
+			rgba(255, 100, 30, 0.3) 45%,
+			transparent 70%
+		),
+		radial-gradient(
+			14% 6% at var(--fire-c),
+			rgba(255, 120, 40, 0.55),
+			transparent 75%
+		);
+	mix-blend-mode: plus-lighter;
+	animation: aot-siege-flicker 2.4s steps(6) infinite;
+}
+
+:root.light .aot-siege--glow {
+	opacity: 0.7;
+}
+
+@keyframes aot-siege-flicker {
+	0%,
+	100% {
+		opacity: 1;
+	}
+	30% {
+		opacity: 0.82;
+	}
+	55% {
+		opacity: 0.95;
+	}
+	80% {
+		opacity: 0.86;
+	}
+}
+
+/* 3. Embers: 8 dots rising from the fires. */
+.aot-siege--embers i {
+	position: absolute;
+	width: 5px;
+	height: 5px;
+	border-radius: 50%;
+	background: #ffb560;
+	box-shadow: 0 0 6px #e8853d;
+	opacity: 0;
+	animation: aot-siege-ember 6s linear infinite;
+}
+
+@keyframes aot-siege-ember {
+	0% {
+		transform: translate(0, 0);
+		opacity: 0;
+	}
+	10% {
+		opacity: 1;
+	}
+	100% {
+		transform: translate(40px, -260px);
+		opacity: 0;
+	}
+}
+
+.aot-siege--embers i:nth-child(1) {
+	left: 75%;
+	top: 44%;
+	animation-delay: 0s;
+}
+.aot-siege--embers i:nth-child(2) {
+	left: 77%;
+	top: 45%;
+	animation-delay: -2s;
+}
+.aot-siege--embers i:nth-child(3) {
+	left: 76%;
+	top: 43%;
+	animation-delay: -3.6s;
+}
+.aot-siege--embers i:nth-child(4) {
+	left: 27%;
+	top: 45%;
+	animation-delay: -1s;
+}
+.aot-siege--embers i:nth-child(5) {
+	left: 28%;
+	top: 46%;
+	animation-delay: -3s;
+}
+.aot-siege--embers i:nth-child(6) {
+	left: 26%;
+	top: 44%;
+	animation-delay: -4.4s;
+}
+.aot-siege--embers i:nth-child(7) {
+	left: 52%;
+	top: 58%;
+	animation-delay: -2.4s;
+}
+.aot-siege--embers i:nth-child(8) {
+	left: 60%;
+	top: 58%;
+	animation-delay: -5s;
+}
+
+/* A phone (the hero's TALL_SCREEN query): the tall crop puts the towers elsewhere. */
+@media (max-width: 900px) and (max-aspect-ratio: 3/4) {
+	.aot-hero__photo {
+		object-position: 50% 0%;
+	}
+
+	.aot-siege--glow {
+		--fire-a: 86% 38%;
+		--fire-b: 12% 40%;
+		--fire-c: 50% 44%;
+	}
+
+	.aot-siege--embers i:nth-child(-n + 3) {
+		left: 85%;
+		top: 40%;
+	}
+	.aot-siege--embers i:nth-child(n + 4):nth-child(-n + 6) {
+		left: 12%;
+		top: 41%;
+	}
+	.aot-siege--embers i:nth-child(n + 7) {
+		left: 50%;
+		top: 46%;
+	}
+
+	@keyframes aot-siege-ember {
+		0% {
+			transform: translate(0, 0);
+			opacity: 0;
+		}
+		10% {
+			opacity: 1;
+		}
+		100% {
+			transform: translate(20px, -160px);
+			opacity: 0;
+		}
+	}
+}
+
+/* Scrolled away: aot-motion-gate.tsx marks the hero data-away, and the fires rest. */
+.aot-hero[data-away] .aot-siege--glow,
+.aot-hero[data-away] .aot-siege--embers i {
+	animation-play-state: paused;
+}
+
+@media (prefers-reduced-motion: reduce) {
+	.aot-siege--glow {
+		animation: none;
+	}
+
+	.aot-siege--embers {
+		display: none;
+	}
+}

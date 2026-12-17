@@ -33,8 +33,13 @@ const HERO_ROBOTS = [
 	{ art: "sentry_buster", height: 640, spot: "right", width: 360 },
 ] as const;
 
-const HERO_PHOTO = "/assets/maps/ctf_2fort.webp";
-const HERO_PHOTO_TALL = "/assets/maps/ctf_2fort-tall.webp";
+/** DeGroot Keep at dusk, under siege (AOT #18; a Team Fortress Wiki picture, cut and graded). */
+const HERO_PHOTO = "/assets/maps/hero-castle.webp";
+const HERO_PHOTO_SET =
+	"/assets/maps/hero-castle.webp 1600w, /assets/maps/hero-castle@1.5x.webp 2400w";
+const HERO_PHOTO_TALL = "/assets/maps/hero-castle-tall.webp";
+/** Embers rising from the tower fires (siege.css places each one). */
+const EMBERS = 8;
 const TALL_SCREEN = "(max-width: 900px) and (max-aspect-ratio: 3/4)";
 const WIDE_SCREEN = "not all and (max-width: 900px) and (max-aspect-ratio: 3/4)";
 /** Where wave.css hides the flank robots. */
@@ -46,7 +51,13 @@ const EMPTY_PIXEL =
 export async function AotHero() {
 	// One preload per screen shape, so a phone never fetches the wide photo.
 	preload(HERO_PHOTO_TALL, { as: "image", fetchPriority: "high", media: TALL_SCREEN });
-	preload(HERO_PHOTO, { as: "image", fetchPriority: "high", media: WIDE_SCREEN });
+	preload(HERO_PHOTO, {
+		as: "image",
+		fetchPriority: "high",
+		imageSizes: "100vw",
+		imageSrcSet: HERO_PHOTO_SET,
+		media: WIDE_SCREEN,
+	});
 	const [stars, release] = await Promise.all([
 		fetchStars(fetch, "aot-site-build"),
 		fetchRelease(fetch, "aot-site-build"),
@@ -54,7 +65,10 @@ export async function AotHero() {
 	return (
 		<div className="aot-hero">
 			{/* The page's largest paint: tall screens get the part of the photo
-			    they show (ctf_2fort-tall.webp, a 720x900 cut), at a third the bytes. */}
+			    they show (hero-castle-tall.webp, a 720x900 cut), at half the bytes.
+			    Over it, the siege (siege.css): a dusk sky, tower fires that
+			    flicker and embers, CSS only, held still while the hero is out
+			    of view (aot-motion-gate.tsx) or motion is reduced. */}
 			<div aria-hidden className="aot-hero__sky">
 				<picture>
 					<source media={TALL_SCREEN} srcSet={HERO_PHOTO_TALL} />
@@ -64,11 +78,25 @@ export async function AotHero() {
 						decoding="async"
 						fetchPriority="high"
 						height={900}
+						sizes="100vw"
 						src={HERO_PHOTO}
+						srcSet={HERO_PHOTO_SET}
 						style={{ height: "100%", inset: 0, position: "absolute", width: "100%" }}
 						width={1600}
 					/>
 				</picture>
+				<div className="aot-siege aot-siege--dusk" />
+				{/* The fires sit on the castle's towers, so they move with the
+				    photo on scroll (scroll.css). */}
+				<div className="aot-siege aot-siege--fires">
+					<div className="aot-siege aot-siege--embers">
+						{Array.from({ length: EMBERS }, (_, index) => (
+							// biome-ignore lint/suspicious/noArrayIndexKey: fixed dots
+							<i key={index} />
+						))}
+					</div>
+					<div className="aot-siege aot-siege--glow" />
+				</div>
 			</div>
 
 			{/* Robots on the flanks of the postcards, a layer between the photo

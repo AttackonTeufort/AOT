@@ -236,9 +236,9 @@
 
 .aot-hero__photo {
 	object-fit: cover;
-	object-position: 60% 30%;
-	filter: grayscale(0.85) brightness(0.42) contrast(1.15) sepia(0.2)
-		hue-rotate(170deg);
+	/* DeGroot Keep (AOT #18): a lighter grade than 2Fort's night one, so the stone reads. */
+	object-position: 54% 0%;
+	filter: saturate(0.85) brightness(0.78) contrast(1.15);
 }
 
 .aot-hero__sky::after {
@@ -255,7 +255,7 @@
 }
 
 :root.light .aot-hero__photo {
-	filter: saturate(1.05) brightness(1.02) sepia(0.18);
+	filter: saturate(1) brightness(1.02) sepia(0.2);
 }
 
 :root.light .aot-hero__sky::after {
