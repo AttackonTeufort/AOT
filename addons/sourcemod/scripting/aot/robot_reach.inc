@@ -11,7 +11,9 @@
 // A walk that does not even get out of the spawn room goes again, through the
 // ways out that TF2 keeps shut for the robots: a door whose trigger has a
 // filter TF2 does not know (koth_undergrove_event), or a room that belongs to
-// both teams (cp_jaddou_rc8), where TF2 lets neither team's bots walk.
+// both teams (cp_jaddou_rc8), where TF2 lets neither team's bots walk. One that
+// still does not get out leaves the marker in its place: the nearest spot in the
+// room takes the robots nowhere.
 //
 // The walk takes a few hundred areas a tick: TF2 ends a script that runs too
 // long, and a whole mesh in one go would hold up the server.
@@ -28,6 +30,7 @@
 #define AOT_REACH_WALKING 1
 #define AOT_REACH_FOUND 2
 #define AOT_REACH_MISSED 3
+#define AOT_REACH_SHUT 4
 
 // The goal the last log line was about: one line for each.
 char g_AotReachTold[16];
@@ -81,9 +84,9 @@ void LoadAotReachScript(int client)
     // Its next k areas: the marker's area is found, or the mesh goes on.
     RunAotScript(client, "::AotWalk<-function(l,p,k){while(k-->0&&AotI<AotQ.len()){local x=AotQ[AotI++];if(x==AotT)return %d;AotNear(x,p);for(local d=0;d<4;d++){local h={};x.GetAdjacentAreas(d,h);foreach(y in h){if(y.GetID() in AotV||AotH(x,y)>=72||(!l.IsAreaTraversable(y)&&!(AotU&&AotOpen(x,y,l))))continue;AotV[y.GetID()]<-1;AotQ.append(y)}}}return AotI<AotQ.len()?%d:%d}", AOT_REACH_FOUND, AOT_REACH_WALKING, AOT_REACH_MISSED);
     // One tick of it. Missed: once more with the ways out of the spawn room
-    // open when the walk stayed in there, else the marker goes to the nearest
-    // spot, a step in from the edge of its area.
-    RunAotScript(client, "::AotStep<-function(b,f,p,k){local r=AotWalk(b.GetLocomotionInterface(),p,k);if(r==%d&&!AotU&&AotQ.len()<%d){local s=AotQ[0];::AotU=true;::AotQ=[s];::AotV={};AotV[s.GetID()]<-1;::AotI=0;r=%d}if(r==%d){local c=AotB.GetCenter()-AotP,l=c.Length(),q=AotP+c*(l>24?24/l:1);q.z=AotZ(AotB,q)+8;f.SetAbsOrigin(q)}NetProps.SetPropInt(f,\"m_iHealth\",r)}", AOT_REACH_MISSED, AOT_REACH_ROOM, AOT_REACH_WALKING, AOT_REACH_MISSED);
+    // open when the walk stayed in there, and shut in when it does so again. Else
+    // the marker goes to the nearest spot, a step in from the edge of its area.
+    RunAotScript(client, "::AotStep<-function(b,f,p,k){local r=AotWalk(b.GetLocomotionInterface(),p,k);if(r==%d&&AotQ.len()<%d){if(AotU)r=%d;else{local s=AotQ[0];::AotU=true;::AotQ=[s];::AotV={};AotV[s.GetID()]<-1;::AotI=0;r=%d}}if(r==%d){local c=AotB.GetCenter()-AotP,l=c.Length(),q=AotP+c*(l>24?24/l:1);q.z=AotZ(AotB,q)+8;f.SetAbsOrigin(q)}NetProps.SetPropInt(f,\"m_iHealth\",r)}", AOT_REACH_MISSED, AOT_REACH_ROOM, AOT_REACH_SHUT, AOT_REACH_WALKING, AOT_REACH_MISSED);
 }
 
 void TickAotMarkerReach()
@@ -110,7 +113,16 @@ void TickAotMarkerReach()
     g_AotReachSteps++;
     RunAotScript(client, "AotStep(self,EntIndexToHScript(%d),Vector(%f,%f,%f),%d)", flag, place[0], place[1], place[2], AOT_REACH_AREAS);
     int state = GetEntProp(flag, Prop_Data, "m_iHealth");
-    if (state == AOT_REACH_FOUND || state == AOT_REACH_MISSED)
+    if (state == AOT_REACH_SHUT)
+    {
+        AotTrace("robot_reach", "found=0 shut=1 steps=%d client=%d", g_AotReachSteps, client);
+        if (g_AotReachMoved)
+        {
+            TeleportEntity(flag, g_AotMarkerPlaceAt, NULL_VECTOR, NULL_VECTOR);
+            g_AotReachMoved = false;
+        }
+    }
+    else if (state != AOT_REACH_WALKING)
     {
         OnAotMarkerReach(flag, client, state == AOT_REACH_FOUND);
     }
@@ -126,14 +138,6 @@ void OnAotMarkerReach(int flag, int client, bool found)
     g_AotReachMoved = !found;
     float at[3];
     GetEntPropVector(flag, Prop_Data, "m_vecAbsOrigin", at);
-    // Shut in: a marker in their own spawn room takes the robots nowhere.
-    if (!found && IsAotInRespawnRoom(at, GetClientTeam(client)))
-    {
-        AotTrace("robot_reach", "found=0 shut=1 client=%d x=%.0f y=%.0f z=%.0f", client, at[0], at[1], at[2]);
-        TeleportEntity(flag, g_AotMarkerPlaceAt, NULL_VECTOR, NULL_VECTOR);
-        g_AotReachMoved = false;
-        return;
-    }
     char goal[16];
     FormatEx(goal, sizeof(goal), "%s %d", g_AotMarkerGoal[0] == '\0' ? "player" : g_AotMarkerGoal, g_AotMarkerGoalIndex);
     AotTrace("robot_reach", "found=%d steps=%d client=%d goal=%s away=%.0f x=%.0f y=%.0f z=%.0f", found, g_AotReachSteps, client, goal, GetVectorDistance(at, g_AotMarkerPlaceAt), at[0], at[1], at[2]);

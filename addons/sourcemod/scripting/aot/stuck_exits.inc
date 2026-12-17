@@ -55,16 +55,12 @@ void PrepareAotExits()
     strcopy(g_AotExitMap, sizeof(g_AotExitMap), g_AotMap);
 }
 
-// Inside a func_respawnroom, of any team unless one is given.
-bool IsAotInRespawnRoom(const float point[3], int team = 0)
+// Inside a func_respawnroom of any team.
+bool IsAotInRespawnRoom(const float point[3])
 {
     int entity = -1;
     while ((entity = FindEntityByClassname(entity, "func_respawnroom")) != -1)
     {
-        if (team != 0 && GetEntProp(entity, Prop_Send, "m_iTeamNum") != team)
-        {
-            continue;
-        }
         float origin[3];
         float mins[3];
         float maxs[3];
