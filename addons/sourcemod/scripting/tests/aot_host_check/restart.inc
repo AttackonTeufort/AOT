@@ -184,8 +184,15 @@ int MeasureRestart(int kind)
     for (int i = 0; i < count; i++)
     {
         int id = GetEntProp(list[i], Prop_Data, "m_iHammerID");
+        // Landfall's and Snowfall's two intels share one number, so the second
+        // of a number is compared with the second.
+        int copies = 0;
+        for (int before = 0; before < i; before++)
+        {
+            copies += GetEntProp(list[before], Prop_Data, "m_iHammerID") == id ? 1 : 0;
+        }
         int at = 0;
-        while (at < RESTART_MAX && g_RestartEnt[kind][at] != id)
+        while (at < RESTART_MAX && (g_RestartEnt[kind][at] != id || copies-- > 0))
         {
             at++;
         }

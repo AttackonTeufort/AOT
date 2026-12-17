@@ -171,7 +171,7 @@ int PutAotThingBack(int entity, AotThingState want, AotThingState now)
         AcceptEntityInput(entity, "SetValue");
         changes++;
     }
-    if (!StrEqual(want.point, now.point, false))
+    if (want.point[0] != '\0' && !StrEqual(want.point, now.point, false))
     {
         SetVariantString(want.point);
         AcceptEntityInput(entity, "SetControlPoint");

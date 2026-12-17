@@ -336,7 +336,7 @@ int FindAotCaptureArea(int point)
     int area = -1;
     while ((area = FindEntityByClassname(area, "trigger_capture_area")) != -1)
     {
-        GetEntPropString(area, Prop_Data, "m_iszCapPointName", areaPoint, sizeof(areaPoint));
+        FindAotAreaPoint(area, areaPoint, sizeof(areaPoint));
         if (pointName[0] != '\0' && StrEqual(areaPoint, pointName))
         {
             return area;

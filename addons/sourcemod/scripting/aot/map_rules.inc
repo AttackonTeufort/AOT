@@ -234,7 +234,7 @@ int LockAotRobotPointsFromHumans()
     int area = -1;
     while ((area = FindEntityByClassname(area, "trigger_capture_area")) != -1)
     {
-        GetEntPropString(area, Prop_Data, "m_iszCapPointName", pointName, sizeof(pointName));
+        FindAotAreaPoint(area, pointName, sizeof(pointName));
         int point = pointName[0] != '\0' ? FindAotEntityByName(pointName, "team_control_point") : -1;
         if (point == -1 || GetEntProp(point, Prop_Data, "m_iDefaultOwner") != robots)
         {

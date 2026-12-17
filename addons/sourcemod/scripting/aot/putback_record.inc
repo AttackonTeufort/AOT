@@ -243,10 +243,39 @@ void ReadAotThing(int entity, AotThingState state)
     state.point[0] = '\0';
     if (StrEqual(state.classname, "trigger_capture_area"))
     {
-        GetEntPropString(entity, Prop_Data, "m_iszCapPointName", state.point, sizeof(state.point));
+        GetAotAreaPoint(entity, state.point, sizeof(state.point));
     }
     GetEntPropVector(entity, Prop_Data, "m_vecAbsOrigin", state.origin);
     GetEntPropVector(entity, Prop_Data, "m_angAbsRotation", state.angles);
+}
+
+// The name of the point this area captures now, or empty. After a map's own
+// SetControlPoint the area's m_iszCapPointName is the input's text, which TF2
+// does not keep: it reads as anything later. Hightower sends one at its round
+// start, AOT sent that text back, and the area lost its point and counted
+// nobody in wave 2. So the name comes from the point the area holds
+// (m_hPoint, which has no name of its own in the data map): CTriggerAreaCapture
+// has it, and a bool, right before that text.
+void GetAotAreaPoint(int area, char[] name, int maxlen)
+{
+    int at = FindDataMapInfo(area, "m_iszCapPointName");
+    int point = at > 8 ? GetEntDataEnt2(area, at - 8) : -1;
+    char classname[32];
+    name[0] = '\0';
+    if (point > MaxClients && IsValidEntity(point) && GetEntityClassname(point, classname, sizeof(classname)) && StrEqual(classname, "team_control_point"))
+    {
+        GetEntPropString(point, Prop_Data, "m_iName", name, maxlen);
+    }
+}
+
+// The same; for an area that holds no point yet, the name the map gave it.
+void FindAotAreaPoint(int area, char[] name, int maxlen)
+{
+    GetAotAreaPoint(area, name, maxlen);
+    if (name[0] == '\0')
+    {
+        GetEntPropString(area, Prop_Data, "m_iszCapPointName", name, maxlen);
+    }
 }
 
 // ---- The outputs --------------------------------------------------------------------

@@ -163,7 +163,37 @@ float SendAotCartTo(int cart, const char[] node)
         g_AotThings.GetArray(index, state);
         TeleportEntity(cart, state.origin, state.angles, NULL_VECTOR);
     }
+    SetAotCartModels(cart);
     return drift;
+}
+
+// The cart players see is a physics prop welded to the train. TF2 moves it
+// along with the train's first move of a tick only, and turns it around: on
+// Vigil it stuck 32 units in the ground, back to front, and the robots stood
+// in the train and blocked it. So it goes to its own place and angles.
+void SetAotCartModels(int cart)
+{
+    char name[128];
+    char part[128];
+    AotThingState state;
+    GetEntPropString(cart, Prop_Data, "m_iName", name, sizeof(name));
+    int weld = -1;
+    while ((weld = FindEntityByClassname(weld, "phys_constraint")) != -1)
+    {
+        GetEntPropString(weld, Prop_Data, "m_nameAttach1", part, sizeof(part));
+        if (name[0] == '\0' || !StrEqual(part, name, false))
+        {
+            continue;
+        }
+        GetEntPropString(weld, Prop_Data, "m_nameAttach2", part, sizeof(part));
+        int model = part[0] != '\0' ? FindAotEntityByName(part) : -1;
+        int index = model != -1 ? g_AotThings.FindValue(AotEntRef(model), AotThingState::ref) : -1;
+        if (index != -1)
+        {
+            g_AotThings.GetArray(index, state);
+            TeleportEntity(model, state.origin, state.angles, NULL_VECTOR);
+        }
+    }
 }
 
 // How far a cart is from where it was at the round start.

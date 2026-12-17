@@ -11,7 +11,7 @@ Robots no longer stand in their spawn room on maps where they cannot walk to the
 - **Robots that cannot reach the objective.** On about 20 maps the cart, point or hill stands on ground that robots cannot walk to, so they found no way and stood in their spawn room until AOT moved them out. AOT now looks for a way from a robot to the objective. When there is none, the robots go for the nearest ground they can reach, and back to the objective once the way opens. The server log says so once per objective.
 - **Spawn rooms with no way out for robots.** TF2 keeps robots in a spawn room that counts as both teams' own, or behind a door it does not know will open (Undergrove, Watergate). AOT now opens those ways for them.
 - **Arena maps.** Some arena maps open their spawn doors only when an arena round starts, which never happens in Mann vs. Machine. AOT now starts it, so the doors open.
-- **The cart goes back on more payload maps.** A cart that the map blows up at the end of its track, moves before the wave, or lets roll on after the wave is now put back where the round started, with the parts that belong to it.
+- **The cart goes back on more payload maps.** A cart that the map blows up at the end of its track, moves before the wave, or lets roll on after the wave is now put back where the round started, with the parts that belong to it. On Vigil the cart no longer sinks into the ground, and on Hightower it can be pushed again in the next wave.
 
 ## 1.5.2
 

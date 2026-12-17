@@ -321,7 +321,7 @@ void HoldAotStage()
     {
         AcceptEntityInput(area, "Enable");
     }
-    GetEntPropString(area, Prop_Data, "m_iszCapPointName", current, sizeof(current));
+    FindAotAreaPoint(area, current, sizeof(current));
     if (!StrEqual(current, first, false))
     {
         SetVariantString(first);
