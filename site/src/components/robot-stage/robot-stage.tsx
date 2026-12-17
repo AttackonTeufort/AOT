@@ -9,6 +9,7 @@
 import Image from "next/image";
 import { useEffect, useRef, useState } from "react";
 
+import { robotSays } from "@/lib/aot-sound";
 import { prefersReducedMotion } from "@/lib/reduced-motion";
 
 import { hasWebGL } from "./robot-stage-kit";
@@ -20,6 +21,7 @@ export function RobotStage({
 	label,
 	fallbackSrc,
 	modelUrl,
+	voice,
 }: {
 	/** The robot's id, such as "sentry_buster". */
 	classId: string;
@@ -29,6 +31,8 @@ export function RobotStage({
 	fallbackSrc: string;
 	/** The robot's model, a .glb with its idle clip. */
 	modelUrl: string;
+	/** Whose lines it says when spun, with sound on (lib/aot-sound.ts). */
+	voice?: string;
 }) {
 	const canvasRef = useRef<HTMLCanvasElement>(null);
 	const stageRef = useRef<Stage | null>(null);
@@ -105,7 +109,12 @@ export function RobotStage({
 				aria-label={`${label} model. Drag to turn, click to spin.`}
 				className={`${className}__canvas`}
 				key={`canvas-${modelUrl}`}
-				onClick={() => stageRef.current?.spin()}
+				onClick={() => {
+					stageRef.current?.spin();
+					if (voice) {
+						robotSays(voice, "spin");
+					}
+				}}
 				ref={canvasRef}
 				role="img"
 			/>

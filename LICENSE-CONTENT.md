@@ -15,7 +15,7 @@ To credit AOT, write: "Attack on Teufort contributors, CC BY-SA 4.0", with a lin
 
 ## Not covered
 
-- Anything from Team Fortress 2: map screenshots, robot and class icons, models, renders, HUD images, game art and the TF2 fonts. These belong to Valve Corporation and their makers.
+- Anything from Team Fortress 2: map screenshots, robot and class icons, models, renders, HUD images, game art, music and voice lines (`site/public/assets/sound`) and the TF2 fonts. These belong to Valve Corporation and their makers.
 - Community missions in `scripts/population` and `assets/_popfiles`. They stay their authors' work.
 - Renown's art and the logos of other products.
 

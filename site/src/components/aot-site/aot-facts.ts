@@ -137,6 +137,8 @@ export interface Lookout {
 	/** The game's own robot model, played live: it idles, breathes and turns. */
 	model: string;
 	name: string;
+	/** Whose lines it says when spun, with sound on (lib/aot-sound.ts). */
+	voice: string;
 }
 
 export const LOOKOUTS: Lookout[] = [
@@ -151,6 +153,7 @@ export const LOOKOUTS: Lookout[] = [
 		kicker: "Watch out for",
 		model: "/assets/robots/models/heavy_boss.glb",
 		name: "Giant Heavies",
+		voice: "heavy_giant",
 	},
 	{
 		after: "badlands",
@@ -162,6 +165,7 @@ export const LOOKOUTS: Lookout[] = [
 		kicker: "Listen for the",
 		model: "/assets/robots/models/sentry_buster.glb",
 		name: "Sentry Buster",
+		voice: "sentry_buster",
 	},
 	{
 		after: "viaduct",
@@ -173,6 +177,7 @@ export const LOOKOUTS: Lookout[] = [
 		kicker: "Stand clear of the",
 		model: "/assets/robots/models/tank.glb",
 		name: "Tank",
+		voice: "tank",
 	},
 ];
 

@@ -4,6 +4,7 @@ import Image from "next/image";
 import { type CSSProperties, useState } from "react";
 
 import { RobotStage } from "@/components/robot-stage/robot-stage";
+import { robotSays } from "@/lib/aot-sound";
 import { robotMaps } from "@/lib/aot-data";
 import { STOPS } from "./aot-facts";
 import { STOP_MAPS } from "./aot-facts-more";
@@ -100,6 +101,7 @@ export function AotLocals() {
 						key={robot.id}
 						label={robot.name}
 						modelUrl={robot.model}
+						voice={robot.id}
 					/>
 				</div>
 				<p aria-hidden className="aot-lineup__stamp">
@@ -119,7 +121,10 @@ export function AotLocals() {
 						data-giant={item.kind === "Giant" ? "" : undefined}
 						data-name={item.name}
 						key={item.id}
-						onClick={() => setPicked(item.id)}
+						onClick={() => {
+							setPicked(item.id);
+							robotSays(item.id, "pick");
+						}}
 						style={{ "--i": index } as CSSProperties}
 						type="button"
 					>

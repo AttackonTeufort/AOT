@@ -142,6 +142,7 @@ function LookoutPanel({ lookout, index }: { lookout: Lookout; index: number }) {
 					still={lookout.art}
 					box={lookout.box}
 					stillSize={lookout.artSize}
+					voice={lookout.voice}
 				/>
 			</div>
 			<div className="aot-look__text">

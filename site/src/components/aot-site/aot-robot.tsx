@@ -22,6 +22,7 @@ export function AotRobot({
 	model,
 	still,
 	stillSize,
+	voice,
 }: {
 	/** The box the robot stands in, as [width, height]. The live model is as
 	 * tall as it and centred on it, and so is the robot in the render. */
@@ -35,6 +36,8 @@ export function AotRobot({
 	still: string;
 	/** The render's pixel size, as [width, height]. */
 	stillSize: [number, number];
+	/** Whose lines it says when spun, with sound on. */
+	voice?: string;
 }) {
 	const ref = useRef<HTMLSpanElement>(null);
 	const [awake, setAwake] = useState(false);
@@ -79,6 +82,7 @@ export function AotRobot({
 					fallbackSrc={still}
 					label={label}
 					modelUrl={model}
+					voice={voice}
 				/>
 			) : null}
 		</span>

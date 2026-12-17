@@ -14,6 +14,7 @@ import { AotLocals } from "@/components/aot-site/aot-locals";
 import { AotMotionGate } from "@/components/aot-site/aot-motion-gate";
 import { AotNoDrag } from "@/components/aot-site/aot-no-drag";
 import { AotNoSelect } from "@/components/aot-site/aot-no-select";
+import { AotSound } from "@/components/aot-site/aot-sound";
 import { AotTour } from "@/components/aot-site/aot-tour";
 import { AotWave } from "@/components/aot-site/aot-wave";
 
@@ -52,6 +53,7 @@ export default function AttackOnTeufortPage() {
 			<AotFooter />
 			<AotNoDrag />
 			<AotNoSelect />
+			<AotSound />
 			<AotMotionGate />
 		</div>
 	);
