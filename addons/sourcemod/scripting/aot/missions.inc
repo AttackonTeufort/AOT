@@ -303,12 +303,16 @@ bool LoadAotMission(const char[] mission)
 // Rafmod refuses every tf_mvm_popfile in the first ten seconds of a fresh
 // server ("Could not find a valid population file"), and the map then had no
 // robots. So AOT looks what TF2 runs, and asks again until it is the mission.
+// An empty server sleeps: timers go on, but the game clock stands still and
+// those ten seconds never end. Looks count only while that clock runs, so a
+// server that fell asleep on the map loads the mission when somebody joins.
 #define AOT_POPFILE_LOOK 2.0
 #define AOT_POPFILE_LOOKS 10
 
 char g_AotAskedPopfile[AOT_MAX_MISSION];
 Handle g_AotPopfileTimer;
 int g_AotPopfileLooks;
+float g_AotPopfileLookTime;
 
 void InitAotPopfileCheck()
 {
@@ -319,6 +323,7 @@ void AskAotPopfile(const char[] loadName)
 {
     strcopy(g_AotAskedPopfile, sizeof(g_AotAskedPopfile), loadName);
     g_AotPopfileLooks = 0;
+    g_AotPopfileLookTime = GetGameTime();
     delete g_AotPopfileTimer;
     g_AotPopfileTimer = CreateTimer(AOT_POPFILE_LOOK, Timer_AotPopfileCheck, _, TIMER_REPEAT);
     ServerCommand("tf_mvm_popfile %s", loadName);
@@ -343,10 +348,22 @@ public Action OnAotPopfileCommand(int client, const char[] command, int args)
 
 public Action Timer_AotPopfileCheck(Handle timer)
 {
-    if (!g_AotPlanned || IsAotWaveRunning() || IsAotPopfileLoaded(g_AotAskedPopfile))
+    bool loaded = IsAotPopfileLoaded(g_AotAskedPopfile);
+    if (!g_AotPlanned || IsAotWaveRunning() || loaded)
     {
+        if (loaded)
+        {
+            LogMessage("AOT: TF2 has loaded %s.pop on %s", g_AotAskedPopfile, g_AotMap);
+        }
         g_AotPopfileTimer = null;
         return Plugin_Stop;
+    }
+    float now = GetGameTime();
+    bool asleep = now - g_AotPopfileLookTime < AOT_POPFILE_LOOK / 2.0;
+    g_AotPopfileLookTime = now;
+    if (asleep)
+    {
+        return Plugin_Continue;
     }
     if (++g_AotPopfileLooks > AOT_POPFILE_LOOKS)
     {

@@ -2,6 +2,14 @@
 
 What changed in each Attack on Teufort release, for server owners. Each section is that release's notes on GitHub.
 
+## 1.5.2
+
+Fixes maps without robots on a server that was empty when the map loaded.
+
+### Fixed
+
+- **Missions on an empty server.** An empty TF2 server sleeps. With Rafmod (sigsegv-mvm) installed, a map that loaded on a sleeping server never got its mission, so the first player to join found no robots. AOT now keeps asking, and the mission loads about 10 seconds after that player joins. The server log says `TF2 has loaded <mission>.pop` when it does.
+
 ## 1.5.1
 
 A won wave on a payload map no longer restarts the round, the HUD shows the cart, and each map load picks a new mission.
