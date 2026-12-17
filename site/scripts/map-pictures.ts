@@ -1,6 +1,9 @@
 // Map pictures for the board: each map's wiki picture, fetched once as a
 // thumbnail about WIDTH pixels wide (the original when the wiki has no such
-// thumbnail) and saved as WebP in public/maps/<map>.webp.
+// thumbnail) and saved as WebP in public/maps/<map>.webp. WIDTH is twice the
+// widest a board card or road-crew tile shows it, so it stays sharp on
+// high-density screens. Pictures shown edge to edge on a big card (the five
+// ways to lose a wave) get a LARGE_WIDTH copy in public/maps/large/.
 
 import { existsSync, readdirSync, rmSync } from "node:fs";
 import { join } from "node:path";
@@ -11,7 +14,9 @@ import { wikiGet } from "./wiki-api";
 import { WIKI, type WikiPicture } from "./wiki-map-table";
 
 /** The width the board's pictures are saved at. */
-const WIDTH = 480;
+const WIDTH = 960;
+/** The width of the large copies. */
+export const LARGE_WIDTH = 1600;
 const QUALITY = 72;
 
 interface SavedPicture {
@@ -34,49 +39,52 @@ async function savedSize(path: string): Promise<{ width: number; height: number 
 	return { height, width };
 }
 
-/** The WIDTH thumbnail, or null when the wiki cannot make one. */
-async function downloadThumb(picture: WikiPicture): Promise<Response | null> {
-	if (picture.width <= WIDTH) {
+/** The thumbnail of that width, or null when the wiki cannot make one. */
+async function downloadThumb(picture: WikiPicture, width: number): Promise<Response | null> {
+	if (picture.width <= width) {
 		return null;
 	}
 	try {
-		return await wikiGet(`${WIKI}${picture.thumb(WIDTH)}`);
+		return await wikiGet(`${WIKI}${picture.thumb(width)}`);
 	} catch (error) {
-		console.warn(`${picture.file}: no ${WIDTH}px thumbnail (${error}), taking the original`);
+		console.warn(`${picture.file}: no ${width}px thumbnail (${error}), taking the original`);
 		return null;
 	}
 }
 
-/** Downloads a picture: the WIDTH thumbnail, or the original when the
- * picture is no wider than that or the wiki has no thumbnail for it. Null
- * when the file is gone from the wiki. */
-async function download(picture: WikiPicture): Promise<Buffer | null> {
-	const response = (await downloadThumb(picture)) ?? (await wikiGet(`${WIKI}${picture.original}`));
+/** Downloads a picture: the thumbnail of that width, or the original when
+ * the picture is no wider than that or the wiki has no thumbnail for it.
+ * Null when the file is gone from the wiki. */
+async function download(picture: WikiPicture, width: number): Promise<Buffer | null> {
+	const response =
+		(await downloadThumb(picture, width)) ?? (await wikiGet(`${WIKI}${picture.original}`));
 	return response ? Buffer.from(await response.arrayBuffer()) : null;
 }
 
 /**
  * Saves a map's picture under folder, unless it is there already (refresh
  * fetches it again). Returns where it is and its size; null when the wiki no
- * longer has the file.
+ * longer has the file. site is the folder's path on the site, width the
+ * widest it is saved at.
  */
 export async function savePicture(
 	folder: string,
 	map: string,
 	picture: WikiPicture,
-	refresh: boolean
+	refresh: boolean,
+	{ site = "/maps", width: wanted = WIDTH }: { site?: string; width?: number } = {}
 ): Promise<SavedPicture | null> {
 	const path = picturePath(folder, map);
-	const image = `/maps/${map}.webp`;
+	const image = `${site}/${map}.webp`;
 	if (!refresh && existsSync(path)) {
 		return { image, ...(await savedSize(path)) };
 	}
-	const source = await download(picture);
+	const source = await download(picture, wanted);
 	if (source === null) {
 		return null;
 	}
 	const { height, width } = await sharp(source)
-		.resize({ width: WIDTH, withoutEnlargement: true })
+		.resize({ width: wanted, withoutEnlargement: true })
 		.webp({ quality: QUALITY })
 		.toFile(path);
 	return { height, image, width };

@@ -7,7 +7,7 @@ import { VANILLA_MAPS } from "@/lib/vanilla-maps";
 // the manner of a Valve update page's feature list. Each tile has a small
 // moving picture of the thing itself: the maps rolling past, a road map
 // being drawn, a giant squeezing through a door, the stuck-robot clock, the
-// missions as tickets, an agent at work, the plugin's files. Every claim is
+// missions as tickets, an agent at work. Every claim is
 // one the plugin makes good on (the fine print says the same). Motion only
 // runs when the reader allows it. Styles: aot-site/more.css.
 
@@ -128,19 +128,6 @@ function Agent() {
 	);
 }
 
-function Files() {
-	return (
-		<ul aria-hidden className="aot-more__files">
-			<li data-kind="folder">addons/sourcemod</li>
-			<li data-kind="file" data-main="">
-				plugins/aot.smx
-			</li>
-			<li data-kind="file">cfg/sourcemod/aot.cfg</li>
-			<li data-kind="file">scripts/population</li>
-		</ul>
-	);
-}
-
 interface Feature {
 	art: () => JSX.Element;
 	body: string;
@@ -194,13 +181,6 @@ const FEATURES: Feature[] = [
 		lead: "Robots helping robots",
 		title: "Ready for AI agents",
 		wide: true,
-	},
-	{
-		art: Files,
-		body: "AOT is one plugin for SourceMod 1.12 or newer. Every setting lives in one file.",
-		id: "stock",
-		lead: "Travels light",
-		title: "Runs on stock SourceMod",
 	},
 ];
 

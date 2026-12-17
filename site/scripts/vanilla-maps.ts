@@ -15,23 +15,28 @@
 // table or else from a wiki search. Without --server, the maps an earlier run
 // added that way are kept.
 //
-// Each picture is fetched once (the wiki thumbnail 480 pixels wide) and saved
+// Each picture is fetched once (the wiki thumbnail 960 pixels wide) and saved
 // as WebP; a run keeps the pictures already saved unless the wiki's file for
-// the map changed, or --refresh is given. Requests go one at a time with a
-// pause (scripts/wiki-api.ts).
+// the map changed, or --refresh is given. The maps behind the "ways to lose a
+// wave" cards also get a 1600 pixel copy in public/maps/large. Requests go one
+// at a time with a pause (scripts/wiki-api.ts).
 
 import { existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 
+import { LOSE_MAPS } from "../src/components/aot-site/aot-war-facts";
 import type { VanillaMap } from "../src/lib/vanilla-maps";
-import { removeStalePictures, savePicture } from "./map-pictures";
+import { LARGE_WIDTH, removeStalePictures, savePicture } from "./map-pictures";
 import { findMapPage, findMapPicture, pageHtml } from "./wiki-api";
 import { readMapTable, WIKI, type WikiMapRow } from "./wiki-map-table";
 
 const here = dirname(fileURLToPath(import.meta.url));
 const OUT = join(here, "..", "src/data/vanilla-maps.json");
 const PICTURES = join(here, "..", "public/maps");
+/** Large copies, for the maps shown edge to edge on a big card. */
+const LARGE_PICTURES = join(PICTURES, "large");
+const LARGE = new Set(Object.values(LOSE_MAPS));
 
 /** Maps that are not played as a match: AOT leaves them alone. */
 const SKIP = [/^mvm_/, /^tr_/, /^itemtest$/, /^background\d*$/];
@@ -121,6 +126,12 @@ async function toEntry(
 	if (row.picture && !saved) {
 		console.warn(`${row.map}: ${row.picture.file} is gone from the wiki`);
 	}
+	if (row.picture && saved && LARGE.has(row.map)) {
+		await savePicture(LARGE_PICTURES, row.map, row.picture, refresh || changed, {
+			site: "/maps/large",
+			width: LARGE_WIDTH,
+		});
+	}
 	return {
 		added: row.added,
 		community: row.community,
@@ -161,7 +172,7 @@ async function main() {
 		rows.push([await findUnlisted(map, developer), false]);
 	}
 
-	mkdirSync(PICTURES, { recursive: true });
+	mkdirSync(LARGE_PICTURES, { recursive: true });
 	const maps: VanillaMap[] = [];
 	for (const [row, isListed] of rows) {
 		const before = previous.find((entry) => entry.map === row.map);

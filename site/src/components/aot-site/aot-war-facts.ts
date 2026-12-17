@@ -60,6 +60,17 @@ export interface LoseRule {
 	title: string;
 }
 
+/** The map behind each card: the tour stop where that rule bites. No tour
+ * mission sends a Tank, so its card shows another payload map. Each has a
+ * large copy in public/maps/large (scripts/vanilla-maps.ts). */
+export const LOSE_MAPS: Record<LoseRule["art"], string> = {
+	cart: "pl_upward",
+	hill: "koth_viaduct",
+	intel: "ctf_2fort",
+	point: "cp_badlands",
+	tank: "pl_badwater",
+};
+
 export const LOSE_RULES: LoseRule[] = [
 	{
 		art: "intel",
