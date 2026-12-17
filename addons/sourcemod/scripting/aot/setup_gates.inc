@@ -60,6 +60,17 @@ void OpenAotSetupGates()
         FireEntityOutput(timer, "OnSetupFinished", timer);
         ended = true;
     }
+    // An arena map opens its spawn doors when its arena round starts
+    // (tf_logic_arena's OnArenaRoundStart), which never happens in Mann vs.
+    // Machine: on arena_badlands every robot stood behind the shut door.
+    int arena = FindEntityByClassname(-1, "tf_logic_arena");
+    if (arena != -1 && RememberAotEndedSetupTimer(arena))
+    {
+        LogMessage("AOT: %s starts no arena round in Mann vs. Machine; AOT starts it, so the map opens its spawn doors", g_AotMap);
+        AotTrace("aot_setup_gates", "arena=1");
+        FireEntityOutput(arena, "OnArenaRoundStart", arena);
+        ended = true;
+    }
     if (ended)
     {
         RefreshAotNav("teamplay_setup_finished", "setup");

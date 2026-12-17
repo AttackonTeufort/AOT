@@ -40,6 +40,11 @@ int g_AotMarkerGoalIndex = -1;
 float g_AotMarkerGoalAt[3];
 // The marker follows a moving cart once it is this far from it.
 #define AOT_MARKER_FOLLOW 32.0
+// Where the marker belongs, when robot_reach.inc next looks whether the robots
+// can walk there, and whether it moved the marker because they cannot.
+float g_AotMarkerPlaceAt[3];
+float g_NextAotReachAt;
+bool g_AotReachMoved;
 
 // ---- The map's own flags ------------------------------------------------------
 
@@ -312,6 +317,7 @@ void MoveAotMarker()
     {
         return;
     }
+    RestartAotMarkerReach();
     g_AotMarkerGoal[0] = '\0';
     g_AotMarkerGoalIndex = -1;
     EmitSoundToAll(AOT_MARKER_SOUND, GetAotMarker());
@@ -331,6 +337,7 @@ bool PlaceAotMarker(const float origin[3])
     TeleportEntity(flag, origin, NULL_VECTOR, NULL_VECTOR);
     SetEntityRenderMode(flag, RENDER_NONE);
     HoldAotMarkerDropped();
+    g_AotMarkerPlaceAt = origin;
     return true;
 }
 
@@ -356,9 +363,20 @@ bool MoveAotMarkerToGoal()
     {
         MoveAotPointOntoMesh(place);
     }
-    if (!PlaceAotMarker(place))
+    bool fresh = changed || GetAotMarker() == -1;
+    // A cart that rolls on out of the robots' reach: the marker stays where
+    // they can walk to until the next look.
+    if (!fresh && g_AotReachMoved)
+    {
+        g_AotMarkerPlaceAt = place;
+    }
+    else if (!PlaceAotMarker(place))
     {
         return false;
+    }
+    if (fresh)
+    {
+        RestartAotMarkerReach();
     }
     g_AotMarkerGoalAt = origin;
     if (changed)
@@ -373,6 +391,7 @@ bool MoveAotMarkerToGoal()
 
 void TickAotMarker()
 {
+    TickAotMarkerReach();
     if (!AotDue(g_NextAotMarkerCheckAt, 1.0))
     {
         return;
@@ -383,6 +402,11 @@ void TickAotMarker()
         return;
     }
     HoldAotMarkerDropped();
+    MoveAotMarkerToItsPlace();
+}
+
+void MoveAotMarkerToItsPlace()
+{
     if (MoveAotMarkerToGoal())
     {
         return;
