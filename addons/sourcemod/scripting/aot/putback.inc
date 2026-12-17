@@ -253,7 +253,18 @@ int PutAotDoorBack(int entity, AotThingState want, AotThingState now)
     {
         return 0;
     }
+    // TF2 does not open a door the map has locked, as Terror Event's first RED
+    // spawn has one, so the lock comes off for that moment.
+    bool locked = !close && GetEntProp(entity, Prop_Data, "m_bLocked") != 0;
+    if (locked)
+    {
+        AcceptEntityInput(entity, "Unlock");
+    }
     AcceptEntityInput(entity, close ? "Close" : "Open");
+    if (locked)
+    {
+        AcceptEntityInput(entity, "Lock");
+    }
     return 1;
 }
 

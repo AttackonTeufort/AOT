@@ -138,11 +138,20 @@ bool IsWatchedTrain(int train)
     return false;
 }
 
+// Without a speed boost a map or a spell gave for some seconds: that is no
+// upgrade.
+float StandInSpeed(int standIn)
+{
+    TF2_RemoveCondition(standIn, TFCond_SpeedBuffAlly);
+    TF2_RemoveCondition(standIn, TFCond_HalloweenSpeedBoost);
+    return GetEntPropFloat(standIn, Prop_Send, "m_flMaxspeed");
+}
+
 void NoteRestartState(int standIn)
 {
     g_RestartWave = WaveNow();
     g_RestartMoney[0] = StandInMoney();
-    g_RestartSpeed[0] = standIn > 0 ? GetEntPropFloat(standIn, Prop_Send, "m_flMaxspeed") : 0.0;
+    g_RestartSpeed[0] = standIn > 0 ? StandInSpeed(standIn) : 0.0;
     for (int kind = 0; kind < 3; kind++)
     {
         int list[RESTART_MAX];
@@ -321,7 +330,7 @@ bool RestartTick(int standIn, bool ready, bool wave2)
             g_RestartStep = 3;
             g_RestartTicks = 0;
             g_RestartMoney[1] = StandInMoney();
-            g_RestartSpeed[1] = GetEntPropFloat(standIn, Prop_Send, "m_flMaxspeed");
+            g_RestartSpeed[1] = StandInSpeed(standIn);
             for (int kind = 0; kind < 3; kind++)
             {
                 g_RestartMoved[kind] = MeasureRestart(kind);
@@ -359,7 +368,7 @@ void PrintRestart(int standIn)
     {
         after[kind] = MeasureRestart(kind);
     }
-    float speed = GetEntPropFloat(standIn, Prop_Send, "m_flMaxspeed");
+    float speed = StandInSpeed(standIn);
     bool ok = g_RestartEarly == 0 && g_RestartCalled != 0 && g_RestartAgain == 0 && IsBetweenWaves()
         && WaveNow() == g_RestartWave && StandInMoney() == g_RestartMoney[0] && FloatAbs(speed - g_RestartSpeed[0]) < 0.5
         && after[0] < RoundToFloor(RESTART_NEAR) && after[1] == 0 && after[2] == 0 && g_RestartFailed == 1 && g_RestartWon == 0;
