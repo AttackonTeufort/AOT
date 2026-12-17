@@ -12,7 +12,8 @@
 //   - every control point goes back to its owner at the round start with
 //     SetOwner (TF2 lets points change owner at any time in MvM; the point's
 //     Reset is no input), and its capture area reads it at the next touch;
-//   - what the map removed is made again from the map's own keys;
+//   - what the map removed is made again from the map's own keys
+//     (putback_remake.inc);
 //   - doors, spawn rooms, triggers, props and paths that are in another state
 //     are switched back with their own inputs;
 //   - each output that fired for the last time gets its uses back;
@@ -40,12 +41,13 @@ bool PutAotMapBack(char[] why, int maxlen)
         strcopy(why, maxlen, "no record of the round start; some maps keep the restart");
         return false;
     }
+    int made = RemakeAotCarts();
     if (!PutAotCartsBack(why, maxlen))
     {
         return false;
     }
     int points = PutAotPointsBack();
-    int made = RemakeAotThings();
+    made += RemakeAotThings(false);
     int things = PutAotThingsBack();
     int outputs = PutAotOutputsBack();
     CloseAotSetupTimers();
@@ -61,17 +63,23 @@ bool PutAotMapBack(char[] why, int maxlen)
 }
 
 // A later look: what the map's waiting relays switched since. True when the
-// cart and the points are at their start.
-bool CheckAotMapBack(char[] why, int maxlen)
+// cart and the points are at their start. A cart that rolled on once more is
+// sent back at the first look; the last one only judges.
+bool CheckAotMapBack(bool last, char[] why, int maxlen)
 {
-    int made = RemakeAotThings();
+    int made = RemakeAotThings(false);
     int things = PutAotThingsBack();
     int outputs = PutAotOutputsBack();
     if (made + things + outputs > 0)
     {
         AotTrace("aot_putback_again", "made=%d things=%d outputs=%d", made, things, outputs);
     }
-    return CheckAotCartsBack(why, maxlen);
+    if (CheckAotCartsBack(why, maxlen))
+    {
+        return true;
+    }
+    AotTrace("aot_putback_cart_again", "last=%d why=%s", last, why);
+    return !last && PutAotCartsBack(why, maxlen) && CheckAotCartsBack(why, maxlen);
 }
 
 // AOT_NO_STATE when the entity was not there at the round start.
@@ -79,70 +87,6 @@ int GetAotRecordedState(int entity, int field)
 {
     int index = g_AotThings.FindValue(AotEntRef(entity), AotThingState::ref);
     return index != -1 ? g_AotThings.Get(index, field) : AOT_NO_STATE;
-}
-
-// ---- What the map removed ------------------------------------------------------------
-
-int RemakeAotThings()
-{
-    int made;
-    AotThingState state;
-    for (int index = 0; index < g_AotThings.Length; index++)
-    {
-        g_AotThings.GetArray(index, state);
-        if (EntRefToEntIndex(state.ref) != INVALID_ENT_REFERENCE)
-        {
-            continue;
-        }
-        int entity = MakeAotKeptThing(state.hammer, state.classname);
-        if (entity == -1)
-        {
-            // Not from this map's list, or AOT did not expect it to go.
-            LogMessage("AOT: %s removed its %s %d in the wave, and AOT cannot make it again", g_AotMap, state.classname, state.hammer);
-            g_AotThings.Erase(index--);
-            continue;
-        }
-        g_AotThings.Set(index, AotEntRef(entity), AotThingState::ref);
-        WatchAotOnceOutputs(entity, state.hammer);
-        made++;
-    }
-    return made;
-}
-
-int MakeAotKeptThing(int hammer, const char[] classname)
-{
-    int row = FindAotRow(g_AotKeptKeys, hammer, 0);
-    int entity = row != -1 ? CreateEntityByName(classname) : -1;
-    if (entity == -1)
-    {
-        return -1;
-    }
-    AotKeptKey kept;
-    char parent[128];
-    for (; row != -1; row = FindAotRow(g_AotKeptKeys, hammer, row + 1))
-    {
-        g_AotKeptKeys.GetArray(row, kept);
-        if (StrEqual(kept.key, "parentname", false))
-        {
-            strcopy(parent, sizeof(parent), kept.value);
-        }
-        else if (!StrEqual(kept.key, "classname", false))
-        {
-            DispatchKeyValue(entity, kept.key, kept.value);
-        }
-    }
-    if (!DispatchSpawn(entity))
-    {
-        RemoveEntity(entity);
-        return -1;
-    }
-    ActivateEntity(entity);
-    if (parent[0] != '\0')
-    {
-        SetVariantString(parent);
-        AcceptEntityInput(entity, "SetParent");
-    }
-    return entity;
 }
 
 // ---- States --------------------------------------------------------------------------

@@ -44,6 +44,8 @@
 #define AOT_CART_RESET_DELAY 2.0
 // A cart this far along its track (0 to 1) has moved.
 #define AOT_CART_MOVED 0.001
+// The map can move it this far itself before the wave (Cactus Canyon's crane).
+#define AOT_CART_SETUP 0.05
 // TF2 caps a player's money here (CTFPlayer::AddCurrency).
 #if !defined AOT_MAX_CURRENCY
     #define AOT_MAX_CURRENCY 30000
@@ -120,6 +122,10 @@ public void OnAotPayloadResetWaveBegin(Event event, const char[] name, bool dont
         // The map's first wave can come with no round start.
         RecordAotMap();
     }
+    else if (g_AotPutBackRound != g_AotPayloadRoundAt && GetAotCartProgress() < AOT_CART_SETUP)
+    {
+        RefreshAotRecord();
+    }
 }
 
 public Action Timer_AotCartReset(Handle timer)
@@ -183,7 +189,7 @@ public Action Timer_AotPutBackCheck(Handle timer, any last)
     {
         return Plugin_Stop;
     }
-    if (!CheckAotMapBack(why, sizeof(why)))
+    if (!CheckAotMapBack(last, why, sizeof(why)))
     {
         RestartAotForCart(GetAotCartProgress(), why);
     }

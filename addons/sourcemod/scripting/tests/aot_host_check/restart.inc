@@ -111,13 +111,15 @@ int ListRestartEnts(int kind, int[] list)
     return count;
 }
 
-// A cart the round follows. Other trains are the map's scenery, which drives
-// on its own (koth_overcast_final's boat, cp_snowplow's trains, which have a
-// watcher that is off).
+// A cart the round follows: its watcher is on and knows where the track ends
+// (goal_node). Other trains are the map's scenery, which drives on its own
+// (koth_overcast_final's boat, cp_snowplow's train, whose watcher only makes
+// it glow and which leaves by itself when the setup ends).
 bool IsWatchedTrain(int train)
 {
     char name[64];
     char watched[64];
+    char goal[64];
     GetEntPropString(train, Prop_Data, "m_iName", name, sizeof(name));
     int watcher = -1;
     while (name[0] != '\0' && (watcher = FindEntityByClassname(watcher, "team_train_watcher")) != -1)
@@ -127,7 +129,8 @@ bool IsWatchedTrain(int train)
             continue;
         }
         GetEntPropString(watcher, Prop_Data, "m_iszTrain", watched, sizeof(watched));
-        if (StrEqual(name, watched, false))
+        GetEntPropString(watcher, Prop_Data, "m_iszGoalNode", goal, sizeof(goal));
+        if (goal[0] != '\0' && StrEqual(name, watched, false))
         {
             return true;
         }
@@ -329,7 +332,9 @@ bool RestartTick(int standIn, bool ready, bool wave2)
         }
         return true;
     }
-    if (g_RestartTicks < RESTART_WAIT && (g_RestartTicks < 12 || !IsBetweenWaves() || !IsPlayerAlive(standIn)))
+    // Cactus Canyon's crane lifts the cart to its start some 15 seconds after
+    // the round start, so a cart that is not there yet gets the whole wait.
+    if (g_RestartTicks < RESTART_WAIT && (g_RestartTicks < 12 || !IsBetweenWaves() || !IsPlayerAlive(standIn) || MeasureRestart(0) >= RoundToFloor(RESTART_NEAR)))
     {
         return true;
     }

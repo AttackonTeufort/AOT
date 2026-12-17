@@ -7,11 +7,13 @@
 
 // AOT: the cart and the control points of a payload map put back
 // (putback.inc). The cart goes to the start node of its watcher's track, or
-// to the node it spawned on when that is not where it stood at the round
-// start; a cart farther than AOT_PUTBACK_CART_RANGE from there is not back.
+// to the node it spawned on, or to the node nearest to it, when that is not
+// where it stood at the round start; a cart farther than AOT_PUTBACK_CART_RANGE from there is not back.
 // Included from aot.sp before putback.inc.
 
 #define AOT_PUTBACK_CART_RANGE 64.0
+
+#include "putback_remake.inc"
 
 // True when the cart and the points are at their start.
 bool CheckAotCartsBack(char[] why, int maxlen)
@@ -50,6 +52,7 @@ bool PutAotCartsBack(char[] why, int maxlen)
     char node[64];
     char spawn[64];
     int moved;
+    StopAotPushing();
     int watcher = -1;
     while ((watcher = FindEntityByClassname(watcher, "team_train_watcher")) != -1)
     {
@@ -61,7 +64,12 @@ bool PutAotCartsBack(char[] why, int maxlen)
         }
         int cart = FindAotWatcherCart(watcher);
         GetEntPropString(watcher, Prop_Data, "m_iszStartNode", node, sizeof(node));
-        if (cart == -1 || node[0] == '\0' || FindAotEntityByName(node, "path_track") == -1)
+        if (cart == -1)
+        {
+            strcopy(why, maxlen, "the map removed the cart");
+            return false;
+        }
+        if (node[0] == '\0' || FindAotEntityByName(node, "path_track") == -1)
         {
             FormatEx(why, maxlen, "the cart has no named start (%s)", node);
             return false;
@@ -73,6 +81,11 @@ bool PutAotCartsBack(char[] why, int maxlen)
             // The node the cart spawned on: a watcher's start can be another.
             drift = SendAotCartTo(cart, spawn);
             strcopy(node, sizeof(node), spawn);
+        }
+        if (drift > AOT_PUTBACK_CART_RANGE && FindAotCartNode(cart, node, sizeof(node)))
+        {
+            // The map moved it before the wave (Cactus Canyon's crane).
+            drift = SendAotCartTo(cart, node);
         }
         AotTrace("aot_putback_cart", "cart=%d node=%s drift=%.0f", GetEntProp(cart, Prop_Data, "m_iHammerID"), node, drift);
         if (drift > AOT_PUTBACK_CART_RANGE)
@@ -89,13 +102,68 @@ bool PutAotCartsBack(char[] why, int maxlen)
     return moved > 0;
 }
 
+// The map can take the push trigger away with robots on it. Its watcher then
+// never hears that they left, and pushes the cart on (Cutter: 79 units in
+// 1.5 seconds).
+void StopAotPushing()
+{
+    int watcher = -1;
+    while ((watcher = FindEntityByClassname(watcher, "team_train_watcher")) != -1)
+    {
+        SetVariantInt(0);
+        AcceptEntityInput(watcher, "SetNumTrainCappers");
+    }
+}
+
+// The named node of the track where the cart stood at the round start.
+bool FindAotCartNode(int cart, char[] node, int maxlen)
+{
+    AotThingState state;
+    int index = g_AotThings.FindValue(AotEntRef(cart), AotThingState::ref);
+    if (index == -1)
+    {
+        return false;
+    }
+    g_AotThings.GetArray(index, state);
+    float best = AOT_PUTBACK_CART_RANGE;
+    int found = -1;
+    int track = -1;
+    while ((track = FindEntityByClassname(track, "path_track")) != -1)
+    {
+        float at[3];
+        char name[64];
+        GetEntPropVector(track, Prop_Data, "m_vecAbsOrigin", at);
+        GetEntPropString(track, Prop_Data, "m_iName", name, sizeof(name));
+        if (name[0] != '\0' && GetVectorDistance(at, state.origin) < best)
+        {
+            best = GetVectorDistance(at, state.origin);
+            found = track;
+        }
+    }
+    if (found != -1)
+    {
+        GetEntPropString(found, Prop_Data, "m_iName", node, maxlen);
+    }
+    return found != -1;
+}
+
 float SendAotCartTo(int cart, const char[] node)
 {
     AcceptEntityInput(cart, "Stop");
     SetVariantString(node);
     AcceptEntityInput(cart, "TeleportToPathTrack");
     AcceptEntityInput(cart, "Stop");
-    return GetAotCartDrift(cart);
+    // TF2 puts it on the node itself, but a cart can ride above its track
+    // (Vigil: 32 units in the ground, and it did not move).
+    AotThingState state;
+    int index = g_AotThings.FindValue(AotEntRef(cart), AotThingState::ref);
+    float drift = GetAotCartDrift(cart);
+    if (index != -1 && drift > 0.1 && drift <= AOT_PUTBACK_CART_RANGE)
+    {
+        g_AotThings.GetArray(index, state);
+        TeleportEntity(cart, state.origin, state.angles, NULL_VECTOR);
+    }
+    return drift;
 }
 
 // How far a cart is from where it was at the round start.

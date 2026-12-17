@@ -27,6 +27,8 @@
 #define PAYLOAD_HOME 400.0
 // A cart this close to its start is back.
 #define PAYLOAD_BACK 64.0
+// The distance of a cart that is not on the map any more.
+#define PAYLOAD_NO_CART 99999.0
 
 float g_FirstLives[PAYLOAD_MAX_LIVES][3];
 int g_FirstCount;
@@ -37,9 +39,12 @@ int g_ForwardMoves;
 int g_CartResets;
 float g_CartAtWin;
 float g_CartAfter;
-float g_CartStart[3];
+// The carts' numbers in the map and where they start.
+int g_CartId[PLAY_MAX_TRAINS];
+float g_CartStart[PLAY_MAX_TRAINS][3];
 bool g_CartKnown;
 
+#include "doors.inc"
 #include "putback.inc"
 
 void ResetPayload()
@@ -56,30 +61,47 @@ void ResetPayload()
     ResetPutback();
 }
 
-// From PlayWaveBegan: where the cart starts.
+// From PlayWaveBegan, after NotePlayTrains: where the carts start.
 void PayloadWaveBegan()
 {
-    int train = FindEntityByClassname(-1, "func_tracktrain");
-    g_CartKnown = train != -1 && FindEntityByClassname(-1, "team_train_watcher") != -1;
+    g_CartKnown = false;
+    for (int i = 0; i < PLAY_MAX_TRAINS; i++)
+    {
+        int train = EntRefToEntIndex(g_Trains[i]);
+        g_CartId[i] = train != INVALID_ENT_REFERENCE ? GetEntProp(train, Prop_Data, "m_iHammerID") : 0;
+        if (train != INVALID_ENT_REFERENCE)
+        {
+            g_CartKnown = true;
+            g_CartStart[i] = g_TrainStart[i];
+        }
+    }
     if (g_CartKnown)
     {
-        GetEntPropVector(train, Prop_Data, "m_vecAbsOrigin", g_CartStart);
         NotePutback(false);
     }
 }
 
-// The cart's distance from its start now. The round restart makes the cart
-// again, so it is looked up each time.
+// How far the farthest cart is from its start now. A round restart makes the
+// carts again, so they are looked up by their number each time.
 float PayloadCartFromStart()
 {
-    int train = FindEntityByClassname(-1, "func_tracktrain");
-    if (train == -1)
+    float farthest;
+    for (int i = 0; i < PLAY_MAX_TRAINS && g_CartId[i] != 0; i++)
     {
-        return -1.0;
+        int train = -1;
+        while ((train = FindEntityByClassname(train, "func_tracktrain")) != -1 && GetEntProp(train, Prop_Data, "m_iHammerID") != g_CartId[i])
+        {
+        }
+        float distance = PAYLOAD_NO_CART;
+        if (train != -1)
+        {
+            float now[3];
+            GetEntPropVector(train, Prop_Data, "m_vecAbsOrigin", now);
+            distance = GetVectorDistance(now, g_CartStart[i]);
+        }
+        farthest = distance > farthest ? distance : farthest;
     }
-    float now[3];
-    GetEntPropVector(train, Prop_Data, "m_vecAbsOrigin", now);
-    return GetVectorDistance(now, g_CartStart);
+    return farthest;
 }
 
 void PayloadCaptured()

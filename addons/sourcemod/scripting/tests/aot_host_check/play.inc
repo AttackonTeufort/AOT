@@ -102,7 +102,7 @@ void PlayWaveBegan()
 {
     g_PlayArmed = true;
     int count = NotePlayTrains();
-    bool payload = count > 0 && FindEntityByClassname(-1, "team_train_watcher") != -1;
+    bool payload = count > 0;
     int humans = 0;
     int robots = 0;
     int point = -1;
@@ -124,12 +124,19 @@ void PlayWaveBegan()
     PayloadWaveBegan();
 }
 
+// The carts the round follows, not the map's other trains: Snowplow, Watergate
+// and Turbine Winter have scenery trains with a watcher that is off, and
+// Breadspace's first train is an elevator.
 int NotePlayTrains()
 {
     int count = 0;
     int train = -1;
     while ((train = FindEntityByClassname(train, "func_tracktrain")) != -1 && count < PLAY_MAX_TRAINS)
     {
+        if (!IsWatchedTrain(train))
+        {
+            continue;
+        }
         g_Trains[count] = EntIndexToEntRef(train);
         GetEntPropVector(train, Prop_Data, "m_vecAbsOrigin", g_TrainStart[count]);
         count++;
@@ -168,7 +175,8 @@ void WatchDoors()
         if (afterCapture && wasShut && isOpen && !g_DoorCounted[i])
         {
             g_DoorCounted[i] = true;
-            g_Gates++;
+            g_Gates += GetSelfDoor(door) != 0 ? 0 : 1;
+            PrintGate(door);
         }
         g_DoorState[i] = state;
     }

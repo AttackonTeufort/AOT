@@ -80,9 +80,10 @@ int PutbackStateOf(int kind, int entity)
 {
     if (kind == 0)
     {
-        // Open or opening (TS_AT_TOP, TS_GOING_UP), or not.
+        // Open or opening (TS_AT_TOP, TS_GOING_UP), or not. One that is open
+        // for a moment only (doors.inc) counts as shut.
         int toggle = GetEntProp(entity, Prop_Data, "m_toggle_state");
-        return toggle == 0 || toggle == 2 ? 1 : 0;
+        return (toggle == 0 || toggle == 2) && !IsDoorPassing(entity) ? 1 : 0;
     }
     return GetEntProp(entity, Prop_Send, "m_iTeamNum");
 }
@@ -115,6 +116,7 @@ void NotePutback(bool compare)
                 {
                     g_PutbackDiffs[kind]++;
                     PrintToServer("[HOSTCHECK] PUTBACK-DIFF kind=%s id=%d was=%d now=%d", g_PutbackKinds[kind], id, g_PutbackState[kind][i], now);
+                    PrintGate(entity);
                 }
             }
         }

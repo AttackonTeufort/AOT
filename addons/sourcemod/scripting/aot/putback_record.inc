@@ -11,12 +11,13 @@
 // switch (doors, spawn rooms, points, triggers), and the outputs that switch
 // them. An output a map lets fire only once is taken off its entity after its
 // last use (CBaseEntityOutput::FireOutput), and an entity a map kills is gone.
-//   - From the map's entity list, before the entities exist: every output that
-//     may fire a fixed number of times, and all keys of every entity the map
-//     may remove (a target of Kill or Break, a trigger_once, a relay that
-//     removes itself).
+//   - From the map's entity list, before the entities exist: the outputs and
+//     the keys of what the map may remove (putback_lump.inc).
 //   - A few seconds after each round start: what state each of the map's own
 //     entities is in. From then on AOT notes which of those outputs fired.
+//   - When the first wave of the round begins: their state once more. A map
+//     can take longer to set itself up (Breadspace opens BLU's spawn doors
+//     after 5 seconds).
 // Included from aot.sp.
 
 #define AOT_PUTBACK_VALUE 256
@@ -65,6 +66,7 @@ enum struct AotThingState
     int input;
     char point[64];
     float origin[3];
+    float angles[3];
     // A door a trigger opens for whoever stands there.
     bool automatic;
 }
@@ -83,6 +85,8 @@ float g_AotRecordProgress;
 // Each team's respawn wave time: maps change them at their checkpoints.
 float g_AotRecordWaveTimes[4];
 
+#include "putback_lump.inc"
+
 void ResetAotRecord()
 {
     delete g_AotOnceOutputs;
@@ -92,196 +96,6 @@ void ResetAotRecord()
     g_AotRecordAt = 0.0;
 }
 
-// ---- The map's entity list ---------------------------------------------------------
-
-// The fields of an output's value ("target,input,parameter,delay,uses"; newer
-// maps part them with an escape character). False for any other key.
-bool SplitAotOutput(const char[] value, char[] target, int targetSize, char[] input, int inputSize, int &uses)
-{
-    int part = FindCharInString(value, '\x1b') != -1 ? '\x1b' : ',';
-    int seen;
-    int first = -1;
-    int second = -1;
-    int last = -1;
-    for (int index = 0; value[index] != '\0'; index++)
-    {
-        if (value[index] == part)
-        {
-            first = seen == 0 ? index : first;
-            second = seen == 1 ? index : second;
-            last = index;
-            seen++;
-        }
-    }
-    if (seen < 4)
-    {
-        return false;
-    }
-    strcopy(target, first + 1 < targetSize ? first + 1 : targetSize, value);
-    int length = second - first;
-    strcopy(input, length < inputSize ? length : inputSize, value[first + 1]);
-    uses = StringToInt(value[last + 1]);
-    return true;
-}
-
-bool IsAotKillInput(const char[] input)
-{
-    return StrEqual(input, "Kill", false) || StrEqual(input, "KillHierarchy", false) || StrEqual(input, "Break", false);
-}
-
-// At OnMapInit, after AOT's own changes to the list.
-void ReadAotPutBackMap()
-{
-    ResetAotRecord();
-    if (!g_AotPlanned || IsAotMvmMap() || !HasAotLumpClass("team_train_watcher"))
-    {
-        return;
-    }
-    for (int map = 0; map < sizeof(g_AotRestartMaps); map++)
-    {
-        if (StrEqual(g_AotMap, g_AotRestartMaps[map], false))
-        {
-            return;
-        }
-    }
-    g_AotOnceOutputs = new ArrayList(sizeof(AotOnceOutput));
-    g_AotKeptKeys = new ArrayList(sizeof(AotKeptKey));
-    g_AotTriggerDoors = new StringMap();
-    StringMap killed = new StringMap();
-    ReadAotPutBackOutputs(killed);
-    for (int index = 0; index < EntityLump.Length(); index++)
-    {
-        EntityLumpEntry entry = EntityLump.Get(index);
-        KeepAotKillable(entry, killed);
-        delete entry;
-    }
-    delete killed;
-}
-
-bool HasAotLumpClass(const char[] wanted)
-{
-    char classname[64];
-    for (int index = 0; index < EntityLump.Length(); index++)
-    {
-        EntityLumpEntry entry = EntityLump.Get(index);
-        GetAotLumpKey(entry, "classname", classname, sizeof(classname));
-        delete entry;
-        if (StrEqual(classname, wanted, false))
-        {
-            return true;
-        }
-    }
-    return false;
-}
-
-void ReadAotPutBackOutputs(StringMap killed)
-{
-    char classname[64];
-    char hammer[16];
-    char target[128];
-    char input[64];
-    AotOnceOutput once;
-    for (int index = 0; index < EntityLump.Length(); index++)
-    {
-        EntityLumpEntry entry = EntityLump.Get(index);
-        GetAotLumpKey(entry, "classname", classname, sizeof(classname));
-        GetAotLumpKey(entry, "hammerid", hammer, sizeof(hammer));
-        bool trigger = StrContains(classname, "trigger_", false) == 0;
-        for (int key = 0; key < entry.Length; key++)
-        {
-            int uses;
-            entry.Get(key, once.output, sizeof(once.output), once.value, sizeof(once.value));
-            if (!SplitAotOutput(once.value, target, sizeof(target), input, sizeof(input), uses))
-            {
-                continue;
-            }
-            if (IsAotKillInput(input))
-            {
-                killed.SetValue(target, true);
-            }
-            if (trigger && StrEqual(input, "Open", false))
-            {
-                g_AotTriggerDoors.SetValue(target, true);
-            }
-            if (uses > 0 && hammer[0] != '\0')
-            {
-                once.hammer = StringToInt(hammer);
-                once.used = false;
-                g_AotOnceOutputs.PushArray(once);
-            }
-        }
-        delete entry;
-    }
-}
-
-// The counters' start values are kept too: TF2 has no way to ask for them.
-void KeepAotKillable(EntityLumpEntry entry, StringMap killed)
-{
-    char classname[64];
-    char name[128];
-    char value[16];
-    bool kept;
-    GetAotLumpKey(entry, "classname", classname, sizeof(classname));
-    GetAotLumpKey(entry, "targetname", name, sizeof(name));
-    GetAotLumpKey(entry, "hammerid", value, sizeof(value));
-    int hammer = StringToInt(value);
-    if (hammer == 0 || !IsAotRecordedClass(classname))
-    {
-        return;
-    }
-    if (name[0] != '\0' && IsAotNameListed(killed, name))
-    {
-        kept = true;
-    }
-    else if (StrEqual(classname, "trigger_once") || StrEqual(classname, "func_breakable") || StrEqual(classname, "math_counter"))
-    {
-        kept = true;
-    }
-    else if (StrEqual(classname, "logic_relay"))
-    {
-        // SF_REMOVE_ON_FIRE.
-        GetAotLumpKey(entry, "spawnflags", value, sizeof(value));
-        kept = (StringToInt(value) & 1) != 0;
-    }
-    else if (StrEqual(classname, "trigger_multiple"))
-    {
-        // It removes itself after one touch.
-        GetAotLumpKey(entry, "wait", value, sizeof(value));
-        kept = StringToInt(value) < 0;
-    }
-    if (!kept)
-    {
-        return;
-    }
-    AotKeptKey row;
-    row.hammer = hammer;
-    for (int key = 0; key < entry.Length; key++)
-    {
-        entry.Get(key, row.key, sizeof(row.key), row.value, sizeof(row.value));
-        g_AotKeptKeys.PushArray(row);
-    }
-}
-
-// A map may name a group ("gate_*").
-bool IsAotNameListed(StringMap names, const char[] name)
-{
-    bool listed;
-    if (names.GetValue(name, listed))
-    {
-        return true;
-    }
-    StringMapSnapshot all = names.Snapshot();
-    char entry[128];
-    for (int index = 0; index < all.Length && !listed; index++)
-    {
-        all.GetKey(index, entry, sizeof(entry));
-        int star = FindCharInString(entry, '*');
-        listed = star > 0 && strncmp(entry, name, star, false) == 0;
-    }
-    delete all;
-    return listed;
-}
-
 // ---- The state at the round start ------------------------------------------------
 
 // What a cart's checkpoints can switch. Not the round wins:
@@ -289,6 +103,21 @@ bool IsAotNameListed(StringMap names, const char[] name)
 bool IsAotRecordedClass(const char[] classname)
 {
     static const char starts[][] = { "func_", "trigger_", "logic_", "team_control_point", "team_train_watcher", "team_round_timer", "prop_dynamic", "info_player_teamspawn", "info_particle_system", "path_track", "filter_", "math_counter", "item_healthkit", "item_ammopack" };
+    for (int index = 0; index < sizeof(starts); index++)
+    {
+        if (strncmp(classname, starts[index], strlen(starts[index]), false) == 0)
+        {
+            return true;
+        }
+    }
+    return false;
+}
+
+// What a map blows up with its cart, and what else it kills by name. Recorded
+// only when its keys are kept.
+bool IsAotCartPart(const char[] classname)
+{
+    static const char starts[][] = { "phys_constraint", "prop_physics", "env_spark", "env_sprite", "light_dynamic", "ambient_generic", "dispenser_touch_trigger", "mapobj_cart_dispenser" };
     for (int index = 0; index < sizeof(starts); index++)
     {
         if (strncmp(classname, starts[index], strlen(starts[index]), false) == 0)
@@ -322,11 +151,15 @@ void RecordAotMap()
     int entity = -1;
     while ((entity = FindEntityByClassname(entity, "*")) != -1)
     {
-        if (!IsAotThing(entity) || !GetEntityClassname(entity, classname, sizeof(classname)) || !IsAotRecordedClass(classname))
+        if (!IsAotThing(entity) || !GetEntityClassname(entity, classname, sizeof(classname)))
         {
             continue;
         }
         int hammer = GetEntProp(entity, Prop_Data, "m_iHammerID");
+        if (!IsAotRecordedClass(classname) && (!IsAotCartPart(classname) || FindAotRow(g_AotKeptKeys, hammer, 0) == -1))
+        {
+            continue;
+        }
         if (hammer == 0 || (StrEqual(classname, "info_player_teamspawn") && !IsAotMapOwnSpawn(entity)))
         {
             continue;
@@ -343,6 +176,34 @@ void RecordAotMap()
         g_AotRecordWaveTimes[team] = GameRules_GetPropFloat("m_TeamRespawnWaveTimes", team);
     }
     AotTrace("aot_putback_record", "things=%d outputs=%d keys=%d", g_AotThings.Length, g_AotOnceOutputs.Length, g_AotKeptKeys.Length);
+}
+
+// Just before the round's first wave. Not the doors a trigger opens: somebody
+// may stand at one.
+void RefreshAotRecord()
+{
+    AotThingState was;
+    AotThingState now;
+    int changed;
+    for (int index = 0; index < g_AotThings.Length; index++)
+    {
+        g_AotThings.GetArray(index, was);
+        int entity = EntRefToEntIndex(was.ref);
+        if (entity == INVALID_ENT_REFERENCE)
+        {
+            continue;
+        }
+        ReadAotThing(entity, now);
+        now.automatic = was.automatic;
+        if (was.automatic)
+        {
+            now.toggle = was.toggle;
+        }
+        changed += now.disabled != was.disabled || now.toggle != was.toggle || now.team != was.team ? 1 : 0;
+        g_AotThings.SetArray(index, now);
+    }
+    g_AotRecordProgress = GetAotCartProgress();
+    AotTrace("aot_putback_refresh", "things=%d changed=%d", g_AotThings.Length, changed);
 }
 
 // The respawn wave times of the round start, then AOT's own BLU time, as a
@@ -385,6 +246,7 @@ void ReadAotThing(int entity, AotThingState state)
         GetEntPropString(entity, Prop_Data, "m_iszCapPointName", state.point, sizeof(state.point));
     }
     GetEntPropVector(entity, Prop_Data, "m_vecAbsOrigin", state.origin);
+    GetEntPropVector(entity, Prop_Data, "m_angAbsRotation", state.angles);
 }
 
 // ---- The outputs --------------------------------------------------------------------
