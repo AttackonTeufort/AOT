@@ -132,6 +132,7 @@ void CheckAotMapModeRound()
         strcopy(g_AotRoundLine, sizeof(g_AotRoundLine), line);
         LogMessage("AOT: %s round %d: %s", g_AotMap, g_AotModeRounds, line);
     }
+    UpdateAotObjective();
 }
 
 // The control points of the round being played (all of them on a map without

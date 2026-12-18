@@ -49,6 +49,7 @@
 #include "aot/entities.inc"
 #include "aot/map_load.inc"
 #include "aot/map_mode.inc"
+#include "aot/objective_info.inc"
 #include "aot/missions.inc"
 #include "aot/mission_tanks.inc"
 #include "aot/mission_vote.inc"
@@ -96,6 +97,7 @@
 #include "aot/team_side.inc"
 #include "aot/map_swap.inc"
 #include "aot/robot_team.inc"
+#include "aot/giant_grow.inc"
 #include "aot/team_vote.inc"
 #include "aot/team_portrait.inc"
 #include "aot/blu_slots.inc"
@@ -157,6 +159,7 @@ public void OnPluginStart()
     g_AotMarkerForward = new GlobalForward("AOT_OnRobotMarker", ET_Hook);
     g_AotTraceForward = new GlobalForward("AOT_OnTrace", ET_Ignore, Param_String, Param_String);
 
+    InitAotObjectiveInfo();
     InitAotTank();
     InitAotNav();
     InitAotPlayModes();
@@ -186,6 +189,7 @@ public void OnMapInit(const char[] mapName)
     AppendAotLogic(g_AotMap, mapName);
     ReadAotPutBackMap();
     ReadAotPayloadCart();
+    UpdateAotObjective();
 }
 
 public void OnMapStart()
@@ -199,6 +203,7 @@ public void OnConfigsExecuted()
     LogAotMapModeRules();
     StartAotMission();
     StartAotPlayModes();
+    UpdateAotObjective();
 }
 
 public void OnClientDisconnect(int client)
@@ -212,6 +217,7 @@ public void OnMapEnd()
     SetAotNestRange(false);
     OnAotModesMapEnd();
     ResetAotMap();
+    UpdateAotObjective(true);
 }
 
 public void OnEntityCreated(int entity, const char[] classname)

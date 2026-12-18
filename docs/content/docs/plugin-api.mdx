@@ -70,7 +70,7 @@ if (GetFeatureStatus(FeatureType_Native, "AOT_GetMapMission") == FeatureStatus_A
 
 | Constant | Value | What it is |
 | --- | --- | --- |
-| `AOT_API_LEVEL` | 4 | The level of this API, see above. 2 added the map file natives and forwards, 3 the mission catalogue natives, 4 `AOT_RestartWave`. |
+| `AOT_API_LEVEL` | 5 | The level of this API, see above. 2 added the map file natives and forwards, 3 the mission catalogue natives, 4 `AOT_RestartWave`, 5 the map's objective (`AOT_GetObjective`, `AOT_OnObjectiveChanged`). |
 | `AOT_MAX_MISSION` | 96 | The longest mission name AOT keeps: the size for a mission name buffer. |
 | `AOT_PLACED_SPAWN_ID` | 2100007299 | The Hammer ID of every spawn point `AOT_AddSpawnPoint` places, so AOT does not take it for one of BLU's own spawn rooms. |
 | `AOT_POPFILE_BASE_DEPTH` | 4 | How deep AOT follows `#base` files before a mission counts as broken. |
@@ -145,6 +145,49 @@ Missions of the source `tf2` are TF2's own MvM missions (`mvm_*.pop`); AOT adds 
 Waves are TF2's own. Hook its game events (`mvm_begin_wave`, `mvm_wave_complete`, `mvm_wave_failed`, `mvm_mission_complete`) as on an `mvm_` map.
 
 `AOT_RestartWave()` fails the running wave, so it starts again from its checkpoint with the credits and upgrades the players had then. It returns `false`, and does nothing, when no wave is running.
+
+## The map's objective
+
+On an AOT map TF2's game rules say Mann vs. Machine, but only an `mvm_` map has a bomb. A plugin that hands out tasks by mode (quests, contracts, challenges) asks AOT what the map is played for instead:
+
+| `AOT_Objective` | Name | The map |
+| --- | --- | --- |
+| `AOT_Objective_None` | `none` | Not an AOT map or an `mvm_` map, or not read yet. Use your own detection. |
+| `AOT_Objective_Bomb` | `bomb` | An `mvm_` map: the robots carry the bomb to the hatch. |
+| `AOT_Objective_Flag` | `flag` | Capture the Flag or Special Delivery: the robots carry RED's intelligence home. |
+| `AOT_Objective_Payload` | `payload` | Payload or Payload Race: a cart, and no bomb. |
+| `AOT_Objective_Points` | `points` | Control points: 5CP, attack/defend or territorial control. |
+| `AOT_Objective_Hill` | `hill` | King of the Hill. |
+| `AOT_Objective_Players` | `players` | Nothing the robots can take (arena, Player Destruction and the like): they hunt RED's players. |
+
+AOT reads it from the map's entities when the map loads and again at each round start, so a map in stages that switches objective is followed. It is the same whichever side the humans play; `AOT_GetHumanTeam` says which side that is. The read-only cvar `aot_objective` holds the name, for tools that read cvars over RCON.
+
+```c title="aot_objective_tasks.sp"
+#include <sourcemod>
+#include <sdktools>
+#undef REQUIRE_PLUGIN
+#include <aot>
+
+bool CanOfferBombTasks()
+{
+    if (LibraryExists("aot") && GetFeatureStatus(FeatureType_Native, "AOT_GetObjective") == FeatureStatus_Available)
+    {
+        char name[16];
+        AOT_Objective objective = AOT_GetObjective(name, sizeof(name));
+        if (objective != AOT_Objective_None)
+        {
+            return objective == AOT_Objective_Bomb;
+        }
+    }
+    // No AOT, or not an AOT map: TF2's own game rules.
+    return GameRules_GetProp("m_bPlayingMannVsMachine") != 0;
+}
+
+public void AOT_OnObjectiveChanged(AOT_Objective objective, const char[] name)
+{
+    LogMessage("This map is played for: %s", name);
+}
+```
 
 ## A full example
 

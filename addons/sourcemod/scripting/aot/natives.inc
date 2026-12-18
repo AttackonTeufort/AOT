@@ -33,6 +33,17 @@ void RegisterAotNatives()
     CreateNative("AOT_GetCatalogTanks", Native_AotGetCatalogTanks);
     CreateNative("AOT_FindCatalogMission", Native_AotFindCatalogMission);
     CreateNative("AOT_IsMissionOnMap", Native_AotIsMissionOnMap);
+    CreateNative("AOT_GetObjective", Native_AotGetObjective);
+}
+
+public any Native_AotGetObjective(Handle plugin, int numParams)
+{
+    int maxlen = GetNativeCell(2);
+    if (maxlen > 0)
+    {
+        SetNativeString(1, g_AotObjectiveNames[g_AotObjective], maxlen);
+    }
+    return g_AotObjective;
 }
 
 public any Native_AotGetMode(Handle plugin, int numParams)

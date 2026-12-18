@@ -10,6 +10,10 @@ What changed in each Attack on Teufort release, for server owners. Each section 
 
 - **Tanks scale with the players and the server.** A Tank's health and damage now follow the number of humans fighting it (six play a mission as it was made, fewer make it weaker, more give it more health) and the server's weapon mod (x11 with tf2x1000, so a Tank is no longer gone in seconds on an x1000 server). When players join or leave mid-wave the Tank keeps its share of health, and the chat shows its health each time. `aot_tank_scale` and `aot_tank_server_scale` set it.
 
+- **Giants grow when they leave the spawn room.** Giant robots now spawn at normal size, so they fit through a normal map's spawn room doors, and grow to their full size, with the giant's entrance sound, the moment they step out. Their health, attributes and giant status stay the same, and they do not shrink back. `aot_giant_grow 0` turns it off.
+
+- **Other plugins can ask what a map is played for.** On an AOT map TF2 says Mann vs. Machine, but only `mvm_` maps have a bomb. The new `AOT_GetObjective` native, the `AOT_OnObjectiveChanged` forward and the read-only `aot_objective` cvar say whether the map is played for the bomb, a flag, a payload cart, control points or a hill, so quest and contract plugins offer only tasks the map can have. The plugin API is now at level 5.
+
 ### Fixed
 
 - **Embargo and carts that change hands.** On Embargo the bomb is flown in during the setup, which never ran in Mann vs. Machine, so the robots found no cart. AOT now runs it, and the robots follow the bomb onto the truck and the crane to the end. On other maps where a stage moves the cart on a flatcar or a lift, the robots follow the cart that is in play.

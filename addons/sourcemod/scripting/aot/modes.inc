@@ -33,6 +33,7 @@ void InitAotPlayModes()
     InitAotBluSpawn();
     InitAotBotAttributesGuard();
     InitAotRobotTeam();
+    InitAotGiantGrow();
     g_AotModeForward = new GlobalForward("AOT_OnModeChanged", ET_Ignore, Param_Cell, Param_Cell);
     HookEvent("player_spawn", OnAotModesPlayerSpawn);
     HookEvent("mvm_wave_complete", OnAotModesWaveEnd, EventHookMode_PostNoCopy);
@@ -105,6 +106,7 @@ public void OnAotModesPlayerSpawn(Event event, const char[] name, bool dontBroad
     if (client > 0)
     {
         ForgetAotFitLife(client);
+        OnAotGiantGrowSpawn(client);
     }
     RefreshAotTestHuman(client);
     if (IsAotClient(client))

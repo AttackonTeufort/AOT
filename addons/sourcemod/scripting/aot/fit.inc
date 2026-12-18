@@ -19,7 +19,8 @@
 // once it is out of the spawn room with room around it, it gets its size
 // back. Only on AOT maps: a Mission or Expedition on an MvM map is left to
 // TF2. A robot still in its spawn room after that is the last resort's
-// (stuck.inc).
+// (stuck.inc). With aot_giant_grow on, giants leave the spawn room at normal
+// size from the start and grow outside it (giant_grow.inc).
 //
 // Slopes and walls: a spawn point is placed for a normal player, so a giant
 // spawned on a slope, or next to a wall, has part of its box in the world and
@@ -57,14 +58,20 @@ int g_AotFitSettles[MAXPLAYERS + 1];
 bool g_AotFitHeld[MAXPLAYERS + 1];
 float g_AotFitHold[MAXPLAYERS + 1][3];
 #define AOT_FIT_HOLD_DISTANCE 384.0
+// Made normal size in its spawn room (giant_grow.inc): it grows the first
+// moment it is out with room, not AOT_FIT_REGROW_AFTER later.
+bool g_AotFitGrow[MAXPLAYERS + 1];
 
-void SetAotRobotScale(int client, float scale)
+// Over this many seconds when over is above 0; the size is then checked once
+// the change is over (giant_grow.inc), not here.
+void SetAotRobotScale(int client, float scale, float over = 0.0)
 {
     float value[3];
     value[0] = scale;
+    value[1] = over;
     SetVariantVector3D(value);
     AcceptEntityInput(client, "SetModelScale");
-    if (FloatAbs(GetEntPropFloat(client, Prop_Send, "m_flModelScale") - scale) > 0.01)
+    if (over <= 0.0 && FloatAbs(GetEntPropFloat(client, Prop_Send, "m_flModelScale") - scale) > 0.01)
     {
         SetEntPropFloat(client, Prop_Send, "m_flModelScale", scale);
     }
@@ -258,6 +265,7 @@ void ResetAotFit(int client, int userid)
     g_AotFitSettles[client] = 0;
     g_AotFitHeld[client] = false;
     g_AotFitBuster[client] = false;
+    g_AotFitGrow[client] = false;
 }
 
 // TF2 keeps a robot's player, and its userid, from one life to the next. A
@@ -273,7 +281,7 @@ void ForgetAotFitLife(int client)
 // A shrunk giant out of its spawn room grows back where its full size has
 // room. On a slope it is lifted to where the full size stands, so it does not
 // grow into the slope and stick there.
-bool RegrowAotRobot(int client, const float origin[3])
+bool RegrowAotRobot(int client, const float origin[3], float over = 0.0)
 {
     float full = g_AotFitScale[client];
     if (g_AotFitHeld[client] && GetVectorDistance(origin, g_AotFitHold[client]) < AOT_FIT_HOLD_DISTANCE)
@@ -292,7 +300,7 @@ bool RegrowAotRobot(int client, const float origin[3])
         TeleportEntity(client, stand, NULL_VECTOR, NULL_VECTOR);
         AotTrace("robot_regrow_slope", "client=%d lift=%.0f", client, stand[2] - origin[2]);
     }
-    SetAotRobotScale(client, full);
+    SetAotRobotScale(client, full, over);
     g_AotFitRegrown[client] = true;
     g_AotFitHeld[client] = false;
     AotTrace("robot_regrow", "client=%d scale=%.2f", client, full);
@@ -365,6 +373,11 @@ void TickAotGiantFit()
             g_AotFitAnchorAt[client] = 0.0;
             if (g_AotFitScale[client] <= 0.0 || g_AotFitRegrown[client])
             {
+                continue;
+            }
+            if (g_AotFitGrow[client])
+            {
+                GrowAotGiant(client, origin);
                 continue;
             }
             if (g_AotFitOutsideAt[client] <= 0.0)

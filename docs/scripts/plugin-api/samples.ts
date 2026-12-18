@@ -29,7 +29,7 @@ const RUNS_IN: Record<string, string> = {
 };
 
 /** Results printed with %d: everything but void and bool, which reads better as an if. */
-const NUMBER_RESULTS = new Set(["int", "AOT_Mode"]);
+const NUMBER_RESULTS = new Set(["int", "AOT_Mode", "AOT_Objective"]);
 
 function isOutBuffer(param: Param): boolean {
 	return param.type === "char" && param.size === "" && !param.isConst;

@@ -50,7 +50,8 @@
 //      AOT_GetCatalogMap, AOT_GetCatalogWaves, AOT_GetCatalogRobots,
 //      AOT_GetCatalogTanks, AOT_FindCatalogMission, AOT_IsMissionOnMap.
 //   4  AOT_RestartWave.
-#define AOT_API_LEVEL 4
+//   5  the map's objective: AOT_GetObjective, AOT_OnObjectiveChanged.
+#define AOT_API_LEVEL 5
 
 // Longest mission name AOT keeps.
 #define AOT_MAX_MISSION 96
@@ -395,6 +396,43 @@ native bool AOT_IsMissionBot(int client);
  */
 forward void AOT_OnModeChanged(AOT_Mode oldMode, AOT_Mode newMode);
 
+/**
+ * What a map is played for, read from the map itself (its entities, at load
+ * and again at each round start), not from its name. On an AOT map TF2's game
+ * rules say Mann vs. Machine, but only an mvm_ map has a bomb. Also in the
+ * read-only cvar aot_objective, as the name in brackets.
+ */
+enum AOT_Objective
+{
+    AOT_Objective_None = 0,     // "none": not an AOT or mvm_ map, or not known yet
+    AOT_Objective_Bomb = 1,     // "bomb": an mvm_ map; robots carry the bomb to the hatch
+    AOT_Objective_Flag = 2,     // "flag": CTF or Special Delivery; robots carry RED's intelligence home
+    AOT_Objective_Payload = 3,  // "payload": Payload or Payload Race; there is a cart and no bomb
+    AOT_Objective_Points = 4,   // "points": control points (5CP, attack/defend, territorial control)
+    AOT_Objective_Hill = 5,     // "hill": King of the Hill
+    AOT_Objective_Players = 6   // "players": no objective robots can take (arena, Player Destruction, ...); they hunt RED
+};
+
+/**
+ * The current map's objective: the round being played once it started, the
+ * map's before. The same on an AOT map whichever side the humans play.
+ *
+ * @param name      Buffer for its name, as in aot_objective ("payload").
+ * @param maxlen    Size of name.
+ * @return          The objective.
+ */
+native AOT_Objective AOT_GetObjective(char[] name, int maxlen);
+
+/**
+ * Fired when the objective changes: once a map's mode is read (and again
+ * with "none" when it ends), and when a round of a map in stages plays
+ * another objective.
+ *
+ * @param objective The objective from now on.
+ * @param name      Its name, as in aot_objective.
+ */
+forward void AOT_OnObjectiveChanged(AOT_Objective objective, const char[] name);
+
 // aot.sp includes this file for its own forwards and defines AOT_PLUGIN first,
 // so it does not depend on itself.
 #if !defined AOT_PLUGIN
@@ -435,6 +473,7 @@ public void __pl_aot_SetNTVOptional()
     MarkNativeAsOptional("AOT_GetCatalogTanks");
     MarkNativeAsOptional("AOT_FindCatalogMission");
     MarkNativeAsOptional("AOT_IsMissionOnMap");
+    MarkNativeAsOptional("AOT_GetObjective");
 }
 #endif
 #endif
