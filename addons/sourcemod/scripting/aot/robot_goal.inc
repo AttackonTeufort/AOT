@@ -223,6 +223,11 @@ bool FindAotRobotGoal(float origin[3], char[] kind, int maxlen, int &index)
         DropAotGoalToGround(origin);
         return true;
     }
+    // RD, PD, SD, PASS Time, Arena, VSH and ZI: the mode's own goal (mode_goals.inc).
+    if (FindAotModeGoal(origin, kind, maxlen, index))
+    {
+        return true;
+    }
     // The stage's push zone, as the map hands the cart on (payload_cart.inc).
     if (FindAotCartGoal(origin))
     {

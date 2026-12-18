@@ -87,6 +87,14 @@
 #include "aot/outcome.inc"
 #include "aot/koth_clock.inc"
 #include "aot/payload_cart.inc"
+#include "aot/goal_rd.inc"
+#include "aot/goal_pd.inc"
+#include "aot/goal_sd.inc"
+#include "aot/goal_pass.inc"
+#include "aot/goal_arena.inc"
+#include "aot/goal_vsh.inc"
+#include "aot/goal_zi.inc"
+#include "aot/mode_goals.inc"
 #include "aot/robot_goal.inc"
 #include "aot/robot_spread.inc"
 #include "aot/bomb_deploy.inc"
@@ -173,6 +181,7 @@ public void OnPluginStart()
     InitAotEngineerNests();
     InitAotDevCommands();
     InitAotVersion();
+    InitAotModeGoals();
     // Loaded while a map runs: that map was not changed at load, so it stays
     // as it is until the next map.
     char raw[PLATFORM_MAX_PATH];
@@ -220,6 +229,7 @@ public void OnMapEnd()
     RemoveAotMarker();
     SetAotNestRange(false);
     OnAotModesMapEnd();
+    ResetAotModeGoals();
     ResetAotMap();
     UpdateAotObjective(true);
 }
