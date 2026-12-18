@@ -16,6 +16,10 @@ What changed in each Attack on Teufort release, for server owners. Each section 
 
 ### Fixed
 
+- **Wave clocks you can see.** Mann vs. Machine draws its wave panel where TF2 draws its clocks, so the round timer of a map the humans attack sat on top of the wave bar, and both King of the Hill clocks were hidden behind it. AOT now also writes the clocks under the wave panel, in team colours, with any HUD. `aot_clock_hud 0` turns it off.
+- **Both King of the Hill clocks run.** RED's clock stood still while RED's humans held the hill. Now each team's clock runs while that team holds the hill, in every team mode, and the team whose clock runs out wins the wave: RED's humans win a wave by holding the hill too, with robots left.
+- **The announcer on BLU.** With the humans attacking as BLU, killing the last robots played "don't all die at once", meant for RED's humans. Now that line plays when every BLU human is dead, and the hatch alerts about the humans' own Tank and bomb stay silent. RED's humans hear what they always did. `aot_blu_announcer 0` turns it off.
+- **BLU keeps its place between waves.** With the humans attacking as BLU, a new wave no longer sends living players back to their spawn room: only the dead respawn, and anyone in the robots' spawn room is sent home. The cart stays at its checkpoint.
 - **Embargo and carts that change hands.** On Embargo the bomb is flown in during the setup, which never ran in Mann vs. Machine, so the robots found no cart. AOT now runs it, and the robots follow the bomb onto the truck and the crane to the end. On other maps where a stage moves the cart on a flatcar or a lift, the robots follow the cart that is in play.
 - **Tanks only on payload maps.** On a map without a cart, a mission's Tanks are now a Giant Heavy each, for the same money, so the wave panel, wave bar and money no longer count a Tank that never comes.
 

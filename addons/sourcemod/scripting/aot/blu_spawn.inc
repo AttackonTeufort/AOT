@@ -26,9 +26,14 @@
 //     invulnerable the same way and cannot attack, so nobody fights out of
 //     a room the other team cannot enter. "Inside" is what TF2 means by it
 //     (PointInRespawnRoom): touching the room.
-//   - Each wave starts from the spawn: every BLU human respawns when a wave
-//     begins, and when it ends, so nobody waits out the setup time on an
-//     objective.
+//   - With the robots (mixed mode) every BLU human respawns when a wave
+//     begins and when it ends, so nobody waits out the setup on an objective.
+//   - Attacking, a wave keeps the attackers' ground: when a wave begins or ends, only a
+//     dead BLU human respawns (at the spawn TF2 picks, the forward one of the
+//     cart's checkpoint), and a living one stays where it stands with its
+//     health and loadout, as in a normal match between checkpoints. A living
+//     human inside the robots' spawn room is the one exception: it is sent
+//     back to its own spawn.
 //   - Reversed (robot_team.inc), BLU's humans defend, as RED's do: no spawn
 //     protection (the room still opens the upgrade station) and no respawn
 //     when a wave begins, so the setup they built stays. They still respawn
@@ -184,20 +189,41 @@ void OnAotBluSpawnWaveEnd(const char[] eventName)
     }
 }
 
+// Attacking, the dead come back and a living human in the robots' spawn room
+// goes home; everybody else keeps its place. With the robots (mixed mode) every
+// BLU human starts from the spawn, as the robots do.
 void RespawnAotBluHumans(const char[] why)
 {
-    int count;
+    int dead;
+    int moved;
+    int stayed;
+    bool attack = IsAotBluAttack();
+    int robots = GetAotDefendTeam();
     for (int client = 1; client <= MaxClients; client++)
     {
-        if (IsAotBluHuman(client) && TF2_GetPlayerClass(client) != TFClass_Unknown)
+        if (!IsAotBluHuman(client) || TF2_GetPlayerClass(client) == TFClass_Unknown)
         {
-            TF2_RespawnPlayer(client);
-            count++;
+            continue;
         }
+        if (!IsPlayerAlive(client))
+        {
+            dead++;
+        }
+        else if (!attack || IsAotInSpawnRoomOf(client, robots))
+        {
+            moved++;
+        }
+        else
+        {
+            stayed++;
+            continue;
+        }
+        TF2_RespawnPlayer(client);
     }
-    if (count > 0)
+    if (dead + moved + stayed > 0)
     {
-        AotTrace("blu_respawn_all", "why=%s count=%d", why, count);
+        LogMessage("AOT: wave %d %s on %s: %d BLU humans keep their place, %d dead respawn, %d sent out of the robots' spawn", GetAotWave(), StrEqual(why, "wave_begin") ? "begins" : "ends", g_AotMap, stayed, dead, moved);
+        AotTrace("blu_respawn_wave", "why=%s stayed=%d dead=%d moved=%d", why, stayed, dead, moved);
     }
 }
 
@@ -226,6 +252,11 @@ public void OnAotRespawnRoomTouch(int room, int other)
 // a touch, as PointInRespawnRoom counts it): its box against the room's brush.
 bool IsAotInBluSpawnRoom(int client)
 {
+    return IsAotInSpawnRoomOf(client, view_as<int>(TFTeam_Blue));
+}
+
+bool IsAotInSpawnRoomOf(int client, int team)
+{
     float origin[3];
     float mins[3];
     float maxs[3];
@@ -235,7 +266,7 @@ bool IsAotInBluSpawnRoom(int client)
     int room = -1;
     while ((room = FindEntityByClassname(room, "func_respawnroom")) != -1)
     {
-        if (GetEntProp(room, Prop_Send, "m_iTeamNum") != view_as<int>(TFTeam_Blue))
+        if (GetEntProp(room, Prop_Send, "m_iTeamNum") != team)
         {
             continue;
         }

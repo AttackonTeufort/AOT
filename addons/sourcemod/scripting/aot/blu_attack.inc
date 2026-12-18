@@ -83,21 +83,25 @@ public void Frame_AotAttackWaveWon()
     int wave = GetAotWave();
     int waves = GetAotWaveCount();
     int cash = CollectAotLeftoverCash();
+    // The humans' team: BLU attacking, or the defenders whose clock ran out
+    // on a hill (koth_clock.inc).
+    char team[8];
+    strcopy(team, sizeof(team), GetAotTargetTeam() == view_as<int>(TFTeam_Red) ? "RED" : "BLU");
     FireAotWaveWonEvent("mvm_wave_complete");
     if (wave < waves)
     {
-        LogMessage("AOT: BLU won wave %d of %d on %s (%s, $%d collected); wave %d is next", wave, waves, g_AotMap, g_AotAttackWonBy, cash, wave + 1);
+        LogMessage("AOT: %s won wave %d of %d on %s (%s, $%d collected); wave %d is next", team, wave, waves, g_AotMap, g_AotAttackWonBy, cash, wave + 1);
         AotTrace("aot_attack_won", "objective=%s wave=%d next=%d cash=%d", g_AotAttackWonBy, wave, wave + 1, cash);
-        PrintToChatAll("[AOT] Objective complete! BLU wins wave %d. Get ready for wave %d.", wave, wave + 1);
+        PrintToChatAll("[AOT] Objective complete! %s wins wave %d. Get ready for wave %d.", team, wave, wave + 1);
         char next[8];
         IntToString(wave + 1, next, sizeof(next));
         AskAotStageForWave(wave + 1);
         RunAotCheatCommand("tf_mvm_jump_to_wave", next);
         return;
     }
-    LogMessage("AOT: BLU won the last wave (%d) on %s (%s, $%d collected); the mission is complete", wave, g_AotMap, g_AotAttackWonBy, cash);
+    LogMessage("AOT: %s won the last wave (%d) on %s (%s, $%d collected); the mission is complete", team, wave, g_AotMap, g_AotAttackWonBy, cash);
     AotTrace("aot_attack_won", "objective=%s wave=%d next=0 cash=%d", g_AotAttackWonBy, wave, cash);
-    PrintToChatAll("[AOT] Objective complete! BLU wins the last wave and the mission.");
+    PrintToChatAll("[AOT] Objective complete! %s wins the last wave and the mission.", team);
     FireAotWaveWonEvent("mvm_mission_complete");
     RunAotCheatCommand("tf_mvm_force_victory", "");
 }

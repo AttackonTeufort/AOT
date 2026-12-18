@@ -55,9 +55,13 @@ The credits panel at the bottom left shows the money you have to spend at an upg
 
 TF2 shows this panel to RED only, and a server cannot change that. A [BLU human](/blu) has the same money, so AOT writes it in the same place instead: a green `$` and the amount, at the bottom left, with no box. It changes within half a second of a pickup or a purchase, stays up while you are dead and hides on the freeze cam, as TF2's panel does. Servers can turn it off with `aot_blu_cash_hud 0` (see [Change the settings](/settings)).
 
-## The wave clock on BLU
+## The wave clock
 
-When the humans [attack on BLU](/blu), the map's own round timer gives them the time to complete the objective. TF2 shows it where it always does, at the top centre of the screen, and its announcer counts it down. That is also where Mann vs. Machine draws the wave's robots, so the clock covers the middle of that panel; a server cannot move either one. The chat says the time when the wave starts and when it runs out, which loses the wave.
+When the humans [attack on BLU](/blu), the map's own round timer gives them the time to complete the objective. On a King of the Hill map each team has its clock, which runs while that team holds the hill, on RED and on BLU: the team whose clock runs out first wins the wave.
+
+TF2 draws these clocks at the top centre of the screen, where Mann vs. Machine draws the wave panel. The round timer lands on top of the wave bar, and the two King of the Hill clocks end up behind the panel, where nobody sees them. A server cannot move either one, so AOT also writes the clocks right under the wave panel, in BLU's and RED's colours: `BLU 4:37`, or `BLU 3:00` and `RED 2:54` on a hill. A clock at zero while a point or the cart is contested says `Overtime`. This works with any HUD. Servers can turn it off with `aot_clock_hud 0` (see [Change the settings](/settings)).
+
+The chat says the time when the wave starts and when it runs out, which loses the wave.
 
 ## Messages from AOT
 

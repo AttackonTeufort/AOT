@@ -6,26 +6,26 @@
 #define _AOT_KOTH_CLOCK_INCLUDED
 
 // AOT: the hill of a King of the Hill map as the attackers' objective. As in
-// the original Attack on Teufort, the robots must hold the hill for a whole
-// clock: when BLU's King of the Hill clock runs out while BLU owns the hill,
-// RED loses the wave (outcome.inc). tf_logic_koth makes the two team clocks
+// the original Attack on Teufort, the attackers must hold the hill for a
+// whole clock. tf_logic_koth makes the two team clocks
 // with the map's own timer_length (180 seconds on Viaduct). On a normal map
 // the hill's capture outputs resume one clock and pause the other, but in
 // Mann vs. Machine both clocks are disabled and a disabled clock ignores
-// Resume (CTeamRoundTimer::ResumeTimer), so AOT runs BLU's clock itself:
-// it runs while BLU owns the hill in a wave and is paused otherwise. While
-// anybody is capturing the hill, TF2 holds a clock at zero (overtime,
-// CTFGameRules::TimerMayExpire), and so does AOT: the wave is lost only once
-// the hill is quiet. Reversed (robot_team.inc) the robots are RED, so RED's
-// clock is theirs and BLU's is the one kept off. With the humans attacking as
-// BLU (blu_attack.inc) both clocks run, each while its team holds the hill,
-// as in a normal match: when BLU's runs out the humans win the wave, and when
-// RED's runs out the robots kept the hill and the wave is lost.
+// Resume (CTeamRoundTimer::ResumeTimer), so AOT runs the clocks itself:
+// both clocks run, each while its team owns the hill in a wave, and are
+// paused otherwise, as in a normal match (#74). While anybody is capturing
+// the hill, TF2 holds a clock at zero (overtime, CTFGameRules::TimerMayExpire),
+// and so does AOT: a wave ends on a clock only once the hill is quiet.
+// The attackers' clock run out completes their objective (outcome.inc): the
+// robots win the wave, or with the humans attacking as BLU (blu_attack.inc)
+// the humans do. The defenders' clock run out wins the wave for the
+// defenders: the humans defending win it with robots left, and with the
+// humans attacking the robots kept the hill and the wave is lost. Reversed
+// (robot_team.inc) the robots are RED, so RED's clock is the attackers'.
+// TF2 draws the two clocks behind the wave panel; clock_hud.inc shows them.
 // What AOT changes:
 //   - the map's own win (a team owning the hill when its clock is out) is off
 //     with every control point win (map_rules.inc);
-//   - RED's clock is off while RED's humans defend: they win a wave by
-//     destroying its robots;
 //   - each wave starts like the map's round: the hill belongs to nobody, is
 //     locked for the map's unlock_point time, and both clocks are full and
 //     paused. A won wave stops the clocks at once, so nothing counts down
@@ -75,32 +75,37 @@ void ResetAotKothClocks(bool waveStart)
     AotTrace("aot_koth_reset", "when=%s length=%d unlock=%d", waveStart ? "wave_start" : "wave_complete", length, waveStart ? unlock : 0);
 }
 
-// Every tick (modes.inc, through map_rules.inc): has BLU held the hill for its
-// whole clock?
+// Every tick (modes.inc, through map_rules.inc): has a team held the hill for
+// its whole clock?
 void TickAotKothClock()
 {
-    if (!IsAotKothWanted() || !IsAotWaveRunning())
+    if (!IsAotKothWanted() || !IsAotWaveRunning() || g_AotObjectiveReached)
     {
         return;
     }
-    bool reversed = IsAotReversed();
-    int clock = GameRules_GetPropEnt(reversed ? "m_hRedKothTimer" : "m_hBlueKothTimer");
+    int clock = GetAotKothClock(GetAotAttackSide());
     int point = FindEntityByClassname(-1, "team_control_point");
-    if (clock <= MaxClients || !IsValidEntity(clock) || point == -1)
+    if (clock == -1 || point == -1)
     {
         return;
     }
     // The defenders' clock: the robots' while the humans attack as BLU, and
-    // otherwise the humans', which stays still, also after a side switch in a
-    // wave.
-    int other = GameRules_GetPropEnt(reversed ? "m_hBlueKothTimer" : "m_hRedKothTimer");
-    if (other > MaxClients && IsValidEntity(other))
+    // otherwise the humans'. Run out, it wins the wave for its team.
+    int other = GetAotKothClock(GetAotDefendTeam());
+    if (other != -1)
     {
-        bool robotsHold = IsAotBluAttack() && DoesAotTeamHoldEveryHill(GetAotDefendTeam());
-        RunAotBluKothClock(other, robotsHold);
-        if (robotsHold && !g_AotObjectiveReached && GetAotClockLeft(other) <= 0.0 && !IsAotAnyHillBeingCaptured())
+        bool defendersHold = DoesAotTeamHoldEveryHill(GetAotDefendTeam());
+        RunAotBluKothClock(other, defendersHold);
+        if (defendersHold && GetAotClockLeft(other) <= 0.0 && !IsAotAnyHillBeingCaptured())
         {
-            LoseAotAttackWave();
+            if (IsAotBluAttack())
+            {
+                LoseAotAttackWave();
+            }
+            else
+            {
+                WinAotDefendWave("koth");
+            }
             return;
         }
     }
@@ -113,6 +118,25 @@ void TickAotKothClock()
     int index = GetEntProp(point, Prop_Data, "m_iPointIndex");
     int client = index >= 0 && index < AOT_MAX_POINTS ? g_AotPointCapper[index] : -1;
     AotAttackersReachedObjective(IsAotClient(client) ? client : -1, FindAotCaptureArea(point), "koth");
+}
+
+// A team's King of the Hill clock, or -1.
+int GetAotKothClock(int team)
+{
+    int clock = GameRules_GetPropEnt(team == view_as<int>(TFTeam_Red) ? "m_hRedKothTimer" : "m_hBlueKothTimer");
+    return clock > MaxClients && IsValidEntity(clock) ? clock : -1;
+}
+
+// The humans defending held the hill until their clock ran out: they win the
+// wave, as RED wins a normal King of the Hill round, with robots still left.
+void WinAotDefendWave(const char[] objective)
+{
+    g_AotObjectiveReached = true;
+    char team[8];
+    strcopy(team, sizeof(team), GetAotDefendTeam() == view_as<int>(TFTeam_Red) ? "RED" : "BLU");
+    LogMessage("AOT: %s's humans held the hill on %s until their clock ran out in wave %d; they win the wave", team, g_AotMap, GetAotWave());
+    AotTrace("aot_objective", "objective=%s client=-1 zone=-1 wave=%d result=defenders_win", objective, GetAotWave());
+    WinAotAttackWave(objective);
 }
 
 // A team's clock runs exactly while it holds the hill. Enable clears the

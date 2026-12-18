@@ -112,6 +112,8 @@
 #include "aot/payload_hud.inc"
 #include "aot/blu_attack.inc"
 #include "aot/attack_timer.inc"
+#include "aot/clock_hud.inc"
+#include "aot/announcer.inc"
 #include "aot/attack_stages.inc"
 #include "aot/attack_replay.inc"
 #include "aot/blu_guard.inc"

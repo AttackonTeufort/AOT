@@ -27,6 +27,8 @@ void InitAotPlayModes()
     InitAotBluHud();
     InitAotBluAttack();
     InitAotAttackTimer();
+    InitAotClockHud();
+    InitAotAnnouncer();
     InitAotAttackStages();
     InitAotMapModeRound();
     InitAotBluSlots();
@@ -145,6 +147,7 @@ void TickAotPlayModes()
     TickAotBluHud();
     TickAotStages();
     TickAotAttackTimer();
+    TickAotClockHud();
 }
 
 void OnAotModeChanged(int oldMode, int newMode)
