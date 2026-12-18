@@ -1,0 +1,215 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
+// Copyright (C) 2020-2026 Attack on Teufort contributors
+#if defined _AOT_MAP_MODE_ROUND_INCLUDED
+    #endinput
+#endif
+#define _AOT_MAP_MODE_ROUND_INCLUDED
+
+// AOT: each round start checks the round against the mode read at map load
+// (map_mode.inc). A map in stages plays one team_control_point_round at a
+// time (Dustbowl, Gold Rush, Pipeline), an arena map starts a round for each
+// life, and a stage can bring its own carts and points. The round's own
+// entities decide what it plays within the map's kind:
+//   - a map with a cart: Payload Race while carts of both teams are on, as in
+//     each stage of Pipeline, else Payload;
+//   - a map with control points (not King of the Hill): the points of the
+//     round being played and their first owners, as at map load.
+// Flags are left out: AOT's bomb is one, and it is no part of the map. The
+// line is logged at the first round and whenever it changes:
+//   AOT: <map> round <n>: plays <mode>[, stage <s> of <c> (<round>)] (<points>
+//        points in play, <r> owned by RED and <b> by BLU, <carts> carts on
+//        (<r> RED, <b> BLU)); the map plays <mode>
+// Included from map_mode.inc, after its globals.
+
+// The round's entities are read this long after its start: TF2 sets the
+// round's points and carts up in that frame.
+#define AOT_MODE_ROUND_DELAY 0.5
+// TF2's MAX_CONTROL_POINTS: the size of m_bInMiniRound.
+#define AOT_MODE_ROUND_POINTS 8
+
+int g_AotModeRounds;
+int g_AotRoundMode = AOT_MAPMODE_UNKNOWN;
+int g_AotRoundStage = -1;
+int g_AotRoundStages;
+char g_AotRoundLine[256];
+
+// From OnPluginStart (modes.inc).
+void InitAotMapModeRound()
+{
+    HookEvent("teamplay_round_start", OnAotMapModeRoundStart, EventHookMode_PostNoCopy);
+}
+
+// Every map (ForgetAotMapMode).
+void ResetAotMapModeRound()
+{
+    g_AotModeRounds = 0;
+    g_AotRoundMode = AOT_MAPMODE_UNKNOWN;
+    g_AotRoundStage = -1;
+    g_AotRoundStages = 0;
+    g_AotRoundLine[0] = '\0';
+}
+
+public void OnAotMapModeRoundStart(Event event, const char[] name, bool dontBroadcast)
+{
+    CreateTimer(AOT_MODE_ROUND_DELAY, Timer_AotMapModeRound, _, TIMER_FLAG_NO_MAPCHANGE);
+}
+
+public Action Timer_AotMapModeRound(Handle timer)
+{
+    CheckAotMapModeRound();
+    return Plugin_Stop;
+}
+
+// The mode of the round being played; the map's before its first round.
+stock int GetAotRoundMode()
+{
+    return g_AotRoundMode;
+}
+
+// The stage being played, from 0; -1 on a map without stages.
+stock int GetAotMapStage()
+{
+    return g_AotRoundStage;
+}
+
+// The map's stages: its enabled rounds, 0 or 1 without stages.
+stock int GetAotMapStages()
+{
+    return g_AotRoundStages;
+}
+
+void CheckAotMapModeRound()
+{
+    GetAotMapMode();
+    int mapMode = g_AotMapMode;
+    g_AotModeRounds++;
+    int redCarts;
+    int bluCarts;
+    int watcher = -1;
+    while ((watcher = FindEntityByClassname(watcher, "team_train_watcher")) != -1)
+    {
+        if (GetAotEntInt(watcher, "m_bDisabled"))
+        {
+            continue;
+        }
+        int team = GetAotEntInt(watcher, "m_iTeamNum");
+        redCarts += team == view_as<int>(TFTeam_Red) ? 1 : 0;
+        bluCarts += team == view_as<int>(TFTeam_Blue) ? 1 : 0;
+    }
+    int points;
+    int redPoints;
+    int bluPoints;
+    char stageName[64];
+    CountAotRoundPoints(points, redPoints, bluPoints, stageName, sizeof(stageName));
+    int mode = mapMode;
+    if ((mapMode == AOT_MAPMODE_PAYLOAD || mapMode == AOT_MAPMODE_RACE) && redCarts + bluCarts > 0)
+    {
+        bool race = g_AotMapCounts.multipleEscort || (redCarts > 0 && bluCarts > 0);
+        mode = race ? AOT_MAPMODE_RACE : AOT_MAPMODE_PAYLOAD;
+    }
+    else if ((mapMode == AOT_MAPMODE_AD || mapMode == AOT_MAPMODE_CP || mapMode == AOT_MAPMODE_TC) && points > 0)
+    {
+        mode = DecideAotPointMode(false, redPoints, bluPoints, g_AotMapCounts.rounds);
+    }
+    g_AotRoundMode = mode;
+    char modeName[32];
+    char mapModeName[32];
+    char stage[96];
+    GetAotMapModeName(mode, modeName, sizeof(modeName));
+    GetAotMapModeName(mapMode, mapModeName, sizeof(mapModeName));
+    stage[0] = '\0';
+    if (g_AotRoundStage != -1)
+    {
+        FormatEx(stage, sizeof(stage), ", stage %d of %d (%s)", g_AotRoundStage + 1, g_AotRoundStages, stageName);
+    }
+    char line[256];
+    FormatEx(line, sizeof(line), "plays %s%s (%d points in play, %d owned by RED and %d by BLU, %d carts on (%d RED, %d BLU)); the map plays %s",
+        modeName, stage, points, redPoints, bluPoints, redCarts + bluCarts, redCarts, bluCarts, mapModeName);
+    AotTrace("map_mode_round", "map=%s round=%d mode=%d map_mode=%d stage=%d stages=%d points=%d red_carts=%d blu_carts=%d",
+        g_AotMap, g_AotModeRounds, mode, mapMode, g_AotRoundStage + 1, g_AotRoundStages, points, redCarts, bluCarts);
+    if (!StrEqual(line, g_AotRoundLine))
+    {
+        strcopy(g_AotRoundLine, sizeof(g_AotRoundLine), line);
+        LogMessage("AOT: %s round %d: %s", g_AotMap, g_AotModeRounds, line);
+    }
+}
+
+// The control points of the round being played (all of them on a map without
+// rounds), AOT's own left out, and which stage that round is.
+void CountAotRoundPoints(int &points, int &redPoints, int &bluPoints, char[] stageName, int maxlen)
+{
+    int resource = GetAotObjectiveResource();
+    bool mini = resource != -1 && GetEntProp(resource, Prop_Send, "m_bPlayingMiniRounds") != 0;
+    int stagePoint = -1;
+    int point = -1;
+    char name[64];
+    while ((point = FindEntityByClassname(point, "team_control_point")) != -1)
+    {
+        GetEntPropString(point, Prop_Data, "m_iName", name, sizeof(name));
+        if (StrEqual(name, AOT_MARKER_NAME) || StrEqual(name, "aot_logic"))
+        {
+            continue;
+        }
+        int index = GetAotEntInt(point, "m_iPointIndex");
+        if (mini && (index < 0 || index >= AOT_MODE_ROUND_POINTS || !GetEntProp(resource, Prop_Send, "m_bInMiniRound", _, index)))
+        {
+            continue;
+        }
+        points++;
+        int owner = GetAotEntInt(point, "m_iDefaultOwner");
+        redPoints += owner == view_as<int>(TFTeam_Red) ? 1 : 0;
+        bluPoints += owner == view_as<int>(TFTeam_Blue) ? 1 : 0;
+        stagePoint = stagePoint == -1 ? point : stagePoint;
+    }
+    FindAotRoundStage(mini ? stagePoint : -1, stageName, maxlen);
+}
+
+// The enabled rounds of the map, and the place by priority (TF2 plays the
+// highest first) of the one holding this point.
+void FindAotRoundStage(int point, char[] stageName, int maxlen)
+{
+    g_AotRoundStages = 0;
+    g_AotRoundStage = -1;
+    strcopy(stageName, maxlen, "none");
+    char pointName[64];
+    pointName[0] = '\0';
+    if (point != -1)
+    {
+        GetEntPropString(point, Prop_Data, "m_iName", pointName, sizeof(pointName));
+    }
+    int played = -1;
+    int round = -1;
+    char names[256];
+    char padded[258];
+    char wanted[70];
+    FormatEx(wanted, sizeof(wanted), " %s ", pointName);
+    while ((round = FindEntityByClassname(round, "team_control_point_round")) != -1)
+    {
+        if (GetAotEntInt(round, "m_bDisabled"))
+        {
+            continue;
+        }
+        g_AotRoundStages++;
+        GetEntPropString(round, Prop_Data, "m_iszCPNames", names, sizeof(names));
+        FormatEx(padded, sizeof(padded), " %s ", names);
+        if (played == -1 && pointName[0] != '\0' && StrContains(padded, wanted, false) != -1)
+        {
+            played = round;
+        }
+    }
+    if (played == -1 || g_AotRoundStages < 2)
+    {
+        return;
+    }
+    GetEntPropString(played, Prop_Data, "m_iName", stageName, maxlen);
+    int priority = GetAotEntInt(played, "m_nPriority");
+    g_AotRoundStage = 0;
+    round = -1;
+    while ((round = FindEntityByClassname(round, "team_control_point_round")) != -1)
+    {
+        if (round != played && !GetAotEntInt(round, "m_bDisabled") && GetAotEntInt(round, "m_nPriority") > priority)
+        {
+            g_AotRoundStage++;
+        }
+    }
+}

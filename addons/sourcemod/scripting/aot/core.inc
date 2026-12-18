@@ -64,8 +64,15 @@ void LowerAotString(char[] text)
     }
 }
 
+// A Mann vs. Machine map of its own. The map being played is read from its
+// entities (map_mode.inc); any other map, whose entities AOT cannot see, goes
+// by its mvm_ name, as TF2's own map lists do.
 bool IsAotMvmMapName(const char[] map)
 {
+    if (g_AotMap[0] != '\0' && StrEqual(map, g_AotMap, false) && IsAotMapModeKnown())
+    {
+        return IsAotMvmMap();
+    }
     return StrContains(map, "mvm_", false) == 0;
 }
 

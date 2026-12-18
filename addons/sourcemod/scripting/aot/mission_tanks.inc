@@ -29,11 +29,11 @@
 #define AOT_NO_TANK_HEALTH_SHARE 6
 #define AOT_NO_TANK_BASE_DEPTH 4
 
-// A Tank may run here: the map's own carts make it payload or payload race.
+// A Tank may run here: the map's own carts make it payload or payload race
+// (map_mode.inc decides, for every part of AOT).
 bool IsAotTankMap()
 {
-    int mode = GetAotMapMode();
-    return mode == AOT_MAPMODE_PAYLOAD || mode == AOT_MAPMODE_RACE;
+    return IsAotCartMap();
 }
 
 // On a map without a cart: loadName becomes the mission's copy without Tanks,

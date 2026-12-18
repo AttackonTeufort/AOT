@@ -28,6 +28,7 @@ void InitAotPlayModes()
     InitAotBluAttack();
     InitAotAttackTimer();
     InitAotAttackStages();
+    InitAotMapModeRound();
     InitAotBluSlots();
     InitAotBluSpawn();
     InitAotBotAttributesGuard();

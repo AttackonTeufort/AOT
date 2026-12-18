@@ -117,6 +117,8 @@ for k in $(seq 0 $((AM_INST - 1))); do
 	done
 	grep -q "^rc=0" $f || bad=$((bad + 1))
 done
+# SourceMod's own logs of each server (AOT's LogMessage lines), kept before the servers go.
+for k in $(seq 0 $((AM_INST - 1))); do mkdir -p $O/i$k-logs && cp $T/i$k/tf/addons/sourcemod/logs/L*.log $O/i$k-logs/ 2>/dev/null; done
 for k in $(seq 0 $((AM_INST - 1))); do rm -rf $T/i$k; done
 echo "AM-END $AM_TAG: $bad of $AM_INST servers had a failure"
 [ $bad = 0 ]

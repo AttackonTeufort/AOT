@@ -2,6 +2,17 @@
 
 What changed in each Attack on Teufort release, for server owners. Each section is that release's notes on GitHub.
 
+## Unreleased
+
+### New
+
+- **AOT reads more kinds of maps.** Territorial control, attack/defend and payload race maps in several stages, maps with both flags and points, Medieval, Mannpower, Versus Saxton Hale and Zombie Infection maps are now told apart by the map's own entities, and AOT checks again at every round start, so a stage that plays differently is followed. The server log says which mode each map and each round plays. Special Delivery still goes by the `sd_` name, and the log says whether the map's neutral Australium and capture zone confirm it.
+
+### Fixed
+
+- **Embargo and carts that change hands.** On Embargo the bomb is flown in during the setup, which never ran in Mann vs. Machine, so the robots found no cart. AOT now runs it, and the robots follow the bomb onto the truck and the crane to the end. On other maps where a stage moves the cart on a flatcar or a lift, the robots follow the cart that is in play.
+- **Tanks only on payload maps.** On a map without a cart, a mission's Tanks are now a Giant Heavy each, for the same money, so the wave panel, wave bar and money no longer count a Tank that never comes.
+
 ## 1.5.3
 
 Robots no longer stand in their spawn room on maps where they cannot walk to the objective, and more payload maps start the next wave without a round restart.
