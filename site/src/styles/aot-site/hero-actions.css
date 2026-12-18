@@ -145,14 +145,25 @@
 		padding: 0.25rem 0.4rem 0.15rem;
 		font-size: 0.85rem;
 	}
-}
 
-/* Narrow phones: GitHub is its mark and the count and the agents' chips sit
- * closer, so the agent's words fit on one line; on the narrowest the chips
- * go too. */
-@media (max-width: 480px) {
+	/* GitHub is its mark and the count (the link keeps its full name), so
+	 * the agent's chips and words fit inside their button (#60: from 481 to
+	 * 700 wide they stuck out 25px past its left edge). */
 	.aot-stars__word {
 		display: none;
+	}
+}
+
+/* Narrow phones: GitHub is its mark alone (the count stays in the link's
+ * name) and the agents' chips are smaller, overlapping only a little so
+ * every logo still reads; on the narrowest the chips go too. */
+@media (max-width: 480px) {
+	.aot-stars .aot-hero__chip {
+		display: none;
+	}
+
+	.aot-hero__actions .aot-onboard {
+		gap: 0.4rem;
 	}
 
 	.aot-agents__chip {
@@ -161,7 +172,7 @@
 	}
 
 	.aot-agents__chip + .aot-agents__chip {
-		margin-left: -0.55rem;
+		margin-left: -0.35rem;
 	}
 
 	.aot-agents__chip img {

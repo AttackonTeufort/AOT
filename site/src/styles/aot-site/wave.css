@@ -26,9 +26,13 @@
 	left: max(0.5rem, calc(50% - 46rem));
 }
 
+/* The Soldier stands just past the Giant Heavy's right shoulder, like the
+ * Demoman beside the Sentry Buster. The Heavy is about 0.78 of its height
+ * wide, so 0.66 of that height leaves a sliver of overlap at every width
+ * (#59: at a fixed offset the Heavy hid the Soldier whole at 1440x900). */
 .aot-hero__robot[data-spot="left-back"] {
 	bottom: 6rem;
-	left: max(9rem, calc(50% - 36rem));
+	left: calc(max(0.5rem, 50% - 46rem) + min(44vh, 30vw) * 0.66);
 	height: min(30vh, 20vw);
 	filter: brightness(0.6) saturate(0.8);
 }
