@@ -315,7 +315,7 @@ public void Frame_AotPointOwnedByBlu(any ref)
 int GetAotGoalPointIndex()
 {
     int resource = GetAotObjectiveResource();
-    if (resource == -1 || GameRules_GetProp("m_bPlayingKoth"))
+    if (resource == -1 || IsAotKothMap())
     {
         return -1;
     }

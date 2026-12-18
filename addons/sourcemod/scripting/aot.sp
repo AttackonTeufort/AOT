@@ -48,6 +48,7 @@
 #include "aot/spawn_spare.inc"
 #include "aot/entities.inc"
 #include "aot/map_load.inc"
+#include "aot/map_mode.inc"
 #include "aot/missions.inc"
 #include "aot/mission_vote.inc"
 #include "aot/robot_gatebots.inc"
@@ -82,6 +83,7 @@
 #include "aot/outcome.inc"
 #include "aot/koth_clock.inc"
 #include "aot/robot_goal.inc"
+#include "aot/robot_spread.inc"
 #include "aot/bomb_deploy.inc"
 #include "aot/bomb_deploy_copy.inc"
 #include "aot/bomb_capture.inc"
@@ -176,6 +178,8 @@ public void OnMapInit(const char[] mapName)
     ResetAotMap();
     FinishAotNavGenerate();
     NormalizeAotMapName(mapName, g_AotMap, sizeof(g_AotMap));
+    // Before AOT's own edits: the mode of the map as it shipped (map_mode.inc).
+    DetectAotMapMode(g_AotMap);
     AppendAotLogic(g_AotMap, mapName);
     ReadAotPutBackMap();
 }
@@ -188,6 +192,7 @@ public void OnMapStart()
 
 public void OnConfigsExecuted()
 {
+    LogAotMapModeRules();
     StartAotMission();
     StartAotPlayModes();
 }
@@ -221,6 +226,7 @@ public void OnEntityDestroyed(int entity)
 void ResetAotMap()
 {
     ForgetAotPopfileCheck();
+    ForgetAotMapMode();
     g_AotPlanned = false;
     g_AotRuntime = false;
     g_AotRedIntelCount = 0;

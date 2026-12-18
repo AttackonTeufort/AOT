@@ -13,7 +13,8 @@
 //   - control points: the next point the robots may capture, walking the
 //     chain from their base point towards the defenders', so the points fall
 //     in order (BLU towards RED, or RED towards BLU when reversed, as in
-//     robot_team.inc).
+//     robot_team.inc). With two or more points open at once, the robots
+//     spread over all of them (robot_spread.inc).
 // With the humans attacking as BLU the robots defend, and the place is where BLU
 // is to be stopped: a Tank of BLU's while one is out, else the same cart, hill
 // or point.
@@ -120,7 +121,7 @@ int FindAotGoalPointIndex()
     {
         return -1;
     }
-    if (count == 1 || GameRules_GetProp("m_bPlayingKoth"))
+    if (count == 1 || IsAotKothMap())
     {
         // The hill, held or not: the robots take it or stand on it.
         return 0;
@@ -241,21 +242,38 @@ bool FindAotRobotGoal(float origin[3], char[] kind, int maxlen, int &index)
         // A payload map between stages: no cart to push yet.
         return false;
     }
-    index = FindAotGoalPointIndex();
+    // Two or more open points: the robots spread over them (robot_spread.inc)
+    // and the main marker takes the one they are closest to taking.
+    index = PlanAotSpread();
+    if (index == -1)
+    {
+        index = FindAotGoalPointIndex();
+    }
+    if (index == -1 || !GetAotPointGoalOrigin(index, origin))
+    {
+        index = -1;
+        return false;
+    }
+    strcopy(kind, maxlen, IsAotKothMap() ? "hill" : "point");
+    return true;
+}
+
+// Where the robots stand to take a point: the middle of its capture area, on
+// the floor. False when the map has no point with this index.
+bool GetAotPointGoalOrigin(int index, float origin[3])
+{
     int point = -1;
-    while (index != -1 && (point = FindEntityByClassname(point, "team_control_point")) != -1)
+    while ((point = FindEntityByClassname(point, "team_control_point")) != -1)
     {
         if (GetEntProp(point, Prop_Data, "m_iPointIndex") == index)
         {
             break;
         }
     }
-    if (index == -1 || point == -1)
+    if (point == -1)
     {
-        index = -1;
         return false;
     }
-    strcopy(kind, maxlen, GameRules_GetProp("m_bPlayingKoth") ? "hill" : "point");
     int area = FindAotCaptureArea(point);
     if (area != -1)
     {

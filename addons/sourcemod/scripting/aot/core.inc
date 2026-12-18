@@ -76,11 +76,6 @@ bool IsAotUnplayableMapName(const char[] map)
     return StrContains(map, "background", false) == 0 || StrEqual(map, "itemtest", false) || StrContains(map, "tr_", false) == 0;
 }
 
-bool IsAotMvmMap()
-{
-    return IsAotMvmMapName(g_AotMap);
-}
-
 // ---- Entities -----------------------------------------------------------------
 
 // An entity without a networked slot has no index: SourceMod hands out its

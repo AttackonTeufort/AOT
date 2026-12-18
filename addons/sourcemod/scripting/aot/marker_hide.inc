@@ -289,9 +289,8 @@ public void OnAotIntelSpawned(int flag)
 public void OnAotReturnIconSpawned(int icon)
 {
     int owner = GetEntPropEnt(icon, Prop_Data, "m_hOwnerEntity");
-    int marker = GetAotMarker();
     bool hidden = owner > MaxClients && !IsAotBluAttack() && FindAotHiddenIntel(owner) != -1;
-    if (hidden || (marker != -1 && owner == marker))
+    if (hidden || (owner > MaxClients && IsAotMarkerFlag(owner)))
     {
         KeepAotEntityUnsent(icon);
     }

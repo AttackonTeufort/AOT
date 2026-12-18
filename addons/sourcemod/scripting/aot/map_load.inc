@@ -63,7 +63,7 @@ void AppendAotLogic(const char[] mapName, const char[] raw)
     g_AotMapSwapped = false;
     g_AotBluAttack = false;
     g_AotBothSides = false;
-    if (IsAotMvmMapName(mapName) || !g_CvarAotEnabled.BoolValue)
+    if (IsAotMvmMap() || !g_CvarAotEnabled.BoolValue)
     {
         return;
     }

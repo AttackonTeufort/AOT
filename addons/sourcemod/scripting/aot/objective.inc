@@ -80,7 +80,7 @@ int GetAotFlagTeam(int flag)
 // RED's. Switched-off flags and AOT's own marker do not count.
 bool IsAotRobotGoalFlag(int flag)
 {
-    if (flag == GetAotMarker() || (GetEntProp(flag, Prop_Send, "m_bDisabled") && !IsAotIntelLeaving(flag)))
+    if (IsAotMarkerFlag(flag) || (GetEntProp(flag, Prop_Send, "m_bDisabled") && !IsAotIntelLeaving(flag)))
     {
         return false;
     }
@@ -196,22 +196,28 @@ bool IsAotMarkerWanted()
 void HoldAotMarkerDropped()
 {
     int flag = GetAotMarker();
-    if (flag == -1)
+    if (flag != -1 && HoldAotFlagDropped(flag))
     {
-        return;
-    }
-    int owner = GetEntPropEnt(flag, Prop_Send, "m_hOwnerEntity");
-    if (owner >= 1 && owner <= MaxClients)
-    {
-        // A robot got it in the moment it was home: take it back and put it
-        // on a player again.
-        AcceptEntityInput(flag, "ForceDrop");
+        // A robot got it in the moment it was home: put it on a player again.
         g_NextAotMarkerMoveAt = 0.0;
+    }
+}
+
+// Any of AOT's markers (robot_spread.inc has more). True when a robot had it.
+bool HoldAotFlagDropped(int flag)
+{
+    int owner = GetEntPropEnt(flag, Prop_Send, "m_hOwnerEntity");
+    bool taken = owner >= 1 && owner <= MaxClients;
+    if (taken)
+    {
+        // A robot got it in the moment it was home: take it back.
+        AcceptEntityInput(flag, "ForceDrop");
     }
     SetEntProp(flag, Prop_Send, "m_nFlagStatus", AOT_FLAG_DROPPED);
     // A dropped flag goes home when this runs out.
     SetEntPropFloat(flag, Prop_Send, "m_flResetTime", GetGameTime() + 600.0);
     KeepAotEntityUnsent(flag);
+    return taken;
 }
 
 int CreateAotMarker()
@@ -221,7 +227,18 @@ int CreateAotMarker()
     {
         return entity;
     }
-    entity = CreateEntityByName("item_teamflag");
+    entity = MakeAotMarkerFlag();
+    if (entity != -1)
+    {
+        g_AotMarker = AotEntRef(entity);
+    }
+    return entity;
+}
+
+// A new marker, hidden and untouchable, or -1.
+int MakeAotMarkerFlag()
+{
+    int entity = CreateEntityByName("item_teamflag");
     if (entity == -1)
     {
         return -1;
@@ -244,7 +261,6 @@ int CreateAotMarker()
     HideAotMarkerFromPlayers(entity);
     SDKHook(entity, SDKHook_StartTouch, OnAotMarkerTouch);
     SDKHook(entity, SDKHook_Touch, OnAotMarkerTouch);
-    g_AotMarker = AotEntRef(entity);
     return entity;
 }
 
@@ -256,14 +272,11 @@ public Action OnAotMarkerTouch(int entity, int other)
 
 void RemoveAotMarker()
 {
+    StopAotSpread();
     int flag = GetAotMarker();
     if (flag != -1)
     {
-        // Back to an ordinary flag at home first, then gone at once, not at
-        // the end of the frame: a round restart may follow in this frame.
-        SetEntProp(flag, Prop_Send, "m_nFlagStatus", 0);
-        SetEntPropFloat(flag, Prop_Send, "m_flResetTime", 0.0);
-        RemoveEntity(flag);
+        DeleteAotMarkerFlag(flag);
     }
     g_AotMarker = INVALID_ENT_REFERENCE;
     g_AotMarkerGoal[0] = '\0';
@@ -405,12 +418,31 @@ void TickAotMarker()
     MoveAotMarkerToItsPlace();
 }
 
+// Back to an ordinary flag at home first, then gone at once, not at the end
+// of the frame: a round restart may follow in this frame.
+void DeleteAotMarkerFlag(int flag)
+{
+    SetEntProp(flag, Prop_Send, "m_nFlagStatus", 0);
+    SetEntPropFloat(flag, Prop_Send, "m_flResetTime", 0.0);
+    RemoveEntity(flag);
+}
+
 void MoveAotMarkerToItsPlace()
 {
     if (MoveAotMarkerToGoal())
     {
+        // On a point: the other open points get markers too (robot_spread.inc).
+        if (g_AotMarkerGoalIndex != -1)
+        {
+            PlaceAotSpreadMarkers();
+        }
+        else
+        {
+            StopAotSpread();
+        }
         return;
     }
+    StopAotSpread();
     // No objective: a player. At once when the marker was on an objective.
     float interval = g_CvarAotMarkerInterval.FloatValue;
     if (g_AotMarkerGoal[0] != '\0')

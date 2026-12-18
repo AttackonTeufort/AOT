@@ -36,7 +36,7 @@
 // A King of the Hill map that AOT turned into Mann vs. Machine.
 bool IsAotKothWanted()
 {
-    return AreAotMapRulesWanted() && GameRules_GetProp("m_bPlayingKoth") != 0;
+    return AreAotMapRulesWanted() && IsAotKothMap();
 }
 
 // Both clocks full and paused, and at a wave start the hill locked for the
@@ -96,17 +96,17 @@ void TickAotKothClock()
     int other = GameRules_GetPropEnt(reversed ? "m_hBlueKothTimer" : "m_hRedKothTimer");
     if (other > MaxClients && IsValidEntity(other))
     {
-        bool robotsHold = IsAotBluAttack() && GetEntProp(point, Prop_Send, "m_iTeamNum") == GetAotDefendTeam();
+        bool robotsHold = IsAotBluAttack() && DoesAotTeamHoldEveryHill(GetAotDefendTeam());
         RunAotBluKothClock(other, robotsHold);
-        if (robotsHold && !g_AotObjectiveReached && GetAotClockLeft(other) <= 0.0 && !IsAotPointBeingCaptured(point))
+        if (robotsHold && !g_AotObjectiveReached && GetAotClockLeft(other) <= 0.0 && !IsAotAnyHillBeingCaptured())
         {
             LoseAotAttackWave();
             return;
         }
     }
-    bool held = GetEntProp(point, Prop_Send, "m_iTeamNum") == GetAotAttackSide();
+    bool held = DoesAotTeamHoldEveryHill(GetAotAttackSide());
     RunAotBluKothClock(clock, held);
-    if (!held || GetAotClockLeft(clock) > 0.0 || IsAotPointBeingCaptured(point))
+    if (!held || GetAotClockLeft(clock) > 0.0 || IsAotAnyHillBeingCaptured())
     {
         return;
     }
@@ -139,14 +139,35 @@ float GetAotClockLeft(int clock)
     return GetEntPropFloat(clock, Prop_Send, "m_flTimerEndTime") - GetGameTime();
 }
 
-// A team is capturing the point (the objective resource's m_iCappingTeam).
-bool IsAotPointBeingCaptured(int point)
+// A map with more than one hill (2koth_abbey) runs a team's clock only while
+// it holds all of them (its capture counters), so AOT asks the same. With one
+// hill this is that hill.
+bool DoesAotTeamHoldEveryHill(int team)
 {
     int resource = GetAotObjectiveResource();
-    int index = GetEntProp(point, Prop_Data, "m_iPointIndex");
-    if (resource == -1 || index < 0 || index >= AOT_MAX_POINTS)
+    int count = resource == -1 ? 0 : GetEntProp(resource, Prop_Send, "m_iNumControlPoints");
+    count = count > AOT_MAX_POINTS ? AOT_MAX_POINTS : count;
+    for (int index = 0; index < count; index++)
     {
-        return false;
+        if (GetEntProp(resource, Prop_Send, "m_iOwner", _, index) != team)
+        {
+            return false;
+        }
     }
-    return GetEntProp(resource, Prop_Send, "m_iCappingTeam", _, index) != 0;
+    return count > 0;
+}
+
+bool IsAotAnyHillBeingCaptured()
+{
+    int resource = GetAotObjectiveResource();
+    int count = resource == -1 ? 0 : GetEntProp(resource, Prop_Send, "m_iNumControlPoints");
+    count = count > AOT_MAX_POINTS ? AOT_MAX_POINTS : count;
+    for (int index = 0; index < count; index++)
+    {
+        if (GetEntProp(resource, Prop_Send, "m_iCappingTeam", _, index) != 0)
+        {
+            return true;
+        }
+    }
+    return false;
 }
