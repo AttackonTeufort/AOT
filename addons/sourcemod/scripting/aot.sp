@@ -88,6 +88,7 @@
 #include "aot/koth_clock.inc"
 #include "aot/payload_cart.inc"
 #include "aot/goal_rd.inc"
+#include "aot/goal_pd_pickup.inc"
 #include "aot/goal_pd.inc"
 #include "aot/goal_sd.inc"
 #include "aot/goal_pass.inc"
