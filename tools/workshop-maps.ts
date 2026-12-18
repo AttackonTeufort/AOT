@@ -24,6 +24,7 @@ import { readFile, writeFile } from "node:fs/promises";
 import { join } from "node:path";
 
 import { repoRoot } from "./aot-files";
+import { fetchWithRetry } from "./fetch-retry";
 import { BUILT_IN_LIST } from "./map-check";
 import { coreMapName, type WorkshopMap, WORKSHOP_LIST, workshopProblems } from "./workshop-list";
 
@@ -73,12 +74,21 @@ function withDocsTable(page: string, maps: readonly WorkshopMap[]): string {
 	return page.slice(0, start) + docsTable(maps) + page.slice(end + DOCS_END.length);
 }
 
+/** A request with a time limit and retries (tools/fetch-retry.ts); an error answer throws. */
+async function okResponse(url: string, init: RequestInit = {}): Promise<Response> {
+	const response = await fetchWithRetry(url, init);
+	if (!response.ok) {
+		throw new Error(`${url}: HTTP ${response.status}`);
+	}
+	return response;
+}
+
 /** What --online finds: items Steam does not serve as a TF2 map, and items a built-in map's wiki page links to. */
 async function onlineProblems(maps: readonly WorkshopMap[], builtIn: readonly BuiltIn[]): Promise<string[]> {
 	const problems: string[] = [];
 	const body = new URLSearchParams({ itemcount: String(maps.length) });
 	maps.forEach((map, index) => body.set(`publishedfileids[${index}]`, map.workshopId));
-	const steam = await fetch("https://api.steampowered.com/ISteamRemoteStorage/GetPublishedFileDetails/v1/", { body, method: "POST" });
+	const steam = await okResponse("https://api.steampowered.com/ISteamRemoteStorage/GetPublishedFileDetails/v1/", { body, method: "POST" });
 	const items = ((await steam.json()) as { response: { publishedfiledetails: Record<string, unknown>[] } }).response.publishedfiledetails;
 	for (const item of items) {
 		const map = maps.find((entry) => entry.workshopId === item.publishedfileid);
@@ -92,7 +102,7 @@ async function onlineProblems(maps: readonly WorkshopMap[], builtIn: readonly Bu
 		let more: Record<string, string> = {};
 		do {
 			const query = new URLSearchParams({ action: "query", ellimit: "max", format: "json", prop: "extlinks", redirects: "1", titles: titles.slice(index, index + 40).join("|"), ...more });
-			const page = (await (await fetch(`https://wiki.teamfortress.com/w/api.php?${query}`)).json()) as {
+			const page = (await (await okResponse(`https://wiki.teamfortress.com/w/api.php?${query}`)).json()) as {
 				continue?: Record<string, string>;
 				query: { pages: Record<string, { extlinks?: { "*": string }[]; title: string }> };
 			};

@@ -231,8 +231,21 @@ void RestartAotForCart(float progress, const char[] why)
 // The cash RED has not picked up yet (the objective resource's world money,
 // what TF2 shows as missed): taken off the map and counted as picked up by
 // the team. Returns the amount.
+// Applied once per server tick: the packs are removed only at the end of the
+// frame and the world money drops with them, so a second call in the same
+// frame (a stage change and a wave win together) would pay the same cash
+// twice.
+int g_AotLeftoverCashTick = -1;
+
 int CollectAotLeftoverCash()
 {
+    int tick = GetGameTickCount();
+    if (tick == g_AotLeftoverCashTick)
+    {
+        AotTrace("aot_leftover_cash", "result=ignored reason=same_tick tick=%d", tick);
+        return 0;
+    }
+    g_AotLeftoverCashTick = tick;
     int resource = GetAotObjectiveResource();
     int cash = resource != -1 ? GetEntProp(resource, Prop_Send, "m_nMvMWorldMoney") : 0;
     if (cash <= 0 || !AddAotLastWaveCredits(cash))

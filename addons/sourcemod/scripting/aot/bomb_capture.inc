@@ -187,7 +187,9 @@ void PayAotCaptureReward()
     {
         if (IsClientInGame(client) && GetClientTeam(client) == GetAotDefendTeam())
         {
-            SetEntProp(client, Prop_Send, "m_nCurrency", GetEntProp(client, Prop_Send, "m_nCurrency") + AOT_CAPTURE_REWARD);
+            // Capped like every other payout: TF2 shows at most AOT_MAX_CURRENCY.
+            int currency = GetEntProp(client, Prop_Send, "m_nCurrency") + AOT_CAPTURE_REWARD;
+            SetEntProp(client, Prop_Send, "m_nCurrency", currency > AOT_MAX_CURRENCY ? AOT_MAX_CURRENCY : currency);
         }
     }
 }

@@ -1,8 +1,10 @@
 // Polite requests to the Team Fortress Wiki: one at a time, a short pause
-// between them, a User-Agent that says who is asking, and a retry or two when
-// the wiki is busy. Plus the lookups scripts/vanilla-maps.ts needs: a page's
-// HTML, and the page and picture of a map the list of maps does not have.
+// between them, a User-Agent that says who is asking, a time limit, and a
+// retry or two when the wiki is busy or the connection drops. Plus the
+// lookups scripts/vanilla-maps.ts needs: a page's HTML, and the page and
+// picture of a map the list of maps does not have.
 
+import { fetchWithRetry, isRetryableStatus } from "../../tools/fetch-retry";
 import { readPicture, WIKI, type WikiPicture } from "./wiki-map-table";
 
 const USER_AGENT = "AOT-site-build/1.0";
@@ -10,6 +12,8 @@ const API = `${WIKI}/w/api.php`;
 /** Pause between two requests, in milliseconds. */
 const PAUSE = 350;
 const RETRIES = 3;
+/** Time limit of one request, in milliseconds. */
+const TIMEOUT = 30_000;
 
 let last = 0;
 
@@ -23,14 +27,26 @@ export async function wikiGet(url: string): Promise<Response | null> {
 			await sleep(wait);
 		}
 		last = Date.now();
-		const response = await fetch(url, { headers: { "User-Agent": USER_AGENT } });
+		// One try per round here, so the pause above stays between every two
+		// requests; fetchWithRetry adds the time limit.
+		let response: Response;
+		try {
+			response = await fetchWithRetry(url, { headers: { "User-Agent": USER_AGENT } }, { attempts: 1, timeoutMs: TIMEOUT });
+		} catch (error) {
+			// A dropped connection or no answer in time: like a busy wiki.
+			if (attempt < RETRIES) {
+				await sleep(2000 * (attempt + 1));
+				continue;
+			}
+			throw error;
+		}
 		if (response.status === 404) {
 			return null;
 		}
 		if (response.ok) {
 			return response;
 		}
-		if ((response.status === 429 || response.status >= 500) && attempt < RETRIES) {
+		if (isRetryableStatus(response.status) && attempt < RETRIES) {
 			await sleep(2000 * (attempt + 1));
 			continue;
 		}

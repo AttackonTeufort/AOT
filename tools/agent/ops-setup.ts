@@ -3,10 +3,11 @@
 // opened in a map pack of its own has both without copying anything by hand.
 
 import { existsSync } from "node:fs";
-import { cp, mkdir, readFile, writeFile } from "node:fs/promises";
+import { cp, mkdir } from "node:fs/promises";
 import { join, relative, resolve } from "node:path";
 
 import { repoRoot } from "../aot-files";
+import { updateFileAtomic } from "../atomic-write";
 import { isCheckout } from "./context";
 import { listGuides } from "./guides";
 import { type Operation, text, ToolError } from "./registry";
@@ -16,11 +17,11 @@ const SKILLS_TARGET = join(".claude", "skills");
 
 type McpConfig = { mcpServers?: Record<string, unknown> } & Record<string, unknown>;
 
-/** The folder's .mcp.json, or an empty one. Throws on a file that is not JSON, rather than lose what it holds. */
-async function readMcpConfig(path: string): Promise<McpConfig> {
-	if (!existsSync(path)) return {};
+/** A .mcp.json's text read, or an empty one for none. Throws on a file that is not JSON, rather than lose what it holds. */
+function parseMcpConfig(path: string, content: string | null): McpConfig {
+	if (content === null) return {};
 	try {
-		const parsed = JSON.parse(await readFile(path, "utf8")) as unknown;
+		const parsed = JSON.parse(content) as unknown;
 		if (parsed === null || typeof parsed !== "object" || Array.isArray(parsed)) throw new Error("not an object");
 		return parsed as McpConfig;
 	} catch {
@@ -56,9 +57,14 @@ const agentSetup: Operation = {
 			throw new ToolError(`the TF2 maps folder ${mapsDir} is not there`);
 		}
 		const mcpPath = join(target, MCP_FILE);
-		const config = await readMcpConfig(mcpPath);
 		const server = serverEntry(target, mapsDir);
-		await writeFile(mcpPath, `${JSON.stringify({ ...config, mcpServers: { ...(config.mcpServers ?? {}), aot: server } }, null, "\t")}\n`);
+		// Merged into what the file holds at the moment of writing, all at once:
+		// a server another tool adds at the same time is kept, and running this
+		// twice gives the same file.
+		await updateFileAtomic(mcpPath, (current) => {
+			const config = parseMcpConfig(mcpPath, current);
+			return `${JSON.stringify({ ...config, mcpServers: { ...(config.mcpServers ?? {}), aot: server } }, null, "\t")}\n`;
+		});
 		const skills = [];
 		for (const guide of listGuides()) {
 			const to = join(target, SKILLS_TARGET, guide.name);

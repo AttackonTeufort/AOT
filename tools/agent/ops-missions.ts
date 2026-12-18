@@ -2,11 +2,12 @@
 // a folder, and writing a new one.
 
 import { existsSync } from "node:fs";
-import { copyFile, mkdir, mkdtemp, readdir, readFile, rm, writeFile } from "node:fs/promises";
+import { mkdtemp, readdir, readFile, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { basename, dirname, join } from "node:path";
 
 import { repoRoot } from "../aot-files";
+import { writeFileAtomic } from "../atomic-write";
 import { checkMapFiles } from "../map-check";
 import { defaultMission, missionPopfile } from "../map-files";
 import { findMissingBases, findMission, missionLabel, missionNameProblem, type MissionSurvey, ORIGINALS_DIR, POPULATION_DIR, shippedFolders, surveyMission } from "../mission-survey";
@@ -105,6 +106,23 @@ const missionSurvey: Operation = {
 	writes: false,
 };
 
+/**
+ * Puts a mission file in place all at once (tools/atomic-write.ts). Without
+ * overwrite it is created only when the name is free, checked and created in
+ * one step: of two calls at once, or a call and its retry, one writes and the
+ * other is told the file is there, never replacing it.
+ */
+async function placeMission(target: string, content: string | Uint8Array, overwrite: boolean): Promise<void> {
+	try {
+		await writeFileAtomic(target, content, { exclusive: !overwrite });
+	} catch (error) {
+		if ((error as NodeJS.ErrnoException).code === "EEXIST") {
+			throw new ToolError(`${target} is there already: pass overwrite to replace it, or name to add it under another name`);
+		}
+		throw error;
+	}
+}
+
 /** Copies the #base files a mission still misses into the folder, from the places they can come from. Returns the files written. */
 async function bringBases(target: string, root: string, from: readonly string[]): Promise<string[]> {
 	const written: string[] = [];
@@ -114,7 +132,10 @@ async function bringBases(target: string, root: string, from: readonly string[])
 		const copyable = missing.map((base) => ({ base, folder: from.find((folder) => existsSync(join(folder, base))) })).filter((entry) => entry.folder !== undefined);
 		if (copyable.length === 0) break;
 		for (const { base, folder } of copyable) {
-			await copyFile(join(folder as string, base), join(population, base));
+			// A base another call put there in between is kept, not replaced.
+			await writeFileAtomic(join(population, base), await readFile(join(folder as string, base)), { exclusive: true }).catch((error: NodeJS.ErrnoException) => {
+				if (error.code !== "EEXIST") throw error;
+			});
 			written.push(join(population, base));
 		}
 	}
@@ -146,8 +167,7 @@ const missionAdd: Operation = {
 		if (existsSync(target) && !flag(args, "overwrite")) {
 			throw new ToolError(`${target} is there already: pass overwrite to replace it, or name to add it under another name`);
 		}
-		await mkdir(dirname(target), { recursive: true });
-		if (found.path !== target) await copyFile(found.path, target);
+		if (found.path !== target) await placeMission(target, await readFile(found.path), flag(args, "overwrite"));
 		const written = [target, ...(await bringBases(target, root, [dirname(found.path), join(repoRoot, ORIGINALS_DIR)]))];
 		return { ...surveyMission(target, root), written };
 	},
@@ -194,8 +214,7 @@ const missionWrite: Operation = {
 		} finally {
 			await rm(trial, { force: true, recursive: true });
 		}
-		await mkdir(dirname(target), { recursive: true });
-		await writeFile(target, content);
+		await placeMission(target, content, flag(args, "overwrite"));
 		return { ...surveyMission(target, root), written: [target] };
 	},
 	summary: "Write a new mission file from its text",

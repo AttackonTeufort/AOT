@@ -4,11 +4,13 @@
 
 import { spawnSync } from "node:child_process";
 import { existsSync } from "node:fs";
-import { mkdir, rm, writeFile } from "node:fs/promises";
+import { rm, writeFile } from "node:fs/promises";
 import { join } from "node:path";
 
 import { aotScripting, repoRoot } from "./aot-files";
+import { replaceFolder } from "./atomic-write";
 import { buildCommit } from "./build-commit";
+import { fetchWithRetry } from "./fetch-retry";
 
 /**
  * The oldest SourceMod AOT supports and the newest one the test servers run.
@@ -51,19 +53,27 @@ async function compilerFolder(compiler: Compiler): Promise<string> {
 	const windows = process.platform === "win32";
 	const asset = `sourcemod-${compiler.file}-${windows ? "windows.zip" : "linux.tar.gz"}`;
 	const url = `https://github.com/alliedmodders/sourcemod/releases/download/${compiler.version}/${asset}`;
-	const response = await fetch(url);
+	// A slow or busy GitHub is asked again; the whole download has 2 minutes.
+	const response = await fetchWithRetry(url, {}, { timeoutMs: 120_000 });
 	if (!response.ok) {
 		throw new Error(`download failed (${response.status}): ${url}`);
 	}
-	await rm(folder, { force: true, recursive: true });
-	await mkdir(folder, { recursive: true });
-	const archive = join(folder, asset);
-	await writeFile(archive, new Uint8Array(await response.arrayBuffer()));
-	run(windows ? windowsTar : "tar", ["-x", "-f", archive, "-C", folder, "addons/sourcemod/scripting"]);
-	await rm(archive);
-	if (!windows) {
-		run("chmod", ["+x", join(scripting, "spcomp"), join(scripting, "spcomp64")]);
-	}
+	const bytes = new Uint8Array(await response.arrayBuffer());
+	// Unpacked next to the cache and moved in when complete: a failed unpack
+	// leaves no folder that the check above would take for a finished one.
+	await replaceFolder(folder, async (staging) => {
+		const archive = join(staging, asset);
+		await writeFile(archive, bytes);
+		run(windows ? windowsTar : "tar", ["-x", "-f", archive, "-C", staging, "addons/sourcemod/scripting"]);
+		await rm(archive);
+		const unpacked = join(staging, "addons/sourcemod/scripting");
+		if (!windows) {
+			run("chmod", ["+x", join(unpacked, "spcomp"), join(unpacked, "spcomp64")]);
+		}
+		if (!existsSync(join(unpacked, "include/sourcemod.inc"))) {
+			throw new Error(`${asset} has no addons/sourcemod/scripting/include/sourcemod.inc`);
+		}
+	});
 	return scripting;
 }
 

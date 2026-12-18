@@ -6,7 +6,7 @@
 
 import { afterAll, beforeAll, describe, expect, test } from "bun:test";
 import { existsSync } from "node:fs";
-import { mkdtemp, readFile, rm, writeFile } from "node:fs/promises";
+import { mkdtemp, readdir, readFile, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 
@@ -170,6 +170,30 @@ describe("the operations on a map pack", () => {
 		expect(checked.ok).toBe(false);
 		expect(String((checked.problems as string[]).join("\n"))).toContain("ctf_2fort");
 		await run("map_remove_line", { key: "mission", map: "ctf_2fort", section: "missions" });
+	});
+
+	test("parallel map changes all land, and a retried change applies once", async () => {
+		const names = Array.from({ length: 12 }, (_, index) => `spawnbot_${index}`);
+		await Promise.all(names.map((name, index) => run("map_add_spawn", { map: "pl_upward", name, x: index, y: 0, z: 0 })));
+		const text = String((await run("map_show", { map: "pl_upward" })).text);
+		for (const name of names) {
+			expect(text).toContain(`${name} = `);
+		}
+		const first = await run("map_add_removal", { class: "func_respawnroomvisualizer", map: "pl_upward" });
+		const again = await run("map_add_removal", { class: "func_respawnroomvisualizer", map: "pl_upward" });
+		expect(first.changed).toBe(true);
+		expect(again.changed).toBe(false);
+		expect(String(again.text).split("func_respawnroomvisualizer").length - 1).toBe(1);
+	});
+
+	test("two mission_write calls at once for a new name: one writes, the other is refused", async () => {
+		const example = join(aotExamplePack, "scripts", "population", "norm_first_contact.pop");
+		const results = await Promise.allSettled([run("mission_write", { file: example, name: "norm_twice" }), run("mission_write", { file: example, name: "norm_twice" })]);
+		expect(results.filter((result) => result.status === "fulfilled")).toHaveLength(1);
+		const refused = results.find((result) => result.status === "rejected") as PromiseRejectedResult;
+		expect(String(refused.reason)).toContain("is there already");
+		const population = join(pack, "scripts", "population");
+		expect((await readdir(population)).filter((name) => name.startsWith("norm_twice"))).toEqual(["norm_twice.pop"]);
 	});
 
 	test("agent_setup adds the server to .mcp.json, keeps the others, and copies the skills", async () => {

@@ -2,9 +2,9 @@
 // changing the map file one line at a time.
 
 import { existsSync } from "node:fs";
-import { mkdir, readFile, writeFile } from "node:fs/promises";
-import { dirname } from "node:path";
+import { readFile } from "node:fs/promises";
 
+import { updateFileAtomic } from "../atomic-write";
 import { type BspEntity, entityValue, readBsp } from "../bsp";
 import { builtInMaps, checkMapFile, checkMapFiles, type MapFileCheck } from "../map-check";
 import { addMission, addRemoval, addSpawn, type MapSection, newMapFileText, removeLines } from "../map-file-edit";
@@ -32,20 +32,19 @@ type Saved = MapFileCheck & { changed: boolean; created: boolean; path: string; 
 async function changeMapFile(args: Args, change: (text: string) => string): Promise<Saved> {
 	const root = rootOf(args);
 	const map = mapNameOf(args);
-	const before = await loadMapFile(root, map);
-	const start = before.exists ? before.text : newMapFileText(map);
-	let after: string;
-	try {
-		after = change(start);
-	} catch (error) {
-		throw new ToolError(error instanceof Error ? error.message : String(error));
-	}
-	const changed = after !== before.text;
-	if (changed) {
-		await mkdir(dirname(before.path), { recursive: true });
-		await writeFile(before.path, after);
-	}
-	return { ...checkMapFile(parseMapFile(map, after), root), changed, created: !before.exists && changed, path: before.path, text: after };
+	const path = mapFilePath(root, map);
+	// Read, changed and written as one step (tools/atomic-write.ts): two calls at
+	// once both land, a retried call changes nothing the second time, and a
+	// server reading the file never sees half of it.
+	const { after, before } = await updateFileAtomic(path, (current) => {
+		try {
+			return change(current ?? newMapFileText(map));
+		} catch (error) {
+			throw new ToolError(error instanceof Error ? error.message : String(error));
+		}
+	});
+	const changed = after !== before;
+	return { ...checkMapFile(parseMapFile(map, after), root), changed, created: before === null && changed, path, text: after };
 }
 
 /** The mission a map starts with and where it comes from, by the plugin's order (missions.inc). */
