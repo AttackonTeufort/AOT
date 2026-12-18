@@ -18,6 +18,8 @@
 #define DOOR_TOUCH 1
 #define DOOR_PASSING 2
 
+#include "gates.inc"
+
 StringMap g_SelfDoors;
 
 public void OnMapInit(const char[] mapName)
@@ -46,6 +48,7 @@ public void OnMapInit(const char[] mapName)
         }
         delete entry;
     }
+    ReadSetupGates();
 }
 
 void NoteSelfDoors(EntityLumpEntry entry, int kind)
