@@ -53,6 +53,8 @@ void OpenAotSetupGates()
         GetEntPropString(timer, Prop_Data, "m_iName", name, sizeof(name));
         LogMessage("AOT: %s's round timer \"%s\" never ends its setup in Mann vs. Machine; AOT ends it, so the map opens its gates", g_AotMap, name);
         AotTrace("aot_setup_gates", "timer=%s setup=%d", name, GetEntProp(timer, Prop_Send, "m_nSetupTimeLength"));
+        // A cart the map brings in during the setup (payload_cart.inc).
+        FireAotCartCountdowns(timer);
         if (FindEntityByClassname(-1, "tf_logic_robot_destruction") != -1)
         {
             FireEntityOutput(timer, "On1SecRemain", timer);

@@ -91,19 +91,7 @@ void PushAotTankPoint(const float point[3], bool last = false)
 // The enabled watcher of the attacking team (BLU, RED reversed) of the current stage, and the track it watches.
 bool PlanAotTankPayloadRoute(char[] reason, int maxlen)
 {
-    int watcher = -1;
-    int entity = -1;
-    while ((entity = FindEntityByClassname(entity, "team_train_watcher")) != -1)
-    {
-        if (GetEntProp(entity, Prop_Data, "m_bDisabled"))
-        {
-            continue;
-        }
-        if (watcher == -1 || GetEntProp(entity, Prop_Send, "m_iTeamNum") == GetAotAttackSide())
-        {
-            watcher = entity;
-        }
-    }
+    int watcher = FindAotPayloadWatcher();
     if (watcher == -1)
     {
         strcopy(reason, maxlen, "no enabled team_train_watcher");

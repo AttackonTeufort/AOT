@@ -51,13 +51,7 @@ int FindAotPayloadWatcher()
 int FindAotPayloadCart()
 {
     int watcher = FindAotPayloadWatcher();
-    if (watcher == -1)
-    {
-        return -1;
-    }
-    char trainName[128];
-    GetEntPropString(watcher, Prop_Data, "m_iszTrain", trainName, sizeof(trainName));
-    return trainName[0] != '\0' ? FindAotEntityByName(trainName, "func_tracktrain") : -1;
+    return watcher != -1 ? GetAotWatcherCart(watcher) : -1;
 }
 
 int GetAotPointArray(int resource, const char[] prop, int element)
@@ -229,12 +223,10 @@ bool FindAotRobotGoal(float origin[3], char[] kind, int maxlen, int &index)
         DropAotGoalToGround(origin);
         return true;
     }
-    int cart = FindAotPayloadCart();
-    if (cart != -1)
+    // The stage's push zone, as the map hands the cart on (payload_cart.inc).
+    if (FindAotCartGoal(origin))
     {
         strcopy(kind, maxlen, "cart");
-        GetEntPropVector(cart, Prop_Data, "m_vecAbsOrigin", origin);
-        DropAotGoalToGround(origin);
         return true;
     }
     if (FindEntityByClassname(-1, "team_train_watcher") != -1)

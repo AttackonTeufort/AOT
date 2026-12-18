@@ -82,6 +82,7 @@
 #include "aot/filter_guard.inc"
 #include "aot/outcome.inc"
 #include "aot/koth_clock.inc"
+#include "aot/payload_cart.inc"
 #include "aot/robot_goal.inc"
 #include "aot/robot_spread.inc"
 #include "aot/bomb_deploy.inc"
@@ -182,6 +183,7 @@ public void OnMapInit(const char[] mapName)
     DetectAotMapMode(g_AotMap);
     AppendAotLogic(g_AotMap, mapName);
     ReadAotPutBackMap();
+    ReadAotPayloadCart();
 }
 
 public void OnMapStart()
