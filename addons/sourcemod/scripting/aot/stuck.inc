@@ -43,6 +43,17 @@ void ResetAotStuck(int client, int userid)
     g_AotStuckWasInSpawn[client] = false;
 }
 
+// How long a robot has been standing in its spawn room.
+float GetAotStandingTime(int client)
+{
+    if (g_AotStuckUser[client] != GetClientUserId(client) || g_AotStuckAnchorAt[client] <= 0.0)
+    {
+        return 0.0;
+    }
+    float time = GetGameTime() - g_AotStuckAnchorAt[client];
+    return time > 0.0 ? time : 0.0;
+}
+
 void TickAotStuckRobots()
 {
     if (!AotDue(g_NextAotStuckAt, AOT_STUCK_CHECK))

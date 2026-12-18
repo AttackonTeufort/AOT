@@ -6,14 +6,17 @@
 // with no way up, and the cart of pl_embargo starts far from any mesh. So AOT
 // walks the mesh from a living robot by the bots' own rules (no climb of 72
 // units or more, no area they may not enter) and, when the walk ends without
-// the marker's area, puts the marker on the nearest one it came by.
+// the marker's area, puts the marker on the nearest one it came by outside
+// their spawn room.
 //
 // A walk that does not even get out of the spawn room goes again, through the
 // ways out that TF2 keeps shut for the robots: a door whose trigger has a
 // filter TF2 does not know (koth_undergrove_event), or a room that belongs to
-// both teams (cp_jaddou_rc8), where TF2 lets neither team's bots walk. One that
-// still does not get out leaves the marker in its place: the nearest spot in the
-// room takes the robots nowhere.
+// both teams (cp_jaddou_rc8), where TF2 lets neither team's bots walk. When that
+// does not get out either, the mesh itself ends at the doors: AOT joins it to
+// the mesh outside (robot_join.inc) and walks once more. A walk that still does
+// not get out leaves the marker in its place: the nearest spot in the room
+// takes the robots nowhere.
 //
 // The walk takes a few hundred areas a tick: TF2 ends a script that runs too
 // long, and a whole mesh in one go would hold up the server.
@@ -31,6 +34,7 @@
 #define AOT_REACH_FOUND 2
 #define AOT_REACH_MISSED 3
 #define AOT_REACH_SHUT 4
+#define AOT_REACH_JOINING 5
 
 // The goal the last log line was about: one line for each.
 char g_AotReachTold[16];
@@ -48,11 +52,13 @@ void RestartAotMarkerReach()
     }
 }
 
-// The robot to walk the mesh from: one still in its spawn room when there is
-// one, as that is where the rest of the wave starts.
+// The robot to walk the mesh from: the one that stands still in its spawn room
+// for the longest time, as that is where the rest of the wave starts. A map can
+// have rooms with a way out and rooms without one (pl_wutville_event).
 int FindAotReachRobot()
 {
     int found = -1;
+    float longest = -1.0;
     for (int client = 1; client <= MaxClients; client++)
     {
         if (!IsClientInGame(client) || !IsAotRobot(client))
@@ -61,9 +67,17 @@ int FindAotReachRobot()
         }
         if (TF2_IsPlayerInCondition(client, TFCond_UberchargedHidden))
         {
-            return client;
+            float stands = GetAotStandingTime(client);
+            if (stands > longest)
+            {
+                longest = stands;
+                found = client;
+            }
         }
-        found = client;
+        else if (longest < 0.0)
+        {
+            found = client;
+        }
     }
     return found;
 }
@@ -76,17 +90,22 @@ void LoadAotReachScript(int client)
     // The climb from area x to area y.
     RunAotScript(client, "::AotH<-function(x,y){return AotZ(y,x.GetCenter())-AotZ(x,y.GetCenter())}");
     // Keeps area a and its spot nearest to p when it is nearer than the last.
-    RunAotScript(client, "::AotNear<-function(a,p){local n=a.GetCorner(0),s=a.GetCorner(2),q=Vector(p.x<n.x?n.x:(p.x>s.x?s.x:p.x),p.y<n.y?n.y:(p.y>s.y?s.y:p.y),0);q.z=AotZ(a,q);local d=(q-p).LengthSqr();if(d<AotM){::AotM=d;::AotB=a;::AotP=q}}");
+    // Not in the robots' own spawn room: they would stand in there
+    // (pl_moonbase_rc3, where RED's way to the cart opens with the first point).
+    RunAotScript(client, "::AotNear<-function(a,p){if(a.HasAttributeTF(AotO))return;local n=a.GetCorner(0),s=a.GetCorner(2),q=Vector(p.x<n.x?n.x:(p.x>s.x?s.x:p.x),p.y<n.y?n.y:(p.y>s.y?s.y:p.y),0);q.z=AotZ(a,q);local d=(q-p).LengthSqr();if(d<AotM){::AotM=d;::AotB=a;::AotP=q}}");
     // The walk for marker f at p starts in robot b's area.
-    RunAotScript(client, "::AotStart<-function(b,f,p){local s=b.GetLastKnownArea();if(!s)return;::AotQ<-[s];::AotV<-{};AotV[s.GetID()]<-1;::AotI<-0;::AotB<-s;::AotM<-1e30;::AotP<-p;::AotT<-NavMesh.GetNearestNavArea(p,200,true,true);::AotO<-b.GetTeam()*2-2;::AotU<-false;NetProps.SetPropInt(f,\"m_iHealth\",%d)}", AOT_REACH_WALKING);
+    RunAotScript(client, "::AotStart<-function(b,f,p){local s=b.GetLastKnownArea();if(!s)return;::AotQ<-[s];::AotV<-{};AotV[s.GetID()]<-1;::AotI<-0;::AotB<-s;::AotM<-1e30;::AotP<-p;::AotT<-NavMesh.GetNearestNavArea(p,200,true,true);::AotO<-b.GetTeam()*2-2;::AotU<-false;::AotJ<-false;NetProps.SetPropInt(f,\"m_iHealth\",%d)}", AOT_REACH_WALKING);
     // From area x of the robots' own spawn room (AotO: its bit) into area y.
     RunAotScript(client, "::AotOpen<-function(x,y,l){if(!x.HasAttributeTF(AotO))return false;y.UnblockArea();if(y.HasAttributeTF(AotO))y.ClearAttributeTF(6-AotO);return l.IsAreaTraversable(y)}");
     // Its next k areas: the marker's area is found, or the mesh goes on.
     RunAotScript(client, "::AotWalk<-function(l,p,k){while(k-->0&&AotI<AotQ.len()){local x=AotQ[AotI++];if(x==AotT)return %d;AotNear(x,p);for(local d=0;d<4;d++){local h={};x.GetAdjacentAreas(d,h);foreach(y in h){if(y.GetID() in AotV||AotH(x,y)>=72||(!l.IsAreaTraversable(y)&&!(AotU&&AotOpen(x,y,l))))continue;AotV[y.GetID()]<-1;AotQ.append(y)}}}return AotI<AotQ.len()?%d:%d}", AOT_REACH_FOUND, AOT_REACH_WALKING, AOT_REACH_MISSED);
+    // The walk goes again from where it started, the ways out open.
+    RunAotScript(client, "::AotAgain<-function(){local s=AotQ[0];::AotU=true;::AotQ=[s];::AotV={};AotV[s.GetID()]<-1;::AotI=0;return %d}", AOT_REACH_WALKING);
     // One tick of it. Missed: once more with the ways out of the spawn room
-    // open when the walk stayed in there, and shut in when it does so again. Else
-    // the marker goes to the nearest spot, a step in from the edge of its area.
-    RunAotScript(client, "::AotStep<-function(b,f,p,k){local r=AotWalk(b.GetLocomotionInterface(),p,k);if(r==%d&&AotQ.len()<%d){if(AotU)r=%d;else{local s=AotQ[0];::AotU=true;::AotQ=[s];::AotV={};AotV[s.GetID()]<-1;::AotI=0;r=%d}}if(r==%d){local c=AotB.GetCenter()-AotP,l=c.Length(),q=AotP+c*(l>24?24/l:1);q.z=AotZ(AotB,q)+8;f.SetAbsOrigin(q)}NetProps.SetPropInt(f,\"m_iHealth\",r)}", AOT_REACH_MISSED, AOT_REACH_ROOM, AOT_REACH_SHUT, AOT_REACH_WALKING, AOT_REACH_MISSED);
+    // open when the walk stayed in there, then with the mesh joined, and shut in
+    // when it does so again. Else the marker goes to the nearest spot, a step in
+    // from the edge of its area.
+    RunAotScript(client, "::AotStep<-function(b,f,p,k){local r=AotWalk(b.GetLocomotionInterface(),p,k);if(r==%d&&AotQ.len()<%d)r=!AotU?AotAgain():(AotJ?%d:%d);if(r==%d){local c=AotB.GetCenter()-AotP,l=c.Length(),q=AotP+c*(l>24?24/l:1);q.z=AotZ(AotB,q)+8;f.SetAbsOrigin(q)}NetProps.SetPropInt(f,\"m_iHealth\",r)}", AOT_REACH_MISSED, AOT_REACH_ROOM, AOT_REACH_SHUT, AOT_REACH_JOINING, AOT_REACH_MISSED);
 }
 
 void TickAotMarkerReach()
@@ -100,7 +119,13 @@ void TickAotMarkerReach()
     }
     float place[3];
     place = g_AotMarkerPlaceAt;
-    if (GetEntProp(flag, Prop_Data, "m_iHealth") != AOT_REACH_WALKING)
+    int now = GetEntProp(flag, Prop_Data, "m_iHealth");
+    if (now == AOT_REACH_JOINING)
+    {
+        TickAotMeshJoin(flag, client);
+        return;
+    }
+    if (now != AOT_REACH_WALKING)
     {
         if (AotDue(g_NextAotReachAt, g_AotReachMoved ? AOT_REACH_MOVED_INTERVAL : AOT_REACH_INTERVAL))
         {
@@ -122,7 +147,7 @@ void TickAotMarkerReach()
             g_AotReachMoved = false;
         }
     }
-    else if (state != AOT_REACH_WALKING)
+    else if (state == AOT_REACH_FOUND || state == AOT_REACH_MISSED)
     {
         OnAotMarkerReach(flag, client, state == AOT_REACH_FOUND);
     }

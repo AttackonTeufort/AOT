@@ -39,6 +39,7 @@
 #include "aot/mission_catalog.inc"
 #include "aot/objective.inc"
 #include "aot/robot_reach.inc"
+#include "aot/robot_join.inc"
 #include "aot/red_intel.inc"
 #include "aot/marker_hide.inc"
 #include "aot/spawn_names.inc"

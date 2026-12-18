@@ -47,6 +47,8 @@ void LookAotNavAgain()
     }
     g_AotNavLooks++;
     RefreshAotNav("teamplay_point_unlocked", "robots_stand");
+    // And AOT at the way from where they stand (robot_reach.inc).
+    g_NextAotReachAt = 0.0;
 }
 
 // No wave runs: the next one has all its looks again.
