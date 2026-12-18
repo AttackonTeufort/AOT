@@ -33,9 +33,11 @@ void InitAotPlayModes()
     InitAotMapModeRound();
     InitAotBluSlots();
     InitAotBluSpawn();
+    InitAotBluGates();
     InitAotBotAttributesGuard();
     InitAotRobotTeam();
     InitAotGiantGrow();
+    InitAotDefendSpawn();
     g_AotModeForward = new GlobalForward("AOT_OnModeChanged", ET_Ignore, Param_Cell, Param_Cell);
     HookEvent("player_spawn", OnAotModesPlayerSpawn);
     HookEvent("mvm_wave_complete", OnAotModesWaveEnd, EventHookMode_PostNoCopy);
@@ -95,6 +97,7 @@ void OnAotModesClientDisconnect(int client)
     StopAotBombCarrier(client, "disconnect");
     ForgetAotBluRulesClient(client);
     ForgetAotBluSpawnClient(client);
+    ForgetAotBluHold(client);
     ForgetAotTeamsClient(client);
     ForgetAotTeamSideClient(client);
     ForgetAotPortraitClient(client);
@@ -109,12 +112,14 @@ public void OnAotModesPlayerSpawn(Event event, const char[] name, bool dontBroad
     {
         ForgetAotFitLife(client);
         OnAotGiantGrowSpawn(client);
+        OnAotDefendSpawn(client);
     }
     RefreshAotTestHuman(client);
     if (IsAotClient(client))
     {
         OnAotRobotTeamSpawn(client);
         OnAotBluRulesPlayerSpawn(client);
+        OnAotBluGatesPlayerSpawn(client);
         OnAotBluSpawnPlayerSpawn(client);
         HintAotBluJoin(client);
         AnnounceAotHumanSide(client);
@@ -126,6 +131,7 @@ public void OnAotModesWaveEnd(Event event, const char[] name, bool dontBroadcast
     CancelAotDeploys("wave_end");
     StopAotBombCarriers("wave_end");
     ClearAotRedRobots(name);
+    OnAotDefendSpawnWaveEnd(name);
     OnAotMapRulesWaveEnd(name);
     OnAotBluSpawnWaveEnd(name);
     ApplyAotPendingMode();

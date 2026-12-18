@@ -12,6 +12,9 @@ What changed in each Attack on Teufort release, for server owners. Each section 
 
 - **Giants grow when they leave the spawn room.** Giant robots now spawn at normal size, so they fit through a normal map's spawn room doors, and grow to their full size, with the giant's entrance sound, the moment they step out. Their health, attributes and giant status stay the same, and they do not shrink back. `aot_giant_grow 0` turns it off.
 
+- **BLU waits behind its gates.** When the humans attack on BLU, the spawn gates now stay shut through ready-up and open when the wave starts, as at the end of a normal setup. Before, Mann vs. Machine opened them at the round start. On maps without such gates, BLU players who spawned between waves stay in the spawn room until the wave starts. `aot_blu_spawn_hold 0` turns it off.
+- **Robots defend ahead of BLU.** When the humans attack on BLU, normal robots now spawn at hidden spots near the next checkpoint or point, out of the humans' sight and never behind the cart, like defenders holding the point, instead of in a spawn room they often could not leave. A robot still in its spawn room after 10 seconds is moved there too. Giants and Tanks keep their usual spawn. `aot_defend_spawn 0` turns it off.
+
 - **Other plugins can ask what a map is played for.** On an AOT map TF2 says Mann vs. Machine, but only `mvm_` maps have a bomb. The new `AOT_GetObjective` native, the `AOT_OnObjectiveChanged` forward and the read-only `aot_objective` cvar say whether the map is played for the bomb, a flag, a payload cart, control points or a hill, so quest and contract plugins offer only tasks the map can have. The plugin API is now at level 5.
 
 ### Fixed

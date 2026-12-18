@@ -1,0 +1,140 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
+// Copyright (C) 2020-2026 Attack on Teufort contributors
+#if defined _AOT_BLU_GATES_INCLUDED
+    #endinput
+#endif
+#define _AOT_BLU_GATES_INCLUDED
+
+// AOT: attacking as BLU (blu_attack.inc), BLU stays in its spawn until the
+// wave starts, as the attackers stay behind their gates in a normal setup.
+//   - The map's gates. In Mann vs. Machine every round start ends the map
+//     timer's setup at once: its OnSetupFinished fires with the round still
+//     between waves, before anybody is ready. The host check saw it on
+//     pl_upward, where game_timer's output opened all six BLU exit doors
+//     about 15 seconds before the wave. Between waves AOT holds that output
+//     back. At the wave's start the map's timer ends its setup for real
+//     (attack_timer.inc), and the map opens its gates itself, with its own
+//     sounds and relays. A lost or won wave restarts the round, which shuts
+//     the gates again.
+//   - A map without such gates (a door that opens for any BLU player, or no
+//     door at all): a BLU human who spawned between waves and walks out of
+//     BLU's respawn room is put back inside, where it last stood, until the
+//     wave starts. A living human who kept its place after a wave (it never
+//     spawned in the room) walks where it likes.
+// aot_blu_spawn_hold 0 switches both off. Included from aot.sp.
+
+// A human pushing at the exit gets the hint this often.
+#define AOT_BLU_HOLD_HINT 3.0
+
+ConVar g_CvarAotBluSpawnHold;
+// The human spawned between waves and is held in BLU's spawn room.
+bool g_AotBluHeld[MAXPLAYERS + 1];
+// Where it last stood inside the room; false until it stood there.
+bool g_AotBluHeldInside[MAXPLAYERS + 1];
+float g_AotBluHeldAt[MAXPLAYERS + 1][3];
+float g_AotBluHeldHintAt[MAXPLAYERS + 1];
+// The map's setup outputs held back this round, and humans put back.
+int g_AotBluGatesHeld;
+int g_AotBluHeldBack;
+
+void InitAotBluGates()
+{
+    g_CvarAotBluSpawnHold = CreateConVar("aot_blu_spawn_hold", "1", "Attacking as BLU: keep BLU's spawn gates shut and BLU's humans in their spawn room until each wave starts (0: the map's gates open at the round start, as TF2 opens them)", _, true, 0.0, true, 1.0);
+    HookEntityOutput("team_round_timer", "OnSetupFinished", OnAotBluGatesSetupFinished);
+    HookEvent("teamplay_round_start", OnAotBluGatesRoundStart, EventHookMode_PostNoCopy);
+    HookEvent("mvm_begin_wave", OnAotBluGatesWaveBegin, EventHookMode_PostNoCopy);
+}
+
+// Between waves, attacking, on a normal map.
+bool IsAotBluSpawnHeld()
+{
+    return g_CvarAotBluSpawnHold.BoolValue && IsAotBluAttack() && IsAotMvmGame() && AreAotMapRulesWanted() && !IsAotWaveRunning();
+}
+
+// ---- The map's gates --------------------------------------------------------------
+
+public Action OnAotBluGatesSetupFinished(const char[] output, int caller, int activator, float delay)
+{
+    // nav.inc opens the gates to make a mesh, with no humans on the server.
+    if (g_AotNavGatesOpen || !IsAotBluSpawnHeld())
+    {
+        return Plugin_Continue;
+    }
+    g_AotBluGatesHeld++;
+    if (g_AotBluGatesHeld == 1)
+    {
+        char name[64];
+        GetEntPropString(caller, Prop_Data, "m_iName", name, sizeof(name));
+        LogMessage("AOT: %s's round timer \"%s\" ends its setup at the round start in Mann vs. Machine; AOT holds it back, so BLU's gates open when the wave starts", g_AotMap, name);
+        AotTrace("aot_blu_gates", "held=timer name=%s", name);
+    }
+    return Plugin_Handled;
+}
+
+public void OnAotBluGatesRoundStart(Event event, const char[] name, bool dontBroadcast)
+{
+    g_AotBluGatesHeld = 0;
+    g_AotBluHeldBack = 0;
+}
+
+public void OnAotBluGatesWaveBegin(Event event, const char[] name, bool dontBroadcast)
+{
+    if (IsAotBluAttack() && (g_AotBluGatesHeld > 0 || g_AotBluHeldBack > 0))
+    {
+        LogMessage("AOT: wave %d begins on %s: BLU's spawn opens (setup outputs held back: %d, humans kept inside: %d)", GetAotWave(), g_AotMap, g_AotBluGatesHeld, g_AotBluHeldBack);
+    }
+    AotTrace("aot_blu_gates", "open=wave held=%d kept=%d", g_AotBluGatesHeld, g_AotBluHeldBack);
+    for (int client = 1; client <= MaxClients; client++)
+    {
+        ForgetAotBluHold(client);
+    }
+}
+
+// ---- The room's exit --------------------------------------------------------------
+
+// A BLU human spawns: between waves it stays in the room.
+void OnAotBluGatesPlayerSpawn(int client)
+{
+    ForgetAotBluHold(client);
+    g_AotBluHeld[client] = IsAotBluHuman(client) && IsAotBluSpawnHeld();
+}
+
+// From blu_spawn.inc, on every touch of a respawn room and on the tick.
+void HoldAotBluSpawnExit(int client, bool inside)
+{
+    if (!g_AotBluHeld[client])
+    {
+        return;
+    }
+    if (!IsAotBluHuman(client) || !IsPlayerAlive(client) || !IsAotBluSpawnHeld())
+    {
+        ForgetAotBluHold(client);
+        return;
+    }
+    if (inside)
+    {
+        GetClientAbsOrigin(client, g_AotBluHeldAt[client]);
+        g_AotBluHeldInside[client] = true;
+        return;
+    }
+    if (!g_AotBluHeldInside[client])
+    {
+        // It spawned outside the room: nothing to hold it in.
+        ForgetAotBluHold(client);
+        return;
+    }
+    float still[3];
+    TeleportEntity(client, g_AotBluHeldAt[client], NULL_VECTOR, still);
+    g_AotBluHeldBack++;
+    AotTrace("aot_blu_gates", "kept=%N x=%.0f y=%.0f z=%.0f", client, g_AotBluHeldAt[client][0], g_AotBluHeldAt[client][1], g_AotBluHeldAt[client][2]);
+    if (AotDue(g_AotBluHeldHintAt[client], AOT_BLU_HOLD_HINT))
+    {
+        PrintHintText(client, "BLU's spawn opens when the wave starts");
+    }
+}
+
+void ForgetAotBluHold(int client)
+{
+    g_AotBluHeld[client] = false;
+    g_AotBluHeldInside[client] = false;
+}

@@ -74,6 +74,7 @@
 #include "aot/bomb_carrier.inc"
 #include "aot/map_rules.inc"
 #include "aot/setup_gates.inc"
+#include "aot/blu_gates.inc"
 #include "aot/nav_distance.inc"
 #include "aot/engineer_nests.inc"
 #include "aot/spawn_room.inc"
@@ -92,6 +93,7 @@
 #include "aot/bomb_deploy_copy.inc"
 #include "aot/bomb_capture.inc"
 #include "aot/stuck_field.inc"
+#include "aot/defend_spawn.inc"
 #include "aot/teams.inc"
 #include "aot/teams_keep.inc"
 #include "aot/team_side.inc"
@@ -265,6 +267,7 @@ public Action Timer_AotTick(Handle timer)
     TickAotRecord();
     TickAotSpawnRoom();
     TickAotGiantFit();
+    TickAotDefendSpawn();
     TickAotStuckRobots();
     TickAotFieldRobots();
     FindAotRedIntel();

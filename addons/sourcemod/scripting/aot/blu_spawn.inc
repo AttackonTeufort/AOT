@@ -311,6 +311,7 @@ void UpdateAotBluSpawnState(int client)
         AotTrace("blu_spawn_protect", "client=%d on=%d", client, protect);
     }
     SetAotSpawnUpgradeZone(client, inside);
+    HoldAotBluSpawnExit(client, inside);
 }
 
 // A spawn clears conditions and attributes: the state starts over and is

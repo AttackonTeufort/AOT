@@ -23,6 +23,7 @@ They live in `cfg/sourcemod/aot.cfg`.
 | `aot_blu_humans_max` | `0` | Mixed mode: most humans on BLU at once. `0` means no cap; only `aot_red_humans_min` limits BLU. |
 | `aot_red_humans_min` | `1` | Mixed mode: humans who must stay on RED (at least 1). |
 | `aot_blu_respawn_time` | `-1` | Seconds a dead BLU human waits to respawn. `-1`: the map's own respawn time when the humans attack on BLU, 5 seconds otherwise. |
+| `aot_blu_spawn_hold` | `1` | Humans attacking on BLU: the map's spawn gates stay shut through ready-up and open when the wave starts, with the map's own setup logic. On a map without such gates, a BLU human who spawned between waves is kept in the spawn room until the wave starts. A human who stayed outside after a wave walks freely. `0`: the gates open at the round start, as TF2 opens them. |
 | `aot_blu_tank_health` | `0.35` | Humans attacking on BLU: the share of its mission health that their Tank has. Robots do less damage to a Tank than a RED team does, so it has less for them to be able to stop it. `1`: all of it. |
 | `aot_tank_size` | `0` | How big a Tank is on a payload map. `0`: as big as the map's cart. Anything else is a share of TF2's own size, and `1` is full size. |
 | `aot_tank_scale` | `1` | Scale each Tank's health and damage to the humans fighting it and to the server's weapon mod. Six humans play a mission as it was made; each one fewer takes a tenth off health and damage, each one more adds a tenth of health. When humans join or leave mid-wave the Tank keeps its share of health. `0`: mission health. |
@@ -31,6 +32,8 @@ They live in `cfg/sourcemod/aot.cfg`.
 | `aot_blu_cash_hud` | `1` | Show BLU humans their money at the bottom left of the screen, where TF2 shows RED's credits panel. `0`: off, for players with a custom HUD. See [Read the HUD](/hud#the-credits-panel). |
 | `aot_clock_hud` | `1` | Show the wave's clocks (the round timer, or both King of the Hill clocks) as text under the wave panel, which covers TF2's own clocks. `0`: off. See [Read the HUD](/hud#the-wave-clock). |
 | `aot_blu_announcer` | `1` | Humans attacking on BLU: keep the announcer from lines meant for RED's humans. Killing the last robots no longer plays "don't all die at once" (it plays when every BLU human is dead instead), and the hatch alerts about the humans' own Tank and bomb stay silent. `0`: TF2's lines as they are. |
+| `aot_defend_spawn` | `1` | Humans attacking on BLU: normal robots spawn at hidden spots ahead of BLU, near the next checkpoint or point, out of the humans' sight and never behind the cart, instead of in their spawn room. A robot still in its spawn room after 10 seconds is moved there too. Giants, Tanks, Sentry Busters, Engineers and Spies keep TF2's own spawn. `0`: robots spawn in their spawn room. |
+| `aot_defend_spawn_distance` | `1000` | Humans attacking on BLU: the least distance, in units, between a robot's forward spawn and any living BLU human. |
 | `aot_mission_vote` | `1` | Players may vote to switch the mission between waves (`!missions`). `0`: only admins switch. |
 | `aot_mission_vote_percent` | `0.6` | Share of yes votes, of those who voted, a mission vote needs to pass (`0` to `1`). |
 
