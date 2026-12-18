@@ -57,6 +57,7 @@ public void OnAotTankSpawned(int entity)
         SetEntProp(entity, Prop_Send, "m_iTeamNum", GetAotRobotTeam());
     }
     ScaleAotTankHealth(entity, row);
+    StartAotTankScale(entity, row);
     SizeAotTank(entity);
     if (g_AotTankRoutePayload)
     {
@@ -343,6 +344,8 @@ void TickAotTank()
             g_AotTanks.Erase(row);
             continue;
         }
+        // Humans joined, left or changed team (tank_scale.inc).
+        ApplyAotTankScale(tank, row, false);
         float origin[3];
         GetEntPropVector(tank, Prop_Data, "m_vecAbsOrigin", origin);
         int best = g_AotTanks.Get(row, 1);

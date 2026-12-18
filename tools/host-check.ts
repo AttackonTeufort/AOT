@@ -50,7 +50,7 @@ import { iconProblems, iconSummary, readWaveIcons } from "./host-check-icons";
 import { nestProblems, nestSummary, readNests } from "./host-check-nests";
 import { cashHudProblems, cashHudSummary, readCashHud } from "./host-check-cash-hud";
 import { reportIntel } from "./host-check-intel";
-import { reportTanks, TANK_ARGS } from "./host-check-tank";
+import { buildTankScaleTest, reportTanks, TANK_ARGS } from "./host-check-tank";
 import { holdFolder, installForCheck, restoreServer } from "./host-check-install";
 import { ENDS_ARGS, endsSeconds, reportEnds } from "./host-check-ends";
 import { reportSides, SIDE_ARGS, sideSeconds } from "./host-check-side";
@@ -370,6 +370,7 @@ async function check(options: Options): Promise<boolean> {
 	await writeFile(casesFile, CASES_TEXT);
 	files.push(
 		{ from: checkSmx, to: "addons/sourcemod/plugins/aot_host_check.smx" },
+		await buildTankScaleTest(options.out),
 		{ from: mapsFile, to: MAPS_FILE },
 		{ from: casesFile, to: `${MAP_FILE_DIR}/${CASES_MAP}.ini` }
 	);

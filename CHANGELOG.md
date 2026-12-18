@@ -8,6 +8,8 @@ What changed in each Attack on Teufort release, for server owners. Each section 
 
 - **AOT reads more kinds of maps.** Territorial control, attack/defend and payload race maps in several stages, maps with both flags and points, Medieval, Mannpower, Versus Saxton Hale and Zombie Infection maps are now told apart by the map's own entities, and AOT checks again at every round start, so a stage that plays differently is followed. The server log says which mode each map and each round plays. Special Delivery still goes by the `sd_` name, and the log says whether the map's neutral Australium and capture zone confirm it.
 
+- **Tanks scale with the players and the server.** A Tank's health and damage now follow the number of humans fighting it (six play a mission as it was made, fewer make it weaker, more give it more health) and the server's weapon mod (x11 with tf2x1000, so a Tank is no longer gone in seconds on an x1000 server). When players join or leave mid-wave the Tank keeps its share of health, and the chat shows its health each time. `aot_tank_scale` and `aot_tank_server_scale` set it.
+
 ### Fixed
 
 - **Embargo and carts that change hands.** On Embargo the bomb is flown in during the setup, which never ran in Mann vs. Machine, so the robots found no cart. AOT now runs it, and the robots follow the bomb onto the truck and the crane to the end. On other maps where a stage moves the cart on a flatcar or a lift, the robots follow the cart that is in play.

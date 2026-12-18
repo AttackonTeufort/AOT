@@ -1,6 +1,6 @@
 import { expect, test } from "bun:test";
 
-import { readTanks, readTankSizes, tankProblems, tankSizeProblems, tankSummary } from "./host-check-tank";
+import { readTankScales, readTankScaleTest, readTanks, readTankSizes, reportTankScales, tankProblems, tankScaleProblems, tankSizeProblems, tankSummary } from "./host-check-tank";
 
 const one = (fields: string) => {
 	const tank = readTanks(`[HOSTCHECK] TANK map=pl_upward ${fields}\r\n`).get("pl_upward");
@@ -43,4 +43,32 @@ test("a Tank is as big as its map's cart", () => {
 	expect(problems(log("long=330 wide=160 high=190"))).toEqual([["it is 330 by 160, the cart 140 by 70"]]);
 	expect(problems(log("long=150 wide=70 high=85", "1/3"))).toEqual([["1 of its 3 parts have its size"]]);
 	expect(problems(log("long=150 wide=70 high=85", "3/3", 40))[0]).toHaveLength(1);
+});
+
+const scaleLine = (fields: string) => `[AOT TRACE] aot_tank_scale ${fields}\r\n`;
+
+test("a Tank's most health is its base times its scale", () => {
+	const [spawn, change] = readTankScales(
+		scaleLine("why=spawn players=1 server=1.00 scale=0.5000 damage=0.5000 health=5000 max=5000 base=10000") +
+			scaleLine("why=change players=1 server=11.00 scale=5.5000 damage=5.5000 health=55000 max=55000 base=10000")
+	);
+	expect(spawn).toEqual({ base: 10000, damage: 0.5, health: 5000, max: 5000, players: 1, scale: 0.5, server: 1, why: "spawn" });
+	expect(change && tankScaleProblems(change)).toEqual([]);
+	const wrong = readTankScales(scaleLine("why=change players=1 server=11.00 scale=5.5000 damage=5.5000 health=60000 max=10000 base=10000"))[0];
+	expect(wrong && tankScaleProblems(wrong)).toEqual(["most health 10000, base 10000 x5.5 is 55000", "health 60000 over its most 10000"]);
+});
+
+test("each Tank that came is scaled at its spawn, again at x1000 and again when a human joined", () => {
+	const spawn = scaleLine("why=spawn players=1 server=1.00 scale=0.5000 damage=0.5000 health=5000 max=5000 base=10000");
+	const x1000 = scaleLine("why=change players=1 server=11.00 scale=5.5000 damage=5.5000 health=55000 max=55000 base=10000");
+	const joined = scaleLine("why=change players=2 server=11.00 scale=6.6000 damage=6.6000 health=66000 max=66000 base=10000");
+	expect(reportTankScales(spawn + x1000 + joined, 1)).toBe(true);
+	expect(reportTankScales(spawn + x1000, 1)).toBe(false);
+	expect(reportTankScales(spawn, 1)).toBe(false);
+	expect(reportTankScales("", 0)).toBe(true);
+});
+
+test("the unit test's line is read", () => {
+	expect(readTankScaleTest("L 12/18/2026 - 10:00:00: [UNITTEST] tank_scale cases=30 failed=0\r\n")).toEqual({ cases: 30, failed: 0 });
+	expect(readTankScaleTest("nothing here")).toBeNull();
 });

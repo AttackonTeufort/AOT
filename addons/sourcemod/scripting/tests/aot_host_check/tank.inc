@@ -21,6 +21,11 @@
 //               start=<units from the cart> moved=<units in TANK_SECONDS>
 //               skipped=<0|1 AOT left it out> there=<0|1 after that time>
 //               panel=<Tank icons in the wave panel>
+// Once the Tank is out the server is made x1000 for the rest of the watch
+// (aot_tank_server_scale 11, then back to 0), and a few seconds later the
+// stand-in joins its foes as a human (aot_test_human on RED): AOT must scale
+// the Tank it has mid-wave each time, keeping its share of health
+// (aot_tank_scale traces, tank_scale.inc).
 // Included from aot_host_check.sp.
 
 #include "tank_size.inc"
@@ -200,6 +205,12 @@ public Action Timer_Tank(Handle timer)
     }
     if (g_TankSkipped || g_TankSentRef != INVALID_ENT_REFERENCE)
     {
+        if (!g_TankSkipped)
+        {
+            // AOT rescales the Tank when the server turns x1000, then when a human joins.
+            CreateTimer(2.0, Timer_TankX1000, _, TIMER_FLAG_NO_MAPCHANGE);
+            CreateTimer(5.0, Timer_TankJoin, _, TIMER_FLAG_NO_MAPCHANGE);
+        }
         CreateTimer(TANK_SECONDS, Timer_TankRead, _, TIMER_FLAG_NO_MAPCHANGE);
         return Plugin_Stop;
     }
@@ -363,6 +374,37 @@ public Action Timer_TankRead(Handle timer)
     return Plugin_Stop;
 }
 
+public Action Timer_TankX1000(Handle timer)
+{
+    SetTankServerScale(11);
+    return Plugin_Stop;
+}
+
+public Action Timer_TankJoin(Handle timer)
+{
+    SetStandInHuman(true);
+    return Plugin_Stop;
+}
+
+void SetTankServerScale(int value)
+{
+    ConVar cvar = FindConVar("aot_tank_server_scale");
+    if (cvar != null)
+    {
+        cvar.SetInt(value);
+    }
+}
+
+// On RED the stand-in counts as one of the Tank's human foes while it is marked.
+void SetStandInHuman(bool human)
+{
+    if (g_StandIn != 0 && HumanSide() != view_as<int>(TFTeam_Blue))
+    {
+        ServerCommand("aot_test_human #%d %d", g_StandIn, human ? 1 : 0);
+        ServerExecute();
+    }
+}
+
 // The line, then the map's own mission again.
 void ReportTank(bool there, float moved)
 {
@@ -370,6 +412,8 @@ void ReportTank(bool there, float moved)
     GetCurrentMap(map, sizeof(map));
     PrintToServer("[HOSTCHECK] TANK map=%s payload=%d ahead=%d health=%d mission=%d start=%.0f moved=%.0f skipped=%d there=%d panel=%d",
         map, g_TankAhead >= 0, g_TankAhead, g_TankScaled, g_TankMission, g_TankFromCart, moved, g_TankSkipped, there, g_TankPanel > 0 ? g_TankPanel : 0);
+    SetTankServerScale(0);
+    SetStandInHuman(false);
     AOT_LoadMission(g_TankOwnMission);
     CreateTimer(float(TANK_LOAD), Timer_TankLeave, _, TIMER_FLAG_NO_MAPCHANGE);
 }

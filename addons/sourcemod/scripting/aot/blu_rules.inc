@@ -81,7 +81,8 @@ public Action OnAotBluRulesDamage(int victim, int &attacker, int &inflictor, flo
     }
     else
     {
-        return Plugin_Continue;
+        // A Tank hits as hard as it is scaled (tank_scale.inc).
+        return ScaleAotTankDamage(attacker, inflictor, damage) ? Plugin_Changed : Plugin_Continue;
     }
     AotTrace("blu_damage_blocked", "attacker=%d victim=%d reason=%s", attacker, victim, reason);
     damage = 0.0;

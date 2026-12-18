@@ -66,6 +66,7 @@
 #include "aot/tank_size.inc"
 #include "aot/tank_points.inc"
 #include "aot/tank_start.inc"
+#include "aot/tank_scale.inc"
 #include "aot/humans.inc"
 #include "aot/bomb_pickup.inc"
 #include "aot/bomb_effects.inc"

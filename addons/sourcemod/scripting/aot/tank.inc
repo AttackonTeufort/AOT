@@ -91,11 +91,13 @@ void InitAotTank()
     g_AotTankBombTargets = new StringMap();
     g_AotTankKilledTargets = new StringMap();
     g_AotTankRoute = new ArrayList(3);
-    g_AotTanks = new ArrayList(6);
+    // ref, node, progress time, end time, off-track time, least left, base health, scale (tank_scale.inc)
+    g_AotTanks = new ArrayList(8);
     g_AotTankCartParts = new ArrayList(4);
     HookEventEx("teamplay_round_start", Event_AotTankRoundStart, EventHookMode_PostNoCopy);
     HookEventEx("mvm_begin_wave", Event_AotTankWaveBegin, EventHookMode_PostNoCopy);
     InitAotTankSize();
+    InitAotTankScale();
     RegAdminCmd("sm_aot_tank_route", CommandAotTankRoute, ADMFLAG_GENERIC, "Show the AOT Tank route of this map");
 }
 

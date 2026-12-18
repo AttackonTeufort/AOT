@@ -25,6 +25,8 @@ They live in `cfg/sourcemod/aot.cfg`.
 | `aot_blu_respawn_time` | `-1` | Seconds a dead BLU human waits to respawn. `-1`: the map's own respawn time when the humans attack on BLU, 5 seconds otherwise. |
 | `aot_blu_tank_health` | `0.35` | Humans attacking on BLU: the share of its mission health that their Tank has. Robots do less damage to a Tank than a RED team does, so it has less for them to be able to stop it. `1`: all of it. |
 | `aot_tank_size` | `0` | How big a Tank is on a payload map. `0`: as big as the map's cart. Anything else is a share of TF2's own size, and `1` is full size. |
+| `aot_tank_scale` | `1` | Scale each Tank's health and damage to the humans fighting it and to the server's weapon mod. Six humans play a mission as it was made; each one fewer takes a tenth off health and damage, each one more adds a tenth of health. When humans join or leave mid-wave the Tank keeps its share of health. `0`: mission health. |
+| `aot_tank_server_scale` | `0` | The server's multiplier for Tank health and damage. `0` reads the weapon mod: `11` with tf2x1000, `1.1` with tf2x10, `1` with none. Anything above `0` is used as it is. |
 | `aot_blu_cash_hud` | `1` | Show BLU humans their money at the bottom left of the screen, where TF2 shows RED's credits panel. `0`: off, for players with a custom HUD. See [Read the HUD](/hud#the-credits-panel). |
 | `aot_mission_vote` | `1` | Players may vote to switch the mission between waves (`!missions`). `0`: only admins switch. |
 | `aot_mission_vote_percent` | `0.6` | Share of yes votes, of those who voted, a mission vote needs to pass (`0` to `1`). |

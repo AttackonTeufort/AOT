@@ -10,7 +10,11 @@
 // (host-check-walk.ts), is also measured next to the cart it stands in for
 // (TANKSIZE, tests/aot_host_check/tank_size.inc, and AOT's aot_tank_size trace).
 
+import { join } from "node:path";
+
+import type { AotFile } from "./aot-files";
 import { BOSS_ARGS, reportBosses } from "./host-check-boss";
+import { COMPILERS, compilePlugin } from "./sourcemod";
 
 /** The server's arguments for it, and for the boss fight (host-check-boss.ts). */
 export const TANK_ARGS: readonly string[] = [...(process.env.AOT_CHECK_TANKS ? ["-aot_host_check_tanks"] : []), ...BOSS_ARGS];
@@ -102,6 +106,72 @@ export function tankSizeProblems(size: TankSize): string[] {
 	return problems;
 }
 
+/** One aot_tank_scale trace: AOT scaled a Tank's health for the humans and the server (tank_scale.inc). */
+export type TankScale = { base: number; damage: number; health: number; max: number; players: number; scale: number; server: number; why: string };
+
+/** AOT_TANK_SCALE_MOST_HEALTH. */
+const MOST_HEALTH = 100_000_000;
+
+export function readTankScales(log: string): TankScale[] {
+	const pattern = /aot_tank_scale why=(\w+) players=(\d+) server=([\d.]+) scale=([\d.]+) damage=([\d.]+) health=(-?\d+) max=(\d+) base=(\d+)/g;
+	return [...log.matchAll(pattern)].map((match) => {
+		const [players, server, scale, damage, health, max, base] = match.slice(2).map(Number) as [number, number, number, number, number, number, number];
+		return { base, damage, health, max, players, scale, server, why: match[1] as string };
+	});
+}
+
+/** What is wrong with one scaling; empty when its most health is its base times the scale. */
+export function tankScaleProblems(scale: TankScale): string[] {
+	const wanted = Math.min(Math.max(Math.round(scale.base * scale.scale), 1), MOST_HEALTH);
+	const problems: string[] = [];
+	if (Math.abs(scale.max - wanted) > 1) problems.push(`most health ${scale.max}, base ${scale.base} x${scale.scale} is ${wanted}`);
+	if (scale.health > scale.max) problems.push(`health ${scale.health} over its most ${scale.max}`);
+	return problems;
+}
+
+/** Every Tank that came was scaled at its spawn, again when the check made the server x1000, and again when a human joined. */
+export function reportTankScales(log: string, tanksCame: number): boolean {
+	const scales = readTankScales(log);
+	let fine = true;
+	for (const scale of scales) {
+		const problems = tankScaleProblems(scale);
+		fine &&= problems.length === 0;
+		const what = `${scale.why}, ${scale.players} human${scale.players === 1 ? "" : "s"}, server x${scale.server}`;
+		console.log(problems.length > 0 ? `FAIL  Tank scale (${what}): ${problems.join("; ")}` : `pass  Tank scale (${what}): x${scale.scale}, ${scale.health} of ${scale.max} health, base ${scale.base}, damage x${scale.damage}`);
+	}
+	const spawns = scales.filter((scale) => scale.why === "spawn").length;
+	const changes = scales.filter((scale) => scale.why === "change" && scale.server === 11);
+	const fewest = Math.min(...scales.filter((scale) => scale.why === "spawn").map((scale) => scale.players));
+	const x1000 = changes.filter((scale) => scale.players === fewest).length;
+	const joined = changes.filter((scale) => scale.players > fewest).length;
+	if (tanksCame > 0 && (spawns < tanksCame || x1000 < tanksCame || joined < tanksCame)) {
+		console.log(`FAIL  Tank scale: ${tanksCame} Tank${tanksCame === 1 ? "" : "s"} came, ${spawns} scaled at the spawn, ${x1000} again at x1000, ${joined} again when a human joined`);
+		return false;
+	}
+	return fine;
+}
+
+/** The unit test of the formula (tests/aot_tank_scale_test.sp), built for the test server. */
+export async function buildTankScaleTest(out: string): Promise<AotFile> {
+	const smx = join(out, "aot_tank_scale_test.smx");
+	await compilePlugin(COMPILERS[0], "tests/aot_tank_scale_test.sp", smx);
+	return { from: smx, to: "addons/sourcemod/plugins/aot_tank_scale_test.smx" };
+}
+
+/** Its line: cases run and failed; null when it did not run. */
+export function readTankScaleTest(log: string): { cases: number; failed: number } | null {
+	const match = /\[UNITTEST\] tank_scale cases=(\d+) failed=(\d+)/.exec(log);
+	return match ? { cases: Number(match[1]), failed: Number(match[2]) } : null;
+}
+
+function reportTankScaleTest(log: string): boolean {
+	const result = readTankScaleTest(log);
+	const fine = result !== null && result.cases > 0 && result.failed === 0;
+	for (const line of log.match(/\[UNITTEST\] tank_scale FAIL [^\r\n]*/g) ?? []) console.log(`FAIL  ${line.slice("[UNITTEST] ".length)}`);
+	console.log(result === null ? "FAIL  Tank scale unit test: it did not run" : `${fine ? "pass" : "FAIL"}  Tank scale unit test: ${result.cases - result.failed} of ${result.cases} cases pass`);
+	return fine;
+}
+
 /** Prints one line for each map that sent a Tank; true when every one is fine. */
 export function reportTanks(log: string): boolean {
 	let fine = true;
@@ -121,5 +191,7 @@ export function reportTanks(log: string): boolean {
 		fine &&= problems.length === 0;
 		console.log(problems.length > 0 ? `FAIL  ${map}, Tank: ${problems.join("; ")}` : `pass  ${map}, Tank: ${tankSummary(tank)}`);
 	}
-	return reportBosses(log) && fine;
+	const came = [...readTanks(log).values()].filter((tank) => tank.payload && tank.there).length;
+	const scaled = reportTankScales(log, came);
+	return [reportTankScaleTest(log), scaled, reportBosses(log), fine].every(Boolean);
 }
