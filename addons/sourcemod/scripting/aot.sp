@@ -77,6 +77,7 @@
 #include "aot/putback_cart.inc"
 #include "aot/putback.inc"
 #include "aot/payload_reset.inc"
+#include "aot/filter_guard.inc"
 #include "aot/outcome.inc"
 #include "aot/koth_clock.inc"
 #include "aot/robot_goal.inc"

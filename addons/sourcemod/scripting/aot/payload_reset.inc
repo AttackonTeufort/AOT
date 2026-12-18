@@ -110,6 +110,8 @@ public void OnAotPayloadResetRoundStart(Event event, const char[] name, bool don
     g_AotCartResetting = false;
     g_AotPayloadRoundAt = GetGameTime();
     g_AotRecordAt = GetGameTime() + AOT_PUTBACK_RECORD_DELAY;
+    // Not a payload matter, but this is AOT's round start (filter_guard.inc).
+    GuardAotFilters();
 }
 
 public void OnAotPayloadResetWaveBegin(Event event, const char[] name, bool dontBroadcast)
