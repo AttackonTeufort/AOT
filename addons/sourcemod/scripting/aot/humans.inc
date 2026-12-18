@@ -33,6 +33,8 @@ int g_AotMode = AOT_MODE_TEAM;
 // Team mode: the side every human plays this map (team_side.inc).
 int g_AotHumanSide = view_as<int>(TFTeam_Red);
 int g_AotPendingMode = -1;
+// The map's tf_gamerules entity, once found (HasAotGameRules).
+int g_AotGameRulesRef = INVALID_ENT_REFERENCE;
 
 // A bot that an automated test drives as a stand-in for a human
 // (aot_test_human): AOT treats it as a human and TF2 does too, because its
@@ -170,6 +172,13 @@ void RequestAotMode(int mode)
         g_AotPendingMode = -1;
         return;
     }
+    // No map yet: a host plugin set aot_mode while plugins load. The map's
+    // start reads aot_mode again (LoadAotModeFromCvar) and switches then.
+    if (!HasAotGameRules())
+    {
+        g_AotPendingMode = mode;
+        return;
+    }
     if (IsAotWaveRunning())
     {
         g_AotPendingMode = mode;
@@ -251,7 +260,25 @@ int CountAotHumans(int team, bool aliveOnly = false)
 // work on both.
 bool IsAotMvmGame()
 {
-    return GameRules_GetProp("m_bPlayingMannVsMachine") != 0;
+    return HasAotGameRules() && GameRules_GetProp("m_bPlayingMannVsMachine") != 0;
+}
+
+// The game rules exist: a map runs. Before the first map there are none and
+// GameRules_GetProp throws "Gamerules lookup failed". TF2 makes the rules and
+// their tf_gamerules entity together, so the entity stands for them.
+bool HasAotGameRules()
+{
+    if (EntRefToEntIndex(g_AotGameRulesRef) != INVALID_ENT_REFERENCE)
+    {
+        return true;
+    }
+    int rules = FindEntityByClassname(-1, "tf_gamerules");
+    if (rules == -1)
+    {
+        return false;
+    }
+    g_AotGameRulesRef = EntIndexToEntRef(rules);
+    return true;
 }
 
 int GetAotObjectiveResource()
