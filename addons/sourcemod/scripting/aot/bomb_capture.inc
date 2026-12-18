@@ -188,8 +188,11 @@ void PayAotCaptureReward()
         if (IsClientInGame(client) && GetClientTeam(client) == GetAotDefendTeam())
         {
             // Capped like every other payout: TF2 shows at most AOT_MAX_CURRENCY.
-            int currency = GetEntProp(client, Prop_Send, "m_nCurrency") + AOT_CAPTURE_REWARD;
+            int before = GetEntProp(client, Prop_Send, "m_nCurrency");
+            int currency = before + AOT_CAPTURE_REWARD;
             SetEntProp(client, Prop_Send, "m_nCurrency", currency > AOT_MAX_CURRENCY ? AOT_MAX_CURRENCY : currency);
+            // Who got how much and why, for a host plugin's log (aot_trace).
+            AotTrace("aot_capture_reward", "client=%d money=%d now=%d", client, before, GetEntProp(client, Prop_Send, "m_nCurrency"));
         }
     }
 }

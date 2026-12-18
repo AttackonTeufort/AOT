@@ -273,6 +273,7 @@ int CollectAotLeftoverCash()
             SetEntProp(client, Prop_Send, "m_nCurrency", currency > AOT_MAX_CURRENCY ? AOT_MAX_CURRENCY : currency);
         }
     }
+    AotTrace("aot_leftover_cash", "result=collected cash=%d tick=%d", cash, tick);
     return cash;
 }
 
