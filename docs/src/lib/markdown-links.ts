@@ -44,6 +44,43 @@ export function docsHref(url: string, base: string): string {
 	return `${base}${path}${slash}${suffix}`;
 }
 
+/** A Markdown image "![alt](url "title")"; group 1 is the url. */
+const IMAGE = /!\[(?:[^\]\\]|\\.)*\]\(\s*<?([^\s)>]+)>?(?:\s+["'(][^)]*)?\)/g;
+
+/** The images of a page's source that the MDX build imports, in order: the local ones. */
+function importedImages(raw: string): string[] {
+	const urls: string[] = [];
+	let fence: string | undefined;
+	for (const line of raw.split("\n")) {
+		const marker = FENCE.exec(line)?.[1];
+		if (fence !== undefined) {
+			if (marker?.[0] === fence[0] && marker.length >= fence.length) fence = undefined;
+			continue;
+		}
+		if (marker !== undefined) {
+			fence = marker;
+			continue;
+		}
+		for (const [, url] of line.replace(/(`+)[\s\S]*?\1/g, "").matchAll(IMAGE)) {
+			if (url && !/^(?:[a-z][a-z0-9+.-]*:|\/\/)/i.test(url)) urls.push(url);
+		}
+	}
+	return urls;
+}
+
+/**
+ * The processed Markdown names each local image by the variable the MDX build
+ * imports it as (src="__img0"), which is no address. This puts back each
+ * image's address from the page's source, in the same order.
+ */
+export function restoreImageSources(processed: string, raw: string): string {
+	const urls = importedImages(raw);
+	return processed.replace(/\bsrc=(?:"__img(\d+)"|\{__img(\d+)\})/g, (match, quoted, braced) => {
+		const url = urls[Number(quoted ?? braced)];
+		return url === undefined ? match : `src="${url}"`;
+	});
+}
+
 /** Rewrites every root-relative link of a Markdown page to its address under the base path. */
 export function rewriteDocLinks(markdown: string, base: string): string {
 	let fence: string | undefined;

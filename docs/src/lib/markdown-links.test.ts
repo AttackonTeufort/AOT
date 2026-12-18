@@ -1,6 +1,6 @@
 import { expect, test } from "bun:test";
 
-import { docsHref, rewriteDocLinks } from "./markdown-links";
+import { docsHref, restoreImageSources, rewriteDocLinks } from "./markdown-links";
 
 const BASE = "/docs";
 
@@ -76,6 +76,37 @@ test("leaves code alone: fenced blocks and inline code", () => {
 			"[After](/docs/maps/)",
 		].join("\n"),
 	);
+});
+
+test("puts each imported image's address back, in source order", () => {
+	const raw = [
+		"![Screen](/assets/hud/screen.webp)",
+		"![Logo](https://example.com/logo.png)",
+		"```md",
+		"![In code](/assets/not-imported.webp)",
+		"```",
+		"Inline `![x](/assets/no.webp)` stays code.",
+		"![Credits](</assets/hud/credits.webp> 'Credits')",
+	].join("\n");
+	const processed = [
+		'<img alt="Screen" src="__img0" />',
+		'<img alt="Logo" src="https://example.com/logo.png" />',
+		"<img alt=\"Credits\" src={__img1} />",
+	].join("\n");
+	const restored = restoreImageSources(processed, raw);
+	expect(restored).toBe(
+		[
+			'<img alt="Screen" src="/assets/hud/screen.webp" />',
+			'<img alt="Logo" src="https://example.com/logo.png" />',
+			'<img alt="Credits" src="/assets/hud/credits.webp" />',
+		].join("\n"),
+	);
+	expect(restored).not.toContain("__img");
+	expect(rewriteDocLinks(restored, BASE)).toContain('src="/docs/assets/hud/screen.webp"');
+});
+
+test("an image the source does not have stays as it is", () => {
+	expect(restoreImageSources('<img src="__img3" />', "![a](/a.webp)")).toBe('<img src="__img3" />');
 });
 
 test("rewriting twice changes nothing more", () => {

@@ -4,7 +4,7 @@ import { lucideIconsPlugin } from "fumadocs-core/source/lucide-icons";
 import type { OpenAPIPageData } from "fumadocs-openapi/server";
 
 import { apiPageMarkdown } from "./api-text";
-import { rewriteDocLinks } from "./markdown-links";
+import { restoreImageSources, rewriteDocLinks } from "./markdown-links";
 import { openapi } from "./openapi";
 import { DOCS_BASE, SITE_URL } from "./site";
 
@@ -93,7 +93,10 @@ export async function getLLMText(page: DocsPage): Promise<string> {
 		head.push(`Description: ${page.data.description}`);
 	}
 	const body = isWrittenPage(page)
-		? rewriteDocLinks(await page.data.getText("processed"), DOCS_BASE)
+		? rewriteDocLinks(
+				restoreImageSources(await page.data.getText("processed"), await page.data.getText("raw")),
+				DOCS_BASE,
+			)
 		: apiPageMarkdown(apiPageData(page));
 	return [...head, "", body].join("\n");
 }
