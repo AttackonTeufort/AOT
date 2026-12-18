@@ -14,11 +14,13 @@
 //  - on a payload map the cart is put about halfway along its track first. The
 //    Tank must start at the cart, with the share of its health that is the
 //    share of the track still ahead, and follow the track;
-//  - on every other map AOT must take the Tank out as it spawns.
+//  - on every other map the mission must come without its Tanks: the wave
+//    panel shows none, and none comes in the first TANK_SECONDS of the wave.
 //   [HOSTCHECK] TANK map=<map> payload=<0|1> ahead=<% of the track ahead of
 //               the cart> health=<the Tank's> mission=<before AOT scaled it>
 //               start=<units from the cart> moved=<units in TANK_SECONDS>
 //               skipped=<0|1 AOT left it out> there=<0|1 after that time>
+//               panel=<Tank icons in the wave panel>
 // Included from aot_host_check.sp.
 
 #include "tank_size.inc"
@@ -37,6 +39,8 @@ int g_TankState;
 int g_TankTicks;
 char g_TankOwnMission[AOT_MAX_MISSION];
 bool g_TankSkipped;
+int g_TankPanel;
+int g_TankRunning;
 int g_TankAhead;
 int g_TankScaled;
 int g_TankMission;
@@ -88,6 +92,8 @@ bool StartTank()
     g_TankTicks = 0;
     g_TankSentRef = INVALID_ENT_REFERENCE;
     g_TankSkipped = false;
+    g_TankPanel = -1;
+    g_TankRunning = 0;
     g_TankScaled = 0;
     g_TankMission = 0;
     g_TankFromCart = 0.0;
@@ -210,6 +216,12 @@ public Action Timer_Tank(Handle timer)
         SetCommandFlags("tf_mvm_jump_to_wave", flags);
         return Plugin_Continue;
     }
+    if (g_TankTicks > TANK_LOAD + 1)
+    {
+        // The wave panel, once TF2 set it up for the wave.
+        int panel = CountPanelTanks();
+        g_TankPanel = panel > g_TankPanel ? panel : g_TankPanel;
+    }
     if (IsBetweenWaves())
     {
         if (g_TankTicks % 5 == 1)
@@ -222,6 +234,12 @@ public Action Timer_Tank(Handle timer)
     if (g_TankAhead == -1)
     {
         g_TankAhead = MoveCartHalfway();
+    }
+    // No cart: no Tank may come in the wave's first seconds.
+    if (g_TankAhead == -1 && ++g_TankRunning > RoundToCeil(TANK_SECONDS))
+    {
+        ReportTank(false, 0.0);
+        return Plugin_Stop;
     }
     if (g_TankTicks % 15 == 0)
     {
@@ -289,6 +307,24 @@ void PrintTankWait()
     PrintToServer("[HOSTCHECK] TANK-WAIT t=%d round_state=%d alive=%d dead=%d parked=%d killed=%d spawns=%d/%d", g_TankTicks, GameRules_GetRoundState(), alive, dead, parked, g_Killed, on, all);
 }
 
+// Tank icons in the wave panel.
+int CountPanelTanks()
+{
+    int resource = FindEntityByClassname(-1, "tf_objective_resource");
+    if (resource == -1)
+    {
+        return 0;
+    }
+    char icon[64];
+    int count;
+    for (int slot = 0; slot < 24; slot++)
+    {
+        GetEntPropString(resource, Prop_Send, slot < 12 ? "m_iszMannVsMachineWaveClassNames" : "m_iszMannVsMachineWaveClassNames2", icon, sizeof(icon), slot % 12);
+        count += StrContains(icon, "tank", false) != -1 ? 1 : 0;
+    }
+    return count;
+}
+
 // AOT placed the wave's first Tank, or took it out (-1).
 void TankCame(int tank)
 {
@@ -332,8 +368,8 @@ void ReportTank(bool there, float moved)
 {
     char map[PLATFORM_MAX_PATH];
     GetCurrentMap(map, sizeof(map));
-    PrintToServer("[HOSTCHECK] TANK map=%s payload=%d ahead=%d health=%d mission=%d start=%.0f moved=%.0f skipped=%d there=%d",
-        map, g_TankAhead >= 0, g_TankAhead, g_TankScaled, g_TankMission, g_TankFromCart, moved, g_TankSkipped, there);
+    PrintToServer("[HOSTCHECK] TANK map=%s payload=%d ahead=%d health=%d mission=%d start=%.0f moved=%.0f skipped=%d there=%d panel=%d",
+        map, g_TankAhead >= 0, g_TankAhead, g_TankScaled, g_TankMission, g_TankFromCart, moved, g_TankSkipped, there, g_TankPanel > 0 ? g_TankPanel : 0);
     AOT_LoadMission(g_TankOwnMission);
     CreateTimer(float(TANK_LOAD), Timer_TankLeave, _, TIMER_FLAG_NO_MAPCHANGE);
 }

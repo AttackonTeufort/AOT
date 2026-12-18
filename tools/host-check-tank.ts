@@ -1,7 +1,8 @@
 // The host check's Tank part (github.com/AttackonTeufort/AOT/issues/14): on a
 // payload map a Tank starts where the cart is and keeps the share of its
 // health that is the share of the track still ahead, never below a quarter
-// (tank_start.inc); on every other map AOT leaves it out (tank_live.inc).
+// (tank_start.inc); on every other map the mission loads without its Tanks
+// (mission_tanks.inc), so the wave panel shows none and none comes.
 // Reads the [HOSTCHECK] TANK line of the check plugin
 // (tests/aot_host_check/tank.inc), which plays a mission's wave with a Tank on
 // each map where the humans defend, with the cart put halfway along its track.
@@ -19,6 +20,7 @@ export type Tank = {
 	health: number;
 	mission: number;
 	moved: number;
+	panel: number;
 	payload: boolean;
 	skipped: boolean;
 	start: number;
@@ -35,17 +37,22 @@ const START_SLACK = 400;
 /** Each map's last report, by map. */
 export function readTanks(log: string): Map<string, Tank> {
 	const found = new Map<string, Tank>();
-	const pattern = /\[HOSTCHECK\] TANK map=(\S+) payload=(\d) ahead=(-?\d+) health=(\d+) mission=(\d+) start=(\d+) moved=(\d+) skipped=(\d) there=(\d)/g;
+	const pattern = /\[HOSTCHECK\] TANK map=(\S+) payload=(\d) ahead=(-?\d+) health=(\d+) mission=(\d+) start=(\d+) moved=(\d+) skipped=(\d) there=(\d)(?: panel=(\d+))?/g;
 	for (const match of log.matchAll(pattern)) {
-		const [payload, ahead, health, mission, start, moved, skipped, there] = match.slice(2).map(Number) as [number, number, number, number, number, number, number, number];
-		found.set(match[1] as string, { ahead, health, mission, moved, payload: payload === 1, skipped: skipped === 1, start, there: there === 1 });
+		const [payload, ahead, health, mission, start, moved, skipped, there, panel] = match.slice(2).map((part) => Number(part ?? 0)) as [number, number, number, number, number, number, number, number, number];
+		found.set(match[1] as string, { ahead, health, mission, moved, panel, payload: payload === 1, skipped: skipped === 1, start, there: there === 1 });
 	}
 	return found;
 }
 
 /** What is wrong with the Tank of a map; empty when it is fine. */
 export function tankProblems(tank: Tank): string[] {
-	if (!tank.payload) return tank.skipped && !tank.there ? [] : ["a Tank came on a map without a cart"];
+	if (!tank.payload) {
+		const problems: string[] = [];
+		if (tank.panel > 0) problems.push(`the wave panel shows ${tank.panel} Tank icon${tank.panel === 1 ? "" : "s"} on a map without a cart`);
+		if (tank.skipped || tank.there) problems.push("a Tank came on a map without a cart");
+		return problems;
+	}
 	if (tank.skipped || !tank.there) return ["no Tank came on a payload map"];
 	const problems: string[] = [];
 	const wanted = Math.max(tank.ahead / 100, LEAST);
@@ -59,7 +66,7 @@ export function tankProblems(tank: Tank): string[] {
 
 /** One line for a map whose Tank is fine. */
 export function tankSummary(tank: Tank): string {
-	if (!tank.payload) return "left out, there is no cart";
+	if (!tank.payload) return "not in the mission, there is no cart";
 	return `${tank.health} of ${tank.mission} health with ${tank.ahead}% of the track ahead, ${tank.start} units from the cart, moved ${tank.moved}`;
 }
 

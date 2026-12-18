@@ -71,7 +71,8 @@ public Action Command_AotMissions(int client, int args)
         FormatEx(line, sizeof(line), "%s: %s [%s", entry.name, entry.label, entry.tier);
         if (entry.waves > 0)
         {
-            Format(line, sizeof(line), "%s, %d waves, %d robots, %d tanks", line, entry.waves, entry.robots, entry.tanks);
+            // Off payload maps each Tank is a giant (mission_tanks.inc).
+            Format(line, sizeof(line), "%s, %d waves, %d robots, %d tanks", line, entry.waves, entry.robots, IsAotTankMap() ? entry.tanks : 0);
         }
         Format(line, sizeof(line), "%s%s]", line, StrEqual(entry.source, "tf2") ? ", TF2's own" : "");
         if (entry.listed)

@@ -286,6 +286,8 @@ bool LoadAotMission(const char[] mission)
     // TF2 looks the spawn points up while it reads the mission.
     EnsureAotSpawnNames(loadName);
     RememberAotSpawnNames(loadName);
+    // Off payload maps, the mission's Tanks are giants before TF2 reads it.
+    AdaptAotMissionTanks(mission, loadName, sizeof(loadName));
     g_AotRuntime = true;
     strcopy(g_AotPopfile, sizeof(g_AotPopfile), mission);
     RememberAotLastMission(g_AotMap, mission);

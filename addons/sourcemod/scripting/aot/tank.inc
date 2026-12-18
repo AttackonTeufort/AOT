@@ -23,8 +23,10 @@
 // and switched branches of the map never stop a copy.
 // Every StartingPathTrackNode name the mission uses becomes a node at the
 // start of that chain. A map with no route (every map that is not payload)
-// keeps its Tanks out: each one is removed as it spawns, with one log line,
-// and the wave goes on without it.
+// runs its mission without Tank squads: each is a giant before TF2 reads the
+// mission (mission_tanks.inc). A Tank that comes anyway (a mission AOT could
+// not rewrite, a plugin's) is removed as it spawns, with one log line, and
+// the wave goes on without it.
 //
 // The relays a mission names for its Tanks (OnBombDroppedOutput,
 // OnKilledOutput, usually boss_deploy_relay and boss_dead_relay) are MvM map
@@ -126,7 +128,10 @@ void SyncAotTankMap()
     {
         char loadName[AOT_MAX_MISSION];
         AOT_GetPopfileLoadName(g_AotMap, g_AotPopfile, loadName, sizeof(loadName));
-        ReadAotTankNames(loadName);
+        // Off payload maps TF2 runs the mission's copy without Tanks (mission_tanks.inc).
+        char adapted[AOT_MAX_MISSION];
+        FormatEx(adapted, sizeof(adapted), "%s/%s", AOT_NO_TANK_FOLDER, loadName);
+        ReadAotTankNames(StrEqual(g_AotAskedPopfile, adapted, false) ? adapted : loadName);
     }
 }
 

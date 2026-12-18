@@ -50,6 +50,7 @@
 #include "aot/map_load.inc"
 #include "aot/map_mode.inc"
 #include "aot/missions.inc"
+#include "aot/mission_tanks.inc"
 #include "aot/mission_vote.inc"
 #include "aot/robot_gatebots.inc"
 #include "aot/nav.inc"
