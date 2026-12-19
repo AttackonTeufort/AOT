@@ -82,7 +82,8 @@ bool g_AotTankSkipLogged;
 // time at the end, time it left the track, least distance to the next node]
 ArrayList g_AotTanks;
 bool g_AotTankDeployHandled;
-// The hidden cart and what was changed on it: [reference, solid type, render mode, was disabled]
+// The hidden cart and what was changed on it: [reference, solid type (-1 a
+// trigger, -2 a particle effect), render mode, was disabled / was on]
 ArrayList g_AotTankCartParts;
 
 void InitAotTank()
@@ -150,6 +151,8 @@ public void Event_AotTankRoundStart(Event event, const char[] name, bool dontBro
     {
         g_AotTanks.Clear();
         g_AotTankCartParts.Clear();
+        // The round's cart and watcher are new (tank_cart.inc).
+        ResetAotTankCartRide();
     }
     if (g_AotTankRoutePayload)
     {

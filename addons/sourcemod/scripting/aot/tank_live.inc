@@ -68,69 +68,46 @@ public void OnAotTankSpawned(int entity)
     AotTrace("aot_tank_spawn", "entity=%d kind=%s nodes=%d x=%.0f y=%.0f z=%.0f", entity, g_AotTankRouteKind, g_AotTankRoute.Length, origin[0], origin[1], origin[2]);
 }
 
-// A cart that a Tank blocks crushes it at once.
+// Only players bring a Tank down (github.com/AttackonTeufort/AOT/issues/81):
+// a cart that a Tank blocks would crush it at once, and a map's own hazards
+// (the explosion and trigger_hurt at the end of a payload track, a saw, a
+// train) are not the defenders' doing. A player's weapons, sentries and
+// stickies name the player. Damage the Tank does to itself (RemoveHealth)
+// still counts.
 public Action OnAotTankDamage(int victim, int &attacker, int &inflictor, float &damage, int &damagetype)
 {
-    char classname[32];
-    if (inflictor > MaxClients && IsValidEntity(inflictor))
+    if (attacker == victim || (attacker >= 1 && attacker <= MaxClients))
     {
-        GetEntityClassname(inflictor, classname, sizeof(classname));
-        if (StrEqual(classname, "func_tracktrain"))
-        {
-            damage = 0.0;
-            return Plugin_Handled;
-        }
+        return Plugin_Continue;
     }
-    return Plugin_Continue;
+    damage = 0.0;
+    return Plugin_Handled;
 }
 
-// The cart, everything riding on it and its push trigger.
+// The robots' cart, everything riding on it and its push trigger. On a
+// payload race the other team's cart is theirs and stays (tank_cart.inc).
 void HideAotTankCart()
 {
     if (g_AotTankCartParts.Length > 0)
     {
         return;
     }
-    int entity = -1;
-    while ((entity = FindEntityByClassname(entity, "func_tracktrain")) != -1)
+    int cart = GetAotTankRouteCart();
+    if (cart == -1)
     {
-        if (!IsAotTankCart(entity))
+        return;
+    }
+    HideAotTankCartPart(cart);
+    int total = GetMaxEntities();
+    for (int child = MaxClients + 1; child < total; child++)
+    {
+        if (child != cart && IsValidEntity(child) && HasEntProp(child, Prop_Send, "moveparent") && GetEntPropEnt(child, Prop_Send, "moveparent") == cart)
         {
-            continue;
-        }
-        HideAotTankCartPart(entity);
-        int child = MaxClients + 1;
-        int total = GetMaxEntities();
-        for (child = MaxClients + 1; child < total; child++)
-        {
-            if (child != entity && IsValidEntity(child) && HasEntProp(child, Prop_Send, "moveparent") && GetEntPropEnt(child, Prop_Send, "moveparent") == entity)
-            {
-                HideAotTankCartPart(child);
-            }
+            HideAotTankCartPart(child);
         }
     }
-    if (g_AotTankCartParts.Length > 0)
-    {
-        AotTrace("aot_tank_cart", "hidden=%d", g_AotTankCartParts.Length);
-    }
-}
-
-// A cart a train watcher watches.
-bool IsAotTankCart(int entity)
-{
-    char name[128];
-    char train[128];
-    GetEntPropString(entity, Prop_Data, "m_iName", name, sizeof(name));
-    int watcher = -1;
-    while ((watcher = FindEntityByClassname(watcher, "team_train_watcher")) != -1)
-    {
-        GetEntPropString(watcher, Prop_Data, "m_iszTrain", train, sizeof(train));
-        if (name[0] != '\0' && StrEqual(name, train))
-        {
-            return true;
-        }
-    }
-    return false;
+    HideAotTankCartWelds(cart);
+    AotTrace("aot_tank_cart", "hidden=%d welded=%d", g_AotTankCartParts.Length, g_AotTankCartWelds != null ? g_AotTankCartWelds.Length : 0);
 }
 
 void HideAotTankCartPart(int entity)
@@ -171,7 +148,13 @@ void HideAotTankCartPart(int entity)
     }
     g_AotTankCartParts.Set(row, GetEntProp(entity, Prop_Send, "m_nSolidType"), 1);
     g_AotTankCartParts.Set(row, view_as<int>(GetEntityRenderMode(entity)), 2);
-    g_AotTankCartParts.Set(row, 0, 3);
+    // The cart's dispenser rides along unseen with the Tank: it heals nobody.
+    bool dispenser = StrEqual(classname, "mapobj_cart_dispenser") && HasEntProp(entity, Prop_Send, "m_bDisabled") && !GetEntProp(entity, Prop_Send, "m_bDisabled");
+    g_AotTankCartParts.Set(row, dispenser, 3);
+    if (dispenser)
+    {
+        AcceptEntityInput(entity, "Disable");
+    }
     SetEntProp(entity, Prop_Send, "m_nSolidType", 0);
     SetEntityRenderMode(entity, RENDER_NONE);
 }
@@ -204,12 +187,17 @@ void RestoreAotTankCart()
         }
         SetEntProp(entity, Prop_Send, "m_nSolidType", solid);
         SetEntityRenderMode(entity, view_as<RenderMode>(g_AotTankCartParts.Get(row, 2)));
+        if (g_AotTankCartParts.Get(row, 3))
+        {
+            AcceptEntityInput(entity, "Enable");
+        }
     }
     if (g_AotTankCartParts.Length > 0)
     {
         AotTrace("aot_tank_cart", "restored=%d", g_AotTankCartParts.Length);
     }
     g_AotTankCartParts.Clear();
+    LandAotTankCart();
 }
 
 // The route node nearest a point, from index on.
@@ -301,6 +289,13 @@ public void OnAotTankNodePassed(const char[] output, int caller, int activator, 
     {
         SetAotTankNode(row, index);
         AotTrace("aot_tank_node", "entity=%d node=%d nodes=%d", activator, index + 1, g_AotTankRoute.Length);
+        if (index == g_AotTankRoute.Length - 1)
+        {
+            // TF2's Tank starts its bomb deploy here; killed before it ends,
+            // it wins nothing (tank_chain.inc).
+            LogMessage("AOT: a Tank reached the end of the cart's track on %s and deploys its bomb", g_AotMap);
+            AotTrace("aot_tank_deploying", "entity=%d health=%d wave=%d", activator, GetEntProp(activator, Prop_Data, "m_iHealth"), GetAotWave());
+        }
     }
 }
 
@@ -341,6 +336,7 @@ void TickAotTank()
         int tank = EntRefToEntIndex(g_AotTanks.Get(row, 0));
         if (tank <= MaxClients || !IsValidEntity(tank) || g_AotTankRoute.Length < 2)
         {
+            AotTrace("aot_tank_gone", "node=%d nodes=%d", view_as<int>(g_AotTanks.Get(row, 1)) + 1, g_AotTankRoute.Length);
             g_AotTanks.Erase(row);
             continue;
         }
@@ -411,7 +407,10 @@ void TickAotTank()
     if (g_AotTanks.Length == 0)
     {
         RestoreAotTankCart();
+        return;
     }
+    // The payload bar follows the leading Tank (tank_cart.inc).
+    FollowAotTankCart();
 }
 
 public Action CommandAotTankRoute(int client, int args)

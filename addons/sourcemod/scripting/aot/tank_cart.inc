@@ -1,0 +1,348 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
+// Copyright (C) 2020-2026 Attack on Teufort contributors
+#if defined _AOT_TANK_CART_INCLUDED
+    #endinput
+#endif
+#define _AOT_TANK_CART_INCLUDED
+
+// AOT Tank: the hidden cart rides with the leading Tank
+// (github.com/AttackonTeufort/AOT/issues/80 and /49).
+// While a Tank is out it is the payload: the robots' cart is hidden and takes
+// no point (tank_live.inc). It used to stay hidden where it stood, so the
+// payload bar did not move with the Tank and the next Tank started back at the
+// cart, at the start of the track, after the first one had taken checkpoints.
+// Now, every second, the hidden cart is put on its own track beside the Tank
+// that is furthest along: the train watcher measures the cart, so the payload
+// bar (and its alarm near the end) follows that Tank. When the last Tank is
+// gone the cart is shown there, so the robots push on from where the Tank got
+// to, and the next Tank starts there (tank_start.inc). Tanks sent while others
+// are out start where the first of them started, as Mann vs. Machine sends
+// its Tanks from one place. The cart never goes past a checkpoint the robots'
+// team does not own yet (a locked one, or the defenders' last point): it
+// stops just before it, so pushing it over that point still takes it the
+// map's way. Only the robots' own cart rides: on a payload race (plr_) the
+// humans' cart and track are theirs.
+// While it rides, the watcher's recede is off: a cart with nobody on it rolls
+// back after a while, and this one is never pushed. The map's value comes
+// back with the cart.
+// Included from tank_start.inc.
+
+// The cart's nodes in track order: [path_track reference, route node index]
+ArrayList g_AotTankCartTrack;
+int g_AotTankCartRef = INVALID_ENT_REFERENCE;
+int g_AotTankWatcherRef = INVALID_ENT_REFERENCE;
+// The cart node the hidden cart was put on last, -1 before it rode.
+int g_AotTankCartSegment = -1;
+// The watcher's train_can_recede before the cart rode, -1 when not touched.
+int g_AotTankCartRecede = -1;
+// The route node the Tanks now out started from, -1 with none out.
+int g_AotTankOutNode = -1;
+// Models welded to the cart (phys_constraint), not parented: [reference,
+// place in the cart's frame (3), angles less the cart's (3)]
+ArrayList g_AotTankCartWelds;
+
+void ClearAotTankCartTrack()
+{
+    if (g_AotTankCartTrack == null)
+    {
+        g_AotTankCartTrack = new ArrayList(2);
+        g_AotTankCartWelds = new ArrayList(7);
+    }
+    g_AotTankCartTrack.Clear();
+    g_AotTankCartRef = INVALID_ENT_REFERENCE;
+    g_AotTankWatcherRef = INVALID_ENT_REFERENCE;
+    g_AotTankCartSegment = -1;
+}
+
+// From the route planning (tank_route.inc): track holds the cart's
+// path_track entities in track order, each with its route node index.
+void SetAotTankCartTrack(int watcher, ArrayList track)
+{
+    ClearAotTankCartTrack();
+    g_AotTankWatcherRef = AotEntRef(watcher);
+    int cart = GetAotWatcherCart(watcher);
+    g_AotTankCartRef = cart != -1 ? AotEntRef(cart) : INVALID_ENT_REFERENCE;
+    for (int index = 0; index < track.Length; index++)
+    {
+        int row = g_AotTankCartTrack.Push(AotEntRef(track.Get(index, 0)));
+        g_AotTankCartTrack.Set(row, track.Get(index, 1), 1);
+    }
+}
+
+// The robots' cart of the planned route, or -1.
+int GetAotTankRouteCart()
+{
+    int cart = EntRefToEntIndex(g_AotTankCartRef);
+    if (cart != INVALID_ENT_REFERENCE)
+    {
+        return cart;
+    }
+    return FindAotPayloadCart();
+}
+
+// The route node a Tank spawning now starts at: where the Tanks out started,
+// else the cart's (tank_start.inc).
+int GetAotTankOutNode(bool tanksOut)
+{
+    return tanksOut ? g_AotTankOutNode : -1;
+}
+
+void SetAotTankOutNode(int node)
+{
+    g_AotTankOutNode = node;
+}
+
+// The cart node of the first checkpoint the robots' team does not own, or -1.
+int GetAotTankCartLimit()
+{
+    if (g_AotTankPoints == null)
+    {
+        return -1;
+    }
+    for (int row = 0; row < g_AotTankPoints.Length; row++)
+    {
+        int point = EntRefToEntIndex(g_AotTankPoints.Get(row, 1));
+        if (point != INVALID_ENT_REFERENCE && GetEntProp(point, Prop_Send, "m_iTeamNum") != GetAotAttackSide())
+        {
+            return g_AotTankPoints.Get(row, 3);
+        }
+    }
+    return -1;
+}
+
+// Every second while a Tank is out (TickAotTank).
+void FollowAotTankCart()
+{
+    int cart = EntRefToEntIndex(g_AotTankCartRef);
+    if (cart == INVALID_ENT_REFERENCE || g_AotTankCartTrack == null || g_AotTankCartTrack.Length < 2 || g_AotTankCartParts.Length == 0)
+    {
+        return;
+    }
+    int lead = -1;
+    int best = -1;
+    for (int row = 0; row < g_AotTanks.Length; row++)
+    {
+        int tank = EntRefToEntIndex(g_AotTanks.Get(row, 0));
+        int node = g_AotTanks.Get(row, 1);
+        if (tank != INVALID_ENT_REFERENCE && node > best)
+        {
+            best = node;
+            lead = tank;
+        }
+    }
+    if (lead == -1)
+    {
+        return;
+    }
+    int last = g_AotTankCartTrack.Length - 2;
+    int limit = GetAotTankCartLimit();
+    if (limit != -1 && limit - 1 < last)
+    {
+        last = limit - 1;
+    }
+    int segment = -1;
+    for (int index = 0; index <= last; index++)
+    {
+        int node = g_AotTankCartTrack.Get(index, 1);
+        if (node > best)
+        {
+            break;
+        }
+        segment = index;
+    }
+    int from = segment != -1 ? EntRefToEntIndex(g_AotTankCartTrack.Get(segment, 0)) : INVALID_ENT_REFERENCE;
+    int to = segment != -1 ? EntRefToEntIndex(g_AotTankCartTrack.Get(segment + 1, 0)) : INVALID_ENT_REFERENCE;
+    if (from == INVALID_ENT_REFERENCE || to == INVALID_ENT_REFERENCE)
+    {
+        return;
+    }
+    // The Tank's place on the cart's stretch of track.
+    float origin[3];
+    float a[3];
+    float b[3];
+    GetEntPropVector(lead, Prop_Data, "m_vecAbsOrigin", origin);
+    GetEntPropVector(from, Prop_Data, "m_vecAbsOrigin", a);
+    GetEntPropVector(to, Prop_Data, "m_vecAbsOrigin", b);
+    float along[3];
+    float offset[3];
+    SubtractVectors(b, a, along);
+    SubtractVectors(origin, a, offset);
+    float span = GetVectorDotProduct(along, along);
+    float share = span > 0.0 ? GetVectorDotProduct(offset, along) / span : 0.0;
+    share = share < 0.0 ? 0.0 : (share > 1.0 ? 1.0 : share);
+    if (limit != -1 && segment == limit - 1 && share > 0.9)
+    {
+        share = 0.9;
+    }
+    float place[3];
+    ScaleVector(along, share);
+    AddVectors(a, along, place);
+    if (HasEntProp(cart, Prop_Data, "m_height"))
+    {
+        place[2] += GetEntPropFloat(cart, Prop_Data, "m_height");
+    }
+    if (g_AotTankCartRecede == -1)
+    {
+        HoldAotTankCartRecede(true);
+    }
+    if (GetEntPropFloat(cart, Prop_Data, "m_flSpeed") != 0.0)
+    {
+        AcceptEntityInput(cart, "Stop");
+    }
+    if (segment != g_AotTankCartSegment)
+    {
+        // The train measures its way to the goal from the node it is on.
+        char name[128];
+        GetEntPropString(from, Prop_Data, "m_iName", name, sizeof(name));
+        SetVariantString(name);
+        AcceptEntityInput(cart, "TeleportToPathTrack");
+        g_AotTankCartSegment = segment;
+        AotTrace("aot_tank_cart_follow", "segment=%d of=%d node=%d nodes=%d limit=%d", segment + 1, g_AotTankCartTrack.Length, best + 1, g_AotTankRoute.Length, limit + 1);
+    }
+    TeleportEntity(cart, place, NULL_VECTOR, NULL_VECTOR);
+    MoveAotTankCartWelds(cart);
+}
+
+// The watcher's recede off while the cart rides (hold), or back as the map had it.
+void HoldAotTankCartRecede(bool hold)
+{
+    int watcher = EntRefToEntIndex(g_AotTankWatcherRef);
+    if (watcher == INVALID_ENT_REFERENCE || !HasEntProp(watcher, Prop_Data, "m_bTrainCanRecede"))
+    {
+        g_AotTankCartRecede = hold ? 0 : -1;
+        return;
+    }
+    if (hold)
+    {
+        g_AotTankCartRecede = GetEntProp(watcher, Prop_Data, "m_bTrainCanRecede");
+        SetEntProp(watcher, Prop_Data, "m_bTrainCanRecede", 0);
+    }
+    else if (g_AotTankCartRecede != -1)
+    {
+        SetEntProp(watcher, Prop_Data, "m_bTrainCanRecede", g_AotTankCartRecede);
+        g_AotTankCartRecede = -1;
+    }
+}
+
+void ResetAotTankCartRide()
+{
+    g_AotTankCartSegment = -1;
+    g_AotTankCartRecede = -1;
+    g_AotTankOutNode = -1;
+}
+
+// The last Tank is gone: the cart is shown where it rode to (RestoreAotTankCart).
+void LandAotTankCart()
+{
+    bool rode = g_AotTankCartSegment != -1;
+    HoldAotTankCartRecede(false);
+    g_AotTankCartSegment = -1;
+    g_AotTankOutNode = -1;
+    if (!rode)
+    {
+        return;
+    }
+    int cart = EntRefToEntIndex(g_AotTankCartRef);
+    int watcher = EntRefToEntIndex(g_AotTankWatcherRef);
+    float progress = watcher != INVALID_ENT_REFERENCE ? GetEntPropFloat(watcher, Prop_Send, "m_flTotalProgress") : 0.0;
+    int node = cart != INVALID_ENT_REFERENCE ? FindAotTankCartNode() : 0;
+    LogMessage("AOT: the last Tank on %s is gone; the cart is back at %.0f%% of its track (node %d of %d), where the leading Tank got to", g_AotMap, progress * 100.0, node + 1, g_AotTankRoute.Length);
+    AotTrace("aot_tank_cart_land", "node=%d nodes=%d progress=%.2f", node + 1, g_AotTankRoute.Length, progress);
+}
+
+// ---- Models welded to the cart --------------------------------------------------
+
+// As the cart is hidden: each model welded to it, hidden too, and its place
+// on the cart kept, so it rides along.
+void HideAotTankCartWelds(int cart)
+{
+    if (g_AotTankCartWelds == null)
+    {
+        return;
+    }
+    g_AotTankCartWelds.Clear();
+    char name[128];
+    char first[128];
+    char second[128];
+    GetEntPropString(cart, Prop_Data, "m_iName", name, sizeof(name));
+    if (name[0] == '\0')
+    {
+        return;
+    }
+    float origin[3];
+    float angles[3];
+    float forward[3];
+    float right[3];
+    float up[3];
+    GetEntPropVector(cart, Prop_Data, "m_vecAbsOrigin", origin);
+    GetEntPropVector(cart, Prop_Data, "m_angAbsRotation", angles);
+    GetAngleVectors(angles, forward, right, up);
+    int weld = -1;
+    while ((weld = FindEntityByClassname(weld, "phys_constraint")) != -1)
+    {
+        GetEntPropString(weld, Prop_Data, "m_nameAttach1", first, sizeof(first));
+        GetEntPropString(weld, Prop_Data, "m_nameAttach2", second, sizeof(second));
+        int model = -1;
+        if (StrEqual(first, name, false) && second[0] != '\0')
+        {
+            model = FindAotEntityByName(second);
+        }
+        else if (StrEqual(second, name, false) && first[0] != '\0')
+        {
+            model = FindAotEntityByName(first);
+        }
+        if (model == -1 || model == cart || g_AotTankCartWelds.FindValue(AotEntRef(model)) != -1
+            || (HasEntProp(model, Prop_Send, "moveparent") && GetEntPropEnt(model, Prop_Send, "moveparent") == cart))
+        {
+            continue;
+        }
+        float at[3];
+        float turn[3];
+        GetEntPropVector(model, Prop_Data, "m_vecAbsOrigin", at);
+        GetEntPropVector(model, Prop_Data, "m_angAbsRotation", turn);
+        SubtractVectors(at, origin, at);
+        int row = g_AotTankCartWelds.Push(AotEntRef(model));
+        g_AotTankCartWelds.Set(row, GetVectorDotProduct(at, forward), 1);
+        g_AotTankCartWelds.Set(row, GetVectorDotProduct(at, right), 2);
+        g_AotTankCartWelds.Set(row, GetVectorDotProduct(at, up), 3);
+        for (int axis = 0; axis < 3; axis++)
+        {
+            g_AotTankCartWelds.Set(row, turn[axis] - angles[axis], 4 + axis);
+        }
+        HideAotTankCartPart(model);
+    }
+}
+
+void MoveAotTankCartWelds(int cart)
+{
+    if (g_AotTankCartWelds == null || g_AotTankCartWelds.Length == 0)
+    {
+        return;
+    }
+    float origin[3];
+    float angles[3];
+    float forward[3];
+    float right[3];
+    float up[3];
+    float still[3];
+    GetEntPropVector(cart, Prop_Data, "m_vecAbsOrigin", origin);
+    GetEntPropVector(cart, Prop_Data, "m_angAbsRotation", angles);
+    GetAngleVectors(angles, forward, right, up);
+    for (int row = 0; row < g_AotTankCartWelds.Length; row++)
+    {
+        int model = EntRefToEntIndex(g_AotTankCartWelds.Get(row, 0));
+        if (model == INVALID_ENT_REFERENCE)
+        {
+            continue;
+        }
+        float place[3];
+        float turn[3];
+        for (int axis = 0; axis < 3; axis++)
+        {
+            place[axis] = origin[axis] + forward[axis] * view_as<float>(g_AotTankCartWelds.Get(row, 1))
+                + right[axis] * view_as<float>(g_AotTankCartWelds.Get(row, 2)) + up[axis] * view_as<float>(g_AotTankCartWelds.Get(row, 3));
+            turn[axis] = angles[axis] + view_as<float>(g_AotTankCartWelds.Get(row, 4 + axis));
+        }
+        TeleportEntity(model, place, turn, still);
+    }
+}

@@ -67,12 +67,29 @@ float GetAotTankRouteShareFrom(int node)
     return total > 0.0 ? ahead / total : 1.0;
 }
 
+// A Tank of this round still in play.
+bool HasAotTanksOut()
+{
+    for (int row = 0; row < g_AotTanks.Length; row++)
+    {
+        if (EntRefToEntIndex(g_AotTanks.Get(row, 0)) != INVALID_ENT_REFERENCE)
+        {
+            return true;
+        }
+    }
+    return false;
+}
+
 // Before a Tank spawns: every start node AOT made (BuildAotTankHeads) moves to
 // the cart's node and leads on from there. CTFTankBoss::Spawn finds its start
 // node by name right after this.
 void PlaceAotTankStart()
 {
-    g_AotTankStartNode = FindAotTankCartNode();
+    // Tanks sent while others are out start where the first of them started
+    // (tank_cart.inc): the cart rides with the leading one.
+    int out = GetAotTankOutNode(HasAotTanksOut());
+    g_AotTankStartNode = out >= 0 ? out : FindAotTankCartNode();
+    SetAotTankOutNode(g_AotTankStartNode);
     char next[64];
     FormatEx(next, sizeof(next), "%s%d", AOT_TANK_NODE, g_AotTankStartNode + 2);
     float point[3];
@@ -143,3 +160,5 @@ void ScaleAotTankHealth(int tank, int row)
         g_AotMap, g_AotTankStartNode + 1, g_AotTankRoute.Length, share * 100.0, GetEntProp(tank, Prop_Send, "m_iTeamNum"), scaled, max);
     AotTrace("aot_tank_health", "node=%d nodes=%d share=%.2f health=%d mission=%d", g_AotTankStartNode + 1, g_AotTankRoute.Length, share, scaled, max);
 }
+
+#include "tank_cart.inc"

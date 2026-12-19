@@ -30,20 +30,20 @@
 #define AOT_TANK_WATCHER_LINKS 8
 #define AOT_TANK_POINT_REACH 256.0
 
-// [route node index, point reference, failure logged]
+// [route node index, point reference, failure logged, cart node index]
 ArrayList g_AotTankPoints;
 
 void ClearAotTankPoints()
 {
     if (g_AotTankPoints == null)
     {
-        g_AotTankPoints = new ArrayList(3);
+        g_AotTankPoints = new ArrayList(4);
     }
     g_AotTankPoints.Clear();
 }
 
 // After the route is made: track holds the cart's own path_track entities in
-// track order, start to goal.
+// track order, start to goal, each with its route node index.
 void PlanAotTankPoints(int watcher, ArrayList track)
 {
     ClearAotTankPoints();
@@ -95,7 +95,7 @@ void PlanAotTankPoints(int watcher, ArrayList track)
             float best = AOT_TANK_POINT_REACH;
             for (int index = 0; index < track.Length; index++)
             {
-                GetEntPropVector(track.Get(index), Prop_Data, "m_vecAbsOrigin", node);
+                GetEntPropVector(track.Get(index, 0), Prop_Data, "m_vecAbsOrigin", node);
                 float distance = GetVectorDistance(spot, node);
                 if (distance < best)
                 {
@@ -110,18 +110,16 @@ void PlanAotTankPoints(int watcher, ArrayList track)
         }
     }
     found.SortCustom(SortAotTankPointsFound);
-    // Each checkpoint on the Tank's own route, in track order: a looping
-    // track does not send a later checkpoint back to an early node.
-    float node[3];
-    int from;
+    // Each checkpoint at the route node of its own cart node, in track
+    // order: a looping track does not send a later checkpoint back to an
+    // early node.
     for (int row = 0; row < found.Length; row++)
     {
-        GetEntPropVector(track.Get(found.Get(row, 0)), Prop_Data, "m_vecAbsOrigin", node);
-        int index = FindAotTankNode(node, from);
-        from = index;
-        int added = g_AotTankPoints.Push(index);
+        int position = found.Get(row, 0);
+        int added = g_AotTankPoints.Push(track.Get(position, 1));
         g_AotTankPoints.Set(added, found.Get(row, 1), 1);
         g_AotTankPoints.Set(added, false, 2);
+        g_AotTankPoints.Set(added, position, 3);
     }
     delete found;
     if (g_AotTankPoints.Length > 0)
@@ -136,7 +134,7 @@ int FindAotTankTrackNamed(ArrayList track, const char[] name)
     char target[128];
     for (int index = 0; index < track.Length; index++)
     {
-        GetEntPropString(track.Get(index), Prop_Data, "m_iName", target, sizeof(target));
+        GetEntPropString(track.Get(index, 0), Prop_Data, "m_iName", target, sizeof(target));
         if (StrEqual(target, name))
         {
             return index;
@@ -166,6 +164,12 @@ void AddAotTankPointFound(ArrayList found, int position, int point)
 }
 
 // Every second, for each Tank: the checkpoints up to the node it has reached.
+// The capture is a robot's near the Tank, as the cart's is its pushers': TF2
+// then plays it as a capture (github.com/AttackonTeufort/AOT/issues/80): the
+// point's capture sound, the announcer to both teams, the HUD's flash and the
+// kill feed's line (teamplay_point_captured), and the point's
+// OnOwnerChangedToTeam outputs. Set by the Tank itself it was silent. With
+// no robot in the game it still is.
 void TakeAotTankPoints(int tank, int best)
 {
     if (g_AotTankPoints == null)
@@ -190,12 +194,20 @@ void TakeAotTankPoints(int tank, int best)
             continue;
         }
         GetEntPropString(point, Prop_Data, "m_iName", name, sizeof(name));
+        int capper = FindAotTankCapper(tank);
         SetVariantInt(GetAotAttackSide());
-        AcceptEntityInput(point, "SetOwner", tank, tank);
+        AcceptEntityInput(point, "SetOwner", capper != -1 ? capper : tank, capper != -1 ? capper : tank);
         if (GetEntProp(point, Prop_Send, "m_iTeamNum") == GetAotAttackSide())
         {
-            LogMessage("AOT: a Tank on %s took checkpoint %s (point %d)", g_AotMap, name, index);
-            AotTrace("aot_tank_point", "point=%d name=%s node=%d", index, name, best + 1);
+            if (capper != -1)
+            {
+                LogMessage("AOT: a Tank on %s took checkpoint %s (point %d), credited to %N", g_AotMap, name, index, capper);
+            }
+            else
+            {
+                LogMessage("AOT: a Tank on %s took checkpoint %s (point %d), with no player of its team to credit", g_AotMap, name, index);
+            }
+            AotTrace("aot_tank_point", "point=%d name=%s node=%d capper=%d", index, name, best + 1, capper);
         }
         else if (!g_AotTankPoints.Get(row, 2))
         {
@@ -203,4 +215,32 @@ void TakeAotTankPoints(int tank, int best)
             LogMessage("AOT: a Tank on %s could not take checkpoint %s (point %d, locked)", g_AotMap, name, index);
         }
     }
+}
+
+// The attacking side's player nearest the Tank, alive first, or -1.
+int FindAotTankCapper(int tank)
+{
+    float origin[3];
+    float at[3];
+    GetEntPropVector(tank, Prop_Data, "m_vecAbsOrigin", origin);
+    int best = -1;
+    float bestDistance = -1.0;
+    bool bestAlive = false;
+    for (int client = 1; client <= MaxClients; client++)
+    {
+        if (!IsClientInGame(client) || GetClientTeam(client) != GetAotAttackSide())
+        {
+            continue;
+        }
+        bool alive = IsPlayerAlive(client);
+        GetClientAbsOrigin(client, at);
+        float distance = GetVectorDistance(origin, at);
+        if (best == -1 || (alive && !bestAlive) || (alive == bestAlive && distance < bestDistance))
+        {
+            best = client;
+            bestDistance = distance;
+            bestAlive = alive;
+        }
+    }
+    return best;
 }

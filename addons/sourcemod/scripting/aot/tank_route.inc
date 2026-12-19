@@ -14,6 +14,7 @@ void PlanAotTankRoute()
 {
     g_AotTankRoute.Clear();
     ClearAotTankPoints();
+    ClearAotTankCartTrack();
     g_AotTankRoutePayload = false;
     strcopy(g_AotTankRouteKind, sizeof(g_AotTankRouteKind), "none");
     char reason[128];
@@ -174,40 +175,52 @@ bool PlanAotTankPayloadRoute(char[] reason, int maxlen)
     }
     delete nodes;
     delete parents;
+    // The cart's own nodes in track order, each with the route node at it or
+    // just behind it: [path_track, route node index]
+    ArrayList track = new ArrayList(2);
     float point[3];
     for (int index = count - 1; index >= 0; index--)
     {
         GetEntPropVector(order[index], Prop_Data, "m_vecAbsOrigin", point);
         PushAotTankPoint(point, index == 0);
+        int row = track.Push(order[index]);
+        track.Set(row, g_AotTankRoute.Length - 1, 1);
     }
     if (g_AotTankRoute.Length > AOT_TANK_MAX_NODES)
     {
-        ThinAotTankRoute();
+        ThinAotTankRoute(track);
     }
     if (g_AotTankRoute.Length < 2)
     {
+        delete track;
         FormatEx(reason, maxlen, "the cart's track from %s has fewer than two nodes", startName);
         return false;
     }
-    // The checkpoints on it (tank_points.inc), from the cart's own nodes.
-    ArrayList track = new ArrayList();
-    for (int index = count - 1; index >= 0; index--)
-    {
-        track.Push(order[index]);
-    }
+    // The checkpoints on it (tank_points.inc), and the hidden cart's way
+    // along with the Tank (tank_cart.inc).
     PlanAotTankPoints(watcher, track);
+    SetAotTankCartTrack(watcher, track);
     delete track;
     return true;
 }
 
-// Keeps every other middle point until the route fits.
-void ThinAotTankRoute()
+// Keeps every other middle point until the route fits; the cart's nodes go to
+// the route node behind a dropped one.
+void ThinAotTankRoute(ArrayList track)
 {
     while (g_AotTankRoute.Length > AOT_TANK_MAX_NODES)
     {
         for (int index = g_AotTankRoute.Length - 2; index >= 1; index -= 2)
         {
             g_AotTankRoute.Erase(index);
+            for (int row = 0; row < track.Length; row++)
+            {
+                int node = track.Get(row, 1);
+                if (node >= index)
+                {
+                    track.Set(row, node - 1, 1);
+                }
+            }
         }
     }
 }
