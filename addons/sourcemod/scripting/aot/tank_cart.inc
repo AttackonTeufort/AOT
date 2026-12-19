@@ -271,12 +271,12 @@ void HideAotTankCartWelds(int cart)
     }
     float origin[3];
     float angles[3];
-    float forward[3];
+    float ahead[3];
     float right[3];
     float up[3];
     GetEntPropVector(cart, Prop_Data, "m_vecAbsOrigin", origin);
     GetEntPropVector(cart, Prop_Data, "m_angAbsRotation", angles);
-    GetAngleVectors(angles, forward, right, up);
+    GetAngleVectors(angles, ahead, right, up);
     int weld = -1;
     while ((weld = FindEntityByClassname(weld, "phys_constraint")) != -1)
     {
@@ -302,7 +302,7 @@ void HideAotTankCartWelds(int cart)
         GetEntPropVector(model, Prop_Data, "m_angAbsRotation", turn);
         SubtractVectors(at, origin, at);
         int row = g_AotTankCartWelds.Push(AotEntRef(model));
-        g_AotTankCartWelds.Set(row, GetVectorDotProduct(at, forward), 1);
+        g_AotTankCartWelds.Set(row, GetVectorDotProduct(at, ahead), 1);
         g_AotTankCartWelds.Set(row, GetVectorDotProduct(at, right), 2);
         g_AotTankCartWelds.Set(row, GetVectorDotProduct(at, up), 3);
         for (int axis = 0; axis < 3; axis++)
@@ -321,13 +321,13 @@ void MoveAotTankCartWelds(int cart)
     }
     float origin[3];
     float angles[3];
-    float forward[3];
+    float ahead[3];
     float right[3];
     float up[3];
     float still[3];
     GetEntPropVector(cart, Prop_Data, "m_vecAbsOrigin", origin);
     GetEntPropVector(cart, Prop_Data, "m_angAbsRotation", angles);
-    GetAngleVectors(angles, forward, right, up);
+    GetAngleVectors(angles, ahead, right, up);
     for (int row = 0; row < g_AotTankCartWelds.Length; row++)
     {
         int model = EntRefToEntIndex(g_AotTankCartWelds.Get(row, 0));
@@ -339,7 +339,7 @@ void MoveAotTankCartWelds(int cart)
         float turn[3];
         for (int axis = 0; axis < 3; axis++)
         {
-            place[axis] = origin[axis] + forward[axis] * view_as<float>(g_AotTankCartWelds.Get(row, 1))
+            place[axis] = origin[axis] + ahead[axis] * view_as<float>(g_AotTankCartWelds.Get(row, 1))
                 + right[axis] * view_as<float>(g_AotTankCartWelds.Get(row, 2)) + up[axis] * view_as<float>(g_AotTankCartWelds.Get(row, 3));
             turn[axis] = angles[axis] + view_as<float>(g_AotTankCartWelds.Get(row, 4 + axis));
         }
