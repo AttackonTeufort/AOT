@@ -323,10 +323,10 @@ bool IsAotPassArcClear(int client, const float eye[3], const float target[3], fl
 // A robot near the line of the look, which the gun would lock on to.
 bool IsAotPassLockNear(int client, const float eye[3], const float aim[3])
 {
-    float forward[3];
+    float look[3];
     float toward[3];
     float center[3];
-    GetAngleVectors(aim, forward, NULL_VECTOR, NULL_VECTOR);
+    GetAngleVectors(aim, look, NULL_VECTOR, NULL_VECTOR);
     float range = GetAotPassRange();
     for (int mate = 1; mate <= MaxClients; mate++)
     {
@@ -336,7 +336,7 @@ bool IsAotPassLockNear(int client, const float eye[3], const float aim[3])
         }
         GetAotEntityCenter(mate, center);
         MakeVectorFromPoints(eye, center, toward);
-        if (GetVectorLength(toward) <= range && NormalizeVector(toward, toward) > 0.0 && GetVectorDotProduct(forward, toward) > AOT_PASS_LOCK_COS)
+        if (GetVectorLength(toward) <= range && NormalizeVector(toward, toward) > 0.0 && GetVectorDotProduct(look, toward) > AOT_PASS_LOCK_COS)
         {
             return true;
         }
