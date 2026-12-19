@@ -101,6 +101,13 @@ public void OnMapStart()
     CreateTimer(1.0, Timer_Tick, _, TIMER_REPEAT | TIMER_FLAG_NO_MAPCHANGE);
 }
 
+// The play mode, set after the configs (aot.cfg says team), as AOT reads aot_mode then.
+public void OnConfigsExecuted()
+{
+    GetCommandLineParam("-aot_zi_test_mode", g_Mode, sizeof(g_Mode), "mixed");
+    FindConVar("aot_mode").SetString(g_Mode);
+}
+
 public void AOT_OnMissionLoaded(const char[] map, const char[] popfile)
 {
     g_Mission = true;
@@ -212,7 +219,6 @@ void LookBackOnRed(const char[] when)
         PrintToServer("[ZITEST] BACK-ON-RED stand-in %d (%s) team=%d alive=%d ok=%d", i, when, GetClientTeam(client), IsPlayerAlive(client), ok);
     }
 }
-
 
 int Wave()
 {
