@@ -2,8 +2,8 @@ name: Site image
 
 # Infra 3, 19 Dec 2026 (#88). The aot.titan.tf site (landing and docs) builds here, on free GitHub-hosted runners
 # (public repo), not on an Azure machine. Each push to master builds it with `bun tools/web.ts`, checks the output
-# and pushes it as a small image ghcr.io/attackonteufort/aot-site:<sha7> (one file, /web.tar.gz). The titan.tf server
-# only pulls it and switches (Shared/azure-build/images/aot.sh on the deploy PC, aot-receive.sh and aot-autoship on
+# and keeps it as the workflow artifact aot-site-<sha7> (web.tar.gz, 30 days). The titan.tf server only downloads it
+# (the deploy PC passes a short-lived GitHub link; no token on the server) and switches (Shared/azure-build/images/aot.sh on the deploy PC, aot-receive.sh and aot-autoship on
 # the server). Rollback stays the server's one command.
 # Like build.yml, it runs only while this repo is public.
 on:
@@ -25,9 +25,6 @@ jobs:
     if: ${{ !github.event.repository.private }}
     runs-on: ubuntu-latest
     timeout-minutes: 20
-    permissions:
-      contents: read
-      packages: write
     steps:
       - uses: actions/checkout@v4
         with:
@@ -43,12 +40,10 @@ jobs:
           (cd site && bun install --frozen-lockfile)
           (cd docs && bun install --frozen-lockfile)
           bun tools/web.ts --out "$RUNNER_TEMP/web"
-      - name: Check, pack and push
-        env:
-          TOKEN: ${{ secrets.GITHUB_TOKEN }}
+      - name: Check and pack
         run: |
           set -euo pipefail
-          W=$RUNNER_TEMP/web P=$RUNNER_TEMP/img
+          W=$RUNNER_TEMP/web P=$RUNNER_TEMP/out
           for f in index.html docs/index.html docs/install/index.html llms.txt docs/llms.mdx/install.md; do
             test -s "$W/$f" || { echo "::error::build output has no $f"; exit 1; }
           done
@@ -56,10 +51,12 @@ jobs:
           echo "$GITHUB_SHA" > "$W/.commit"
           mkdir -p "$P"
           tar -C "$W" --owner=0 --group=0 --numeric-owner -czf "$P/web.tar.gz" .
-          printf 'FROM scratch\nCOPY web.tar.gz /web.tar.gz\n' > "$P/Dockerfile"
-          IMG=ghcr.io/${GITHUB_REPOSITORY_OWNER,,}/aot-site:${GITHUB_SHA::7}
-          echo "$TOKEN" | docker login ghcr.io -u "$GITHUB_ACTOR" --password-stdin
-          docker build -q --label aot.commit="$GITHUB_SHA" \
-            --label org.opencontainers.image.source="https://github.com/$GITHUB_REPOSITORY" -t "$IMG" "$P" >/dev/null
-          docker push -q "$IMG"
-          echo "$IMG $(du -m "$P/web.tar.gz" | cut -f1) MB" | tee -a "$GITHUB_STEP_SUMMARY"
+          echo "S7=${GITHUB_SHA::7}" >> "$GITHUB_ENV"
+          echo "aot-site-${GITHUB_SHA::7}: $(du -m "$P/web.tar.gz" | cut -f1) MB" | tee -a "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: aot-site-${{ env.S7 }}
+          path: ${{ runner.temp }}/out/web.tar.gz
+          retention-days: 30
+          compression-level: 0
+          if-no-files-found: error
