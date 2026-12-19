@@ -253,12 +253,12 @@ void LandAotTankCart()
 // ---- Models welded to the cart --------------------------------------------------
 
 // As the cart is hidden: each model welded to it, hidden too, and its place
-// on the cart kept, so it rides along.
-void HideAotTankCartWelds(int cart)
+// on the cart kept, so it rides along. Gives how many there are.
+int HideAotTankCartWelds(int cart)
 {
     if (g_AotTankCartWelds == null)
     {
-        return;
+        return 0;
     }
     g_AotTankCartWelds.Clear();
     char name[128];
@@ -267,7 +267,7 @@ void HideAotTankCartWelds(int cart)
     GetEntPropString(cart, Prop_Data, "m_iName", name, sizeof(name));
     if (name[0] == '\0')
     {
-        return;
+        return 0;
     }
     float origin[3];
     float angles[3];
@@ -311,6 +311,7 @@ void HideAotTankCartWelds(int cart)
         }
         HideAotTankCartPart(model);
     }
+    return g_AotTankCartWelds.Length;
 }
 
 void MoveAotTankCartWelds(int cart)

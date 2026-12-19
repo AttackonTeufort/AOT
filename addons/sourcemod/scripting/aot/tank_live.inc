@@ -106,8 +106,8 @@ void HideAotTankCart()
             HideAotTankCartPart(child);
         }
     }
-    HideAotTankCartWelds(cart);
-    AotTrace("aot_tank_cart", "hidden=%d welded=%d", g_AotTankCartParts.Length, g_AotTankCartWelds != null ? g_AotTankCartWelds.Length : 0);
+    int welded = HideAotTankCartWelds(cart);
+    AotTrace("aot_tank_cart", "hidden=%d welded=%d", g_AotTankCartParts.Length, welded);
 }
 
 void HideAotTankCartPart(int entity)
