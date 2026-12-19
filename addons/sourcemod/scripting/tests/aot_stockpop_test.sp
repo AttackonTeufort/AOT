@@ -212,15 +212,22 @@ public void AOT_OnTrace(const char[] kind, const char[] detail)
 void ReadGoal(const char[] detail)
 {
     char parts[5][32];
-    if (ExplodeString(detail, " ", parts, sizeof(parts), sizeof(parts[])) < 5)
+    // Only wave 1's goal counts: the robots are measured in that wave.
+    if (g_Step > STEP_ROBOTS || ExplodeString(detail, " ", parts, sizeof(parts), sizeof(parts[])) < 5)
+    {
+        return;
+    }
+    float goal[3];
+    goal[0] = StringToFloat(parts[2][2]);
+    goal[1] = StringToFloat(parts[3][2]);
+    goal[2] = StringToFloat(parts[4][2]);
+    // AOT traces the goal again as robots spawn: only a goal elsewhere starts the measure over.
+    if (g_GoalKnown && GetVectorDistance(goal, g_Goal) < 1.0)
     {
         return;
     }
     strcopy(g_GoalKind, sizeof(g_GoalKind), parts[0][5]);
-    g_Goal[0] = StringToFloat(parts[2][2]);
-    g_Goal[1] = StringToFloat(parts[3][2]);
-    g_Goal[2] = StringToFloat(parts[4][2]);
-    // A new goal: the robots are measured against it from where they are now.
+    g_Goal = goal;
     g_GoalKnown = true;
     g_GoalFirst = -1.0;
     g_GoalBest = -1.0;

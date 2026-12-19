@@ -73,7 +73,7 @@ cleanup() {
 trap cleanup EXIT
 trap 'rc=130; exit 130' INT TERM HUP
 
-timeout 1800 bun install --frozen-lockfile > "$O/install.log" 2>&1 || echo "STOCK-WARN bun install: $(tail -2 "$O/install.log" | tr '\n' ' ')"
+timeout 1800 bun install --frozen-lockfile --ignore-scripts >"$O/install.log" 2>&1 || echo "STOCK-WARN bun install: $(tail -2 "$O/install.log" | tr '\n' ' ')"
 timeout 1200 bun tools/goal-lane-win.ts build "$OW/build" stockpop > "$O/build.log" 2>&1 || { echo "STOCK-ERROR build failed"; tail -60 "$O/build.log"; rc=5; exit 5; }
 grep -a -E "compile|release|aot-" "$O/build.log" | tail -6
 rel=$O/build/release
