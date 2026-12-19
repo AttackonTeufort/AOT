@@ -31,8 +31,10 @@
 #define AOT_VSH_JUMP_ACROSS 900.0
 // Its push across covers the way in about this long in the air.
 #define AOT_VSH_JUMP_AIRTIME 1.6
-// Weigh-down: this long into the leap, once it no longer climbs fast.
-#define AOT_VSH_DROP_AFTER 0.9
+// Weigh-down: still in the air this long into the leap, once it no longer
+// climbs fast: the top of the leap, or a ceiling it hit (on vsh_skirmish
+// every leap under one landed before the top, so it never dropped).
+#define AOT_VSH_DROP_AFTER 0.3
 #define AOT_VSH_DROP_CLIMB 200.0
 #define AOT_VSH_DROP_GRAVITY 3.0
 #define AOT_VSH_DROP_SPEED 1100.0
@@ -128,7 +130,7 @@ public Action Timer_AotVshPowers(Handle timer, int serial)
         float since = now - g_AotVshJumpedAt;
         float velocity[3];
         GetEntPropVector(boss, Prop_Data, "m_vecAbsVelocity", velocity);
-        if (!g_AotVshDropped && since >= AOT_VSH_DROP_AFTER && velocity[2] < AOT_VSH_DROP_CLIMB)
+        if (!g_AotVshDropped && !ground && since >= AOT_VSH_DROP_AFTER && velocity[2] < AOT_VSH_DROP_CLIMB)
         {
             WeighAotVshDown(boss, velocity);
         }

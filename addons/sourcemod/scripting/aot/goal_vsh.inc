@@ -45,6 +45,10 @@
 // The boss reaches RED's last area this close to it, across and up.
 #define AOT_VSH_REACH 240.0
 #define AOT_VSH_REACH_HEIGHT 160.0
+// A last area the mesh holds only this far off is no place robots walk to:
+// the middle of vsh_skirmish's RED spawn points was 1596 units from its mesh,
+// and the boss stood 770 units above that place all wave.
+#define AOT_VSH_MESH_NEAR 100.0
 // The wave's state.
 #define AOT_VSH_MINIONS 0
 #define AOT_VSH_DUE 1
@@ -90,7 +94,8 @@ int g_AotVshFelled;
 // ---- RED's last area ---------------------------------------------------------------
 
 // The middle of the defenders' spawn points in use, moved out of their spawn
-// room onto the mesh. False when the map has none yet (tried every 10 s).
+// room onto the mesh; when the mesh is far from it, the spawn point nearest
+// it the mesh holds. False when the map has none yet (tried every 10 s).
 bool FindAotVshLastArea(float area[3])
 {
     if (!g_AotVshHasLast && AotDue(g_NextAotVshLastAt, 10.0))
@@ -104,37 +109,92 @@ bool FindAotVshLastArea(float area[3])
 bool MeasureAotVshLastArea()
 {
     TFTeam team = view_as<TFTeam>(GetAotDefendTeam());
-    float sum[3];
+    ArrayList spawns = new ArrayList(3);
+    float middle[3];
     float origin[3];
-    int count;
     int entity = -1;
     while ((entity = FindEntityByClassname(entity, "info_player_teamspawn")) != -1)
     {
         if (IsAotTeamSpawnInUse(entity, team))
         {
             GetEntPropVector(entity, Prop_Data, "m_vecAbsOrigin", origin);
-            AddVectors(sum, origin, sum);
-            count++;
+            AddVectors(middle, origin, middle);
+            spawns.PushArray(origin);
         }
     }
+    int count = spawns.Length;
     if (count == 0)
     {
+        delete spawns;
         return false;
     }
-    ScaleVector(sum, 1.0 / float(count));
-    float spawns[3];
-    spawns = sum;
-    MoveAotPointOutOfSpawn(sum);
-    MoveAotPointOntoMesh(sum);
-    if (IsAotInRespawnRoom(sum))
+    ScaleVector(middle, 1.0 / float(count));
+    float best[3];
+    float bestOff;
+    float point[3];
+    float off;
+    point = middle;
+    bool found = PlaceAotVshLastArea(point, off);
+    if (found)
+    {
+        best = point;
+        bestOff = off;
+    }
+    int tried;
+    while ((!found || bestOff > AOT_VSH_MESH_NEAR) && spawns.Length > 0)
+    {
+        TakeNearestAotVshSpawn(spawns, middle, point);
+        tried++;
+        if (PlaceAotVshLastArea(point, off) && (!found || off < bestOff))
+        {
+            found = true;
+            best = point;
+            bestOff = off;
+        }
+    }
+    delete spawns;
+    if (!found)
     {
         return false;
     }
-    g_AotVshLast = sum;
-    LogMessage("AOT: RED's last area on %s is at %.0f %.0f %.0f, %.0f units from the middle of its %d spawn points",
-        g_AotMap, sum[0], sum[1], sum[2], GetVectorDistance(sum, spawns), count);
-    AotTrace("aot_vsh_area", "x=%.0f y=%.0f z=%.0f spawns=%d from_spawns=%.0f", sum[0], sum[1], sum[2], count, GetVectorDistance(sum, spawns));
+    g_AotVshLast = best;
+    LogMessage("AOT: RED's last area on %s is at %.0f %.0f %.0f, %.0f units from the middle of its %d spawn points (%.0f off the mesh, %d spawn points tried)",
+        g_AotMap, best[0], best[1], best[2], GetVectorDistance(best, middle), count, bestOff, tried);
+    AotTrace("aot_vsh_area", "x=%.0f y=%.0f z=%.0f spawns=%d from_spawns=%.0f off=%.0f tried=%d", best[0], best[1], best[2], count,
+        GetVectorDistance(best, middle), bestOff, tried);
     return true;
+}
+
+// A spot moved out of the spawn rooms onto the mesh; off: how far the mesh
+// moved it. False when it is still in a spawn room.
+bool PlaceAotVshLastArea(float point[3], float &off)
+{
+    MoveAotPointOutOfSpawn(point);
+    float before[3];
+    before = point;
+    MoveAotPointOntoMesh(point);
+    off = GetVectorDistance(before, point);
+    return !IsAotInRespawnRoom(point);
+}
+
+// Takes the spawn point nearest the middle off the list.
+void TakeNearestAotVshSpawn(ArrayList spawns, const float middle[3], float point[3])
+{
+    int nearest;
+    float nearestDistance = -1.0;
+    float spot[3];
+    for (int index = 0; index < spawns.Length; index++)
+    {
+        spawns.GetArray(index, spot);
+        float distance = GetVectorDistance(spot, middle);
+        if (nearestDistance < 0.0 || distance < nearestDistance)
+        {
+            nearest = index;
+            nearestDistance = distance;
+        }
+    }
+    spawns.GetArray(nearest, point);
+    spawns.Erase(nearest);
 }
 
 // ---- Events ------------------------------------------------------------------------
@@ -351,15 +411,18 @@ void TraceAotVsh(int left, int toSpawn)
     float origin[3];
     float area[3];
     float distance = -1.0;
-    if (boss != -1 && FindAotVshLastArea(area))
+    if (boss != -1)
     {
         GetClientAbsOrigin(boss, origin);
-        distance = GetVectorDistance(origin, area);
+        if (FindAotVshLastArea(area))
+        {
+            distance = GetVectorDistance(origin, area);
+        }
     }
     int team = GetAotDefendTeam();
-    AotTrace("aot_vsh", "wave=%d t=%.0f phase=%d left=%d to_spawn=%d spawned=%d minions=%d boss=%d health=%d max=%d to_area=%.0f rage=%.0f humans=%d alive=%d goal=%s",
+    AotTrace("aot_vsh", "wave=%d t=%.0f phase=%d left=%d to_spawn=%d spawned=%d minions=%d boss=%d health=%d max=%d at=%.0f,%.0f,%.0f to_area=%.0f rage=%.0f humans=%d alive=%d goal=%s",
         GetAotWave(), GetGameTime() - g_AotVshWaveAt, g_AotVshPhase, left, toSpawn, g_AotVshSpawned, g_AotVshMinions, boss,
-        boss != -1 ? GetClientHealth(boss) : 0, g_AotVshMax, distance, g_AotVshRage, CountAotHumans(team), CountAotHumans(team, true),
+        boss != -1 ? GetClientHealth(boss) : 0, g_AotVshMax, origin[0], origin[1], origin[2], distance, g_AotVshRage, CountAotHumans(team), CountAotHumans(team, true),
         g_AotMarkerGoal[0] != '\0' ? g_AotMarkerGoal : "player");
 }
 
