@@ -4,6 +4,7 @@
 #   SD_MAPS     comma list of sd_ maps (default sd_doomsday)
 #   SD_STOPS    carriers RED's stand-in kills on the second server of each map (default 1; 0: one server, no stops)
 #   SD_SECONDS  seconds of wave each server watches before it stops (default 600)
+#   SD_MISSION  the mission every server runs (default TF2's mvm_mannhattan_advanced1; "random": AOT's pick)
 # Each map runs on two servers at once: one where nobody stops the robots, so a short run sees a wave lost to the
 # delivery, and one where RED's stand-in kills the first SD_STOPS carriers, so it sees the Australium dropped and
 # sent home. Special Delivery has no score: the delivery is the whole objective. sd_ maps ship no navigation mesh,
@@ -13,7 +14,7 @@ set -u
 cd /src
 T=/src/target; O=/src/dist/sd; rm -rf $O; mkdir -p $O
 [ -x $T/tf2base/srcds_linux64 ] || { echo "SD-ERROR no staged TF2 in this lane"; exit 3; }
-maps=${SD_MAPS:-sd_doomsday}; stops=${SD_STOPS:-1}; secs=${SD_SECONDS:-600}
+maps=${SD_MAPS:-sd_doomsday}; stops=${SD_STOPS:-1}; secs=${SD_SECONDS:-600}; mission=${SD_MISSION:-mvm_mannhattan_advanced1}
 (dpkg --add-architecture i386 && apt-get update -qq && DEBIAN_FRONTEND=noninteractive apt-get install -y -qq lib32gcc-s1 lib32stdc++6 lib32z1 libcurl3t64-gnutls:i386 zip && mkdir -p /root/.steam/sdk32 && ln -sf $T/tf2base/bin/steamclient.so /root/.steam/sdk32/steamclient.so) > $O/apt.log 2>&1 || { echo "SD-ERROR 32-bit runtime install failed"; tail -5 $O/apt.log; exit 5; }
 bun install --frozen-lockfile > $O/install.log 2>&1 || { tail -20 $O/install.log; exit 4; }
 bun tools/ci.ts --out $O/ci > $O/ci.log 2>&1; circ=$?
@@ -21,6 +22,7 @@ tail -12 $O/ci.log
 rel=$(ls -d $O/ci/aot-*/ 2>/dev/null | head -1); rel=${rel%/}
 [ -n "$rel" ] || { echo "SD-ERROR the release did not build (ci rc=$circ)"; tail -40 $O/ci.log; exit 5; }
 sed -i 's/^aot_team_start .*/aot_team_start "red"/' "$rel/cfg/sourcemod/aot.cfg"
+sed -i "s/^aot_default_mission .*/aot_default_mission \"$mission\"/" "$rel/cfg/sourcemod/aot.cfg"
 SC=$(ls -d /src/tools/.sourcemod-ci/*/addons/sourcemod/scripting | head -1)
 (cd /src/addons/sourcemod/scripting && $SC/spcomp tests/aot_sd_test.sp -E -i include -i $SC/include -o $O/aot_sd_test.smx) > $O/spcomp.log 2>&1 || { echo "SD-ERROR test plugin"; cat $O/spcomp.log; exit 6; }
 echo "SD-RELEASE $rel ci-rc=$circ"

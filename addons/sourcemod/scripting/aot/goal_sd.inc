@@ -50,13 +50,17 @@
 #define AOT_SD_MAX_ZONES 4
 // The objective's name for outcome.inc.
 #define AOT_SD_OBJECTIVE "sd"
+// The marker's kinds (objective.inc keeps 7 characters): on the loose
+// Australium, and on the way to the rocket while a robot carries it.
+#define AOT_SD_KIND_FLAG "aussie"
+#define AOT_SD_KIND_ROCKET "rocket"
 
 // Capture zones whose touch is hooked, as entity references.
 int g_AotSdZones[AOT_SD_MAX_ZONES] = {INVALID_ENT_REFERENCE, ...};
 // The carrier whose zone touch runs with Mann vs. Machine off right now.
 int g_AotSdDeliverer = -1;
 bool g_AotSdEventHooked;
-// What the robots' goal was last put on: "australium", "delivery", or "" (a player).
+// What the robots' goal was last put on: a marker kind, or "" (a player).
 char g_AotSdGoalWhat[12];
 float g_NextAotSdTraceAt;
 
@@ -266,8 +270,8 @@ bool FindAotSdGoal(float origin[3], char[] kind, int maxlen)
         if (FindAotSdDelivery(origin, what, sizeof(what)))
         {
             DropAotGoalToGround(origin);
-            strcopy(kind, maxlen, "delivery");
-            SetAotSdGoalWhat("delivery");
+            strcopy(kind, maxlen, AOT_SD_KIND_ROCKET);
+            SetAotSdGoalWhat(AOT_SD_KIND_ROCKET);
             return true;
         }
     }
@@ -276,8 +280,8 @@ bool FindAotSdGoal(float origin[3], char[] kind, int maxlen)
         GetEntPropVector(flag, Prop_Data, "m_vecAbsOrigin", origin);
         origin[2] += 16.0;
         DropAotGoalToGround(origin);
-        strcopy(kind, maxlen, "australium");
-        SetAotSdGoalWhat("australium");
+        strcopy(kind, maxlen, AOT_SD_KIND_FLAG);
+        SetAotSdGoalWhat(AOT_SD_KIND_FLAG);
         return true;
     }
     SetAotSdGoalWhat("");

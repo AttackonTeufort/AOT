@@ -10,8 +10,9 @@
 //     elevator, the capture zone, the robots;
 //   - with -aot_sd_test_stops <n> the stand-in stops the first n carriers as
 //     a human would: it kills the carrier once the elevator lifts it (or
-//     after AOT_SD_TEST_CARRY seconds of carrying), and the test reads the
-//     drop, the elevator going down and the Australium going home;
+//     after AOT_SD_TEST_CARRY seconds of carrying), then kills the robots
+//     that come near the dropped Australium until it goes home (HOLD), and
+//     the test reads the drop, the elevator going down and the return;
 //   - it ends (RESULT, then quit) 20 s after a wave was lost, or after
 //     -aot_sd_test_seconds (default 900) of wave.
 
@@ -30,9 +31,13 @@
 // TF_FLAGTYPE_RESOURCE_CONTROL: Special Delivery's Australium.
 #define SD_FLAG_TYPE 4
 // Seconds of carrying after which a carrier who never reached the lift is stopped.
-#define AOT_SD_TEST_CARRY 45
+#define AOT_SD_TEST_CARRY 90
 // The elevator counts as lifting once it is this much above where it started.
 #define LIFT_RISE 24.0
+// After a stop the stand-in holds the dropped Australium this long at most,
+// against robots within this many units of it.
+#define HOLD_LIMIT 90
+#define HOLD_RADIUS 700.0
 
 int g_StandIn;
 int g_Ticks;
@@ -51,6 +56,7 @@ int g_Drops;
 int g_Returns;
 int g_Captures;
 int g_Stops;
+int g_HoldKills;
 int g_CarryTicks;
 int g_StoppedAt;
 float g_LiftStart[3];
@@ -86,6 +92,7 @@ public void OnMapStart()
     g_Done = false;
     g_WaveTicks = 0;
     g_LostAt = 0;
+    g_StoppedAt = 0;
     g_LiftKnown = false;
     g_ZonePrinted = false;
     CreateTimer(1.0, Timer_Tick, _, TIMER_REPEAT | TIMER_FLAG_NO_MAPCHANGE);
@@ -344,10 +351,17 @@ void WatchLift()
     }
 }
 
-// The stand-in stops the first carriers, as a human defender would.
+// The stand-in stops the first carriers, as a human defender would, and then
+// holds the dropped Australium until it goes home.
 void WatchCarrier(int standIn)
 {
-    int carrier = Carrier(Australium());
+    int flag = Australium();
+    if (g_StoppedAt != 0 && standIn > 0)
+    {
+        HoldDrop(standIn, flag);
+        return;
+    }
+    int carrier = Carrier(flag);
     if (carrier == -1 || !IsRobot(carrier))
     {
         g_CarryTicks = 0;
@@ -365,7 +379,50 @@ void WatchCarrier(int standIn)
     GetClientAbsOrigin(carrier, origin);
     PrintToServer("[SDTEST] STOP %d: RED's stand-in kills the carrier %d at %.0f,%.0f,%.0f after %d s carrying, lift_z=%.0f lifting=%d",
         g_Stops, carrier, origin[0], origin[1], origin[2], g_CarryTicks, LiftZ(), lifting);
-    SDKHooks_TakeDamage(carrier, standIn, standIn, float(GetClientHealth(carrier) * 4 + 5000), DMG_BULLET);
+    Kill(carrier, standIn);
+}
+
+// After a stop: robots that come near the dropped Australium, or pick it up
+// again, die, as under human defenders' fire, until it goes home.
+void HoldDrop(int standIn, int flag)
+{
+    if (flag == -1 || g_Ticks - g_StoppedAt > HOLD_LIMIT)
+    {
+        PrintToServer("[SDTEST] HOLD over without a return after %d s", g_Ticks - g_StoppedAt);
+        g_StoppedAt = 0;
+        return;
+    }
+    float at[3];
+    int carrier = Carrier(flag);
+    if (carrier != -1)
+    {
+        GetClientAbsOrigin(carrier, at);
+    }
+    else
+    {
+        GetEntPropVector(flag, Prop_Data, "m_vecAbsOrigin", at);
+    }
+    float origin[3];
+    for (int client = 1; client <= MaxClients; client++)
+    {
+        if (!IsRobot(client) || !IsPlayerAlive(client))
+        {
+            continue;
+        }
+        GetClientAbsOrigin(client, origin);
+        if (client == carrier || GetVectorDistance(origin, at) < HOLD_RADIUS)
+        {
+            g_HoldKills++;
+            PrintToServer("[SDTEST] HOLD kills robot %d near the dropped Australium (carrier=%d, %.0f units) %d s after the stop",
+                client, client == carrier, GetVectorDistance(origin, at), g_Ticks - g_StoppedAt);
+            Kill(client, standIn);
+        }
+    }
+}
+
+void Kill(int client, int standIn)
+{
+    SDKHooks_TakeDamage(client, standIn, standIn, float(GetClientHealth(client) * 4 + 5000), DMG_BULLET);
 }
 
 void PrintState()
@@ -427,8 +484,8 @@ void Finish()
     PrintState();
     char map[PLATFORM_MAX_PATH];
     GetCurrentMap(map, sizeof(map));
-    PrintToServer("[SDTEST] RESULT map=%s wave_seconds=%d lost=%d round_wins=%d last_win=%s robot_pickups=%d drops=%d returns=%d captures=%d stops=%d",
-        map, g_WaveTicks, g_Lost, g_RoundWins, g_LastWin, g_RobotPickups, g_Drops, g_Returns, g_Captures, g_Stops);
+    PrintToServer("[SDTEST] RESULT map=%s wave_seconds=%d lost=%d round_wins=%d last_win=%s robot_pickups=%d drops=%d returns=%d captures=%d stops=%d hold_kills=%d",
+        map, g_WaveTicks, g_Lost, g_RoundWins, g_LastWin, g_RobotPickups, g_Drops, g_Returns, g_Captures, g_Stops, g_HoldKills);
     CreateTimer(3.0, Timer_Quit, _, TIMER_FLAG_NO_MAPCHANGE);
 }
 
