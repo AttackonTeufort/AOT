@@ -15,6 +15,7 @@
 # or Ctrl-C (a cut-off run: bun tools/host-check.ts --server C:/tf2ds-ci --restore). Bots only: sv_lan 1, 127.0.0.1,
 # nothing joins. Output: the same [<MODE>TEST] / [AOT TRACE] / AOT: / error lines as the Linux lanes, the full
 # console logs in dist/goal-<mode>/goal-logs.zip, and a last line GOAL-END. Exit 0 when every run printed its RESULT.
+case "$(head -1 "$0")" in *$'\r') exec bash -c "$(tr -d '\r' < "$0")" "$0" "$@" ;; esac # a CRLF checkout (Git's autocrlf): run it without the CRs
 set -u
 cd "$(dirname "$0")/.."
 mode=${GOAL_MODE:-}; M=$(echo "$mode" | tr a-z A-Z)
