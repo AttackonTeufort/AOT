@@ -71,7 +71,7 @@ if [ "${GOAL_CI:-}" = full ]; then
 	timeout 3600 bun tools/ci.ts --out "$O/ci" > "$O/ci.log" 2>&1; circ=$?; tail -12 "$O/ci.log"
 	[ $circ = 0 ] || { echo "GOAL-ERROR tools/ci.ts rc=$circ"; tail -40 "$O/ci.log"; rc=5; exit 5; }
 fi
-timeout 1200 bun tools/goal-lane-win.ts build "$O/build" "$mode" > "$O/build.log" 2>&1 || { echo "GOAL-ERROR build failed"; tail -60 "$O/build.log"; rc=5; exit 5; }
+timeout 1200 bun tools/goal-lane-win.ts build "$OW/build" "$mode" > "$O/build.log" 2>&1 || { echo "GOAL-ERROR build failed"; tail -60 "$O/build.log"; rc=5; exit 5; }
 grep -a -E "compile|release|aot-" "$O/build.log" | tail -6
 rel=$O/build/release
 sed -i 's/^aot_team_start .*/aot_team_start "red"/' "$rel/cfg/sourcemod/aot.cfg"

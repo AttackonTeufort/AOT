@@ -23,7 +23,7 @@
 import { spawn, spawnSync } from "node:child_process";
 import { existsSync } from "node:fs";
 import { copyFile, mkdir, readdir, readFile, rename, rm, stat, truncate, writeFile } from "node:fs/promises";
-import { join } from "node:path";
+import { join, resolve } from "node:path";
 
 import { holdFolder, installForCheck, restoreServer } from "./host-check-install";
 import { COMPILERS, compilePlugin, run } from "./sourcemod";
@@ -63,7 +63,9 @@ async function keepNewLogs(tf: string, before: Record<string, number>, out: stri
 	}
 }
 
-async function build(out: string, mode: string): Promise<void> {
+async function build(given: string, mode: string): Promise<void> {
+	// spcomp runs in the scripting folder, so the output path must not be relative.
+	const out = resolve(given);
 	await mkdir(out, { recursive: true });
 	const smx: string[] = [];
 	for (const compiler of COMPILERS) {
