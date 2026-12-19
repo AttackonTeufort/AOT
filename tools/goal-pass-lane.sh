@@ -22,8 +22,8 @@ report() { # <label> <console.log> <logs folder>
 }
 
 # Builds the release (full ci.ts) and the test plugin into $O; sets $rel.
-build() {
-	bun install --frozen-lockfile > $O/install.log 2>&1 || { tail -20 $O/install.log; exit 4; }
+build() { # [bun install flags]
+	bun install --frozen-lockfile "$@" > $O/install.log 2>&1 || { tail -20 $O/install.log; exit 4; }
 	bun tools/ci.ts --out $O/ci > $O/ci.log 2>&1; circ=$?
 	tail -4 $O/ci.log
 	rel=$(ls -d $O/ci/aot-*/ 2>/dev/null | head -1); rel=${rel%/}
@@ -63,7 +63,7 @@ if [ -n "${RENOWN_CI_SERVER:-}" ]; then
 	tasklist //FI "IMAGENAME eq srcds_win64.exe" //NH | grep -qi srcds_win64 && { echo "PASS-ERROR a TF2 server is running in $S"; exit 3; }
 	rm -rf $O; mkdir -p $O
 	[ -d $H ] && { echo "PASS-NOTE a cut-off run left $H; putting it back first"; restore; [ -d $H ] && exit 3; }
-	build
+	build --ignore-scripts # its prepare script (git hooks) does not parse in Windows bun
 	trap restore EXIT
 	mkdir -p $H/over $H/aside; listed -type f > $H/before.txt; listed -type d > $H/dirs.txt
 	[ -f $TF/console.log ] && cp -p $TF/console.log $H/console.log
