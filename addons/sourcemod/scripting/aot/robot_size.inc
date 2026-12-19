@@ -88,7 +88,8 @@ public Action Timer_AotRobotSize(Handle timer, DataPack pack)
 // From the fit tick (fit.inc), for each robot of an AOT map.
 void CheckAotRobotSize(int client)
 {
-    if (g_AotSizeOwn[client] <= 0.0 || g_AotSizeBadLife[client])
+    // A robot made a giant during its life (a VSH boss) has a giant's size by right.
+    if (g_AotSizeOwn[client] <= 0.0 || g_AotSizeBadLife[client] || IsAotGiant(client))
     {
         return;
     }
