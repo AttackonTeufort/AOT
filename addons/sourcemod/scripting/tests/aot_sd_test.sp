@@ -112,6 +112,11 @@ public void Event_Wave(Event event, const char[] name, bool dontBroadcast)
 
 public void Event_WaveFailed(Event event, const char[] name, bool dontBroadcast)
 {
+    // TF2 sends it as the mission loads too, before any wave.
+    if (!g_Wave)
+    {
+        return;
+    }
     g_Lost++;
     if (g_LostAt == 0)
     {

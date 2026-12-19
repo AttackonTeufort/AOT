@@ -17,7 +17,7 @@ maps=${SD_MAPS:-sd_doomsday}; stops=${SD_STOPS:-1}; secs=${SD_SECONDS:-600}
 (dpkg --add-architecture i386 && apt-get update -qq && DEBIAN_FRONTEND=noninteractive apt-get install -y -qq lib32gcc-s1 lib32stdc++6 lib32z1 libcurl3t64-gnutls:i386 zip && mkdir -p /root/.steam/sdk32 && ln -sf $T/tf2base/bin/steamclient.so /root/.steam/sdk32/steamclient.so) > $O/apt.log 2>&1 || { echo "SD-ERROR 32-bit runtime install failed"; tail -5 $O/apt.log; exit 5; }
 bun install --frozen-lockfile > $O/install.log 2>&1 || { tail -20 $O/install.log; exit 4; }
 bun tools/ci.ts --out $O/ci > $O/ci.log 2>&1; circ=$?
-tail -4 $O/ci.log
+tail -12 $O/ci.log
 rel=$(ls -d $O/ci/aot-*/ 2>/dev/null | head -1); rel=${rel%/}
 [ -n "$rel" ] || { echo "SD-ERROR the release did not build (ci rc=$circ)"; tail -40 $O/ci.log; exit 5; }
 sed -i 's/^aot_team_start .*/aot_team_start "red"/' "$rel/cfg/sourcemod/aot.cfg"
