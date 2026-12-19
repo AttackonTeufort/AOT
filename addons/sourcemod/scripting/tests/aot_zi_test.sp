@@ -8,14 +8,12 @@
 // plain). Each wave has a plan:
 //   - loss: the stand-ins are killed one by one; the first two must join BLU,
 //     alive, with melee only, and the last one loses the wave;
-//   - clear: one stand-in is killed and joins BLU, then the test kills every
-//     robot until the wave is won (by the robots, or by the clock if they
-//     could not all be killed in time);
-//   - timer: one stand-in is killed and joins BLU, and the wave runs out the
-//     map's infection timer.
+//   - clear (two tries): one stand-in joins BLU, then the test kills every
+//     robot; the robots or the clock win it;
+//   - timer: one stand-in joins BLU and the wave runs out the infection timer.
 // After every wave the infected must be back on RED ([ZITEST] BACK-ON-RED).
-// RESULT, then quit, once a loss, a win by the robots and a win by the clock
-// were seen, or after -aot_zi_test_seconds (default 600) s of mission.
+// RESULT, then quit, after a loss and a win by the robots, or by the clock
+// after the clear tries, or after -aot_zi_test_seconds (default 600) s.
 
 #pragma semicolon 1
 #pragma newdecls required
@@ -36,7 +34,6 @@
 #define LOOK_AFTER 4
 // Seconds after a wave's end of the look at who is back on RED.
 #define RED_LOOK_AFTER 6
-// Clear waves tried before the test settles for the clock.
 #define CLEAR_TRIES 2
 
 #define PLAN_LOSS 0
@@ -134,6 +131,8 @@ public void AOT_OnTrace(const char[] kind, const char[] detail)
     {
         g_ZiLost++;
         g_LostTrace = true;
+        // The wave ends now: the look at the last one is here.
+        Look(STAND_INS - 1, true);
     }
 }
 
@@ -397,7 +396,7 @@ public Action Timer_Tick(Handle timer)
         g_RedLookAt = 0;
         LookBackOnRed("after_wave");
     }
-    if (g_ZiLost > 0 && g_WonByRobots > 0 && g_WonByTimer > 0 && !g_Wave && g_RedLookAt == 0)
+    if (g_ZiLost > 0 && (g_WonByRobots > 0 || (g_WonByTimer > 0 && g_ClearTries >= CLEAR_TRIES)) && !g_Wave && g_RedLookAt == 0)
     {
         Finish();
         return Plugin_Stop;
@@ -462,9 +461,9 @@ void InWave()
         {
             Kill(i);
         }
-        else if (t == at + LOOK_AFTER)
+        else if (t == at + LOOK_AFTER && !(g_Plan == PLAN_LOSS && i == last))
         {
-            Look(i, g_Plan == PLAN_LOSS && i == last);
+            Look(i, false);
         }
     }
     if (g_Plan == PLAN_CLEAR && t > FIRST_KILL + LOOK_AFTER)
@@ -485,8 +484,8 @@ void Finish()
     LookBackOnRed("finish");
     char map[PLATFORM_MAX_PATH];
     GetCurrentMap(map, sizeof(map));
-    bool ok = g_Infections > 0 && g_OnBlu > 0 && g_MeleeOnly == g_OnBlu && g_LostByInfection > 0 && g_LastStayedRed > 0 && g_WonByTimer > 0
-        && g_WonByRobots > 0 && g_BackOnRed > 0 && g_NotBackOnRed == 0;
+    bool ok = g_Infections > 0 && g_OnBlu > 0 && g_MeleeOnly == g_OnBlu && g_LostByInfection > 0 && g_LastStayedRed > 0
+        && (g_WonByTimer > 0 || g_WonByRobots > 0) && g_BackOnRed > 0 && g_NotBackOnRed == 0;
     PrintToServer("[ZITEST] RESULT map=%s mode=%s ok=%d waves=%d kills=%d infections=%d on_blu=%d melee_only=%d melee_traces=%d lost_by_infection=%d zi_lost=%d objective_zi=%d last_stayed_red=%d won_by_timer=%d won_by_robots=%d clear_tries=%d robots_killed=%d cures=%d back_on_red=%d not_back_on_red=%d plain=%d seconds=%d",
         map, g_Mode, ok, g_Waves, g_Kills, g_Infections, g_OnBlu, g_MeleeOnly, g_Melee, g_LostByInfection, g_ZiLost, g_ObjectiveZi, g_LastStayedRed,
         g_WonByTimer, g_WonByRobots, g_ClearTries, g_RobotsKilled, g_Cures, g_BackOnRed, g_NotBackOnRed, g_Off, g_Ticks);

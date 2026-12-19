@@ -7,8 +7,9 @@
 # default map). Every other <MODE>_<KNOB> variable (SD_STOPS, SD_SECONDS, PASS_MAX, PASS_STOPS, ...) reaches the test
 # plugin as the launch option -aot_<mode>_test_<knob>, with the Linux lanes' defaults; <MODE>_MISSION goes into aot.cfg
 # as aot_default_mission instead (SD default mvm_mannhattan_advanced1). Each map runs once with the mode's varied knob
-# at 0 and once at its value (rd/pd/pass <MODE>_MAX, sd SD_STOPS; GOAL_VARY=<KNOB> for another mode; 0 or unset: one
-# run), one server at a time, each with a hard limit of <MODE>_SECONDS + GOAL_GRACE (sd 1500, others 900) seconds.
+# at 0 and once at its value (rd/pd/pass <MODE>_MAX, sd SD_STOPS, vsh VSH_LOSE; GOAL_VARY=<KNOB> for another mode; 0
+# or unset: one run; vsh plays mvm_coaltown and zi watches 1200 s, on vsh_distillery,vsh_skirmish / zi_atoll,zi_woods),
+# one server at a time, each with a hard limit of <MODE>_SECONDS + GOAL_GRACE (sd 1500, others 900) seconds.
 # It builds aot.smx and the test plugin with both pinned SourceMod compilers (GOAL_CI=full: all of tools/ci.ts),
 # waits for the server's CI-LOCK.txt like Renown's ci-tf2-tests, installs the release and the test plugin alone (every
 # other plugin moved aside; GOAL_ALONE=0 keeps them), and puts the server's own files back at the end, also on failure
@@ -25,7 +26,9 @@ case "$mode" in
 	pd) vary=MAX; vdef=4; mdef=pd_watergate ;;
 	pass) vary=MAX; vdef=2; sdef=900; mdef=pass_brickyard; : "${PASS_STOPS:=1}"; export PASS_STOPS ;;
 	sd) vary=STOPS; vdef=1; grace=1500; every=2; mdef=sd_doomsday; mission=mvm_mannhattan_advanced1 ;;
-	arena|vsh|zi) ;;
+	vsh) vary=LOSE; vdef=1; mdef=vsh_distillery,vsh_skirmish; mission=mvm_coaltown ;;
+	zi) sdef=1200; mdef=zi_atoll,zi_woods ;;
+	arena) ;;
 	*) echo "GOAL-ERROR GOAL_MODE must be rd, pd, sd, pass, arena, vsh or zi (got '$mode')"; echo "GOAL-END mode=$mode rc=64"; exit 64 ;;
 esac
 vary=${GOAL_VARY:-$vary}; grace=${GOAL_GRACE:-$grace}

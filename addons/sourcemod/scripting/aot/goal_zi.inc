@@ -193,14 +193,45 @@ void LoseAotZiWave(int client)
     AotAttackersReachedObjective(-1, -1, AOT_ZI_OBJECTIVE);
 }
 
-// The infected fight with their melee weapon alone.
+// The infected fight with their melee weapon alone. A moment after TF2 gave
+// the loadout: the spawn that follows clears conditions and hands a Spy his
+// sapper again.
 public void OnAotZiInventory(Event event, const char[] name, bool dontBroadcast)
 {
     int client = GetClientOfUserId(event.GetInt("userid"));
-    if (!IsAotZiInfected(client) || GetClientTeam(client) != view_as<int>(TFTeam_Blue))
+    if (IsAotZiInfected(client) && GetClientTeam(client) == view_as<int>(TFTeam_Blue))
     {
-        return;
+        CreateTimer(0.1, Timer_AotZiMelee, GetClientUserId(client), TIMER_FLAG_NO_MAPCHANGE);
     }
+}
+
+public Action Timer_AotZiMelee(Handle timer, any userid)
+{
+    int client = GetClientOfUserId(userid);
+    if (IsAotZiInfected(client) && GetClientTeam(client) == view_as<int>(TFTeam_Blue) && IsPlayerAlive(client))
+    {
+        MakeAotZiMeleeOnly(client, "spawn");
+    }
+    return Plugin_Stop;
+}
+
+// On the tick: an infected human who lost the melee-only condition, or was
+// handed a gun or a sapper again, is made melee-only again.
+void KeepAotZiMelee()
+{
+    for (int client = 1; client <= MaxClients; client++)
+    {
+        if (IsAotZiInfected(client) && GetClientTeam(client) == view_as<int>(TFTeam_Blue) && IsPlayerAlive(client)
+            && (!TF2_IsPlayerInCondition(client, TFCond_RestrictToMelee) || GetPlayerWeaponSlot(client, TFWeaponSlot_Primary) != -1
+                || GetPlayerWeaponSlot(client, TFWeaponSlot_Secondary) != -1))
+        {
+            MakeAotZiMeleeOnly(client, "tick");
+        }
+    }
+}
+
+void MakeAotZiMeleeOnly(int client, const char[] when)
+{
     TF2_RemoveWeaponSlot(client, TFWeaponSlot_Primary);
     TF2_RemoveWeaponSlot(client, TFWeaponSlot_Secondary);
     // A spy's disguise kit and watch, an engineer's PDAs and toolbox.
@@ -213,7 +244,8 @@ public void OnAotZiInventory(Event event, const char[] name, bool dontBroadcast)
         SetEntPropEnt(client, Prop_Send, "m_hActiveWeapon", melee);
     }
     TF2_AddCondition(client, TFCond_RestrictToMelee, TFCondDuration_Infinite);
-    AotTrace("aot_zi_melee", "client=%d class=%d melee=%d", client, view_as<int>(TF2_GetPlayerClass(client)), melee);
+    AotTrace("aot_zi_melee", "client=%d class=%d melee=%d when=%s secondary=%d cond=%d", client, view_as<int>(TF2_GetPlayerClass(client)), melee, when,
+        GetPlayerWeaponSlot(client, TFWeaponSlot_Secondary), TF2_IsPlayerInCondition(client, TFCond_RestrictToMelee));
 }
 
 public void OnAotZiWaveBegin(Event event, const char[] name, bool dontBroadcast)
@@ -309,6 +341,7 @@ void TickAotZi()
         return;
     }
     ForgetAotZiReturned();
+    KeepAotZiMelee();
     TickAotZiClock(CountAotZiSurvivors(0));
     if (AotDue(g_NextAotZiTraceAt, 5.0))
     {
