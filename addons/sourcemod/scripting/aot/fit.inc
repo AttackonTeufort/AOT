@@ -272,10 +272,16 @@ void ResetAotFit(int client, int userid)
 // giant that died shrunk kept its full size here, and the next robot on that
 // player, a normal one, "grew back" to it 2 seconds out of the spawn room
 // (players: normal robots at giant size). Each life starts afresh: at its
-// spawn (modes.inc), and once the tick sees it dead.
+// spawn (modes.inc), and once the tick sees it dead. Everything is cleared
+// here, not at the tick's next look, so nothing of the last life is left for
+// up to a tick; g_AotFitLife tells a timer of the last life (giant_grow.inc)
+// that its life is over.
+int g_AotFitLife[MAXPLAYERS + 1];
+
 void ForgetAotFitLife(int client)
 {
-    g_AotFitUser[client] = 0;
+    ResetAotFit(client, 0);
+    g_AotFitLife[client]++;
 }
 
 // A shrunk giant out of its spawn room grows back where its full size has
@@ -361,6 +367,7 @@ void TickAotGiantFit()
         {
             ResetAotFit(client, userid);
         }
+        CheckAotRobotSize(client);
         if (!g_AotFitBuster[client] && IsAotSentryBuster(client))
         {
             FitAotSentryBuster(client);

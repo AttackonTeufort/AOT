@@ -70,12 +70,15 @@ void OnAotModesEntityCreated(int entity, const char[] classname)
 void OnAotModesMapEnd()
 {
     RestoreAotRobotSlots();
+    ResetAotRobotSizes();
 }
 
 public void OnPluginEnd()
 {
     OnAotModesMapEnd();
     SetAotNestRange(false);
+    // A mesh build left behind would keep sv_cheats on with nobody refused (nav.inc).
+    FinishAotNavGenerate();
 }
 
 // Once the server configs have run, at every map.
@@ -111,6 +114,7 @@ public void OnAotModesPlayerSpawn(Event event, const char[] name, bool dontBroad
     if (client > 0)
     {
         ForgetAotFitLife(client);
+        OnAotRobotSizeSpawn(client);
         OnAotGiantGrowSpawn(client);
         OnAotDefendSpawn(client);
     }
@@ -134,6 +138,7 @@ public void OnAotModesWaveEnd(Event event, const char[] name, bool dontBroadcast
     OnAotDefendSpawnWaveEnd(name);
     OnAotMapRulesWaveEnd(name);
     OnAotBluSpawnWaveEnd(name);
+    OnAotRobotSizeWaveEnd();
     ApplyAotPendingMode();
 }
 

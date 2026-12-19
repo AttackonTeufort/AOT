@@ -56,6 +56,7 @@
 #include "aot/robot_gatebots.inc"
 #include "aot/nav.inc"
 #include "aot/fit.inc"
+#include "aot/robot_size.inc"
 #include "aot/nav_refresh.inc"
 #include "aot/stuck_exits.inc"
 #include "aot/stuck.inc"

@@ -85,19 +85,23 @@ bool GrowAotGiant(int client, const float origin[3])
     CreateDataTimer(AOT_GROW_TIME + 0.3, Timer_AotGiantGrown, pack, TIMER_FLAG_NO_MAPCHANGE);
     pack.WriteCell(GetClientUserId(client));
     pack.WriteFloat(g_AotFitScale[client]);
+    pack.WriteCell(g_AotFitLife[client]);
     LogMessage("AOT: %N left its spawn room on %s; grows from %.2f to its full %.2f", client, g_AotMap, from, g_AotFitScale[client]);
     AotTrace("giant_grow", "client=%d from=%.2f to=%.2f", client, from, g_AotFitScale[client]);
     return true;
 }
 
 // Once the growth is over: the size is set outright if the game did not get
-// there (an input it ignored), so a giant never stays small.
+// there (an input it ignored), so a giant never stays small. Only in the same
+// life: TF2 keeps the userid when the giant dies, and a normal robot spawned
+// on its player within the timer was set to the giant's size (issue #29).
 public Action Timer_AotGiantGrown(Handle timer, DataPack pack)
 {
     pack.Reset();
     int client = GetClientOfUserId(pack.ReadCell());
     float full = pack.ReadFloat();
-    if (client == 0 || !IsAotRobot(client) || !g_AotFitRegrown[client])
+    int life = pack.ReadCell();
+    if (client == 0 || g_AotFitLife[client] != life || !IsAotRobot(client) || !IsAotGiant(client) || !g_AotFitRegrown[client])
     {
         return Plugin_Stop;
     }
