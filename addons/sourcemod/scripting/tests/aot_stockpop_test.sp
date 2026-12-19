@@ -8,8 +8,9 @@
 //   1. a stand-in bot joins the humans' side (RED, or BLU on a map AOT loads
 //      reversed) and readies up; it takes no damage;
 //   2. wave 1: the robots alone for -aot_stockpop_test_robots seconds (default
-//      120): how close they get to the goal AOT gives them (robot_goal), the
-//      points and intel they take, how far the cart goes, a lost wave;
+//      120) from the first robot on: how close they get to the goal AOT gives
+//      them (robot_goal; the humans' intel on a flag map), the points and intel
+//      they take, how far the cart goes, a lost wave;
 //   3. the stand-in kills every robot until TF2 says the wave is complete (a
 //      lost wave is first started again), then readies until the next wave
 //      begins, and watches its robots come;
@@ -71,6 +72,7 @@ int g_WonWave;
 int g_NextWave;
 int g_Lost;
 int g_Spawns;
+int g_RobotTicks;
 int g_NextSpawns;
 int g_Killed;
 char g_FirstRobots[192];
@@ -139,6 +141,7 @@ public void OnMapStart()
     g_NextWave = 0;
     g_Lost = 0;
     g_Spawns = 0;
+    g_RobotTicks = 0;
     g_NextSpawns = 0;
     g_Killed = 0;
     g_FirstRobots[0] = '\0';
@@ -607,7 +610,10 @@ public Action Timer_Tick(Handle timer)
             {
                 PrintState();
             }
-            if (g_StepTicks >= GetCommandLineParamInt("-aot_stockpop_test_robots", 120))
+            // The watch runs from the first robot on (a mission's first squad may come late), within a limit.
+            int watch = GetCommandLineParamInt("-aot_stockpop_test_robots", 120);
+            g_RobotTicks += g_Spawns > 0 ? 1 : 0;
+            if (g_RobotTicks >= watch || g_StepTicks >= watch + 120)
             {
                 PrintState();
                 PrintToServer("[STOCKTEST] the robots' watch is over; the stand-in wins the wave");
@@ -806,7 +812,7 @@ int CountPanelTanks()
 // The nearest robot to the goal, from the robots' first seconds on.
 void MeasureGoal()
 {
-    if (!g_GoalKnown)
+    if (!g_GoalKnown && !FlagGoal())
     {
         return;
     }
@@ -837,6 +843,25 @@ void MeasureGoal()
     {
         g_GoalBest = nearest;
     }
+}
+
+// AOT traces no robot_goal on a flag map: there the goal is the humans' intel, which the robots take.
+bool FlagGoal()
+{
+    int flag = -1;
+    while ((flag = FindEntityByClassname(flag, "item_teamflag")) != -1)
+    {
+        if (GetEntProp(flag, Prop_Send, "m_iTeamNum") == HumanSide())
+        {
+            GetEntPropVector(flag, Prop_Data, "m_vecAbsOrigin", g_Goal);
+            strcopy(g_GoalKind, sizeof(g_GoalKind), "intel");
+            g_GoalKnown = true;
+            g_GoalFirst = -1.0;
+            g_GoalBest = -1.0;
+            return true;
+        }
+    }
+    return false;
 }
 
 void MeasureCart()
