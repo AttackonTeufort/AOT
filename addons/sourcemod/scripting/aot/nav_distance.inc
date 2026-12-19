@@ -120,12 +120,15 @@ int FindAotNavAreaOutside(ArrayList areas, const float point[3])
     int best = -1;
     float nearest;
     float center[3];
-    for (int area = 0; area < areas.Length; area++)
+    any row[NavArea_Block];
+    int count = areas.Length;
+    for (int area = 0; area < count; area++)
     {
-        GetNavFileCenter(areas, area, center);
+        areas.GetArray(area, row, NavArea_Block);
+        GetNavFileRowCenter(row, center);
         float distance = GetVectorDistance(center, point);
-        if ((best == -1 || distance < nearest) && areas.Get(area, NavArea_Links) > 0 && !(areas.Get(area, NavArea_Flags) & AOT_EXIT_NAV_AVOID)
-            && GetNavFileWidth(areas, area) >= AOT_EXIT_NAV_WIDTH && !IsAotInRespawnRoom(center))
+        if ((best == -1 || distance < nearest) && row[NavArea_Links] > 0 && !(row[NavArea_Flags] & AOT_EXIT_NAV_AVOID)
+            && GetNavFileRowWidth(row) >= AOT_EXIT_NAV_WIDTH && !IsAotInRespawnRoom(center))
         {
             nearest = distance;
             best = area;
@@ -221,22 +224,33 @@ int FindAotNavAreaAt(ArrayList areas, const float point[3])
     int nearest = -1;
     float nearestGap = 1000.0;
     float center[3];
-    for (int area = 0; area < areas.Length; area++)
+    // One list call per area (#92): this runs for every spawn over the whole mesh.
+    any row[NavArea_Block];
+    int count = areas.Length;
+    for (int area = 0; area < count; area++)
     {
-        float nwx = GetNavFileFloat(areas, area, NavArea_NwX);
-        float nwy = GetNavFileFloat(areas, area, NavArea_NwY);
-        float sex = GetNavFileFloat(areas, area, NavArea_SeX);
-        float sey = GetNavFileFloat(areas, area, NavArea_SeY);
+        areas.GetArray(area, row, NavArea_Block);
+        float nwx = view_as<float>(row[NavArea_NwX]);
+        float nwy = view_as<float>(row[NavArea_NwY]);
+        float sex = view_as<float>(row[NavArea_SeX]);
+        float sey = view_as<float>(row[NavArea_SeY]);
         if (point[0] >= nwx && point[0] <= sex && point[1] >= nwy && point[1] <= sey)
         {
-            float gap = FloatAbs(GetNavFileZ(areas, area, point[0], point[1]) - point[2]);
+            float gap = FloatAbs(GetNavFileRowZ(row, point[0], point[1]) - point[2]);
             if (gap < underGap)
             {
                 underGap = gap;
                 under = area;
             }
         }
-        GetNavFileCenter(areas, area, center);
+        // The middle is no nearer than it is across: skip the height then.
+        float dx = (nwx + sex) * 0.5 - point[0];
+        float dy = (nwy + sey) * 0.5 - point[1];
+        if (dx * dx + dy * dy >= nearestGap * nearestGap)
+        {
+            continue;
+        }
+        GetNavFileRowCenter(row, center);
         float gap = GetVectorDistance(center, point);
         if (gap < nearestGap)
         {

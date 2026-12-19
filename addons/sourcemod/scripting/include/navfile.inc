@@ -334,35 +334,60 @@ stock float GetNavFileFloat(ArrayList areas, int area, int field)
     return view_as<float>(areas.Get(area, field));
 }
 
+// The helpers below read an area's whole row in one list call: a scan over a
+// big mesh (pl_embargo) runs them for every area many times, and one call
+// per corner ran past SourceMod's script time limit (#92).
+
 // Height of an area at x, y, from its four corners.
 stock float GetNavFileZ(ArrayList areas, int area, float x, float y)
 {
-    float nwx = GetNavFileFloat(areas, area, NavArea_NwX);
-    float nwy = GetNavFileFloat(areas, area, NavArea_NwY);
-    float sex = GetNavFileFloat(areas, area, NavArea_SeX);
-    float sey = GetNavFileFloat(areas, area, NavArea_SeY);
+    any row[NavArea_Block];
+    areas.GetArray(area, row, NavArea_Block);
+    return GetNavFileRowZ(row, x, y);
+}
+
+stock float GetNavFileRowZ(const any[] row, float x, float y)
+{
+    float nwx = view_as<float>(row[NavArea_NwX]);
+    float nwy = view_as<float>(row[NavArea_NwY]);
+    float sex = view_as<float>(row[NavArea_SeX]);
+    float sey = view_as<float>(row[NavArea_SeY]);
     float u = sex > nwx ? (x - nwx) / (sex - nwx) : 0.0;
     float v = sey > nwy ? (y - nwy) / (sey - nwy) : 0.0;
     u = u < 0.0 ? 0.0 : (u > 1.0 ? 1.0 : u);
     v = v < 0.0 ? 0.0 : (v > 1.0 ? 1.0 : v);
-    float nwz = GetNavFileFloat(areas, area, NavArea_NwZ);
-    float swz = GetNavFileFloat(areas, area, NavArea_SwZ);
-    float northZ = nwz + u * (GetNavFileFloat(areas, area, NavArea_NeZ) - nwz);
-    float southZ = swz + u * (GetNavFileFloat(areas, area, NavArea_SeZ) - swz);
+    float nwz = view_as<float>(row[NavArea_NwZ]);
+    float swz = view_as<float>(row[NavArea_SwZ]);
+    float northZ = nwz + u * (view_as<float>(row[NavArea_NeZ]) - nwz);
+    float southZ = swz + u * (view_as<float>(row[NavArea_SeZ]) - swz);
     return northZ + v * (southZ - northZ);
 }
 
 stock void GetNavFileCenter(ArrayList areas, int area, float center[3])
 {
-    center[0] = (GetNavFileFloat(areas, area, NavArea_NwX) + GetNavFileFloat(areas, area, NavArea_SeX)) * 0.5;
-    center[1] = (GetNavFileFloat(areas, area, NavArea_NwY) + GetNavFileFloat(areas, area, NavArea_SeY)) * 0.5;
-    center[2] = GetNavFileZ(areas, area, center[0], center[1]);
+    any row[NavArea_Block];
+    areas.GetArray(area, row, NavArea_Block);
+    GetNavFileRowCenter(row, center);
+}
+
+stock void GetNavFileRowCenter(const any[] row, float center[3])
+{
+    center[0] = (view_as<float>(row[NavArea_NwX]) + view_as<float>(row[NavArea_SeX])) * 0.5;
+    center[1] = (view_as<float>(row[NavArea_NwY]) + view_as<float>(row[NavArea_SeY])) * 0.5;
+    center[2] = GetNavFileRowZ(row, center[0], center[1]);
 }
 
 // The area's smaller side in units: how wide a body can stand on it.
 stock float GetNavFileWidth(ArrayList areas, int area)
 {
-    float sizeX = GetNavFileFloat(areas, area, NavArea_SeX) - GetNavFileFloat(areas, area, NavArea_NwX);
-    float sizeY = GetNavFileFloat(areas, area, NavArea_SeY) - GetNavFileFloat(areas, area, NavArea_NwY);
+    any row[NavArea_Block];
+    areas.GetArray(area, row, NavArea_Block);
+    return GetNavFileRowWidth(row);
+}
+
+stock float GetNavFileRowWidth(const any[] row)
+{
+    float sizeX = view_as<float>(row[NavArea_SeX]) - view_as<float>(row[NavArea_NwX]);
+    float sizeY = view_as<float>(row[NavArea_SeY]) - view_as<float>(row[NavArea_NwY]);
     return sizeX < sizeY ? sizeX : sizeY;
 }
