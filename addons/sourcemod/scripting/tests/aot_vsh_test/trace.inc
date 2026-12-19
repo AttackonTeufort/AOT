@@ -31,9 +31,9 @@ public void AOT_OnTrace(const char[] kind, const char[] detail)
         g_Nudged = false;
         CreateTimer(1.0, Timer_BossLook, g_BossUser, TIMER_FLAG_NO_MAPCHANGE);
         int standIn = GetClientOfUserId(g_StandIn);
-        if (standIn > 0 && g_Lose == 1 && g_Fails > 0)
+        if (standIn > 0 && g_Lose == 1 && g_LostWipe > 0)
         {
-            // The wave played again: the boss must walk to RED's last area.
+            // A wave was lost to a wipe: now the boss must walk to RED's last area.
             TF2_RespawnPlayer(standIn);
         }
     }

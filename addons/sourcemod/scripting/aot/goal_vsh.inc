@@ -133,8 +133,13 @@ bool MeasureAotVshLastArea()
     float bestOff;
     float point[3];
     float off;
+    float before[3];
+    // The spawn point nearest the middle out of every spawn room, where the
+    // mesh is: the last area when the mesh is far from all of them.
+    float home[3];
+    bool hasHome;
     point = middle;
-    bool found = PlaceAotVshLastArea(point, off);
+    bool found = PlaceAotVshLastArea(point, off, before);
     if (found)
     {
         best = point;
@@ -145,32 +150,45 @@ bool MeasureAotVshLastArea()
     {
         TakeNearestAotVshSpawn(spawns, middle, point);
         tried++;
-        if (PlaceAotVshLastArea(point, off) && (!found || off < bestOff))
+        if (PlaceAotVshLastArea(point, off, before) && (!found || off < bestOff))
         {
             found = true;
             best = point;
             bestOff = off;
         }
+        if (!hasHome && !IsAotInRespawnRoom(before))
+        {
+            hasHome = true;
+            home = before;
+        }
     }
     delete spawns;
+    bool offMesh = (!found || bestOff > AOT_VSH_MESH_NEAR) && hasHome;
+    if (offMesh)
+    {
+        // Robots walk as near as the mesh goes (robot_goal.inc); the boss
+        // leaps on from there.
+        found = true;
+        best = home;
+    }
     if (!found)
     {
         return false;
     }
     g_AotVshLast = best;
-    LogMessage("AOT: RED's last area on %s is at %.0f %.0f %.0f, %.0f units from the middle of its %d spawn points (%.0f off the mesh, %d spawn points tried)",
-        g_AotMap, best[0], best[1], best[2], GetVectorDistance(best, middle), count, bestOff, tried);
-    AotTrace("aot_vsh_area", "x=%.0f y=%.0f z=%.0f spawns=%d from_spawns=%.0f off=%.0f tried=%d", best[0], best[1], best[2], count,
-        GetVectorDistance(best, middle), bestOff, tried);
+    LogMessage("AOT: RED's last area on %s is at %.0f %.0f %.0f, %.0f units from the middle of its %d spawn points (%.0f off the mesh, %d spawn points tried%s)",
+        g_AotMap, best[0], best[1], best[2], GetVectorDistance(best, middle), count, bestOff, tried,
+        offMesh ? "; the mesh is far from them all, so it is RED's spawn point nearest their middle" : "");
+    AotTrace("aot_vsh_area", "x=%.0f y=%.0f z=%.0f spawns=%d from_spawns=%.0f off=%.0f tried=%d off_mesh=%d", best[0], best[1], best[2], count,
+        GetVectorDistance(best, middle), bestOff, tried, offMesh);
     return true;
 }
 
-// A spot moved out of the spawn rooms onto the mesh; off: how far the mesh
-// moved it. False when it is still in a spawn room.
-bool PlaceAotVshLastArea(float point[3], float &off)
+// A spot moved out of the spawn rooms (before: there) and then onto the mesh;
+// off: how far the mesh moved it. False when it is still in a spawn room.
+bool PlaceAotVshLastArea(float point[3], float &off, float before[3])
 {
     MoveAotPointOutOfSpawn(point);
-    float before[3];
     before = point;
     MoveAotPointOntoMesh(point);
     off = GetVectorDistance(before, point);

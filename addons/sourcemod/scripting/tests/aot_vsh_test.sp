@@ -12,9 +12,11 @@
 //   -aot_vsh_test_lose 1: first the stand-in stands by the boss and, after
 //     WIPE_AFTER s, can be hurt: the boss must kill it and so wipe RED out (if
 //     it has not in WIPE_NUDGE s, the test kills it with the boss as attacker
-//     and says so). In the wave played again the stand-in stays in its spawn
-//     and the boss must walk to RED's last area (after REACH_NUDGE s the test
-//     moves it there and says so). RESULT 10 s after the second lost wave.
+//     and says so); a boss that reaches RED's last area first loses the wave
+//     too, and the wave played again tries the wipe again. Once a wave is
+//     lost to a wipe, the stand-in stays in its spawn and the boss must walk
+//     to RED's last area (after REACH_NUDGE s the test moves it there and says
+//     so). RESULT 10 s after a wave is lost each way.
 // RESULT also after -aot_vsh_test_seconds (default 600) of wave.
 
 #pragma semicolon 1
@@ -36,7 +38,7 @@
 #define PLACE_AWAY 220.0
 #define AT_BOSS_MOST 90
 #define BLOWS 4
-#define WIPE_AFTER 30
+#define WIPE_AFTER 5
 #define WIPE_NUDGE 25
 #define REACH_NUDGE 180
 #define END_AFTER 10
@@ -146,7 +148,7 @@ public void Event_WaveFailed(Event event, const char[] name, bool dontBroadcast)
         g_Nudges);
     g_BossUser = 0;
     g_Vulnerable = false;
-    if (g_Lose == 1 && g_Fails >= 2 && g_EndAt == 0)
+    if (g_Lose == 1 && g_LostWipe >= 1 && g_LostHale >= 1 && g_EndAt == 0)
     {
         g_EndAt = g_Ticks;
     }
@@ -358,7 +360,7 @@ void KillRobots(int standIn)
 void WatchBoss(int standIn, int boss)
 {
     int age = g_Ticks - g_BossAt;
-    bool reach = g_Lose == 1 && g_Fails > 0;
+    bool reach = g_Lose == 1 && g_LostWipe > 0;
     if (reach)
     {
         // The stand-in keeps away: the boss walks to RED's last area.
