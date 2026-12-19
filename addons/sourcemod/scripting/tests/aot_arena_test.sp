@@ -1,17 +1,13 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // Copyright (C) 2020-2026 Attack on Teufort contributors
 //
-// In-game test of Arena (#71, aot/goal_arena.inc), bots only, on a test server
-// (sv_lan 1). Run by tools/goal-lane-win.sh (GOAL_MODE=arena) on arena_ maps:
-//   - a stand-in bot joins the humans' side and readies up; it takes no damage,
-//     so the wave is never lost for lack of defenders;
-//   - every 10 s of wave it prints the Arena point ([ARENATEST] STATE);
-//   - with -aot_arena_test_blocks <n> (default 2) the stand-in blocks the point
-//     n times as a human would, each for -aot_arena_test_hold seconds (default
-//     25): first as it unlocks, then once the robots' capture is under way. It
-//     goes back to its spawn room after each block, so the robots can capture;
-//   - it ends (RESULT, then quit) 20 s after a wave was lost, or after
-//     -aot_arena_test_seconds (default 900) of wave.
+// In-game test of Arena (#71, aot/goal_arena.inc), bots only (sv_lan 1), run by
+// tools/goal-lane-win.sh (GOAL_MODE=arena). A stand-in bot on the humans' side
+// takes no damage and prints the point every 10 s ([ARENATEST] STATE). It blocks
+// the point -aot_arena_test_blocks times (default 2) for -aot_arena_test_hold s
+// (default 25): as it unlocks, then once the robots capture; it then goes back
+// to its spawn so the robots can take it. RESULT, then quit, 20 s after a lost
+// wave or after -aot_arena_test_seconds (default 900) of wave.
 
 #pragma semicolon 1
 #pragma newdecls required
@@ -25,7 +21,7 @@
 
 #define JOIN_AFTER 10
 #define FORCE_AFTER 70
-// MAX_CONTROL_POINTS: the objective resource's arrays are by point and team.
+// TF2's MAX_CONTROL_POINTS.
 #define MAX_POINTS 8
 // The first block starts this many seconds before the point unlocks.
 #define BLOCK_LEAD 3.0
@@ -80,7 +76,6 @@ public void OnPluginStart()
     HookEvent("teamplay_capture_blocked", Event_Blocked);
 }
 
-// Each run of the lane is one map on a fresh server.
 public void OnMapStart()
 {
     CreateTimer(1.0, Timer_Tick, _, TIMER_REPEAT | TIMER_FLAG_NO_MAPCHANGE);
@@ -267,25 +262,54 @@ float UnlockIn(int index)
     return at > 0.0 ? at - GetGameTime() : 0.0;
 }
 
-// The middle of the point's capture area (a player put there drops to its
-// floor). False without one.
-bool PointMiddle(float middle[3])
+// The world box of the point's capture area. False without one.
+bool AreaBox(float lo[3], float hi[3])
 {
     int area = FindEntityByClassname(-1, "trigger_capture_area");
     if (area == -1)
     {
         return false;
     }
-    float mins[3];
-    float maxs[3];
-    GetEntPropVector(area, Prop_Data, "m_vecAbsOrigin", middle);
-    GetEntPropVector(area, Prop_Send, "m_vecMins", mins);
-    GetEntPropVector(area, Prop_Send, "m_vecMaxs", maxs);
-    for (int axis = 0; axis < 3; axis++)
-    {
-        middle[axis] += (mins[axis] + maxs[axis]) * 0.5;
-    }
+    float origin[3];
+    GetEntPropVector(area, Prop_Data, "m_vecAbsOrigin", origin);
+    GetEntPropVector(area, Prop_Send, "m_vecMins", lo);
+    GetEntPropVector(area, Prop_Send, "m_vecMaxs", hi);
+    AddVectors(origin, lo, lo);
+    AddVectors(origin, hi, hi);
     return true;
+}
+
+// The middle of the capture area (a player put there drops to its floor).
+bool PointMiddle(float middle[3])
+{
+    float lo[3], hi[3];
+    if (!AreaBox(lo, hi))
+    {
+        return false;
+    }
+    AddVectors(lo, hi, middle);
+    ScaleVector(middle, 0.5);
+    return true;
+}
+
+// Living players of a team, all or only those in the capture area. TF2's own
+// count (m_iNumTeamMembers) read 0 in the lane while a capture was blocked.
+int CountTeam(int team, bool onPoint)
+{
+    float lo[3], hi[3], at[3];
+    bool area = AreaBox(lo, hi);
+    int count;
+    for (int client = 1; client <= MaxClients; client++)
+    {
+        if (IsClientInGame(client) && IsPlayerAlive(client) && GetClientTeam(client) == team)
+        {
+            GetClientAbsOrigin(client, at);
+            at[2] += 16.0;
+            count += view_as<int>(!onPoint || (area && at[0] >= lo[0] && at[0] <= hi[0] && at[1] >= lo[1] && at[1] <= hi[1]
+                && at[2] >= lo[2] && at[2] <= hi[2]));
+        }
+    }
+    return count;
 }
 
 // ---- Blocks ------------------------------------------------------------------------
@@ -331,26 +355,19 @@ void StartBlock(int standIn, int index)
     g_Holding = true;
     g_HoldStart = g_Ticks;
     g_HoldPerc = ResFloat("m_flLazyCapPerc", index);
-    g_HoldContested = 0;
-    g_HoldBlocked = 0;
-    g_HoldRobotCaps = 0;
+    g_HoldContested = g_HoldBlocked = g_HoldRobotCaps = 0;
     TeleportEntity(standIn, middle, NULL_VECTOR, g_Still);
     PrintToServer("[ARENATEST] BLOCK %d starts: the stand-in stands in the point at %.0f,%.0f,%.0f locked=%d unlock_in=%.0f capping=%d perc=%.2f robots_on=%d",
         g_Blocks, middle[0], middle[1], middle[2], Res("m_bCPLocked", index), UnlockIn(index), Res("m_iCappingTeam", index), g_HoldPerc,
-        Res("m_iNumTeamMembers", index + RobotSide() * MAX_POINTS));
+        CountTeam(RobotSide(), true));
 }
 
 // Every second of a block: keep the stand-in in the point, and see what it does.
 void Hold(int standIn, int index)
 {
-    float middle[3];
-    float at[3];
+    float middle[3], at[3];
     if (standIn > 0 && PointMiddle(middle))
     {
-        if (!IsPlayerAlive(standIn))
-        {
-            TF2_RespawnPlayer(standIn);
-        }
         GetClientAbsOrigin(standIn, at);
         at[2] = middle[2];
         if (GetVectorDistance(at, middle) > BLOCK_DRIFT)
@@ -358,8 +375,8 @@ void Hold(int standIn, int index)
             TeleportEntity(standIn, middle, NULL_VECTOR, g_Still);
         }
     }
-    int robotsOn = Res("m_iNumTeamMembers", index + RobotSide() * MAX_POINTS);
-    int humansOn = Res("m_iNumTeamMembers", index + HumanSide() * MAX_POINTS);
+    int robotsOn = CountTeam(RobotSide(), true);
+    int humansOn = CountTeam(HumanSide(), true);
     bool blocked = Res("m_bBlocked", index) != 0;
     if (robotsOn > 0 && humansOn > 0 && Res("m_bCPLocked", index) == 0)
     {
@@ -407,10 +424,6 @@ public Action Timer_Tick(Handle timer)
     g_Ticks++;
     if (!g_Mission)
     {
-        if (g_Ticks % 30 == 0)
-        {
-            PrintToServer("[ARENATEST] no mission yet after %d s", g_Ticks);
-        }
         return Plugin_Continue;
     }
     int standIn = g_Ticks >= JOIN_AFTER ? StandIn() : 0;
@@ -464,21 +477,8 @@ void PrintState(int index)
     }
     PrintToServer("[ARENATEST] STATE t=%d wave=%d locked=%d unlock_in=%.0f owner=%d capping=%d blocked=%d perc=%.2f robots_on=%d humans_on=%d robots=%d robot_caps=%d human_caps=%d",
         g_WaveTicks, Wave(), Res("m_bCPLocked", index), UnlockIn(index), Res("m_iOwner", index), Res("m_iCappingTeam", index),
-        Res("m_bBlocked", index), ResFloat("m_flLazyCapPerc", index), Res("m_iNumTeamMembers", index + RobotSide() * MAX_POINTS),
-        Res("m_iNumTeamMembers", index + HumanSide() * MAX_POINTS), CountRobots(), g_RobotCaps, g_HumanCaps);
-}
-
-int CountRobots()
-{
-    int count;
-    for (int client = 1; client <= MaxClients; client++)
-    {
-        if (IsRobot(client) && IsPlayerAlive(client))
-        {
-            count++;
-        }
-    }
-    return count;
+        Res("m_bBlocked", index), ResFloat("m_flLazyCapPerc", index), CountTeam(RobotSide(), true), CountTeam(HumanSide(), true),
+        CountTeam(RobotSide(), false), g_RobotCaps, g_HumanCaps);
 }
 
 void Finish(int index)

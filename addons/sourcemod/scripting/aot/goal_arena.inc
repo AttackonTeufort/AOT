@@ -239,12 +239,10 @@ void TraceAotArena()
     int index = GetEntProp(point, Prop_Data, "m_iPointIndex");
     float unlockAt = GetEntPropFloat(resource, Prop_Send, "m_flUnlockTimes", index);
     float left = unlockAt > 0.0 ? unlockAt - GetGameTime() : 0.0;
-    AotTrace("aot_arena", "wave=%d t=%.0f locked=%d unlock_in=%.0f owner=%d capping=%d blocked=%d perc=%.2f attackers_on=%d defenders_on=%d goal=%s",
+    AotTrace("aot_arena", "wave=%d t=%.0f locked=%d unlock_in=%.0f owner=%d capping=%d blocked=%d perc=%.2f goal=%s",
         GetAotWave(), GetGameTime() - g_AotArenaWaveAt, IsAotArenaPointLocked(resource, index), left > 0.0 ? left : 0.0,
         GetEntProp(resource, Prop_Send, "m_iOwner", _, index), GetEntProp(resource, Prop_Send, "m_iCappingTeam", _, index),
         GetEntProp(resource, Prop_Send, "m_bBlocked", _, index), GetEntPropFloat(resource, Prop_Send, "m_flLazyCapPerc", index),
-        GetEntProp(resource, Prop_Send, "m_iNumTeamMembers", _, index + GetAotAttackSide() * AOT_MAX_POINTS),
-        GetEntProp(resource, Prop_Send, "m_iNumTeamMembers", _, index + GetAotDefendTeam() * AOT_MAX_POINTS),
         g_AotMarkerGoal[0] != '\0' ? g_AotMarkerGoal : "player");
 }
 
