@@ -37,6 +37,10 @@ int g_AotTankCartSegment = -1;
 int g_AotTankCartRecede = -1;
 // The route node the Tanks now out started from, -1 with none out.
 int g_AotTankOutNode = -1;
+// The route node the last Tank of this wave got the cart to, -1 before one
+// did. A map may roll the cart back from there (a plr_ lift going down); the
+// next Tank of the wave still starts there.
+int g_AotTankLandNode = -1;
 // Models welded to the cart (phys_constraint), not parented: [reference,
 // place in the cart's frame (3), angles less the cart's (3)]
 ArrayList g_AotTankCartWelds;
@@ -229,6 +233,20 @@ void ResetAotTankCartRide()
     g_AotTankCartSegment = -1;
     g_AotTankCartRecede = -1;
     g_AotTankOutNode = -1;
+    g_AotTankLandNode = -1;
+}
+
+// A new wave: its Tanks start at the cart, wherever it was put.
+void ForgetAotTankLanding()
+{
+    g_AotTankLandNode = -1;
+}
+
+// The route node a Tank spawning now with none out starts at: the cart's, or
+// further where the last Tank of the wave got the cart to.
+int GetAotTankLandedStart(int cartNode)
+{
+    return g_AotTankLandNode > cartNode ? g_AotTankLandNode : cartNode;
 }
 
 // The last Tank is gone: the cart is shown where it rode to (RestoreAotTankCart).
@@ -246,6 +264,7 @@ void LandAotTankCart()
     int watcher = EntRefToEntIndex(g_AotTankWatcherRef);
     float progress = watcher != INVALID_ENT_REFERENCE ? GetEntPropFloat(watcher, Prop_Send, "m_flTotalProgress") : 0.0;
     int node = cart != INVALID_ENT_REFERENCE ? FindAotTankCartNode() : 0;
+    g_AotTankLandNode = node > g_AotTankLandNode ? node : g_AotTankLandNode;
     LogMessage("AOT: the last Tank on %s is gone; the cart is back at %.0f%% of its track (node %d of %d), where the leading Tank got to", g_AotMap, progress * 100.0, node + 1, g_AotTankRoute.Length);
     AotTrace("aot_tank_cart_land", "node=%d nodes=%d progress=%.2f", node + 1, g_AotTankRoute.Length, progress);
 }

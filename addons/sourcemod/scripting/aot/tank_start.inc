@@ -88,7 +88,7 @@ void PlaceAotTankStart()
     // Tanks sent while others are out start where the first of them started
     // (tank_cart.inc): the cart rides with the leading one.
     int out = GetAotTankOutNode(HasAotTanksOut());
-    g_AotTankStartNode = out >= 0 ? out : FindAotTankCartNode();
+    g_AotTankStartNode = out >= 0 ? out : GetAotTankLandedStart(FindAotTankCartNode());
     SetAotTankOutNode(g_AotTankStartNode);
     char next[64];
     FormatEx(next, sizeof(next), "%s%d", AOT_TANK_NODE, g_AotTankStartNode + 2);

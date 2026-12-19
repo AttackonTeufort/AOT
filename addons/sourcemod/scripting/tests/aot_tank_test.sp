@@ -330,11 +330,12 @@ public Action Timer_Tick(Handle timer)
             }
             if (g_Hazard == -1 && g_Seen >= 2)
             {
-                // The world's damage (a map's hazard) and then the stand-in's.
+                // The world's damage (a map's hazard) and then the stand-in's,
+                // both through the Tank's damage hooks (AOT's among them).
                 int before = GetEntProp(tank, Prop_Data, "m_iHealth");
-                SDKHooks_TakeDamage(tank, 0, 0, 5000.0, DMG_BLAST);
+                SDKHooks_TakeDamage(tank, 0, 0, 5000.0, DMG_BLAST, -1, NULL_VECTOR, NULL_VECTOR, false);
                 int after = GetEntProp(tank, Prop_Data, "m_iHealth");
-                SDKHooks_TakeDamage(tank, standIn, standIn, 100.0, DMG_BULLET);
+                SDKHooks_TakeDamage(tank, standIn, standIn, 100.0, DMG_BULLET, -1, NULL_VECTOR, NULL_VECTOR, false);
                 int hit = GetEntProp(tank, Prop_Data, "m_iHealth");
                 g_Hazard = after == before ? 1 : 0;
                 g_PlayerHit = hit < after ? 1 : 0;

@@ -165,6 +165,7 @@ public void Event_AotTankWaveBegin(Event event, const char[] name, bool dontBroa
 {
     g_AotTankDeployHandled = false;
     g_AotTankSkipLogged = false;
+    ForgetAotTankLanding();
     EnsureAotTankWorldAhead();
 }
 
