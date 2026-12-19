@@ -12,11 +12,9 @@
 // A robot is looked at this long after its spawn (AOT frees it after 10 s).
 #define ROBOT_LOOK 13
 
+// AOT's list (announcer.inc). A Tank's spawn alert plays: the Tank is BLU's, and it is coming.
 static const char g_MutedLines[][] =
 {
-    "Announcer.MVM_Tank_Alert_Spawn",
-    "Announcer.MVM_Tank_Alert_Another",
-    "Announcer.MVM_Tank_Alert_Multiple",
     "Announcer.MVM_Tank_Alert_Near_Hatch",
     "Announcer.MVM_Tank_Alert_Deploying",
     "Announcer.MVM_Tank_Alert_Halfway",

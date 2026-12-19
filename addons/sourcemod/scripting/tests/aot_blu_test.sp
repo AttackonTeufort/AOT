@@ -56,7 +56,7 @@
 #define ROOM 1
 #define DEAD 2
 
-static const char g_Names[3][] = { "BLU Keep", "BLU Room", "BLU Dead" };
+char g_Names[3][16] ={ "BLU Keep", "BLU Room", "BLU Dead" };
 
 int g_Step;
 int g_Ticks;
