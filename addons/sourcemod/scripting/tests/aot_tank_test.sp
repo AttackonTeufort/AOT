@@ -168,7 +168,14 @@ public void AOT_OnTrace(const char[] kind, const char[] detail)
     {
         g_Deploys++;
         int at = StrContains(detail, "how=");
-        strcopy(g_DeployHow, sizeof(g_DeployHow), at != -1 ? detail[at + 4] : "?");
+        if (at != -1)
+        {
+            strcopy(g_DeployHow, sizeof(g_DeployHow), detail[at + 4]);
+        }
+        else
+        {
+            strcopy(g_DeployHow, sizeof(g_DeployHow), "?");
+        }
         ReplaceString(g_DeployHow, sizeof(g_DeployHow), " ", "_");
         PrintToServer("[TANKTEST] deploy t=%d step=%d %s", g_Ticks, g_Step, detail);
     }
