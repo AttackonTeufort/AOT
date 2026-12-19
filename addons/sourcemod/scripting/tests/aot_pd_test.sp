@@ -15,7 +15,10 @@
 //   - it ends (RESULT, then quit) 20 s after a wave was lost, or after
 //     -aot_pd_test_seconds (default 900) of wave.
 // -aot_pd_test_max <n> lowers the map's win score to n, so a short run can
-// see the wave lost to it.
+// see the wave lost to it. RESULT ok=1: a running wave was lost and AOT said
+// it was lost to the banked points (aot_objective objective=pd
+// result=red_loses); the mvm_wave_failed TF2 sends as the mission loads is
+// not a loss.
 
 #pragma semicolon 1
 #pragma newdecls required
@@ -50,6 +53,7 @@ int g_Captures;
 int g_FlagEvents;
 int g_ZoneOutputs;
 int g_MostScore;
+int g_ObjectiveLost;
 float g_SpawnedAt[MAXPLAYERS + 1];
 char g_LastWin[64];
 
@@ -93,9 +97,14 @@ public void AOT_OnMissionLoaded(const char[] map, const char[] popfile)
     ServerCommand("tf_mvm_min_players_to_start 1");
 }
 
-// AOT prints its trace lines itself once a plugin listens.
+// AOT prints its trace lines itself once a plugin listens. The test counts
+// the loss to the banked points.
 public void AOT_OnTrace(const char[] kind, const char[] detail)
 {
+    if (StrEqual(kind, "aot_objective") && StrContains(detail, "objective=pd ") == 0 && StrContains(detail, "result=red_loses") != -1)
+    {
+        g_ObjectiveLost++;
+    }
 }
 
 public void OnEntityCreated(int entity, const char[] classname)
@@ -143,6 +152,12 @@ public void Event_Wave(Event event, const char[] name, bool dontBroadcast)
 
 public void Event_WaveFailed(Event event, const char[] name, bool dontBroadcast)
 {
+    // TF2 sends it as the mission loads too, before any wave.
+    if (!g_Wave)
+    {
+        PrintToServer("[PDTEST] wave failed before any wave (the mission loading): not counted");
+        return;
+    }
     g_Lost++;
     if (g_LostAt == 0)
     {
@@ -469,8 +484,9 @@ void Finish()
     PrintState();
     char map[PLATFORM_MAX_PATH];
     GetCurrentMap(map, sizeof(map));
-    PrintToServer("[PDTEST] RESULT map=%s wave_seconds=%d lost=%d round_wins=%d last_win=%s max_lowered=%d kills=%d flags_made=%d robot_pickups=%d captures=%d zone_outputs=%d most_score=%d",
-        map, g_WaveTicks, g_Lost, g_RoundWins, g_LastWin, g_MaxSet, g_Kills, g_FlagsMade, g_RobotPickups, g_Captures, g_ZoneOutputs, g_MostScore);
+    bool ok = g_Lost > 0 && g_ObjectiveLost > 0;
+    PrintToServer("[PDTEST] RESULT map=%s ok=%d wave_seconds=%d lost=%d objective_lost=%d round_wins=%d last_win=%s max_lowered=%d kills=%d flags_made=%d robot_pickups=%d captures=%d zone_outputs=%d most_score=%d",
+        map, ok, g_WaveTicks, g_Lost, g_ObjectiveLost, g_RoundWins, g_LastWin, g_MaxSet, g_Kills, g_FlagsMade, g_RobotPickups, g_Captures, g_ZoneOutputs, g_MostScore);
     CreateTimer(3.0, Timer_Quit, _, TIMER_FLAG_NO_MAPCHANGE);
 }
 
