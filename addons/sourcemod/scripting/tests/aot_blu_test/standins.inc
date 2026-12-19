@@ -162,6 +162,17 @@ void KillRobots()
     }
 }
 
+// BLU's clock stops: the robots of the wave take longer than it to come.
+void PauseRoundTimers()
+{
+    int timer = -1;
+    while ((timer = FindEntityByClassname(timer, "team_round_timer")) != -1)
+    {
+        AcceptEntityInput(timer, "Pause");
+    }
+    PrintToServer("[BLUTEST] BLU's clock paused; the stand-ins clear the wave");
+}
+
 // ---- Rooms ----------------------------------------------------------------------
 
 bool IsInRoomOf(int client, int team)

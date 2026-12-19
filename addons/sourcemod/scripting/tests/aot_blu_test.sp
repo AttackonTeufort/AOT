@@ -12,7 +12,7 @@
 //   2. Wave 1: the gates must open. Stand-in "Keep" goes to the first spot AOT
 //      gave a defending robot, ahead of BLU (#77), and stays there. The robots
 //      play alone for -aot_blu_test_watch seconds (default 45), then the
-//      stand-ins kill them until the wave is won.
+//      stand-ins kill them until the wave is won, BLU's clock paused.
 //   3. Between the waves: the gates must be shut again. Stand-in "Room" goes
 //      into the robots' spawn room, and "Dead" dies just before wave 2.
 //   4. Wave 2 (#76): "Keep" must still stand where it stood, "Room" must be out
@@ -274,7 +274,12 @@ public Action Timer_Tick(Handle timer)
             {
                 MoveKeepAhead();
             }
-            if (g_StepTicks >= GetCommandLineParamInt("-aot_blu_test_watch", 45))
+            int watch = GetCommandLineParamInt("-aot_blu_test_watch", 45);
+            if (g_StepTicks == watch)
+            {
+                PauseRoundTimers();
+            }
+            if (g_StepTicks >= watch)
             {
                 KillRobots();
             }
