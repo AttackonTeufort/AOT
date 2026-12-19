@@ -2,9 +2,20 @@
 
 What changed in each Attack on Teufort release, for server owners. Each section is that release's notes on GitHub.
 
-## Unreleased
+## 1.5.4
+
+Robots now play the objective of seven more kinds of maps, Tanks stay on payload maps, the humans can attack as BLU with their own clocks and gates, and a security fix for custom maps. Update every server that runs 1.5.0 to 1.5.3.
+
+### Security
+
+- **Custom maps can no longer reach server commands.** A name taken from a map or a file now reaches a server command only as one quoted plain word, and a population file can name only files in its own folder. Servers on 1.5.0 to 1.5.3 that load maps from outside sources should update.
+- **The side vote needs a real majority.** It now counts yes votes against the players on the server, with a wait between votes, so one player can no longer pass it alone.
+- **Nobody joins while the nav mesh is built.** Players wait until AOT has finished building a map's nav mesh.
 
 ### New
+
+- **Robots play seven more map modes.** On Special Delivery maps the robots take the Australium and ride it to the rocket; on PASS Time they carry the JACK into RED's end zone and throw it through the goals; on Arena they capture the middle point once it unlocks; on Robot Destruction they go for RED's robots and the cores they drop; on Player Destruction they bank the points they pick up. Each wave is lost when the robots reach the map's own goal or win score. Versus Saxton Hale maps end each wave with a giant robot Hale boss, scaled to the players, that super jumps, slams the ground and stuns with its rage. On Zombie Infection maps a human who dies joins the robots with melee only until the wave ends, and the wave is lost when every human is infected.
+- **Robots spread over every open control point.** On maps with several points open at once, robots no longer all run to the first one.
 
 - **AOT reads more kinds of maps.** Territorial control, attack/defend and payload race maps in several stages, maps with both flags and points, Medieval, Mannpower, Versus Saxton Hale and Zombie Infection maps are now told apart by the map's own entities, and AOT checks again at every round start, so a stage that plays differently is followed. The server log says which mode each map and each round plays. Special Delivery still goes by the `sd_` name, and the log says whether the map's neutral Australium and capture zone confirm it.
 
@@ -25,6 +36,12 @@ What changed in each Attack on Teufort release, for server owners. Each section 
 - **BLU keeps its place between waves.** With the humans attacking as BLU, a new wave no longer sends living players back to their spawn room: only the dead respawn, and anyone in the robots' spawn room is sent home. The cart stays at its checkpoint.
 - **Embargo and carts that change hands.** On Embargo the bomb is flown in during the setup, which never ran in Mann vs. Machine, so the robots found no cart. AOT now runs it, and the robots follow the bomb onto the truck and the crane to the end. On other maps where a stage moves the cart on a flatcar or a lift, the robots follow the cart that is in play.
 - **Tanks only on payload maps.** On a map without a cart, a mission's Tanks are now a Giant Heavy each, for the same money, so the wave panel, wave bar and money no longer count a Tank that never comes.
+- **Normal robots keep normal size.** A robot no longer keeps a giant's size from its player's last life, and a giant's growth stops when that life ends. Each wave logs how many robots had the wrong size.
+- **Spawn rooms the nav mesh shuts in.** Robots now get out of spawn rooms that the map's nav mesh closes off.
+- **Doors after a won wave.** A locked door the map had open is opened again after a won wave.
+- **Helltrain.** A player who leaves on Helltrain no longer stops the server.
+- **Setting `aot_mode` early.** Setting `aot_mode` before a map has loaded no longer throws "Gamerules lookup failed".
+- **Safer files.** AOT writes its files whole or not at all, applies each change once, and retries with time limits. Capture rewards and collected leftover cash leave an `aot_trace` line saying who got how much and why.
 
 ## 1.5.3
 
