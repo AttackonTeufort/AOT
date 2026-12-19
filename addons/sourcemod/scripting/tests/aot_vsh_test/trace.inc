@@ -82,22 +82,18 @@ bool Field(const char[] detail, const char[] key, char[] value, int maxlen)
 {
     char needle[32];
     FormatEx(needle, sizeof(needle), "%s=", key);
-    int at = 0;
     int len = strlen(needle);
-    while (true)
+    // The key at the start of the detail or after a space, not inside another.
+    int at = StrContains(detail, needle);
+    while (at > 0 && detail[at - 1] != ' ')
     {
-        int found = StrContains(detail[at], needle);
-        if (found == -1)
-        {
-            value[0] = '\0';
-            return false;
-        }
-        at += found;
-        if (at == 0 || detail[at - 1] == ' ')
-        {
-            break;
-        }
-        at++;
+        int found = StrContains(detail[at + 1], needle);
+        at = found == -1 ? -1 : at + 1 + found;
+    }
+    if (at == -1)
+    {
+        value[0] = '\0';
+        return false;
     }
     int start = at + len;
     int i;
