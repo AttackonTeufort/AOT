@@ -98,6 +98,7 @@
 #include "aot/mode_goals.inc"
 #include "aot/robot_goal.inc"
 #include "aot/robot_spread.inc"
+#include "aot/cp_rules.inc"
 #include "aot/bomb_deploy.inc"
 #include "aot/bomb_deploy_copy.inc"
 #include "aot/bomb_capture.inc"
@@ -184,6 +185,7 @@ public void OnPluginStart()
     InitAotDevCommands();
     InitAotVersion();
     InitAotModeGoals();
+    InitAotCpRules();
     // Loaded while a map runs: that map was not changed at load, so it stays
     // as it is until the next map.
     char raw[PLATFORM_MAX_PATH];
@@ -232,6 +234,7 @@ public void OnMapEnd()
     SetAotNestRange(false);
     OnAotModesMapEnd();
     ResetAotModeGoals();
+    ResetAotCpRules();
     ResetAotMap();
     UpdateAotObjective(true);
 }

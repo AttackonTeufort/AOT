@@ -17,7 +17,11 @@
 // to the points that want more, and the robots following one re-route with it.
 // With one open point there is only the main marker, as before. On a King of
 // the Hill map with more than one hill, a hill the robots hold keeps one
-// marker, so some of them stay on it. Included from aot.sp, after
+// marker, so some of them stay on it. On a control point map with AOT's
+// control point rules (cp_rules.inc), one marker more each on the points a
+// few robots keep while the others attack: attacking, the humans' next point
+// when the robots own it (a squad holds it); defending (humans attack as
+// BLU), a point the robots may take back. Included from aot.sp, after
 // robot_goal.inc.
 
 #define AOT_SPREAD_MAX 12
@@ -71,7 +75,7 @@ bool IsAotMarkerFlag(int flag)
 // one they may capture, held or not).
 bool IsAotSpreadPointOpen(int resource, int index, bool koth)
 {
-    if (GetAotPointArray(resource, "m_bCPLocked", index))
+    if (IsAotPointMapLocked(resource, index))
     {
         return false;
     }
@@ -174,7 +178,8 @@ int PlanAotSpread()
             open[found++] = index;
         }
     }
-    if (found < 2)
+    int holds = found > 0 && !koth ? CollectAotSpreadHolds(resource, count, open, found) : 0;
+    if (found + holds < 2)
     {
         StopAotSpread();
         return -1;
@@ -185,33 +190,69 @@ int PlanAotSpread()
     {
         g_AotSpreadWant[index] = 0;
     }
-    for (int row = 0; row < found; row++)
+    for (int row = 0; row < found + holds; row++)
     {
         int index = open[row];
-        g_AotSpreadWant[index] = (koth && IsAotPointRobots(resource, index) ? 1 : 2) + (index == priority ? 1 : 0);
+        g_AotSpreadWant[index] = row >= found || (koth && IsAotPointRobots(resource, index)) ? 1 : 2;
+        g_AotSpreadWant[index] += index == priority ? 1 : 0;
         total += g_AotSpreadWant[index];
     }
     if (total > AOT_SPREAD_MAX + 1)
     {
-        for (int row = 0; row < found; row++)
+        for (int row = 0; row < found + holds; row++)
         {
             g_AotSpreadWant[open[row]] = open[row] == priority ? 2 : 1;
         }
     }
-    g_AotSpreadOpen = found;
+    g_AotSpreadOpen = found + holds;
     g_AotSpreadPriority = priority;
-    LogAotSpreadPlan(open, found);
+    LogAotSpreadPlan(open, found, holds);
     return priority;
 }
 
-void LogAotSpreadPlan(const int[] open, int count)
+// The points a few robots keep (see the top), after the open ones in open[].
+int CollectAotSpreadHolds(int resource, int count, int[] open, int found)
+{
+    if (!AreAotCpRulesWanted())
+    {
+        return 0;
+    }
+    int robots = GetAotRobotTeam();
+    bool attacking = robots == GetAotAttackSide();
+    int holds;
+    for (int index = 0; index < count; index++)
+    {
+        bool listed;
+        for (int row = 0; row < found + holds && !listed; row++)
+        {
+            listed = open[row] == index;
+        }
+        if (listed)
+        {
+            continue;
+        }
+        bool hold = attacking ? IsAotPointRobots(resource, index) && CanAotHumansTakePoint(resource, index)
+            : CanAotTeamTakePoint(resource, index, robots) && !IsAotPointMapLocked(resource, index);
+        if (hold)
+        {
+            open[found + holds++] = index;
+        }
+    }
+    return holds;
+}
+
+void LogAotSpreadPlan(const int[] open, int count, int holds)
 {
     char plan[96];
-    for (int row = 0; row < count; row++)
+    for (int row = 0; row < count + holds; row++)
     {
         Format(plan, sizeof(plan), "%s%s%d:%d", plan, row > 0 ? " " : "", open[row], g_AotSpreadWant[open[row]]);
     }
     Format(plan, sizeof(plan), "%s priority=%d", plan, g_AotSpreadPriority);
+    for (int row = count; row < count + holds; row++)
+    {
+        Format(plan, sizeof(plan), "%s %s=%d", plan, GetAotRobotTeam() == GetAotAttackSide() ? "hold" : "retake", open[row]);
+    }
     if (StrEqual(plan, g_AotSpreadPlan))
     {
         return;

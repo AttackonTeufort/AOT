@@ -73,8 +73,18 @@ bool IsAotPointBlu(int resource, int index)
 // cp_gravelpit's A and B, cp_egypt_final).
 bool CanAotBluTakePoint(int resource, int index)
 {
-    int blu = GetAotAttackSide();
-    if (IsAotPointBlu(resource, index) || !GetAotPointArray(resource, "m_bTeamCanCap", index + blu * AOT_MAX_POINTS))
+    return CanAotTeamTakePoint(resource, index, GetAotAttackSide());
+}
+
+// The same for either team. A point AOT's gate shuts for the humans
+// (cp_gate.inc) is still theirs to take next, and the robots still defend it.
+bool CanAotTeamTakePoint(int resource, int index, int team)
+{
+    if (GetAotPointArray(resource, "m_iOwner", index) == team)
+    {
+        return false;
+    }
+    if (!GetAotPointArray(resource, "m_bTeamCanCap", index + team * AOT_MAX_POINTS) && !IsAotCpHeld(index, team))
     {
         return false;
     }
@@ -82,7 +92,7 @@ bool CanAotBluTakePoint(int resource, int index)
     {
         return false;
     }
-    int base = index * AOT_GOAL_MAX_PREVIOUS + blu * AOT_MAX_POINTS * AOT_GOAL_MAX_PREVIOUS;
+    int base = index * AOT_GOAL_MAX_PREVIOUS + team * AOT_MAX_POINTS * AOT_GOAL_MAX_PREVIOUS;
     if (GetAotPointArray(resource, "m_iPreviousPoints", base) == index)
     {
         return true;
@@ -90,12 +100,18 @@ bool CanAotBluTakePoint(int resource, int index)
     for (int slot = 0; slot < AOT_GOAL_MAX_PREVIOUS; slot++)
     {
         int previous = GetAotPointArray(resource, "m_iPreviousPoints", slot + base);
-        if (previous >= 0 && previous < AOT_MAX_POINTS && !IsAotPointBlu(resource, previous))
+        if (previous >= 0 && previous < AOT_MAX_POINTS && GetAotPointArray(resource, "m_iOwner", previous) != team)
         {
             return false;
         }
     }
     return true;
+}
+
+// Locked by the map, not by AOT's gate on the humans' next point.
+bool IsAotPointMapLocked(int resource, int index)
+{
+    return GetAotPointArray(resource, "m_bCPLocked", index) && !IsAotCpLockedByAot(index);
 }
 
 // The index of the point the robots go for next, or -1.
@@ -146,7 +162,7 @@ int FindAotGoalPointIndex()
         {
             continue;
         }
-        if (!GetAotPointArray(resource, "m_bCPLocked", index))
+        if (!IsAotPointMapLocked(resource, index))
         {
             return index;
         }
