@@ -38,10 +38,10 @@
 #define AOT_BLU_GATES_CLOSE_AGAIN 1.0
 // func_door's m_toggle_state (TS_AT_TOP, TS_AT_BOTTOM, TS_GOING_UP,
 // TS_GOING_DOWN in the SDK): open, closed, opening, closing.
-#define AOT_GATE_OPEN 0
-#define AOT_GATE_CLOSED 1
-#define AOT_GATE_OPENING 2
-#define AOT_GATE_CLOSING 3
+#define AOT_BLU_GATE_OPEN 0
+#define AOT_BLU_GATE_CLOSED 1
+#define AOT_BLU_GATE_OPENING 2
+#define AOT_BLU_GATE_CLOSING 3
 
 ConVar g_CvarAotBluSpawnHold;
 // The human spawned between waves and is held in BLU's spawn room.
@@ -151,7 +151,7 @@ public Action Timer_AotBluGatesClose(Handle timer, any serial)
             }
             gates++;
             int state = GetEntProp(door, Prop_Data, "m_toggle_state");
-            if (state != AOT_GATE_OPEN && state != AOT_GATE_OPENING)
+            if (state != AOT_BLU_GATE_OPEN && state != AOT_BLU_GATE_OPENING)
             {
                 continue;
             }
@@ -194,7 +194,7 @@ int OpenAotBluGatesClosed()
             continue;
         }
         int state = GetEntProp(door, Prop_Data, "m_toggle_state");
-        if (state != AOT_GATE_CLOSED && state != AOT_GATE_CLOSING)
+        if (state != AOT_BLU_GATE_CLOSED && state != AOT_BLU_GATE_CLOSING)
         {
             continue;
         }
