@@ -161,29 +161,74 @@ void KeepAotFirstRoundStarts(ArrayList rounds, ArrayList names, StringMap priori
 }
 
 // Whether the mesh has an area at one of these places, or there are none.
+// Each area's corners are read once and tested against a batch of starts:
+// with the starts outside, a big mesh was read again for every start, at map
+// start (github.com/AttackonTeufort/AOT/issues/92).
+#define AOT_NAV_START_BATCH 32
 bool IsAotNavAtStarts(ArrayList areas, ArrayList starts)
 {
-    float start[3];
-    float center[3];
-    for (int index = 0; index < starts.Length; index++)
+    float batch[AOT_NAV_START_BATCH][3];
+    for (int first = 0; first < starts.Length; first += AOT_NAV_START_BATCH)
     {
-        starts.GetArray(index, start, 3);
-        for (int area = 0; area < areas.Length; area++)
+        int count = starts.Length - first < AOT_NAV_START_BATCH ? starts.Length - first : AOT_NAV_START_BATCH;
+        for (int index = 0; index < count; index++)
         {
-            GetNavFileCenter(areas, area, center);
-            if (GetVectorDistance(center, start) < AOT_NAV_START_NEAR)
+            starts.GetArray(first + index, batch[index], 3);
+        }
+        if (IsAotNavAtBatch(areas, batch, count))
+        {
+            return true;
+        }
+    }
+    return starts.Length == 0;
+}
+
+bool IsAotNavAtBatch(ArrayList areas, float batch[AOT_NAV_START_BATCH][3], int count)
+{
+    float nearSq = AOT_NAV_START_NEAR * AOT_NAV_START_NEAR;
+    int length = areas.Length;
+    for (int area = 0; area < length; area++)
+    {
+        float nwx = GetNavFileFloat(areas, area, NavArea_NwX);
+        float nwy = GetNavFileFloat(areas, area, NavArea_NwY);
+        float sex = GetNavFileFloat(areas, area, NavArea_SeX);
+        float sey = GetNavFileFloat(areas, area, NavArea_SeY);
+        float nwz = GetNavFileFloat(areas, area, NavArea_NwZ);
+        float nez = GetNavFileFloat(areas, area, NavArea_NeZ);
+        float swz = GetNavFileFloat(areas, area, NavArea_SwZ);
+        float sez = GetNavFileFloat(areas, area, NavArea_SeZ);
+        float centerX = (nwx + sex) * 0.5;
+        float centerY = (nwy + sey) * 0.5;
+        float centerZ = AotNavCornersZ(nwx, nwy, sex, sey, nwz, nez, swz, sez, centerX, centerY);
+        for (int index = 0; index < count; index++)
+        {
+            float dx = centerX - batch[index][0];
+            float dy = centerY - batch[index][1];
+            float dz = centerZ - batch[index][2];
+            if (dx * dx + dy * dy + dz * dz < nearSq)
             {
                 return true;
             }
-            if (start[0] >= GetNavFileFloat(areas, area, NavArea_NwX) && start[0] <= GetNavFileFloat(areas, area, NavArea_SeX)
-                && start[1] >= GetNavFileFloat(areas, area, NavArea_NwY) && start[1] <= GetNavFileFloat(areas, area, NavArea_SeY)
-                && FloatAbs(GetNavFileZ(areas, area, start[0], start[1]) - start[2]) < AOT_NAV_START_BELOW)
+            if (batch[index][0] >= nwx && batch[index][0] <= sex && batch[index][1] >= nwy && batch[index][1] <= sey
+                && FloatAbs(AotNavCornersZ(nwx, nwy, sex, sey, nwz, nez, swz, sez, batch[index][0], batch[index][1]) - batch[index][2]) < AOT_NAV_START_BELOW)
             {
                 return true;
             }
         }
     }
-    return starts.Length == 0;
+    return false;
+}
+
+// GetNavFileZ (include/navfile.inc) from corners already read.
+float AotNavCornersZ(float nwx, float nwy, float sex, float sey, float nwz, float nez, float swz, float sez, float x, float y)
+{
+    float u = sex > nwx ? (x - nwx) / (sex - nwx) : 0.0;
+    float v = sey > nwy ? (y - nwy) / (sey - nwy) : 0.0;
+    u = u < 0.0 ? 0.0 : (u > 1.0 ? 1.0 : u);
+    v = v < 0.0 ? 0.0 : (v > 1.0 ? 1.0 : v);
+    float northZ = nwz + u * (nez - nwz);
+    float southZ = swz + u * (sez - swz);
+    return northZ + v * (southZ - northZ);
 }
 
 // The map's file places robot spawns by hand: those count, not the map's.

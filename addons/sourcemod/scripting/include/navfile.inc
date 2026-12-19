@@ -43,104 +43,170 @@ enum
 // TF: a nav author marked the area as no place for bots to appear.
 #define NAVFILE_TF_NO_SPAWNING 0x02000000
 
-stock int ReadNavFileInt(File file)
-{
-    int value;
-    file.ReadInt32(value);
-    return value;
-}
+// Cells read from the file at a time (2 KB).
+#define NAVFILE_READ_CELLS 512
 
-// Skips bytes by reading them. Seek from the current place cannot be used:
-// on a file inside the game's VPKs it lands at the end of the file. Whole
-// cells first: SourceMod reads those in one go, and single bytes one call
-// at a time, which on a big mesh's visibility lists ran past SourceMod's
-// time limit for a plugin call (tc_hydro, pass_brickyard).
-stock bool SkipNavFileBytes(File file, int bytes)
+// Reads the file in blocks of whole cells and takes the values out of them
+// here. Each File read is a call through the game's file system, and a big
+// mesh holds millions of small values: read one at a time they ran past
+// SourceMod's time limit for a plugin call at map start (pl_embargo, issue
+// github.com/AttackonTeufort/AOT/issues/92; before that tc_hydro and
+// pass_brickyard). Seek cannot skip either: on a file inside the game's VPKs
+// it lands at the end of the file.
+enum struct NavFileReader
 {
-    int scratch[1024];
-    while (bytes >= 4)
+    File file;
+    // Little-endian bytes, four to a cell.
+    int buffer[NAVFILE_READ_CELLS];
+    // Bytes in the buffer, and the next one to take.
+    int length;
+    int at;
+    // The file had no more whole cells.
+    bool drained;
+    // A value was asked for past the end of the file.
+    bool overrun;
+
+    // The next block, when the buffer is used up.
+    bool Fill()
     {
-        int cells = bytes / 4 < sizeof(scratch) ? bytes / 4 : sizeof(scratch);
-        if (file.Read(scratch, cells, 4) != cells)
+        if (this.at < this.length)
         {
+            return true;
+        }
+        this.at = 0;
+        this.length = 0;
+        if (this.drained)
+        {
+            this.overrun = true;
             return false;
         }
-        bytes -= cells * 4;
+        int cells = this.file.Read(this.buffer, NAVFILE_READ_CELLS, 4);
+        if (cells < NAVFILE_READ_CELLS)
+        {
+            // The last 1 to 3 bytes of a file that does not end on a whole
+            // cell are lost; a mesh has its ladders after the areas.
+            this.drained = true;
+        }
+        this.length = cells > 0 ? cells * 4 : 0;
+        if (this.length == 0)
+        {
+            this.overrun = true;
+            return false;
+        }
+        return true;
     }
-    return bytes == 0 || file.Read(scratch, bytes, 1) == bytes;
+
+    int Byte()
+    {
+        if (!this.Fill())
+        {
+            return 0;
+        }
+        int index = this.at;
+        this.at = index + 1;
+        return (this.buffer[index >> 2] >> ((index & 3) * 8)) & 0xFF;
+    }
+
+    int Uint16()
+    {
+        int low = this.Byte();
+        return low | (this.Byte() << 8);
+    }
+
+    int Int()
+    {
+        // A whole cell in place: one read.
+        if ((this.at & 3) == 0 && this.at + 4 <= this.length)
+        {
+            int value = this.buffer[this.at >> 2];
+            this.at += 4;
+            return value;
+        }
+        int b0 = this.Byte();
+        int b1 = this.Byte();
+        int b2 = this.Byte();
+        return b0 | (b1 << 8) | (b2 << 16) | (this.Byte() << 24);
+    }
+
+    bool Skip(int bytes)
+    {
+        if (bytes < 0)
+        {
+            this.overrun = true;
+            return false;
+        }
+        while (bytes > 0)
+        {
+            if (!this.Fill())
+            {
+                return false;
+            }
+            int take = this.length - this.at < bytes ? this.length - this.at : bytes;
+            this.at += take;
+            bytes -= take;
+        }
+        return true;
+    }
 }
 
 // Skips one area after its corners and links: hiding spots, encounter paths,
 // place, ladders, occupy times, light, visibility. Returns the TF flags.
-stock int ReadNavFileAreaTail(File file, int version, int subVersion)
+stock int ReadNavFileAreaTail(NavFileReader reader, int version, int subVersion)
 {
-    int spots;
-    file.ReadUint8(spots);
-    SkipNavFileBytes(file, spots * 17);
+    reader.Skip(reader.Byte() * 17);
     if (version < 15)
     {
-        int approach;
-        file.ReadUint8(approach);
-        SkipNavFileBytes(file, approach * 14);
+        reader.Skip(reader.Byte() * 14);
     }
-    int encounters = ReadNavFileInt(file);
-    for (int encounter = 0; encounter < encounters; encounter++)
+    int encounters = reader.Int();
+    for (int encounter = 0; encounter < encounters && !reader.overrun; encounter++)
     {
-        SkipNavFileBytes(file, 10);
-        int spotCount;
-        file.ReadUint8(spotCount);
-        SkipNavFileBytes(file, spotCount * 5);
+        reader.Skip(10);
+        reader.Skip(reader.Byte() * 5);
     }
-    SkipNavFileBytes(file, 2);
+    reader.Skip(2);
     for (int ladderDir = 0; ladderDir < 2; ladderDir++)
     {
-        int ladders = ReadNavFileInt(file);
-        SkipNavFileBytes(file, ladders * 4);
+        reader.Skip(reader.Int() * 4);
     }
-    SkipNavFileBytes(file, 8);
+    reader.Skip(8);
     if (version >= 11)
     {
-        SkipNavFileBytes(file, 16);
+        reader.Skip(16);
     }
     if (version >= 16)
     {
-        int visible = ReadNavFileInt(file);
-        SkipNavFileBytes(file, visible * 5 + 4);
+        reader.Skip(reader.Int() * 5 + 4);
     }
-    return subVersion > 1 ? ReadNavFileInt(file) : 0;
+    return subVersion > 1 ? reader.Int() : 0;
 }
 
 // Reads the file header up to the area count. Returns the count, or 0.
-stock int ReadNavFileHeader(File file, const char[] path, int &version, int &subVersion, char[] reason, int maxlen)
+stock int ReadNavFileHeader(NavFileReader reader, const char[] path, int &version, int &subVersion, char[] reason, int maxlen)
 {
-    int magic = ReadNavFileInt(file);
-    version = ReadNavFileInt(file);
+    int magic = reader.Int();
+    version = reader.Int();
     if (magic != NAVFILE_MAGIC || version < 9 || version > 16)
     {
         FormatEx(reason, maxlen, "%s has version %d, which is not read", path, version);
         return 0;
     }
-    subVersion = version >= 10 ? ReadNavFileInt(file) : 0;
-    ReadNavFileInt(file);
+    subVersion = version >= 10 ? reader.Int() : 0;
+    reader.Int();
     if (version >= 14)
     {
-        int analyzed;
-        file.ReadUint8(analyzed);
+        reader.Byte();
     }
-    int places;
-    file.ReadUint16(places);
-    for (int place = 0; place < places; place++)
+    int places = reader.Uint16();
+    for (int place = 0; place < places && !reader.overrun; place++)
     {
-        int length;
-        file.ReadUint16(length);
-        SkipNavFileBytes(file, length);
+        reader.Skip(reader.Uint16());
     }
     if (version > 11)
     {
-        int unnamed;
-        file.ReadUint8(unnamed);
+        reader.Byte();
     }
-    int count = ReadNavFileInt(file);
+    int count = reader.Int();
     if (count <= 0 || count > NAVFILE_MAX_AREAS)
     {
         FormatEx(reason, maxlen, "%s lists %d areas", path, count);
@@ -212,10 +278,16 @@ stock bool LoadNavFileAreas(const char[] map, ArrayList &areas, ArrayList &links
         FormatEx(reason, maxlen, "no %s", path);
         return false;
     }
+    NavFileReader reader;
+    reader.file = file;
     int version, subVersion;
-    int count = ReadNavFileHeader(file, path, version, subVersion, reason, maxlen);
-    if (count == 0)
+    int count = ReadNavFileHeader(reader, path, version, subVersion, reason, maxlen);
+    if (count == 0 || reader.overrun)
     {
+        if (count != 0)
+        {
+            FormatEx(reason, maxlen, "%s ends in its header", path);
+        }
         delete file;
         return false;
     }
@@ -224,7 +296,25 @@ stock bool LoadNavFileAreas(const char[] map, ArrayList &areas, ArrayList &links
     int block[NavArea_Block];
     for (int area = 0; area < count; area++)
     {
-        if (!file.ReadInt32(block[NavArea_Id]))
+        block[NavArea_Id] = reader.Int();
+        block[NavArea_Flags] = version < 13 ? reader.Uint16() : reader.Int();
+        for (int field = NavArea_NwX; field <= NavArea_SwZ; field++)
+        {
+            block[field] = reader.Int();
+        }
+        block[NavArea_Link] = links.Length;
+        for (int dir = 0; dir < 4 && !reader.overrun; dir++)
+        {
+            int linkCount = reader.Int();
+            for (int link = 0; link < linkCount && !reader.overrun; link++)
+            {
+                int row = links.Push(reader.Int());
+                links.Set(row, dir, 1);
+            }
+        }
+        block[NavArea_Links] = links.Length - block[NavArea_Link];
+        block[NavArea_TfFlags] = ReadNavFileAreaTail(reader, version, subVersion);
+        if (reader.overrun)
         {
             delete file;
             delete areas;
@@ -232,30 +322,6 @@ stock bool LoadNavFileAreas(const char[] map, ArrayList &areas, ArrayList &links
             FormatEx(reason, maxlen, "%s ends after %d of %d areas", path, area, count);
             return false;
         }
-        if (version < 13)
-        {
-            file.ReadUint16(block[NavArea_Flags]);
-        }
-        else
-        {
-            block[NavArea_Flags] = ReadNavFileInt(file);
-        }
-        for (int field = NavArea_NwX; field <= NavArea_SwZ; field++)
-        {
-            block[field] = ReadNavFileInt(file);
-        }
-        block[NavArea_Link] = links.Length;
-        for (int dir = 0; dir < 4; dir++)
-        {
-            int linkCount = ReadNavFileInt(file);
-            for (int link = 0; link < linkCount; link++)
-            {
-                int row = links.Push(ReadNavFileInt(file));
-                links.Set(row, dir, 1);
-            }
-        }
-        block[NavArea_Links] = links.Length - block[NavArea_Link];
-        block[NavArea_TfFlags] = ReadNavFileAreaTail(file, version, subVersion);
         areas.PushArray(block, NavArea_Block);
     }
     delete file;
