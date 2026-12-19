@@ -281,7 +281,9 @@ public void Frame_AotZiRespawnCured(any userid)
 // usual marker on a RED player (objective.inc).
 bool FindAotZiGoal(float origin[3], char[] kind, int maxlen)
 {
-    #pragma unused origin, kind, maxlen
+    #pragma unused origin
+    #pragma unused kind
+    #pragma unused maxlen
     return false;
 }
 
