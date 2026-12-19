@@ -121,6 +121,12 @@ public void Event_Wave(Event event, const char[] name, bool dontBroadcast)
 
 public void Event_WaveFailed(Event event, const char[] name, bool dontBroadcast)
 {
+    if (!g_Wave)
+    {
+        // The mission's load resets the wave with a failure before any wave began.
+        PrintToServer("[PASSTEST] wave reset before any wave began (not counted)");
+        return;
+    }
     g_Lost++;
     if (g_LostAt == 0)
     {
