@@ -105,9 +105,21 @@ export function keyProblems(text: string): string[] {
 	return problems;
 }
 
-/** The #base files a population file's text names, as written. */
+/**
+ * A #base name a file may give: a file of the same folder, so no "/" or "\"
+ * (either one would reach another folder on some system).
+ */
+export const isPlainBaseName = (name: string) => !/[\\/]/.test(name);
+
+/**
+ * The #base files a population file's text names, as written. A name with a
+ * "/" or "\" is left out, so no tool reads or copies a file outside the
+ * population folders because a mission names it.
+ */
 export function popfileBaseNames(text: string): string[] {
-	return [...text.matchAll(/^\s*#base\s+"?([^"\r\n/]+?)"?\s*(?:\/\/.*)?$/gim)].map((match) => (match[1] ?? "").trim());
+	return [...text.matchAll(/^\s*#base\s+"?([^"\r\n]+?)"?\s*(?:\/\/.*)?$/gim)]
+		.map((match) => (match[1] ?? "").trim())
+		.filter(isPlainBaseName);
 }
 
 export function parseKv(text: string): { bases: string[]; root: Kv } {

@@ -14,6 +14,8 @@
 // server changes to the same map at once, a server with players keeps playing
 // and runs the new AOT from its next map.
 
+#include "command_words.inc"
+
 #if !defined AOT_UPDATE_URL
 #define AOT_UPDATE_URL "https://raw.githubusercontent.com/AttackonTeufort/AOT/updater/update.txt"
 #endif
@@ -66,8 +68,15 @@ public void Updater_OnPluginUpdated()
     }
     char map[PLATFORM_MAX_PATH];
     GetCurrentMap(map, sizeof(map));
+    // A Workshop map's name comes from its file: only a plain name (and the
+    // "/" of workshop/) goes into the command (command_words.inc).
+    if (!IsAotCommandWord(map, "/"))
+    {
+        LogMessage("AOT %s: Updater installed a new version; it runs from the next map", AOT_VERSION);
+        return;
+    }
     LogMessage("AOT %s: Updater installed a new version; changing to %s to run it on this empty server", AOT_VERSION, map);
-    ServerCommand("changelevel %s", map);
+    ServerCommand("changelevel \"%s\"", map);
 }
 
 // People connected or connecting; bots do not count.

@@ -42,6 +42,8 @@ int g_AotStage = -1;
 float g_AotStageReadAt;
 float g_AotStageCheckAt;
 int g_AotStageTries;
+// This map's stage names were refused (AreAotStageNamesPlain); logged once.
+bool g_AotStageNamesRefused;
 
 void InitAotAttackStages()
 {
@@ -60,6 +62,7 @@ void ResetAotAttackStages()
     g_AotStageReadAt = 0.0;
     g_AotStageCheckAt = 0.0;
     g_AotStageTries = 0;
+    g_AotStageNamesRefused = false;
     ClearAotStageReplay();
 }
 
@@ -121,8 +124,7 @@ void ReadAotStages()
     LogMessage("AOT: %s plays stage %d of %d (%s) for wave %d", g_AotMap, g_AotStage + 1, g_AotStageCount, name, GetAotWave());
     AotTrace("aot_stage", "wave=%d stage=%d of=%d wanted=%d round=%s", GetAotWave(), g_AotStage + 1, g_AotStageCount, wanted + 1, name);
     // Whatever restarts this round (a lost wave), the stage stays.
-    AskAotStage(wanted);
-    if (g_AotStage != wanted)
+    if (!AskAotStage(wanted) || g_AotStage != wanted)
     {
         return;
     }
@@ -162,6 +164,37 @@ void FindAotStages()
         priorities[slot] = priority;
         g_AotStageRounds[slot] = AotEntRef(round);
         g_AotStageCount++;
+    }
+    if (g_AotStageCount > 1 && !AreAotStageNamesPlain())
+    {
+        g_AotStageCount = 0;
+    }
+}
+
+// Every stage's name is one plain word (command_words.inc): AOT hands it to
+// the server in tf_playround. A map whose rounds have other names plays
+// without stages, as a map whose rounds have no order.
+bool AreAotStageNamesPlain()
+{
+    char name[64];
+    for (int stage = 0; stage < g_AotStageCount; stage++)
+    {
+        GetAotStageName(stage, name, sizeof(name));
+        if (!IsAotCommandWord(name))
+        {
+            RefuseAotStageNames(stage);
+            return false;
+        }
+    }
+    return true;
+}
+
+void RefuseAotStageNames(int stage)
+{
+    if (!g_AotStageNamesRefused)
+    {
+        g_AotStageNamesRefused = true;
+        LogError("AOT: %s plays without stages: the name of its stage %d is not a plain name (letters, digits, _ - . only)", g_AotMap, stage + 1);
     }
 }
 
@@ -272,7 +305,10 @@ void AskAotStageForWave(int wave)
     if (HasAotStages())
     {
         int stage = GetAotStageOfWave(wave);
-        AskAotStage(stage);
+        if (!AskAotStage(stage))
+        {
+            return;
+        }
         PrintToChatAll("[AOT] Wave %d is played on stage %d of %d.", wave, stage + 1, g_AotStageCount);
     }
 }
@@ -284,17 +320,26 @@ bool IsAotStageChangeDue()
 }
 
 // TF2 plays this stage at its next round start. tf_playround also asks for a
-// restart in five seconds; AOT restarts the round itself.
-void AskAotStage(int stage)
+// restart in five seconds; AOT restarts the round itself. The name is checked
+// again, as the map can rename the round after its start: when it is not a
+// plain name, the map plays on without stages and this is false.
+bool AskAotStage(int stage)
 {
     char name[64];
     GetAotStageName(stage, name, sizeof(name));
+    if (!IsAotCommandWord(name))
+    {
+        RefuseAotStageNames(stage);
+        g_AotStageCount = 0;
+        return false;
+    }
     RunAotCheatCommand("tf_playround", name);
     ConVar restart = FindConVar("mp_restartgame");
     if (restart != null)
     {
         restart.IntValue = 0;
     }
+    return true;
 }
 
 // Between waves, with the wrong stage on: the mission started over (a new
@@ -322,8 +367,11 @@ void CheckAotStage()
     g_AotStageTries++;
     LogMessage("AOT: wave %d of %s belongs on stage %d, not %d; the round restarts there", GetAotWave(), g_AotMap, wanted + 1, g_AotStage + 1);
     AotTrace("aot_stage_change", "wave=%d from=%d to=%d", GetAotWave(), g_AotStage + 1, wanted + 1);
+    if (!AskAotStage(wanted))
+    {
+        return;
+    }
     CollectAotLeftoverCash();
-    AskAotStage(wanted);
     char wave[8];
     IntToString(GetAotWave(), wave, sizeof(wave));
     RunAotCheatCommand("tf_mvm_jump_to_wave", wave);

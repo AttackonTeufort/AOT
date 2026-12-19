@@ -34,6 +34,8 @@
 // On a map with stages each wave is one stage (attack_stages.inc).
 // Included from aot.sp.
 
+#include "command_words.inc"
+
 ConVar g_CvarAotBluRole;
 // The objective that won the wave, for the frame that moves the mission on.
 char g_AotAttackWonBy[8];
@@ -140,9 +142,16 @@ void FireAotWaveWonEvent(const char[] name)
 
 // One of TF2's cheat commands, run by the server with the cheat flag lifted
 // for that call only. Both reset the mission, so TF2 says "wave failed" in the
-// call; nobody is shown it (payload_reset.inc). False when the command does not exist.
+// call; nobody is shown it (payload_reset.inc). False when the command does not
+// exist, or when its argument is not one plain word (command_words.inc): the
+// argument is quoted, and nothing else can ride along with it.
 bool RunAotCheatCommand(const char[] command, const char[] args)
 {
+    if (args[0] != '\0' && !IsAotCommandWord(args))
+    {
+        LogError("AOT: %s is not run, its argument is not a plain name; the wave goes on", command);
+        return false;
+    }
     int flags = GetCommandFlags(command);
     if (flags == INVALID_FCVAR_FLAGS)
     {
@@ -151,7 +160,14 @@ bool RunAotCheatCommand(const char[] command, const char[] args)
     }
     SetCommandFlags(command, flags & ~FCVAR_CHEAT);
     g_AotWonWaveMoving = true;
-    ServerCommand("%s %s", command, args);
+    if (args[0] == '\0')
+    {
+        ServerCommand("%s", command);
+    }
+    else
+    {
+        ServerCommand("%s \"%s\"", command, args);
+    }
     ServerExecute();
     g_AotWonWaveMoving = false;
     SetCommandFlags(command, flags);

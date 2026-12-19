@@ -278,13 +278,13 @@ void TickAotRd()
     }
     int side = GetAotAttackSide();
     int score = GetAotRdScore(logic, side);
-    int max = GetAotRdMaxScore(logic);
-    TraceAotRd(score, max);
-    if (max <= 0 || score < max || g_AotObjectiveReached)
+    int win = GetAotRdMaxScore(logic);
+    TraceAotRd(score, win);
+    if (win <= 0 || score < win || g_AotObjectiveReached)
     {
         return;
     }
-    LogMessage("AOT: %s reached %d of %d reactor core points on %s in wave %d", side == view_as<int>(TFTeam_Red) ? "RED" : "BLU", score, max, g_AotMap, GetAotWave());
+    LogMessage("AOT: %s reached %d of %d reactor core points on %s in wave %d", side == view_as<int>(TFTeam_Red) ? "RED" : "BLU", score, win, g_AotMap, GetAotWave());
     AotAttackersReachedObjective(-1, -1, AOT_RD_KIND);
 }
 
@@ -300,7 +300,7 @@ void StartAotRdWave(int logic)
 }
 
 // For a test: the score as it changes, and the map's robots every 5 s.
-void TraceAotRd(int score, int max)
+void TraceAotRd(int score, int win)
 {
     bool due = AotDue(g_NextAotRdTraceAt, 5.0);
     if (score == g_AotRdTracedScore && !due)
@@ -332,7 +332,7 @@ void TraceAotRd(int score, int max)
     {
         cores++;
     }
-    AotTrace("aot_rd", "wave=%d score=%d max=%d open=%d shielded=%d cores=%d goal=%s", GetAotWave(), score, max, open, shielded, cores, g_AotRdGoalWhat);
+    AotTrace("aot_rd", "wave=%d score=%d max=%d open=%d shielded=%d cores=%d goal=%s", GetAotWave(), score, win, open, shielded, cores, g_AotRdGoalWhat);
 }
 
 // Map end: forget everything this mode kept.

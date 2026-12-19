@@ -328,7 +328,7 @@ void AskAotPopfile(const char[] loadName)
     g_AotPopfileLookTime = GetGameTime();
     delete g_AotPopfileTimer;
     g_AotPopfileTimer = CreateTimer(AOT_POPFILE_LOOK, Timer_AotPopfileCheck, _, TIMER_REPEAT);
-    ServerCommand("tf_mvm_popfile %s", loadName);
+    ServerCommand("tf_mvm_popfile \"%s\"", loadName);
 }
 
 void ForgetAotPopfileCheck()
@@ -336,9 +336,15 @@ void ForgetAotPopfileCheck()
     delete g_AotPopfileTimer;
 }
 
-// Somebody else picks a mission meanwhile: theirs stays.
+// Somebody else picks a mission meanwhile: theirs stays. Only the server
+// console counts: a player's tf_mvm_popfile is TF2's to refuse, not a reason
+// for AOT to stop asking for its mission.
 public Action OnAotPopfileCommand(int client, const char[] command, int args)
 {
+    if (client != 0)
+    {
+        return Plugin_Continue;
+    }
     char asked[AOT_MAX_MISSION];
     GetCmdArg(1, asked, sizeof(asked));
     if (args > 0 && g_AotPopfileTimer != null && !StrEqual(asked, g_AotAskedPopfile, false))
@@ -377,7 +383,7 @@ public Action Timer_AotPopfileCheck(Handle timer)
     {
         LogMessage("AOT: TF2 has not loaded %s.pop on %s yet; AOT asks again", g_AotAskedPopfile, g_AotMap);
     }
-    ServerCommand("tf_mvm_popfile %s", g_AotAskedPopfile);
+    ServerCommand("tf_mvm_popfile \"%s\"", g_AotAskedPopfile);
     return Plugin_Continue;
 }
 

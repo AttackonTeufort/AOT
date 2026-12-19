@@ -117,7 +117,12 @@ export const aotExamplePack = join(repoRoot, "examples/map-pack");
  * The test plugins: built by tools/ci.ts, run by tools/host-check.ts, never
  * part of the release.
  */
-export const aotTestFiles: AotFile[] = [file("addons/sourcemod/scripting/tests/aot_host_check.sp"), file("addons/sourcemod/scripting/tests/aot_tank_scale_test.sp")];
+export const aotTestFiles: AotFile[] = [
+	file("addons/sourcemod/scripting/tests/aot_host_check.sp"),
+	file("addons/sourcemod/scripting/tests/aot_tank_scale_test.sp"),
+	file("addons/sourcemod/scripting/tests/aot_command_words_test.sp"),
+	file("addons/sourcemod/scripting/tests/aot_team_vote_test.sp"),
+];
 /** Includes of the test plugins: line-checked, not compiled on their own. */
 export const aotTestIncludes: AotFile[] = [
 	file("addons/sourcemod/scripting/tests/aot_host_check/map_state.inc"),

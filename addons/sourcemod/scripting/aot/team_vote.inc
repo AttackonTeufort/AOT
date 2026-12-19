@@ -15,15 +15,33 @@
 // meanwhile switches when that wave ends. The mission goes on at its wave
 // (side_live.inc), except where the map has to load again (map_swap.inc).
 
+//
+// A vote is shown to the humans on RED and BLU, and passes when the yes votes
+// reach aot_team_vote_percent of them, two at least with three humans or more
+// (team_vote_math.inc). Only a player on a team starts one, and then waits
+// aot_team_vote_cooldown seconds before its next, or
+// aot_team_vote_fail_cooldown after a vote that failed.
+
+#include "team_vote_math.inc"
+
 #define AOT_SIDE_VOTE_TIME 20
 
 ConVar g_CvarAotTeamVote;
 ConVar g_CvarAotTeamVotePercent;
+ConVar g_CvarAotTeamVoteCooldown;
+ConVar g_CvarAotTeamVoteFailCooldown;
+// Each player's last side vote: {started at (GetEngineTime), failed}.
+StringMap g_AotSideVoteLast;
+// The vote running now: who started it and the humans it was shown to.
+char g_AotSideVoteBy[24];
+int g_AotSideVoteHumans;
 
 void InitAotTeamVote()
 {
     g_CvarAotTeamVote = CreateConVar("aot_team_vote", "1", "Team mode: players may vote to switch the humans' side between waves (!side); admins always switch at once", _, true, 0.0, true, 1.0);
-    g_CvarAotTeamVotePercent = CreateConVar("aot_team_vote_percent", "0.6", "Share of yes votes, of those who voted, a side vote needs to pass", _, true, 0.0, true, 1.0);
+    g_CvarAotTeamVotePercent = CreateConVar("aot_team_vote_percent", "0.6", "Share of the humans on RED and BLU who must vote yes for a side vote to pass (two at least with three humans or more)", _, true, AOT_SIDE_VOTE_LEAST_SHARE, true, 1.0);
+    g_CvarAotTeamVoteCooldown = CreateConVar("aot_team_vote_cooldown", "120", "Seconds a player waits after starting a side vote before it may start another", _, true, 0.0);
+    g_CvarAotTeamVoteFailCooldown = CreateConVar("aot_team_vote_fail_cooldown", "300", "Seconds a player waits after a side vote it started failed", _, true, 0.0);
     RegConsoleCmd("sm_side", Command_AotSide, "Team mode: vote to switch the side all humans play (between waves)");
     RegAdminCmd("sm_aot_side", Command_AotSetSide, ADMFLAG_CHANGEMAP, "sm_aot_side [red|blu]: the side all humans play in team mode, or switch it now");
 }
@@ -126,12 +144,80 @@ public Action Command_AotSide(int client, int args)
     return Plugin_Handled;
 }
 
+// Humans on RED or BLU: the players a side vote is for. clients gets them.
+int CollectAotSideVoters(int[] clients, int size)
+{
+    int count;
+    for (int client = 1; client <= MaxClients && count < size; client++)
+    {
+        if (IsClientInGame(client) && !IsFakeClient(client) && IsAotSideVoteTeam(client))
+        {
+            clients[count++] = client;
+        }
+    }
+    return count;
+}
+
+bool IsAotSideVoteTeam(int client)
+{
+    TFTeam team = TF2_GetClientTeam(client);
+    return team == TFTeam_Red || team == TFTeam_Blue;
+}
+
+// The key a player's waits are kept under: its Steam account, so leaving and
+// joining again does not start them over.
+void GetAotSideVoteKey(int client, char[] key, int size)
+{
+    int account = GetSteamAccountID(client);
+    if (account > 0)
+    {
+        FormatEx(key, size, "a%d", account);
+    }
+    else
+    {
+        FormatEx(key, size, "u%d", GetClientUserId(client));
+    }
+}
+
+// Seconds before this player may start another side vote.
+float GetAotSideVoteWaitFor(int client)
+{
+    char key[24];
+    GetAotSideVoteKey(client, key, sizeof(key));
+    any last[2];
+    if (g_AotSideVoteLast == null || !g_AotSideVoteLast.GetArray(key, last, sizeof(last)))
+    {
+        return 0.0;
+    }
+    return GetAotSideVoteWait(GetEngineTime(), view_as<float>(last[0]), view_as<bool>(last[1]), g_CvarAotTeamVoteCooldown.FloatValue, g_CvarAotTeamVoteFailCooldown.FloatValue);
+}
+
+void NoteAotSideVote(const char[] key, bool failed)
+{
+    if (g_AotSideVoteLast == null)
+    {
+        g_AotSideVoteLast = new StringMap();
+    }
+    any last[2];
+    if (!failed || !g_AotSideVoteLast.GetArray(key, last, sizeof(last)))
+    {
+        last[0] = GetEngineTime();
+    }
+    last[1] = failed;
+    g_AotSideVoteLast.SetArray(key, last, sizeof(last));
+}
+
 void StartAotSideVote(int client, int side)
 {
     int delay = CheckVoteDelay();
+    float wait = GetAotSideVoteWaitFor(client);
     if (!g_CvarAotTeamVote.BoolValue)
     {
         PrintToChat(client, "[AOT] Side votes are off on this server.");
+    }
+    else if (!IsAotSideVoteTeam(client))
+    {
+        PrintToChat(client, "[AOT] Join RED or BLU to start a side vote.");
     }
     else if (IsAotWaveRunning())
     {
@@ -145,22 +231,38 @@ void StartAotSideVote(int client, int side)
     {
         PrintToChat(client, "[AOT] Wait %d seconds before the next vote.", delay);
     }
+    else if (wait > 0.0)
+    {
+        PrintToChat(client, "[AOT] Wait %d seconds before you start another side vote.", RoundToCeil(wait));
+    }
     else
     {
+        int[] voters = new int[MaxClients];
+        int humans = CollectAotSideVoters(voters, MaxClients);
         char name[8];
         GetAotSideName(side, name, sizeof(name));
         char info[8];
         IntToString(side, info, sizeof(info));
-        Menu vote = new Menu(Menu_AotSideVote, MenuAction_End | MenuAction_VoteEnd | MenuAction_VoteCancel);
+        Menu vote = new Menu(Menu_AotSideVote, MenuAction_End | MenuAction_VoteCancel);
+        vote.VoteResultCallback = Menu_AotSideVoteResult;
         bool attack = side == view_as<int>(TFTeam_Blue) && WantsAotBluAttack();
         vote.SetTitle("All humans switch to %s?\n(you %s; %s)", name, attack ? "attack" : "defend",
             CanAotSwitchLive(side) ? "same wave, credits and upgrades stay" : "the map loads again, mission from wave 1");
         vote.AddItem(info, "Yes");
         vote.AddItem("no", "No");
         vote.ExitButton = false;
-        vote.DisplayVoteToAll(AOT_SIDE_VOTE_TIME);
-        PrintToChatAll("[AOT] %N asks for all humans to play %s: vote in the menu.", client, name);
-        AotTrace("side_vote", "client=%d side=%d", client, side);
+        if (!vote.DisplayVote(voters, humans, AOT_SIDE_VOTE_TIME))
+        {
+            PrintToChat(client, "[AOT] The side vote could not start; try again in a moment.");
+            return;
+        }
+        g_AotSideVoteHumans = humans;
+        GetAotSideVoteKey(client, g_AotSideVoteBy, sizeof(g_AotSideVoteBy));
+        NoteAotSideVote(g_AotSideVoteBy, false);
+        int needed = GetAotSideVotesNeeded(humans, g_CvarAotTeamVotePercent.FloatValue);
+        PrintToChatAll("[AOT] %N asks for all humans to play %s: vote in the menu (%d yes of %d needed).", client, name, needed, humans);
+        LogMessage("AOT: %L started a side vote for %s on %s: %d yes of %d humans needed", client, name, g_AotMap, needed, humans);
+        AotTrace("side_vote", "client=%d side=%d humans=%d needed=%d", client, side, humans, needed);
     }
 }
 
@@ -172,37 +274,49 @@ public int Menu_AotSideVote(Menu menu, MenuAction action, int param1, int param2
     }
     else if (action == MenuAction_VoteCancel)
     {
+        // Nobody voted: as good as a no.
+        NoteAotSideVote(g_AotSideVoteBy, true);
         PrintToChatAll("[AOT] The side vote ended without a result; the humans keep their side.");
-    }
-    else if (action == MenuAction_VoteEnd)
-    {
-        int votes;
-        int total;
-        GetMenuVoteInfo(param2, votes, total);
-        char item[8];
-        menu.GetItem(param1, item, sizeof(item));
-        float yes = total > 0 ? float(votes) / float(total) : 0.0;
-        if (StrEqual(item, "no"))
-        {
-            yes = 1.0 - yes;
-            // The side the vote was for.
-            menu.GetItem(0, item, sizeof(item));
-        }
-        float needed = g_CvarAotTeamVotePercent.FloatValue;
-        int side = StringToInt(item);
-        if (yes < needed)
-        {
-            PrintToChatAll("[AOT] The side vote failed: %.0f%% yes, %.0f%% needed.", yes * 100.0, needed * 100.0);
-        }
-        else if (!IsAotTeamMode() || side == g_AotHumanSide)
-        {
-            PrintToChatAll("[AOT] The side vote passed, but the humans' side changed meanwhile.");
-        }
-        else
-        {
-            PrintToChatAll("[AOT] The side vote passed: %.0f%% yes.", yes * 100.0);
-            RequestAotHumanSide(side);
-        }
+        LogMessage("AOT: the side vote on %s ended without a result", g_AotMap);
     }
     return 0;
+}
+
+// Every item's votes: the yes votes count against the humans present at the
+// start, not against the votes cast (team_vote_math.inc).
+public void Menu_AotSideVoteResult(Menu menu, int num_votes, int num_clients, const int[][] client_info, int num_items, const int[][] item_info)
+{
+    int yes;
+    for (int i = 0; i < num_items; i++)
+    {
+        if (item_info[i][VOTEINFO_ITEM_INDEX] == 0)
+        {
+            yes = item_info[i][VOTEINFO_ITEM_VOTES];
+        }
+    }
+    char item[8];
+    menu.GetItem(0, item, sizeof(item));
+    int side = StringToInt(item);
+    char name[8];
+    GetAotSideName(side, name, sizeof(name));
+    int humans = g_AotSideVoteHumans;
+    float share = g_CvarAotTeamVotePercent.FloatValue;
+    int needed = GetAotSideVotesNeeded(humans, share);
+    bool passed = HasAotSideVotePassed(yes, humans, share);
+    LogMessage("AOT: the side vote for %s on %s %s: %d yes, %d no, of %d humans, %d needed", name, g_AotMap,
+        passed ? "passed" : "failed", yes, num_votes - yes, humans, needed);
+    if (!passed)
+    {
+        NoteAotSideVote(g_AotSideVoteBy, true);
+        PrintToChatAll("[AOT] The side vote failed: %d yes of %d players, %d needed.", yes, humans, needed);
+    }
+    else if (!IsAotTeamMode() || side == g_AotHumanSide)
+    {
+        PrintToChatAll("[AOT] The side vote passed, but the humans' side changed meanwhile.");
+    }
+    else
+    {
+        PrintToChatAll("[AOT] The side vote passed: %d yes of %d players.", yes, humans);
+        RequestAotHumanSide(side);
+    }
 }

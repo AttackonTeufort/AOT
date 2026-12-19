@@ -1,6 +1,6 @@
 import { expect, test } from "bun:test";
 
-import { readTankScales, readTankScaleTest, readTanks, readTankSizes, reportTankScales, tankProblems, tankScaleProblems, tankSizeProblems, tankSummary } from "./host-check-tank";
+import { readTankScales, readTanks, readTankSizes, reportTankScales, tankProblems, tankScaleProblems, tankSizeProblems, tankSummary } from "./host-check-tank";
 
 const one = (fields: string) => {
 	const tank = readTanks(`[HOSTCHECK] TANK map=pl_upward ${fields}\r\n`).get("pl_upward");
@@ -66,9 +66,4 @@ test("each Tank that came is scaled at its spawn, again at x1000 and again when 
 	expect(reportTankScales(spawn + x1000, 1)).toBe(false);
 	expect(reportTankScales(spawn, 1)).toBe(false);
 	expect(reportTankScales("", 0)).toBe(true);
-});
-
-test("the unit test's line is read", () => {
-	expect(readTankScaleTest("L 12/18/2026 - 10:00:00: [UNITTEST] tank_scale cases=30 failed=0\r\n")).toEqual({ cases: 30, failed: 0 });
-	expect(readTankScaleTest("nothing here")).toBeNull();
 });

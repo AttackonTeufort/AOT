@@ -57,6 +57,11 @@ float g_AotNavStartedAt;
 // A mesh that does not come within this many seconds is given up on, and
 // sv_cheats goes back, until the map loads again.
 #define AOT_NAV_GIVE_UP 1800.0
+// While the mesh is made sv_cheats is on, so nobody may join until it is done
+// (github.com/AttackonTeufort/AOT/issues/86). Refusals are logged this often.
+#define AOT_NAV_REFUSED "Server is preparing this map, try again in a few minutes"
+#define AOT_NAV_REFUSED_LOG 10.0
+float g_AotNavRefusedLogAt;
 #define AOT_NAV_LOOK 5.0
 // The setup gates get this long to open.
 #define AOT_NAV_GATES 10.0
@@ -90,7 +95,7 @@ void FinishAotNavGenerate()
     {
         return;
     }
-    g_AotNavGenerating = false;
+    // The server's own settings first: players may join once the flag is off.
     if (g_CvarCheats != null)
     {
         g_CvarCheats.SetInt(g_AotNavCheatsBefore);
@@ -99,6 +104,33 @@ void FinishAotNavGenerate()
     {
         g_CvarNextMap.SetString(g_AotNavNextMapBefore);
     }
+    g_AotNavGenerating = false;
+    LogMessage("AOT: the navigation mesh build of %s is over: sv_cheats is %d again, and players may join", g_AotMap, g_CvarCheats != null ? g_CvarCheats.IntValue : 0);
+}
+
+// sv_cheats is on for a mesh: from the start of nav_generate until the map
+// loaded again, or AOT gave up on it, or the plugin unloaded.
+bool IsAotNavBuilding()
+{
+    return g_AotNavGenerating;
+}
+
+// Nobody joins while the mesh is made. Bots and SourceTV are the server's own.
+public bool OnClientConnect(int client, char[] rejectmsg, int maxlen)
+{
+    if (!IsAotNavBuilding() || (IsClientConnected(client) && IsFakeClient(client)))
+    {
+        return true;
+    }
+    strcopy(rejectmsg, maxlen, AOT_NAV_REFUSED);
+    float now = GetEngineTime();
+    if (now >= g_AotNavRefusedLogAt)
+    {
+        g_AotNavRefusedLogAt = now + AOT_NAV_REFUSED_LOG;
+        LogMessage("AOT: refused a connection while the navigation mesh of %s is made: \"%s\"", g_AotMap, AOT_NAV_REFUSED);
+    }
+    AotTrace("nav_refused", "map=%s", g_AotMap);
+    return false;
 }
 
 void KeepAotNavAwake(bool awake)

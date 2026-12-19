@@ -33,6 +33,8 @@ bool g_AotBluHeld[MAXPLAYERS + 1];
 bool g_AotBluHeldInside[MAXPLAYERS + 1];
 float g_AotBluHeldAt[MAXPLAYERS + 1][3];
 float g_AotBluHeldHintAt[MAXPLAYERS + 1];
+// Put back since it spawned: traced once, not at every touch or tick.
+bool g_AotBluHeldTraced[MAXPLAYERS + 1];
 // The map's setup outputs held back this round, and humans put back.
 int g_AotBluGatesHeld;
 int g_AotBluHeldBack;
@@ -82,8 +84,8 @@ public void OnAotBluGatesWaveBegin(Event event, const char[] name, bool dontBroa
     if (IsAotBluAttack() && (g_AotBluGatesHeld > 0 || g_AotBluHeldBack > 0))
     {
         LogMessage("AOT: wave %d begins on %s: BLU's spawn opens (setup outputs held back: %d, humans kept inside: %d)", GetAotWave(), g_AotMap, g_AotBluGatesHeld, g_AotBluHeldBack);
+        AotTrace("aot_blu_gates", "open=wave held=%d kept=%d", g_AotBluGatesHeld, g_AotBluHeldBack);
     }
-    AotTrace("aot_blu_gates", "open=wave held=%d kept=%d", g_AotBluGatesHeld, g_AotBluHeldBack);
     for (int client = 1; client <= MaxClients; client++)
     {
         ForgetAotBluHold(client);
@@ -126,7 +128,11 @@ void HoldAotBluSpawnExit(int client, bool inside)
     float still[3];
     TeleportEntity(client, g_AotBluHeldAt[client], NULL_VECTOR, still);
     g_AotBluHeldBack++;
-    AotTrace("aot_blu_gates", "kept=%N x=%.0f y=%.0f z=%.0f", client, g_AotBluHeldAt[client][0], g_AotBluHeldAt[client][1], g_AotBluHeldAt[client][2]);
+    if (!g_AotBluHeldTraced[client])
+    {
+        g_AotBluHeldTraced[client] = true;
+        AotTrace("aot_blu_gates", "kept=%N x=%.0f y=%.0f z=%.0f", client, g_AotBluHeldAt[client][0], g_AotBluHeldAt[client][1], g_AotBluHeldAt[client][2]);
+    }
     if (AotDue(g_AotBluHeldHintAt[client], AOT_BLU_HOLD_HINT))
     {
         PrintHintText(client, "BLU's spawn opens when the wave starts");
@@ -137,4 +143,5 @@ void ForgetAotBluHold(int client)
 {
     g_AotBluHeld[client] = false;
     g_AotBluHeldInside[client] = false;
+    g_AotBluHeldTraced[client] = false;
 }

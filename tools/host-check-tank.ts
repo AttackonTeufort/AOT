@@ -9,12 +9,10 @@
 // It runs only with AOT_CHECK_TANKS set. Every Tank, BLU's too
 // (host-check-walk.ts), is also measured next to the cart it stands in for
 // (TANKSIZE, tests/aot_host_check/tank_size.inc, and AOT's aot_tank_size trace).
+// The plugin's unit tests are reported here too (host-check-units.ts).
 
-import { join } from "node:path";
-
-import type { AotFile } from "./aot-files";
 import { BOSS_ARGS, reportBosses } from "./host-check-boss";
-import { COMPILERS, compilePlugin } from "./sourcemod";
+import { reportUnitTests } from "./host-check-units";
 
 /** The server's arguments for it, and for the boss fight (host-check-boss.ts). */
 export const TANK_ARGS: readonly string[] = [...(process.env.AOT_CHECK_TANKS ? ["-aot_host_check_tanks"] : []), ...BOSS_ARGS];
@@ -151,27 +149,6 @@ export function reportTankScales(log: string, tanksCame: number): boolean {
 	return fine;
 }
 
-/** The unit test of the formula (tests/aot_tank_scale_test.sp), built for the test server. */
-export async function buildTankScaleTest(out: string): Promise<AotFile> {
-	const smx = join(out, "aot_tank_scale_test.smx");
-	await compilePlugin(COMPILERS[0], "tests/aot_tank_scale_test.sp", smx);
-	return { from: smx, to: "addons/sourcemod/plugins/aot_tank_scale_test.smx" };
-}
-
-/** Its line: cases run and failed; null when it did not run. */
-export function readTankScaleTest(log: string): { cases: number; failed: number } | null {
-	const match = /\[UNITTEST\] tank_scale cases=(\d+) failed=(\d+)/.exec(log);
-	return match ? { cases: Number(match[1]), failed: Number(match[2]) } : null;
-}
-
-function reportTankScaleTest(log: string): boolean {
-	const result = readTankScaleTest(log);
-	const fine = result !== null && result.cases > 0 && result.failed === 0;
-	for (const line of log.match(/\[UNITTEST\] tank_scale FAIL [^\r\n]*/g) ?? []) console.log(`FAIL  ${line.slice("[UNITTEST] ".length)}`);
-	console.log(result === null ? "FAIL  Tank scale unit test: it did not run" : `${fine ? "pass" : "FAIL"}  Tank scale unit test: ${result.cases - result.failed} of ${result.cases} cases pass`);
-	return fine;
-}
-
 /** Prints one line for each map that sent a Tank; true when every one is fine. */
 export function reportTanks(log: string): boolean {
 	let fine = true;
@@ -193,5 +170,5 @@ export function reportTanks(log: string): boolean {
 	}
 	const came = [...readTanks(log).values()].filter((tank) => tank.payload && tank.there).length;
 	const scaled = reportTankScales(log, came);
-	return [reportTankScaleTest(log), scaled, reportBosses(log), fine].every(Boolean);
+	return [reportUnitTests(log), scaled, reportBosses(log), fine].every(Boolean);
 }

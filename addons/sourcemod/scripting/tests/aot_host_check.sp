@@ -40,6 +40,8 @@
 //   [HOSTCHECK] NAV map=<map> seconds=<how long the mesh took>
 //               switch=<1 switched to the second listed mission, 0 it failed,
 //                       -1 the map lists one mission> popfile=<what TF2 runs>
+// and asks AOT whether a player could join, during and after the build
+// ([HOSTCHECK] NAVJOIN, aot_host_check/nav_join.inc).
 // With data/aot_host_check_sweep.txt it then loads every mission of the
 // catalogue the map offers ([HOSTCHECK] SWEEP, aot_host_check/sweep.inc),
 // then changes to the next map, and prints "[HOSTCHECK] DONE" after the last.
@@ -69,6 +71,7 @@ int g_StandIn;
 #include "aot_host_check/intel.inc"
 #include "aot_host_check/tank.inc"
 #include "aot_host_check/side.inc"
+#include "aot_host_check/nav_join.inc"
 
 #define MAPS_FILE "data/aot_host_check_maps.txt"
 // Seconds a map gets to load its mission before it is reported as not AOT.
@@ -108,10 +111,6 @@ int g_Switch;
 bool g_First;
 // Missions the map's file listed when the mission loaded, before sm_aot_spawn.
 int g_StartMissions;
-// AOT is making the map's navigation mesh: the map loads again when it is
-// done, so nothing is counted until then. Not reset by that reload.
-bool g_NavMaking;
-float g_NavStartedAt;
 
 public Plugin myinfo =
 {
@@ -142,13 +141,7 @@ public void OnMapStart()
     g_Switch = -1;
     g_First = false;
     g_StartMissions = 0;
-    if (g_NavMaking)
-    {
-        g_NavMaking = false;
-        char map[PLATFORM_MAX_PATH];
-        GetCurrentMap(map, sizeof(map));
-        PrintToServer("[HOSTCHECK] NAV map=%s seconds=%.0f", map, GetEngineTime() - g_NavStartedAt);
-    }
+    NavSawMapStart();
     ResetRobots();
     ResetTank();
     ResetPlay();
@@ -220,9 +213,7 @@ public void AOT_OnTrace(const char[] kind, const char[] detail)
     }
     if (StrEqual(kind, "nav_generate"))
     {
-        g_NavMaking = true;
-        g_NavStartedAt = GetEngineTime();
-        PrintToServer("[HOSTCHECK] AOT is making the navigation mesh (%s)", detail);
+        NavSawBuild(detail);
     }
 }
 

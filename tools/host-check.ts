@@ -50,7 +50,9 @@ import { iconProblems, iconSummary, readWaveIcons } from "./host-check-icons";
 import { nestProblems, nestSummary, readNests } from "./host-check-nests";
 import { cashHudProblems, cashHudSummary, readCashHud } from "./host-check-cash-hud";
 import { reportIntel } from "./host-check-intel";
-import { buildTankScaleTest, reportTanks, TANK_ARGS } from "./host-check-tank";
+import { reportNavBuilds } from "./host-check-nav";
+import { reportTanks, TANK_ARGS } from "./host-check-tank";
+import { buildUnitTests } from "./host-check-units";
 import { holdFolder, installForCheck, restoreServer } from "./host-check-install";
 import { ENDS_ARGS, endsSeconds, reportEnds } from "./host-check-ends";
 import { reportSides, SIDE_ARGS, sideSeconds } from "./host-check-side";
@@ -371,7 +373,7 @@ async function check(options: Options): Promise<boolean> {
 	await writeFile(casesFile, CASES_TEXT);
 	files.push(
 		{ from: checkSmx, to: "addons/sourcemod/plugins/aot_host_check.smx" },
-		await buildTankScaleTest(options.out),
+		...(await buildUnitTests(options.out)),
 		{ from: mapsFile, to: MAPS_FILE },
 		{ from: casesFile, to: `${MAP_FILE_DIR}/${CASES_MAP}.ini` }
 	);
@@ -405,9 +407,7 @@ async function check(options: Options): Promise<boolean> {
 	const results = readResults(log);
 	const loaded = /\[HOSTCHECK\] (sourcemod=.*)/.exec(log)?.[1];
 	if (loaded) console.log(loaded.trim());
-	for (const match of log.matchAll(/\[HOSTCHECK\] NAV map=(\S+) seconds=(\d+)/g)) {
-		console.log(`nav   ${match[1]}: AOT made its navigation mesh in ${match[2]} s`);
-	}
+	const navFailed = !reportNavBuilds(log);
 	for (const map of maps.filter((name) => !results.has(name))) {
 		console.log(`FAIL  ${map}: no result`);
 	}
@@ -465,7 +465,7 @@ async function check(options: Options): Promise<boolean> {
 		for (const line of errors.slice(0, 20)) console.log(`  ${line}`);
 	}
 	console.log(`console log: ${relative(process.cwd(), join(options.out, "console.log"))}; the server's files are back as they were`);
-	return !failure && !extendFailed && !iconsFailed && !nestsFailed && !cashFailed && !restartFailed && !endsFailed && !sideFailed && !intelFailed && !tankFailed && !parityFailed && !sweepFailed && ownErrors.length === 0 && maps.every((map) => passed(results.get(map)));
+	return !failure && !navFailed && !extendFailed && !iconsFailed && !nestsFailed && !cashFailed && !restartFailed && !endsFailed && !sideFailed && !intelFailed && !tankFailed && !parityFailed && !sweepFailed && ownErrors.length === 0 && maps.every((map) => passed(results.get(map)));
 }
 
 /** Whether the plugin found problems in the cases file on the same lines as tools/map-files.ts. */

@@ -11,7 +11,7 @@ import { basename, dirname, isAbsolute, join, resolve } from "node:path";
 
 import { repoRoot, STOCK_TEMPLATES } from "./aot-files";
 import { INI_LIMITS } from "./map-files";
-import { block, blocks, get, type Kv, loadPopfile, lower, popfileBaseNames, str, tokenize } from "./popfile-kv";
+import { block, blocks, get, isPlainBaseName, type Kv, loadPopfile, lower, popfileBaseNames, str, tokenize } from "./popfile-kv";
 import { countWave, isSupport, totalCount, type WaveCount } from "./popfile-waves";
 
 /** Where missions are, under a server's tf/ folder (and under the repo). */
@@ -139,7 +139,7 @@ function collectSpawnNames(file: string, folders: readonly string[], found = new
 		const line = raw.replace(/\/\/.*$/, "").trim();
 		const base = /^#base\s+"?([^"]+?)"?$/i.exec(line)?.[1];
 		if (base !== undefined) {
-			if (depth < BASE_DEPTH) collectSpawnNames(base.trim(), folders, found, depth + 1);
+			if (depth < BASE_DEPTH && isPlainBaseName(base)) collectSpawnNames(base.trim(), folders, found, depth + 1);
 			continue;
 		}
 		const where = /^"?(?:Where|ClosestPoint)"?\s+"?([^"\s]+)"?/i.exec(line)?.[1];

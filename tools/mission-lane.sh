@@ -9,7 +9,8 @@
 #   AM_SWEEP    1: after each map's check, load every mission of the catalogue the map offers (host-check --sweep);
 #               a comma list: only these missions. Empty or 0: no sweep.
 #   AM_OVERLAY  a tar laid out like tf/ (addons/, cfg/), unpacked over each server: another server's own extensions and
-#               settings, such as Rafmod's (sigsegv-mvm), which a stock server does not have
+#               settings, such as Rafmod's (sigsegv-mvm), which a stock server does not have. Checked first: only plain
+#               files and folders inside tf/, no links; anything else stops the lane before a server starts
 #   AM_PLUGINS  1: the overlay's plugins stay loaded beside AOT (host-check --with-plugins)
 # Needs /src/target/tf2base, staged by stage-vm.sh. Bots only, sv_lan 1, 127.0.0.1; nothing joins.
 # Every lane's output goes to tools/mission-collect.ts, which makes the table of missions x maps.
@@ -18,11 +19,24 @@ cd /src
 T=/src/target; O=/src/dist/am; rm -rf $O; mkdir -p $O
 [ -x $T/tf2base/srcds_linux64 ] || { echo "AM-ERROR no staged TF2 in this lane"; exit 3; }
 [ "${AM_INST:-0}" -ge 1 ] || { echo "AM-ERROR AM_INST is the number of servers, 1 or more"; exit 2; }
+# Only the values the release knows: each one goes into aot.cfg as it is.
+case "${AM_SIDE:-}" in "" | red | blu | random) ;; *) echo "AM-ERROR AM_SIDE is red, blu or random, not '$AM_SIDE'"; exit 2 ;; esac
+case "${AM_BLU_ROLE:-}" in "" | attack | defend) ;; *) echo "AM-ERROR AM_BLU_ROLE is attack or defend, not '$AM_BLU_ROLE'"; exit 2 ;; esac
+# The overlay is read before anything of it is unpacked: only plain files and folders, each inside tf/ (no absolute
+# path, no ".."), so it cannot write outside the server or leave a link that points out of it.
+if [ -n "${AM_OVERLAY:-}" ]; then
+	[ -f "$AM_OVERLAY" ] || { echo "AM-ERROR no overlay $AM_OVERLAY"; exit 2; }
+	entries=$(tar -tvf "$AM_OVERLAY") || { echo "AM-ERROR overlay $AM_OVERLAY is not a readable tar"; exit 2; }
+	odd=$(printf '%s\n' "$entries" | grep -v '^[-d]' | head -3)
+	[ -z "$odd" ] || { echo "AM-ERROR overlay has entries that are not plain files or folders (links, devices):"; echo "$odd"; exit 2; }
+	odd=$(tar -tf "$AM_OVERLAY" | grep -E '^/|(^|/)\.\.(/|$)' | head -3)
+	[ -z "$odd" ] || { echo "AM-ERROR overlay has entries outside tf/:"; echo "$odd"; exit 2; }
+	echo "AM-OVERLAY $AM_OVERLAY: $(printf '%s\n' "$entries" | grep -c .) entries, all plain files and folders inside tf/"
+fi
 extra=()
 [ -n "${AM_MISSION:-}" ] && extra+=(--mission "$AM_MISSION")
 [ -n "${AM_DEFAULT_MISSION:-}" ] && extra+=(--default-mission "$AM_DEFAULT_MISSION")
 [ "${AM_PLUGINS:-0}" = 1 ] && extra+=(--with-plugins)
-[ -z "${AM_OVERLAY:-}" ] || [ -f "$AM_OVERLAY" ] || { echo "AM-ERROR no overlay $AM_OVERLAY"; exit 2; }
 sweep=${AM_SWEEP:-0}
 if [ "$sweep" = 1 ]; then extra+=(--sweep); elif [ -n "$sweep" ] && [ "$sweep" != 0 ]; then extra+=(--sweep --sweep-missions "$sweep"); fi
 echo "AM-LANE $AM_TAG: $(echo "$AM_MAPS" | tr , '\n' | grep -c .) maps on $AM_INST servers, $(nproc) cpus, mission=${AM_MISSION:-own} sweep=$sweep"
@@ -90,7 +104,7 @@ for k in $(seq 0 $((AM_INST - 1))); do
 	S=$T/i$k
 	rm -rf $S && cp -al $T/tf2base $S
 	rm -rf $S/tf/addons $S/tf/cfg && cp -a $T/tf2base/tf/addons $T/tf2base/tf/cfg $S/tf/
-	[ -n "${AM_OVERLAY:-}" ] && tar -xf "$AM_OVERLAY" -C $S/tf
+	[ -n "${AM_OVERLAY:-}" ] && tar -xf "$AM_OVERLAY" -C $S/tf --no-same-owner
 	# The server itself, not srcds_run: a crash ends the check instead of a silent restart, and a kill reaches it.
 	rm -f $S/srcds_run_64
 	printf '#!/bin/bash\ncd "$(dirname "$0")"\nexport LD_LIBRARY_PATH="$PWD:$PWD/bin:${LD_LIBRARY_PATH:-}"\nexec ./srcds_linux "$@"\n' > $S/srcds_run_64
