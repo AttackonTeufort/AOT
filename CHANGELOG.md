@@ -2,6 +2,21 @@
 
 What changed in each Attack on Teufort release, for server owners. Each section is that release's notes on GitHub.
 
+## 1.5.5
+
+Big maps such as pl_embargo load their mission again, control point maps are harder for the humans, and fixes for Tanks, BLU and Zombie Infection. Update every server on 1.5.4.
+
+### Fixed
+
+- **Big maps load their mission.** On a map with a large nav mesh, such as pl_embargo, AOT's check at map start ran past SourceMod's script time limit, so no mission loaded. AOT now reads the `.nav` file in blocks and tests each area once, so the check finishes and Tank routes, stuck checks and robot nests start faster on every map.
+- **A Tank sent after the last one died starts where that one got the cart to,** even when the map rolled the cart back in between (the lift at the end of Hightower).
+- **Attacking as BLU, a human who respawns as a wave is won** now waits in BLU's spawn room until the next wave, like one who spawned between waves.
+- **Zombie Infection: the infected keep melee only.** The spawn could give them their loadout back, such as a Spy's sapper; they are now melee-only again right after it.
+
+### New
+
+- **Control point maps are harder for the humans.** In a wave, the humans' next point stays locked until they destroy a share of the wave's robots (40% in wave 1, a little more each wave, at most 60%), and again after each point they take. TF2's HUD shows the lock, and chat and a hint say how many robots are left. The humans' captures take twice the map's time (more with more humans and on x10 and x1000 servers, at most three times), only the first two humans on a point speed it up, and a capture nobody stands on falls back in 12 seconds. A few robots hold the humans' next point or go back for a point they lost. Every number is an `aot_cp_*` setting, and `aot_cp_rules 0` turns it all off.
+
 ## 1.5.4
 
 Robots now play the objective of seven more kinds of maps, Tanks stay on payload maps, the humans can attack as BLU with their own clocks and gates, and a security fix for custom maps. Update every server that runs 1.5.0 to 1.5.3.
