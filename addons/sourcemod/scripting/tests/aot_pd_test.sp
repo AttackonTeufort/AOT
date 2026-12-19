@@ -485,8 +485,9 @@ void Finish()
     char map[PLATFORM_MAX_PATH];
     GetCurrentMap(map, sizeof(map));
     bool ok = g_Lost > 0 && g_ObjectiveLost > 0;
-    PrintToServer("[PDTEST] RESULT map=%s ok=%d wave_seconds=%d lost=%d objective_lost=%d round_wins=%d last_win=%s max_lowered=%d kills=%d flags_made=%d robot_pickups=%d captures=%d zone_outputs=%d most_score=%d",
-        map, ok, g_WaveTicks, g_Lost, g_ObjectiveLost, g_RoundWins, g_LastWin, g_MaxSet, g_Kills, g_FlagsMade, g_RobotPickups, g_Captures, g_ZoneOutputs, g_MostScore);
+    PrintToServer("[PDTEST] RESULT map=%s ok=%d wave_seconds=%d lost=%d objective_lost=%d round_wins=%d last_win=%s max_lowered=%d kills=%d flags_made=%d robot_pickups=%d captures=%d zone_outputs=%d most_score=%d flag_events=%d",
+        map, ok, g_WaveTicks, g_Lost, g_ObjectiveLost, g_RoundWins, g_LastWin, g_MaxSet, g_Kills, g_FlagsMade, g_RobotPickups, g_Captures, g_ZoneOutputs, g_MostScore,
+        g_FlagEvents);
     CreateTimer(3.0, Timer_Quit, _, TIMER_FLAG_NO_MAPCHANGE);
 }
 
