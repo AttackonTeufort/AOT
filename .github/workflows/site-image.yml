@@ -1,0 +1,65 @@
+name: Site image
+
+# Infra 3, 19 Dec 2026 (#88). The aot.titan.tf site (landing and docs) builds here, on free GitHub-hosted runners
+# (public repo), not on an Azure machine. Each push to master builds it with `bun tools/web.ts`, checks the output
+# and pushes it as a small image ghcr.io/attackonteufort/aot-site:<sha7> (one file, /web.tar.gz). The titan.tf server
+# only pulls it and switches (Shared/azure-build/images/aot.sh on the deploy PC, aot-receive.sh and aot-autoship on
+# the server). Rollback stays the server's one command.
+# Like build.yml, it runs only while this repo is public.
+on:
+  push:
+    branches: [master]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+# One build at a time, and only the newest waiting push builds next (the server ships the newest master).
+concurrency:
+  group: site-image
+  cancel-in-progress: false
+
+jobs:
+  site:
+    name: Site image
+    if: ${{ !github.event.repository.private }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    permissions:
+      contents: read
+      packages: write
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: oven-sh/setup-bun@v2
+        with:
+          bun-version: 1.4.5 # same Bun as the old Azure build (pool-bun:1.4.5)
+      - name: Build the web (landing and docs)
+        env:
+          CI: 1
+          NEXT_TELEMETRY_DISABLED: 1
+        run: |
+          (cd site && bun install --frozen-lockfile)
+          (cd docs && bun install --frozen-lockfile)
+          bun tools/web.ts --out "$RUNNER_TEMP/web"
+      - name: Check, pack and push
+        env:
+          TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          set -euo pipefail
+          W=$RUNNER_TEMP/web P=$RUNNER_TEMP/img
+          for f in index.html docs/index.html docs/install/index.html llms.txt docs/llms.mdx/install.md; do
+            test -s "$W/$f" || { echo "::error::build output has no $f"; exit 1; }
+          done
+          [ -z "$(find "$W" ! -type f ! -type d -print -quit)" ] || { echo "::error::build output has links or special files"; exit 1; }
+          echo "$GITHUB_SHA" > "$W/.commit"
+          mkdir -p "$P"
+          tar -C "$W" --owner=0 --group=0 --numeric-owner -czf "$P/web.tar.gz" .
+          printf 'FROM scratch\nCOPY web.tar.gz /web.tar.gz\n' > "$P/Dockerfile"
+          IMG=ghcr.io/${GITHUB_REPOSITORY_OWNER,,}/aot-site:${GITHUB_SHA::7}
+          echo "$TOKEN" | docker login ghcr.io -u "$GITHUB_ACTOR" --password-stdin
+          docker build -q --label aot.commit="$GITHUB_SHA" \
+            --label org.opencontainers.image.source="https://github.com/$GITHUB_REPOSITORY" -t "$IMG" "$P" >/dev/null
+          docker push -q "$IMG"
+          echo "$IMG $(du -m "$P/web.tar.gz" | cut -f1) MB" | tee -a "$GITHUB_STEP_SUMMARY"
