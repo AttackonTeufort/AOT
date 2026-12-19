@@ -44,6 +44,46 @@ public Action OnStandInDamage(int victim, int &attacker, int &inflictor, float &
     return Plugin_Handled;
 }
 
+int StandInIndex(int client)
+{
+    for (int index = 0; index < 3; index++)
+    {
+        if (client > 0 && Stand(index) == client)
+        {
+            return index;
+        }
+    }
+    return -1;
+}
+
+// Every stand-in's death, and who or what killed it: they take no damage.
+public void Event_Death(Event event, const char[] name, bool dontBroadcast)
+{
+    int index = StandInIndex(GetClientOfUserId(event.GetInt("userid")));
+    if (index == -1)
+    {
+        return;
+    }
+    // From its move ahead in wave 1 until its place after the wave's end is looked at.
+    if (index == KEEP && g_KeptEnd == -1 && (g_Step == STEP_PLAY1 ? g_KeepMoved : g_Step == STEP_WAIT2))
+    {
+        g_KeepDied++;
+    }
+    char weapon[64];
+    event.GetString("weapon", weapon, sizeof(weapon));
+    PrintToServer("[BLUTEST] %s died: attacker %d, weapon %s, damage bits %d, step %d, wave running %d",
+        g_Names[index], event.GetInt("attacker"), weapon, event.GetInt("damagebits"), g_Step, IsWaveRunning());
+}
+
+public void Event_Team(Event event, const char[] name, bool dontBroadcast)
+{
+    int index = StandInIndex(GetClientOfUserId(event.GetInt("userid")));
+    if (index != -1)
+    {
+        PrintToServer("[BLUTEST] %s goes from team %d to team %d, step %d", g_Names[index], event.GetInt("oldteam"), event.GetInt("team"), g_Step);
+    }
+}
+
 bool MoveIntoRedRoom(int index)
 {
     int client = Stand(index);

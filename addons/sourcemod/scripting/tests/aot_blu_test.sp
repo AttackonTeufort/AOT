@@ -13,8 +13,10 @@
 //      gave a defending robot, ahead of BLU (#77), and stays there. The robots
 //      play alone for -aot_blu_test_watch seconds (default 45), then the
 //      stand-ins kill them until the wave is won, BLU's clock paused.
-//   3. Between the waves: the gates must be shut again. Stand-in "Room" goes
-//      into the robots' spawn room, and "Dead" dies just before wave 2.
+//   3. Between the waves: the gates must be shut again. A second after the
+//      wave, before AOT holds BLU's humans in their room, "Keep" goes ahead
+//      again (the stand-ins die as a wave ends) and "Room" goes into the
+//      robots' spawn room. "Dead" dies just before wave 2.
 //   4. Wave 2 (#76): "Keep" must still stand where it stood, "Room" must be out
 //      of the robots' spawn room, "Dead" alive again. The gates must open.
 //      The robots play for 30 s, then one line and the server quits:
@@ -41,6 +43,7 @@
 #define WIN_SECONDS 600
 #define WAIT2_GATES_FROM 4
 #define ROOM_AT 8
+#define KEEP2_AT 4
 #define READY2_AT 14
 #define AFTER_BEGIN 6
 #define KEEP_GAP 48.0
@@ -83,6 +86,7 @@ bool g_KeepMoved;
 float g_KeepAt[3];
 int g_Kept = -1;
 int g_KeptEnd = -1;
+int g_KeepDied;
 int g_RoomIn = -1;
 int g_RoomOut = -1;
 int g_DeadAtStart = -1;
@@ -124,6 +128,8 @@ public void OnPluginStart()
     HookEvent("mvm_wave_failed", Event_WaveFailed, EventHookMode_PostNoCopy);
     HookEvent("teamplay_round_start", Event_RoundStart, EventHookMode_PostNoCopy);
     HookEvent("player_spawn", Event_Spawn);
+    HookEvent("player_death", Event_Death);
+    HookEvent("player_team", Event_Team);
     HookEvent("teamplay_broadcast_audio", Event_Audio, EventHookMode_Pre);
 }
 
@@ -178,21 +184,43 @@ public void Event_WaveComplete(Event event, const char[] name, bool dontBroadcas
         return;
     }
     PrintToServer("[BLUTEST] wave %d won", g_Wave);
-    int keep = Stand(KEEP);
-    if (keep > 0 && g_KeepMoved)
-    {
-        // A frame later: AOT's wave end runs after this event.
-        CreateTimer(1.0, Timer_KeepAfterEnd, _, TIMER_FLAG_NO_MAPCHANGE);
-    }
+    // A moment later: AOT's wave end runs after this event.
+    CreateTimer(1.0, Timer_AfterWaveEnd, g_KeepMoved, TIMER_FLAG_NO_MAPCHANGE);
+    // Keep goes ahead again before wave 2 (#76 looks at wave 2's start).
+    g_KeepMoved = false;
     g_Restarts = 0;
     NextStep(STEP_WAIT2);
 }
 
-public Action Timer_KeepAfterEnd(Handle timer)
+public Action Timer_AfterWaveEnd(Handle timer, any keepMoved)
+{
+    LookAtKeepAfterEnd(view_as<bool>(keepMoved));
+    // Out of BLU's room before AOT closes the gates, 3 s after the wave, and
+    // holds who stands in the room: as a living human who stayed out there.
+    if (g_HasSpot)
+    {
+        MoveKeepAhead();
+    }
+    g_RoomIn = MoveIntoRedRoom(ROOM) ? 1 : 0;
+    return Plugin_Stop;
+}
+
+void LookAtKeepAfterEnd(bool keepMoved)
 {
     int keep = Stand(KEEP);
     float at[3];
-    if (keep > 0 && IsPlayerAlive(keep))
+    if (!keepMoved)
+    {
+        PrintToServer("[BLUTEST] Keep never went ahead in wave 1");
+        g_KeptEnd = 0;
+    }
+    else if (g_KeepDied > 0)
+    {
+        // It takes no damage; its death lines say what killed it.
+        g_KeptEnd = 2;
+        PrintToServer("[BLUTEST] Keep died %d times in wave 1 or at its end; its place after the wave is not looked at", g_KeepDied);
+    }
+    else if (keep > 0 && IsPlayerAlive(keep))
     {
         GetClientAbsOrigin(keep, at);
         g_KeptEnd = GetVectorDistance(at, g_KeepAt) <= KEEP_GAP ? 1 : 0;
@@ -202,7 +230,6 @@ public Action Timer_KeepAfterEnd(Handle timer)
     {
         g_KeptEnd = 0;
     }
-    return Plugin_Stop;
 }
 
 public void Event_WaveFailed(Event event, const char[] name, bool dontBroadcast)
@@ -222,7 +249,18 @@ public void Event_RoundStart(Event event, const char[] name, bool dontBroadcast)
 
 public void Event_Spawn(Event event, const char[] name, bool dontBroadcast)
 {
-    NoteRobotSpawn(GetClientOfUserId(event.GetInt("userid")));
+    // TF2 spawns a robot on BLU; AOT moves it to RED a frame later.
+    CreateTimer(0.5, Timer_RobotSpawned, event.GetInt("userid"), TIMER_FLAG_NO_MAPCHANGE);
+}
+
+public Action Timer_RobotSpawned(Handle timer, int userid)
+{
+    int client = GetClientOfUserId(userid);
+    if (client > 0 && IsPlayerAlive(client))
+    {
+        NoteRobotSpawn(client);
+    }
+    return Plugin_Stop;
 }
 
 // ---- The tick -------------------------------------------------------------------
@@ -291,7 +329,11 @@ public Action Timer_Tick(Handle timer)
         case STEP_WAIT2:
         {
             LookAtGates(2, WAIT2_GATES_FROM);
-            if (g_StepTicks == ROOM_AT)
+            if (!g_KeepMoved && g_HasSpot && g_StepTicks >= KEEP2_AT)
+            {
+                MoveKeepAhead();
+            }
+            if (g_StepTicks == ROOM_AT && g_RoomIn != 1)
             {
                 g_RoomIn = MoveIntoRedRoom(ROOM) ? 1 : 0;
             }
@@ -381,7 +423,8 @@ Action Finish(const char[] stopped)
     {
         StrCat(failed, sizeof(failed), "waves,");
     }
-    if (g_Gates > 0 && (g_OpenBetween[1] > 0 || g_OpenBetween[2] > 0 || g_OpenAtStart[1] > 0 || g_OpenAtStart[2] > 0))
+    // Shut up to the wave's start; at mvm_begin_wave AOT may already have opened them.
+    if (g_Gates > 0 && (g_OpenBetween[1] > 0 || g_OpenBetween[2] > 0))
     {
         StrCat(failed, sizeof(failed), "gates_shut,");
     }
@@ -393,7 +436,8 @@ Action Finish(const char[] stopped)
     {
         StrCat(failed, sizeof(failed), "hold,");
     }
-    if (g_Kept != 1 || g_KeptEnd != 1)
+    // keep_end 2: Keep died in wave 1 or at its end (it takes no damage; its death lines say why), so wave 2's start decides.
+    if (g_Kept != 1 || g_KeptEnd == 0 || g_KeptEnd == -1)
     {
         StrCat(failed, sizeof(failed), "keep,");
     }

@@ -24,8 +24,10 @@
 //   - A map without such gates (a door that opens for any BLU player, or no
 //     door at all): a BLU human who spawned between waves and walks out of
 //     BLU's respawn room is put back inside, where it last stood, until the
-//     wave starts. A living human who kept its place after a wave (it never
-//     spawned in the room) walks where it likes.
+//     wave starts. A human respawned as a wave is won spawned with the wave
+//     still running: when AOT closes the gates it is held too, if it stands
+//     in the room. A living human who kept its place after a wave (it is out
+//     of the room then) walks where it likes.
 // aot_blu_spawn_hold 0 switches both off. Included from aot.sp.
 
 #include "blu_gates_lump.inc"
@@ -59,6 +61,8 @@ int g_AotBluHeldBack;
 // next wave's start; a new wave's end or start stops the closing.
 ArrayList g_AotBluGatesClosed;
 int g_AotBluGatesSerial;
+// The humans in the room are held once per won wave, not at each try again.
+bool g_AotBluGatesHoldDone;
 
 void InitAotBluGates()
 {
@@ -124,6 +128,7 @@ public void OnAotBluGatesWaveBegin(Event event, const char[] name, bool dontBroa
 public void OnAotBluGatesWaveWon(Event event, const char[] name, bool dontBroadcast)
 {
     g_AotBluGatesSerial++;
+    g_AotBluGatesHoldDone = false;
     if (g_CvarAotBluSpawnHold.BoolValue && IsAotBluAttack() && IsAotMvmGame() && AreAotMapRulesWanted())
     {
         CreateTimer(AOT_BLU_GATES_CLOSE_DELAY, Timer_AotBluGatesClose, g_AotBluGatesSerial, TIMER_FLAG_NO_MAPCHANGE);
@@ -135,6 +140,19 @@ public Action Timer_AotBluGatesClose(Handle timer, any serial)
     if (serial != g_AotBluGatesSerial || g_AotNavGatesOpen || !IsAotBluSpawnHeld())
     {
         return Plugin_Stop;
+    }
+    if (!g_AotBluGatesHoldDone)
+    {
+        g_AotBluGatesHoldDone = true;
+        // HoldAotBluSpawnExit lets go at once of whoever stands out of the room.
+        for (int client = 1; client <= MaxClients; client++)
+        {
+            if (!g_AotBluHeld[client] && IsAotBluHuman(client) && IsPlayerAlive(client))
+            {
+                ForgetAotBluHold(client);
+                g_AotBluHeld[client] = true;
+            }
+        }
     }
     static const char classes[][] = { "func_door", "func_door_rotating" };
     int gates;
@@ -172,7 +190,8 @@ public Action Timer_AotBluGatesClose(Handle timer, any serial)
     }
     if (closed > 0)
     {
-        LogMessage("AOT: wave %d ended on %s: BLU's gates close until the next wave (%d of %d gate doors closed now, %d wait for a player in the way)", GetAotWave(), g_AotMap, closed, gates, waiting);
+        // TF2 already counts the next wave here.
+        LogMessage("AOT: BLU's gates on %s close until wave %d begins (%d of %d gate doors closed now, %d wait for a player in the way)", g_AotMap, GetAotWave(), closed, gates, waiting);
         AotTrace("aot_blu_gates", "closed=%d gates=%d waiting=%d", closed, gates, waiting);
     }
     if (waiting > 0)
