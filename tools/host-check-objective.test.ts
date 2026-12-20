@@ -1,6 +1,14 @@
 import { describe, expect, test } from "bun:test";
 
-import { expectedObjective, readGiantGrowth, reportGiantGrow, reportObjective } from "./host-check-objective";
+import {
+	expectedObjective,
+	MAX_FIELD_SHRINKS,
+	readFieldShrinks,
+	readGiantGrowth,
+	reportFieldShrinks,
+	reportGiantGrow,
+	reportObjective,
+} from "./host-check-objective";
 
 const RESULT = (map: string) => `[HOSTCHECK] RESULT map=${map} active=1 mission=x wave=1 robots=10 moved=10 farthest=3000 mode=2 won=0`;
 const OBJECTIVE = (map: string, name: string) => `L 12/18/2026 - 13:00:00: [aot.smx] AOT: the objective on ${map} is ${name} (payload, an AOT map)`;
@@ -42,5 +50,36 @@ describe("giants that grow outside their spawn room", () => {
 		expect(reportGiantGrow([small, outside].join("\n"))).toBe(false);
 		expect(reportGiantGrow(small)).toBe(true);
 		expect(reportGiantGrow("")).toBe(true);
+	});
+});
+
+describe("giants shrunk out on the map", () => {
+	const shrink = (map: string, client: number, count: number) =>
+		`[AOT TRACE] robot_field_shrink map=${map} client=${client} count=${count} kept=${count > 1 ? 1 : 0}`;
+
+	test("the most shrinks one giant got in a life, by map", () => {
+		const log = [
+			shrink("cp_process_final", 5, 1),
+			shrink("cp_process_final", 5, 2),
+			shrink("cp_process_final", 7, 1),
+			shrink("cp_badlands", 3, 1),
+		];
+		expect(readFieldShrinks(log.join("\n"))).toEqual(
+			new Map([
+				["cp_process_final", 2],
+				["cp_badlands", 1],
+			]),
+		);
+	});
+
+	test("down every size after one regrowth passes; the grow-and-wedge loop fails", () => {
+		const capped = [1, 2, 3].map((count) => shrink("cp_process_final", 5, count)).join("\n");
+		expect(reportFieldShrinks(capped)).toBe(true);
+		expect(reportGiantGrow(capped)).toBe(true);
+		// Issue #93: Giant Pyro shrank at five places in turn between BLU's spawn and the middle point.
+		const loop = [1, 2, 3, 4, 5].map((count) => shrink("cp_process_final", 5, count)).join("\n");
+		expect(reportFieldShrinks(loop)).toBe(false);
+		expect(reportGiantGrow(loop)).toBe(false);
+		expect(MAX_FIELD_SHRINKS).toBe(3);
 	});
 });

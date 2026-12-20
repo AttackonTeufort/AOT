@@ -50,6 +50,8 @@ If it says `BLU humans get no money from RED's credits`, BLU humans can still pl
 
 AOT handles this itself. A giant too wide for a spawn room door shrinks until it fits and grows back outside. A robot that stands still in its spawn room is moved out, and one still there after about a minute is removed so the wave can end. Each of these writes a line to the log, with the robot's position.
 
+A giant that gets stuck out on the map shrinks there too and grows back once it is past that place. Shrunk a second time in one life, it keeps the smaller size until it dies, so a way with one narrow place after another does not stop it at each one. A robot that spawns partly inside a slope or a wall is moved to where it stands free; the log says so once for each such spot on the map, with its position.
+
 If the robots never leave on a map, check its navigation mesh, or place robot spawns by hand with `sm_aot_spawn`. See [Add a map](/maps).
 
 ## No Tank comes

@@ -58,6 +58,14 @@ int g_AotFitSettles[MAXPLAYERS + 1];
 bool g_AotFitHeld[MAXPLAYERS + 1];
 float g_AotFitHold[MAXPLAYERS + 1][3];
 #define AOT_FIT_HOLD_DISTANCE 384.0
+// A normal map's way can have one narrow place after another: on
+// cp_process_final a giant grew back between five of them, wedged at the next
+// one for about 3 seconds and shrank again, all the way to the middle point
+// (issue #93). It grows back this many times a life; shrunk out on the map
+// once more, it keeps the smaller size for the rest of that life.
+#define AOT_FIT_FIELD_REGROWS 1
+int g_AotFitFieldShrinks[MAXPLAYERS + 1];
+bool g_AotFitKept[MAXPLAYERS + 1];
 // Made normal size in its spawn room (giant_grow.inc): it grows the first
 // moment it is out with room, not AOT_FIT_REGROW_AFTER later.
 bool g_AotFitGrow[MAXPLAYERS + 1];
@@ -171,6 +179,38 @@ bool IsAotRobotWedged(int client)
     return !HasAotRobotRoomAt(client, origin, GetEntPropFloat(client, Prop_Send, "m_flModelScale"), 0.0);
 }
 
+// The same spawn point wedges robot after robot (cp_process_final and
+// cp_badlands: nearly every robot), so the log line comes once for each spot
+// and map, with where it is.
+#define AOT_SETTLE_SPOTS 32
+#define AOT_SETTLE_SPOT_RADIUS 32.0
+float g_AotSettleSpots[AOT_SETTLE_SPOTS][3];
+int g_AotSettleSpotCount;
+char g_AotSettleSpotMap[PLATFORM_MAX_PATH];
+
+bool IsAotSettleSpotNew(const float origin[3])
+{
+    if (!StrEqual(g_AotSettleSpotMap, g_AotMap))
+    {
+        strcopy(g_AotSettleSpotMap, sizeof(g_AotSettleSpotMap), g_AotMap);
+        g_AotSettleSpotCount = 0;
+    }
+    for (int spot = 0; spot < g_AotSettleSpotCount; spot++)
+    {
+        if (SquareRoot(Pow(origin[0] - g_AotSettleSpots[spot][0], 2.0) + Pow(origin[1] - g_AotSettleSpots[spot][1], 2.0)) < AOT_SETTLE_SPOT_RADIUS)
+        {
+            return false;
+        }
+    }
+    if (g_AotSettleSpotCount >= AOT_SETTLE_SPOTS)
+    {
+        return false;
+    }
+    g_AotSettleSpots[g_AotSettleSpotCount] = origin;
+    g_AotSettleSpotCount++;
+    return true;
+}
+
 // A robot whose box pokes into a slope or a wall where it stands (a giant on
 // a spawn point made for a normal player) is put where it stands free: lifted
 // off the slope, else the nearest place around it on this side of any wall.
@@ -213,8 +253,12 @@ bool SettleAotRobot(int client, const char[] why)
         return false;
     }
     TeleportEntity(client, stand, NULL_VECTOR, NULL_VECTOR);
-    LogMessage("AOT: %N stood wedged in a slope or a wall on %s (%s); moved %.0f units up and %.0f across", client, g_AotMap, why,
-        stand[2] - origin[2], SquareRoot(Pow(stand[0] - origin[0], 2.0) + Pow(stand[1] - origin[1], 2.0)));
+    if (IsAotSettleSpotNew(origin))
+    {
+        LogMessage("AOT: %N stood wedged in a slope or a wall on %s (%s) at %.0f %.0f %.0f, size %.2f; moved %.0f units up and %.0f across (said once for each spot on this map)",
+            client, g_AotMap, why, origin[0], origin[1], origin[2], scale + 0.005, stand[2] - origin[2],
+            SquareRoot(Pow(stand[0] - origin[0], 2.0) + Pow(stand[1] - origin[1], 2.0)));
+    }
     AotTrace("robot_settle", "client=%d scale=%.2f why=%s from=%.0f,%.0f,%.0f to=%.0f,%.0f,%.0f", client, scale, why,
         origin[0], origin[1], origin[2], stand[0], stand[1], stand[2]);
     return true;
@@ -264,6 +308,8 @@ void ResetAotFit(int client, int userid)
     g_AotFitRegrown[client] = false;
     g_AotFitSettles[client] = 0;
     g_AotFitHeld[client] = false;
+    g_AotFitFieldShrinks[client] = 0;
+    g_AotFitKept[client] = false;
     g_AotFitBuster[client] = false;
     g_AotFitGrow[client] = false;
 }
@@ -290,7 +336,7 @@ void ForgetAotFitLife(int client)
 bool RegrowAotRobot(int client, const float origin[3], float over = 0.0)
 {
     float full = g_AotFitScale[client];
-    if (g_AotFitHeld[client] && GetVectorDistance(origin, g_AotFitHold[client]) < AOT_FIT_HOLD_DISTANCE)
+    if (g_AotFitKept[client] || (g_AotFitHeld[client] && GetVectorDistance(origin, g_AotFitHold[client]) < AOT_FIT_HOLD_DISTANCE))
     {
         return false;
     }
@@ -314,8 +360,8 @@ bool RegrowAotRobot(int client, const float origin[3], float over = 0.0)
 }
 
 // One size down for a robot that cannot get past something; false when it
-// is as small as it goes.
-bool ShrinkAotRobot(int client, const char[] where)
+// is as small as it goes. after ends the log line.
+bool ShrinkAotRobot(int client, const char[] where, const char[] after = "")
 {
     float scale = GetEntPropFloat(client, Prop_Send, "m_flModelScale");
     // From its size now, not from the last step: a giant that shrank in its
@@ -343,7 +389,9 @@ bool ShrinkAotRobot(int client, const char[] where)
     }
     g_AotFitOutsideAt[client] = 0.0;
     SetAotRobotScale(client, g_AotFitSteps[step]);
-    LogMessage("AOT: %N could not get on %s %s; shrunk from %.2f to %.2f", client, g_AotMap, where, scale, g_AotFitSteps[step]);
+    // SourceMod cuts digits off: 1.3 printed as 1.29.
+    LogMessage("AOT: %N could not get on %s %s; shrunk from %.2f to %.2f%s", client, g_AotMap, where, scale + 0.005,
+        g_AotFitSteps[step] + 0.005, after);
     AotTrace("robot_fit", "client=%d from=%.2f to=%.2f where=%s", client, scale, g_AotFitSteps[step], where);
     return true;
 }

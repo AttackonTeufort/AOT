@@ -74,11 +74,40 @@ export function readGiantGrowth(log: string): Map<string, GiantGrowth> {
 }
 
 /**
- * Prints each map with giants; false when a giant got out of its spawn room at normal size and none grew there. A
- * map whose giants never got out (the check ended the wave first) passes with a note.
+ * A giant shrunk out on the map grows back once a life (aot/fit.inc, AOT_FIT_FIELD_REGROWS); after that it can only
+ * shrink on down its sizes (1.3, then 1.0). More shrinks than this in one life is the loop of issue #93: grow back,
+ * wedge at the next narrow place, shrink again.
+ */
+export const MAX_FIELD_SHRINKS = 3;
+
+/** The most shrinks out on the map one giant got in one life, by map (trace robot_field_shrink). */
+export function readFieldShrinks(log: string): Map<string, number> {
+	const found = new Map<string, number>();
+	for (const match of log.matchAll(/\[AOT TRACE\] robot_field_shrink map=(\S+) client=\d+ count=(\d+)/g)) {
+		const map = match[1] as string;
+		found.set(map, Math.max(found.get(map) ?? 0, Number(match[2])));
+	}
+	return found;
+}
+
+/** Prints the most shrinks out on the map a giant got in one life, by map; false when one got more than the cap. */
+export function reportFieldShrinks(log: string): boolean {
+	let ok = true;
+	for (const [map, most] of readFieldShrinks(log)) {
+		const failed = most > MAX_FIELD_SHRINKS;
+		console.log(`${failed ? "FAIL" : "pass"}  ${map}, a giant shrank out on the map at most ${most} times in one life (cap ${MAX_FIELD_SHRINKS})`);
+		ok &&= !failed;
+	}
+	return ok;
+}
+
+/**
+ * Prints each map with giants; false when a giant got out of its spawn room at normal size and none grew there, or
+ * one shrank out on the map more often than the cap (reportFieldShrinks). A map whose giants never got out (the check
+ * ended the wave first) passes with a note.
  */
 export function reportGiantGrow(log: string): boolean {
-	let ok = true;
+	let ok = reportFieldShrinks(log);
 	for (const [map, { small, outside, grew, forced }] of readGiantGrowth(log)) {
 		const failed = outside > 0 && grew === 0;
 		const waited = outside > 0 ? `, ${outside} waited outside for room` : "";

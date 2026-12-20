@@ -21,7 +21,8 @@
 // without moving, and has not got AOT_FIELD_RADIUS away in AOT_FIELD_AFTER
 // seconds, is helped:
 //   1. a giant is made one size smaller (fit.inc), and grows back once it is
-//      well past that place;
+//      well past that place, once a life; shrunk there again, it keeps the
+//      smaller size (AOT_FIT_FIELD_REGROWS);
 //   2. a robot as small as it goes is put on the nearest area of the
 //      navigation mesh ahead of it, the way it was walking, where it has room
 //      to stand: past the railing. At most AOT_FIELD_HOPS times a life.
@@ -243,10 +244,16 @@ void TickAotFieldRobots()
 
 void FreeAotFieldRobot(int client, const float origin[3])
 {
-    if (ShrinkAotRobot(client, "past something in its way"))
+    // It grows back past this place AOT_FIT_FIELD_REGROWS times a life (fit.inc).
+    bool keep = g_AotFitFieldShrinks[client] >= AOT_FIT_FIELD_REGROWS;
+    if (ShrinkAotRobot(client, "past something in its way",
+        keep ? ", and keeps that size for the rest of this life (one narrow place after another)" : " until it is past there"))
     {
+        g_AotFitFieldShrinks[client]++;
+        g_AotFitKept[client] = keep;
         g_AotFitHeld[client] = true;
         g_AotFitHold[client] = origin;
+        AotTrace("robot_field_shrink", "map=%s client=%d count=%d kept=%d", g_AotMap, client, g_AotFitFieldShrinks[client], keep);
         return;
     }
     if (g_AotFieldHops[client] >= AOT_FIELD_HOPS)

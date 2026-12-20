@@ -86,7 +86,7 @@ bool GrowAotGiant(int client, const float origin[3])
     pack.WriteCell(GetClientUserId(client));
     pack.WriteFloat(g_AotFitScale[client]);
     pack.WriteCell(g_AotFitLife[client]);
-    LogMessage("AOT: %N left its spawn room on %s; grows from %.2f to its full %.2f", client, g_AotMap, from, g_AotFitScale[client]);
+    LogMessage("AOT: %N left its spawn room on %s; grows from %.2f to its full %.2f", client, g_AotMap, from + 0.005, g_AotFitScale[client] + 0.005);
     AotTrace("giant_grow", "client=%d from=%.2f to=%.2f", client, from, g_AotFitScale[client]);
     return true;
 }
