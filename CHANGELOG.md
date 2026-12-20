@@ -2,6 +2,14 @@
 
 What changed in each Attack on Teufort release, for server owners. Each section is that release's notes on GitHub.
 
+## 1.5.6
+
+pl_embargo and other maps with a large nav mesh now play their waves. Update every server on 1.5.5.
+
+### Fixed
+
+- **Big maps keep playing after the mission loads.** On pl_embargo, the plan for where robot Engineers build their nests ran past SourceMod's script time limit about 10 seconds into the mission, so the wave broke. AOT now reads each nav area's row in one go and skips areas already too far away.
+
 ## 1.5.5
 
 Big maps such as pl_embargo load their mission again, control point maps are harder for the humans, and fixes for Tanks, BLU and Zombie Infection. Update every server on 1.5.4.
