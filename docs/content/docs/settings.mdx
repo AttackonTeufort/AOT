@@ -12,14 +12,16 @@ They live in `cfg/sourcemod/aot.cfg`.
 | `aot_enabled` | `1` | Run normal maps as Mann vs. Machine. Read while a map loads, so a change takes effect on the next map. |
 | `aot_popfile` | `auto` | One mission for every map. `auto` runs each map's own, from its map file. |
 | `aot_default_mission` | `int_big_apple_barricade` | The mission for a map whose [map file](/maps) lists none, or that has no file, so every normal map runs AOT. `random`: a random mission of the normal, intermediate or advanced tier from the mission catalogue (`configs/aot/missions.cfg`), picked again each time the map loads. Empty: such maps stay normal maps. |
-| `aot_nav_generate` | `1` | Make the navigation mesh of a map that has none, while nobody is on the server. It takes a few minutes for each map, once, and `sv_cheats` is on for those minutes. `0`: such a map stays a normal map until you make its mesh. |
+| `aot_nav_generate` | `1` | Make the navigation mesh of a map that has none, while nobody is on the server. It takes a few minutes for each map, once, and `sv_cheats` is on for those minutes, so nobody can join until it is done. `0`: such a map stays a normal map until you make its mesh. |
 | `aot_marker_interval` | `25` | On maps with no flag (control points, King of the Hill, Payload) the robots walk to an invisible marker on a RED player. Seconds before it moves to another player. |
 | `aot_mode` | `team` | `team`: all humans play one side, picked each map; a vote switches it. `mixed`: each human picks RED or BLU. `defend`: humans play RED only, as in TF2's own MvM. See [Play on BLU](/blu). |
 | `aot_team_start` | `random` | Team mode: the side the humans play when a map loads: `random`, `red` or `blu`. With the humans on BLU the robots play RED (see `aot_blu_role`). |
 | `aot_blu_role` | `attack` | Team mode, humans on BLU: `attack`: BLU spawns in its own base and plays its own objective (pushes the cart, takes the points, carries RED's intelligence home, holds the hill) while the robots defend RED's base. `defend`: the map loads with its teams swapped and the robots attack, as in 1.3.0. See [Play on BLU](/blu). |
 | `aot_attack_time` | `480` | Humans attacking on BLU: seconds each wave gives them on a map without a round timer of its own, such as 2Fort. Other maps use their own timer. When the time runs out the wave is lost. `0`: no time limit on such a map. |
 | `aot_team_vote` | `1` | Team mode: players may vote to switch sides between waves (`!side`). `0`: only admins switch. |
-| `aot_team_vote_percent` | `0.6` | Share of yes votes, of those who voted, a side vote needs to pass (`0` to `1`). |
+| `aot_team_vote_percent` | `0.6` | Share of the humans on RED and BLU when the vote ends who must vote yes for a side vote to pass (`0.01` to `1`). Not voting counts as no, and with three humans or more it needs two yes votes at least. |
+| `aot_team_vote_cooldown` | `120` | Seconds a player waits after starting a side vote before starting another. |
+| `aot_team_vote_fail_cooldown` | `300` | Seconds a player waits after a side vote they started failed. |
 | `aot_blu_humans_max` | `0` | Mixed mode: most humans on BLU at once. `0` means no cap; only `aot_red_humans_min` limits BLU. |
 | `aot_red_humans_min` | `1` | Mixed mode: humans who must stay on RED (at least 1). |
 | `aot_blu_respawn_time` | `-1` | Seconds a dead BLU human waits to respawn. `-1`: the map's own respawn time when the humans attack on BLU, 5 seconds otherwise. |
@@ -68,7 +70,7 @@ For people who add maps and missions. The answers go to the console of whoever a
 | Command | What it does |
 | --- | --- |
 | `sm_mission [name]` (`!mission` or `!missions` in chat) | A menu of the missions this map can run, by tier. A player's pick starts a yes/no vote (`aot_mission_vote`), between waves only; a vote that passes while a wave runs switches when it ends. An admin with the change-map flag switches at once. The new mission starts at wave 1. |
-| `sm_side` (`!side` in chat) | Team mode: a yes/no vote to switch every human to the other side (`aot_team_vote`, `aot_team_vote_percent`), between waves only; a vote that passes while a wave runs switches when it ends. An admin with the change-map flag switches at once. |
+| `sm_side` (`!side` in chat) | Team mode: a yes/no vote to switch every human to the other side (`aot_team_vote`, `aot_team_vote_percent`), between waves only, started by a player on RED or BLU; a vote that passes while a wave runs switches when it ends. An admin with the change-map flag switches at once. |
 
 ## TF2's own MvM settings
 

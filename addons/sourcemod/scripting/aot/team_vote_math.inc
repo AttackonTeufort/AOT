@@ -10,9 +10,10 @@
 // only, no game state: the plugin and its unit test
 // (tests/aot_team_vote_test.sp) both include it.
 //
-// A vote counts its yes votes against the humans on a team when it started,
-// not against the votes cast, so one player cannot pass it alone while the
-// others look away. With three humans or more it needs two yes votes at least.
+// A vote counts its yes votes against the humans on a team when it ends,
+// not against the votes cast nor a count from its start, so one player cannot
+// pass it alone while the others look away. With three humans or more it
+// needs two yes votes at least.
 
 #define AOT_SIDE_VOTE_LEAST_SHARE 0.01
 // With this many humans or more, one yes vote is never enough.

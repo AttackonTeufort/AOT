@@ -2,6 +2,12 @@
 
 What changed in each Attack on Teufort release, for server owners. Each section is that release's notes on GitHub.
 
+## Unreleased
+
+### Security
+
+- **The side vote counts the players there when it ends.** A side vote's yes votes now count against the humans on RED and BLU when the vote ends, not against how many were there when it started: a player who left or went to spectate no longer holds the vote back, and one who joined a team meanwhile counts as a no. Only the votes of players still on a team count. The server log names both counts. The docs and `aot.cfg` now list `aot_team_vote_cooldown` (120 seconds) and `aot_team_vote_fail_cooldown` (300 seconds).
+
 ## 1.5.6
 
 pl_embargo and other maps with a large nav mesh now play their waves. Update every server on 1.5.5.

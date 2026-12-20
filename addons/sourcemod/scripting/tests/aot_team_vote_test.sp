@@ -81,6 +81,10 @@ public void OnPluginStart()
     ExpectBool("2 yes of 4 at 0.6 fail", HasAotSideVotePassed(2, 4, 0.6), false);
     ExpectBool("3 yes of 5 at 0.6 pass", HasAotSideVotePassed(3, 5, 0.6), true);
     ExpectBool("no yes of 2 fails", HasAotSideVotePassed(0, 2, 0.01), false);
+    // Counted when the vote ends: 4 on a team at the start, one left meanwhile.
+    ExpectBool("2 yes of the 3 still on a team pass", HasAotSideVotePassed(2, 3, 0.6), true);
+    // 2 on a team at the start, 3 more joined meanwhile: the starter alone fails.
+    ExpectBool("1 yes of 5 on a team at the end fails", HasAotSideVotePassed(1, 5, 0.6), false);
 
     // The wait before a player starts another vote: 120 s, 300 after a failed one.
     ExpectFloat("wait, never voted", GetAotSideVoteWait(1000.0, 0.0, false, 120.0, 300.0), 0.0);

@@ -74,7 +74,9 @@ A deploy stops when you leave the zone, are pushed away, die, change class or te
 | `aot_blu_role` | `attack` | Team mode, humans on BLU: `attack`: you attack from BLU's base and the robots defend RED's. `defend`: the map loads with its teams swapped and the robots attack. A change takes effect when the next map loads. |
 | `aot_attack_time` | `480` | Humans attacking on BLU: seconds each wave gives them on a map without a round timer of its own. `0`: no time limit on such a map. |
 | `aot_team_vote` | `1` | Team mode: players may vote to switch sides between waves (`!side`). `0`: only admins switch. The mission goes on at its wave; with `aot_blu_role defend` a switch loads the map again, from wave 1. |
-| `aot_team_vote_percent` | `0.6` | Share of yes votes, of those who voted, a side vote needs to pass (`0` to `1`). |
+| `aot_team_vote_percent` | `0.6` | Share of the humans on RED and BLU when the vote ends who must vote yes for a side vote to pass (`0.01` to `1`). Not voting counts as no, and with three humans or more it needs two yes votes at least. |
+| `aot_team_vote_cooldown` | `120` | Seconds a player waits after starting a side vote before starting another. |
+| `aot_team_vote_fail_cooldown` | `300` | Seconds a player waits after a side vote they started failed. |
 | `aot_blu_humans_max` | `0` | Most humans on BLU at once. `0` means no cap: every human but RED's minimum may join BLU. Lowered between waves, the last players who joined BLU go back to RED. |
 | `aot_red_humans_min` | `1` | Humans who must stay on RED (at least 1). BLU takes a human only while RED keeps this many. |
 | `aot_blu_respawn_time` | `-1` | Seconds a dead BLU human waits to respawn. `-1`: the map's own respawn time when the humans attack on BLU, 5 seconds otherwise. |

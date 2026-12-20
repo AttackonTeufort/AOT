@@ -17,7 +17,8 @@
 
 //
 // A vote is shown to the humans on RED and BLU, and passes when the yes votes
-// reach aot_team_vote_percent of them, two at least with three humans or more
+// reach aot_team_vote_percent of the humans on RED and BLU when it ends, two
+// at least with three humans or more
 // (team_vote_math.inc). Only a player on a team starts one, and then waits
 // aot_team_vote_cooldown seconds before its next, or
 // aot_team_vote_fail_cooldown after a vote that failed.
@@ -282,29 +283,35 @@ public int Menu_AotSideVote(Menu menu, MenuAction action, int param1, int param2
     return 0;
 }
 
-// Every item's votes: the yes votes count against the humans present at the
-// start, not against the votes cast (team_vote_math.inc).
+// The yes votes count against the humans on RED and BLU when the vote ends,
+// not against the votes cast nor the humans at its start: a human who left
+// or went to spectate meanwhile is not there to agree, and one who joined a
+// team counts as a no (team_vote_math.inc). Only the votes of humans still on
+// a team count as yes.
 public void Menu_AotSideVoteResult(Menu menu, int num_votes, int num_clients, const int[][] client_info, int num_items, const int[][] item_info)
 {
     int yes;
-    for (int i = 0; i < num_items; i++)
+    for (int i = 0; i < num_clients; i++)
     {
-        if (item_info[i][VOTEINFO_ITEM_INDEX] == 0)
+        int voter = client_info[i][VOTEINFO_CLIENT_INDEX];
+        if (client_info[i][VOTEINFO_CLIENT_ITEM] == 0 && voter > 0 && voter <= MaxClients && IsClientInGame(voter)
+            && !IsFakeClient(voter) && IsAotSideVoteTeam(voter))
         {
-            yes = item_info[i][VOTEINFO_ITEM_VOTES];
+            yes++;
         }
     }
+    int[] present = new int[MaxClients];
+    int humans = CollectAotSideVoters(present, MaxClients);
     char item[8];
     menu.GetItem(0, item, sizeof(item));
     int side = StringToInt(item);
     char name[8];
     GetAotSideName(side, name, sizeof(name));
-    int humans = g_AotSideVoteHumans;
     float share = g_CvarAotTeamVotePercent.FloatValue;
     int needed = GetAotSideVotesNeeded(humans, share);
     bool passed = HasAotSideVotePassed(yes, humans, share);
-    LogMessage("AOT: the side vote for %s on %s %s: %d yes, %d no, of %d humans, %d needed", name, g_AotMap,
-        passed ? "passed" : "failed", yes, num_votes - yes, humans, needed);
+    LogMessage("AOT: the side vote for %s on %s %s: %d yes of %d humans on a team now (%d at the start), %d needed, %d votes cast", name, g_AotMap,
+        passed ? "passed" : "failed", yes, humans, g_AotSideVoteHumans, needed, num_votes);
     if (!passed)
     {
         NoteAotSideVote(g_AotSideVoteBy, true);
