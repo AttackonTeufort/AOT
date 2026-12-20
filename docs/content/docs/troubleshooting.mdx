@@ -13,6 +13,7 @@ The log says why. Look for the line with the map's name:
 | --- | --- |
 | `has no navigation mesh (maps/<map>.nav), so it runs as the normal map` | Leave the server empty for a few minutes. AOT makes the mesh with `nav_generate` while nobody is on, with `sv_cheats` on for those minutes, then loads the map again as AOT. It happens once for each map. With `aot_nav_generate 0`, make the mesh yourself. See [Add a map](/maps#navigation-meshes). |
 | `nav_generate on <map> did not finish in 30 minutes` | The map stays normal until it loads again. Make the mesh yourself with `nav_generate` if it keeps failing. |
+| `refused a connection while the navigation mesh of <map> is made` | Someone tried to join while AOT built the mesh. They were told "Server is preparing this map, try again in a few minutes". Joining works again once `the navigation mesh build of <map> is over` is in the log: the map loaded again as AOT, or AOT gave up after 30 minutes, and `sv_cheats` is back as it was. |
 | `does not load mission <name>: its population file is incomplete` | The `.pop` file or one of its `#base` files is missing. The line before it, `Popfile check: ... is missing`, names the file. See [Add a mission](/missions#check-it). |
 | `does not run the default mission <name>: its population file is incomplete` | The same, for `aot_default_mission`. |
 

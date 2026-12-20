@@ -237,5 +237,5 @@ Robots walk on the map's navigation mesh, `maps/<map>.nav`. TF2 ships one for on
 AOT makes a missing mesh itself (`aot_nav_generate 1`, the default). The first time such a map loads it runs as the normal map. Once nobody is on the server, AOT runs TF2's `nav_generate`, which takes a few minutes and needs `sv_cheats`, so AOT turns it on for that time and puts it back after. TF2 saves the mesh and loads the map again, now as AOT. The mesh stays in `maps/`, so each map does this once.
 
 <Callout type="warn" title="Make the meshes before players come">
-While a mesh is made the server does nothing else. Load each map of your rotation once on the empty server before you open it, or copy in meshes you already have. With `aot_nav_generate 0` a map with no mesh stays a normal map, and `sm_aot_check` says so.
+While a mesh is made the server does nothing else, and it refuses anyone who tries to join with "Server is preparing this map, try again in a few minutes"; players can join again once the map has loaded as AOT, or once AOT gives up on the mesh after 30 minutes. Load each map of your rotation once on the empty server before you open it, or copy in meshes you already have. With `aot_nav_generate 0` a map with no mesh stays a normal map, and `sm_aot_check` says so.
 </Callout>
