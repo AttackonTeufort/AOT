@@ -33,6 +33,10 @@ int g_AotMode = AOT_MODE_TEAM;
 // Team mode: the side every human plays this map (team_side.inc).
 int g_AotHumanSide = view_as<int>(TFTeam_Red);
 int g_AotPendingMode = -1;
+// The pending mode was asked for before the map had its gamerules (a host
+// plugin's AOT_SetMode or aot_mode as plugins load): the map's start applies
+// it rather than reading aot_mode over it.
+bool g_AotModeAskedBeforeMap;
 // The map's tf_gamerules entity, once found (HasAotGameRules).
 int g_AotGameRulesRef = INVALID_ENT_REFERENCE;
 
@@ -154,6 +158,13 @@ bool IsAotAttackingHuman(int client)
 // Once the server configs have run: aot.cfg and server.cfg may set aot_mode.
 void LoadAotModeFromCvar()
 {
+    bool askedBeforeMap = g_AotModeAskedBeforeMap;
+    g_AotModeAskedBeforeMap = false;
+    if (askedBeforeMap && g_AotPendingMode != -1)
+    {
+        RequestAotMode(g_AotPendingMode);
+        return;
+    }
     char value[16];
     g_CvarAotMode.GetString(value, sizeof(value));
     RequestAotMode(ParseAotMode(value));
@@ -172,11 +183,13 @@ void RequestAotMode(int mode)
         g_AotPendingMode = -1;
         return;
     }
-    // No map yet: a host plugin set aot_mode while plugins load. The map's
-    // start reads aot_mode again (LoadAotModeFromCvar) and switches then.
+    // No map yet: a host plugin set aot_mode or called AOT_SetMode while
+    // plugins load. Nothing reads the gamerules now; the map's start switches
+    // to the last mode asked for (LoadAotModeFromCvar).
     if (!HasAotGameRules())
     {
         g_AotPendingMode = mode;
+        g_AotModeAskedBeforeMap = true;
         return;
     }
     if (IsAotWaveRunning())

@@ -4,6 +4,10 @@ What changed in each Attack on Teufort release, for server owners. Each section 
 
 ## Unreleased
 
+### Fixed
+
+- **A mode a host plugin sets before the map loads is kept.** `AOT_SetMode` called while plugins load, before the map has its gamerules, is now played once the map starts instead of `aot_mode` overwriting it. As since 1.5.4, setting the mode that early logs no error.
+
 ### Security
 
 - **The side vote counts the players there when it ends.** A side vote's yes votes now count against the humans on RED and BLU when the vote ends, not against how many were there when it started: a player who left or went to spectate no longer holds the vote back, and one who joined a team meanwhile counts as a no. Only the votes of players still on a team count. The server log names both counts. The docs and `aot.cfg` now list `aot_team_vote_cooldown` (120 seconds) and `aot_team_vote_fail_cooldown` (300 seconds).

@@ -18,6 +18,7 @@ export const UNIT_TESTS: readonly UnitTest[] = [
 	{ name: "tank_scale", plugin: "aot_tank_scale_test", label: "Tank scale" },
 	{ name: "command_words", plugin: "aot_command_words_test", label: "Command words" },
 	{ name: "team_vote", plugin: "aot_team_vote_test", label: "Side vote" },
+	{ name: "mode_early", plugin: "aot_mode_early_test", label: "Mode set before the map" },
 ];
 
 /** The unit tests, built for the test server. */
