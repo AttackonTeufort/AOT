@@ -17,6 +17,10 @@
 // - the console shows no complaint between the plugin's SWEEP-BEGIN line and
 //   its SWEEP line ("Invalid Where argument", a template or attribute TF2
 //   does not know, a file it cannot read).
+//
+// AOT_CHECK_TEAM=red or blu in the environment sets aot_team_start in the
+// run's aot.cfg, so the humans (the stand-in) play that side on every map
+// (the map sweep workflow, .github/workflows/map-sweep.yml, runs each side).
 
 import { existsSync } from "node:fs";
 import { readFile, writeFile } from "node:fs/promises";
@@ -166,6 +170,9 @@ export async function missionRunFiles(options: MissionRunOptions, release: strin
 		if (fallback !== "random" && missionNameProblem(fallback)) throw new Error(missionNameProblem(fallback));
 		const line = `aot_default_mission "${fallback}"`;
 		text = /^aot_default_mission\s/m.test(text) ? text.replace(/^aot_default_mission\s.*$/m, line) : `${text.trimEnd()}\n${line}\n`;
+		const team = process.env.AOT_CHECK_TEAM ?? "";
+		if (team && team !== "red" && team !== "blu") throw new Error(`AOT_CHECK_TEAM is red or blu, not ${team}`);
+		if (team) text = `${text.replace(/^aot_team_start\s.*$/m, "").trimEnd()}\naot_team_start "${team}"\n`;
 		await writeFile(config, text);
 		files.push({ from: config, to: CONFIG_FILE });
 	}
