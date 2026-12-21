@@ -41,6 +41,14 @@ if [ ! -x "$TF2/srcds_run_64" ] && [ ! -x "$TF2/srcds_run" ]; then
 	cp "$STEAMCMD/linux64/steamclient.so" "$HOME/.steam/sdk64/" 2>/dev/null
 	cp "$STEAMCMD/linux32/steamclient.so" "$HOME/.steam/sdk32/" 2>/dev/null
 fi
+# The 32-bit server, as the Azure test servers run it (mission-lane.sh): stock SourceMod has no 64-bit DHooks on
+# Linux, so on srcds_linux64 aot.smx does not load ("dhooks.ext not running"). host-check.ts starts srcds_run_64
+# first, so that name becomes a wrapper that runs srcds_linux itself (a crash ends the check, a kill reaches it).
+[ -x "$TF2/srcds_linux" ] || { verdict error "no 32-bit srcds_linux in TF2's dedicated server"; exit 2; }
+rm -f "$TF2/srcds_run_64"
+printf '#!/bin/bash\ncd "$(dirname "$0")"\nexport LD_LIBRARY_PATH="$PWD:$PWD/bin:${LD_LIBRARY_PATH:-}"\nexec ./srcds_linux "$@"\n' > "$TF2/srcds_run_64"
+chmod +x "$TF2/srcds_run_64"
+[ -f "$HOME/.steam/sdk32/steamclient.so" ] || { mkdir -p "$HOME/.steam/sdk32"; cp "$TF2/bin/steamclient.so" "$HOME/.steam/sdk32/" 2>/dev/null; }
 if [ ! -f "$TF2/tf/addons/sourcemod/bin/sourcemod_mm_i486.so" ] && [ ! -d "$TF2/tf/addons/sourcemod/bin/x64" ]; then
 	mms=$(curl -fsSL https://mms.alliedmods.net/mmsdrop/1.12/mmsource-latest-linux) || { verdict error "Metamod:Source: no latest build"; exit 2; }
 	curl -fsSL "https://mms.alliedmods.net/mmsdrop/1.12/$mms" -o "$OUT/mms.tar.gz" && tar -xzf "$OUT/mms.tar.gz" -C "$TF2/tf" || { verdict error "Metamod:Source $mms did not install"; exit 2; }
