@@ -18,9 +18,13 @@
 //     Enable, when its bomb goes on the truck, and the same back to its bomb
 //     when the crane lifts it off. A stage's watcher can also go off a moment
 //     before the next one's comes on (pl_cactuscanyon, pl_thundermountain:
-//     0.1 and 0.2 seconds). With no watcher on, the one played last stays for
-//     AOT_WATCHER_BLINK seconds, so a look in that moment does not send the
-//     robots after a player (objective.inc) or plan a Tank without a track.
+//     0.1 and 0.2 seconds), or turn the next one on only after a while
+//     (pl_goldrush, pl_hoodoo_final: 14.5 seconds after a capture), and
+//     pl_corruption switches its watcher off while its cart waits. With no
+//     watcher on, the one played last stays the robots' until another one
+//     comes on or the round starts again (OnAotPayloadRoundStart, and the put
+//     back between waves), so the robots never go after a player
+//     (objective.inc) or plan a Tank without a track in the middle of a round.
 //   - A watcher handed another cart keeps it: TF2 only reads the map again at
 //     a round restart. AOT's put back between waves (putback.inc) sent the
 //     watcher's cart of that moment to the first node of the track, so on
@@ -30,19 +34,22 @@
 //     first.
 // Included from aot.sp, before payload_cart.inc.
 
-// How long the last watcher played stays after none is on.
-#define AOT_WATCHER_BLINK 2.0
-
+// The watcher the robots play: the last one that was on.
 int g_AotLiveWatcher = INVALID_ENT_REFERENCE;
-float g_AotLiveWatcherSeenAt;
 // Each watcher's cart at the round start, by the watcher's entity reference.
 StringMap g_AotWatcherTrains;
 
 void ResetAotPayloadWatcher()
 {
-    g_AotLiveWatcher = INVALID_ENT_REFERENCE;
-    g_AotLiveWatcherSeenAt = 0.0;
+    ForgetAotLiveWatcher();
     delete g_AotWatcherTrains;
+}
+
+// At a round start and at the put back between waves: the robots take the
+// watcher that is on then, not the last stage's.
+void ForgetAotLiveWatcher()
+{
+    g_AotLiveWatcher = INVALID_ENT_REFERENCE;
 }
 
 // 3 for the attacking side's watcher, 2 for one of no team, 1 for the
@@ -77,10 +84,10 @@ int FindAotPayloadWatcher()
             bestRank = rank;
         }
     }
-    float now = GetGameTime();
     if (best == -1)
     {
-        return live != -1 && now - g_AotLiveWatcherSeenAt <= AOT_WATCHER_BLINK ? live : -1;
+        // None on: the last one stays until another comes on.
+        return live;
     }
     if (best != live)
     {
@@ -91,7 +98,6 @@ int FindAotPayloadWatcher()
         AotTrace("aot_cart_watcher", "map=%s watcher=%s train=%s team=%d was=%d", g_AotMap, name, train, GetEntProp(best, Prop_Send, "m_iTeamNum"), live);
     }
     g_AotLiveWatcher = AotEntRef(best);
-    g_AotLiveWatcherSeenAt = now;
     return best;
 }
 

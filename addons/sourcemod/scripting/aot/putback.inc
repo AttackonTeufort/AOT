@@ -42,8 +42,10 @@ bool PutAotMapBack(char[] why, int maxlen)
         return false;
     }
     int made = RemakeAotCarts();
-    // Each watcher on its own cart first (payload_watcher.inc).
+    // Each watcher on its own cart first, and the robots take the one that is
+    // on now (payload_watcher.inc).
     PutAotWatcherTrainsBack();
+    ForgetAotLiveWatcher();
     if (!PutAotCartsBack(why, maxlen))
     {
         return false;

@@ -62,6 +62,7 @@ void ResetAotPayloadSpawns()
 public void OnAotPayloadRoundStart(Event event, const char[] name, bool dontBroadcast)
 {
     ResetAotPayloadSpawns();
+    ForgetAotLiveWatcher();
     g_AotForwardSnapshotAt = GetGameTime() + AOT_FORWARD_SNAPSHOT_DELAY;
     g_AotSpawnRoomAt = GetGameTime() + AOT_SPAWN_ROOM_DELAY;
 }
