@@ -2,9 +2,15 @@
 
 What changed in each Attack on Teufort release, for server owners. Each section is that release's notes on GitHub.
 
-## Unreleased
+## 1.5.7
+
+Robots keep the payload cart on maps that swap or stage their carts, giants stop shrinking at every narrow place, robots get out of the spawn rooms on ctf_thundermountain and pl_wutville_event, and the side vote counts the players there when it ends. Update every server on 1.5.6.
 
 ### Fixed
+
+- **Giants shrink out on the map at most twice a life.** A giant that could not get past a narrow place was shrunk, grew back once past it and wedged again at the next one, so on cp_process_final one giant shrank at each of five places on the way to the middle point. A giant now grows back once a life; shrunk out on the map a second time, it keeps the smaller size until it dies, and the log line says which. Sizes in the log print rounded (1.30, not 1.29), and the spawn wedge line comes once per spawn spot and map, with its position and the robot's size.
+
+- **Robots leave the spawn rooms their nav mesh cannot leave.** On ctf_thundermountain (RED) and pl_wutville_event (BLU) the robots' spawn room has no nav path out, so robots stood in it. They now start on the ground just outside it.
 
 - **Robots keep the payload cart when a map hands its watcher another one.** pl_embargo switches its cart's watcher off and on again to put the bomb on its truck and back, some staged maps switch one stage's watcher off before the next one's comes on (pl_goldrush and pl_hoodoo_final 14.5 seconds later), and pl_corruption switches its watcher off while its cart waits; a look in that moment sent the robots after a player. They now stay on the last cart until another watcher comes on or the round starts again. A wave won while the truck carried the bomb no longer puts the truck on the bomb's rails for the next wave: each watcher gets back the cart it had at the round start. The round's log line also counts carts of no team, which most payload maps have, instead of reading 0 carts on.
 
@@ -13,6 +19,8 @@ What changed in each Attack on Teufort release, for server owners. Each section 
 ### Security
 
 - **The side vote counts the players there when it ends.** A side vote's yes votes now count against the humans on RED and BLU when the vote ends, not against how many were there when it started: a player who left or went to spectate no longer holds the vote back, and one who joined a team meanwhile counts as a no. Only the votes of players still on a team count. The server log names both counts. The docs and `aot.cfg` now list `aot_team_vote_cooldown` (120 seconds) and `aot_team_vote_fail_cooldown` (300 seconds).
+
+- **The release is built by a pinned pipeline.** Every action in the build and release workflows is pinned by its commit and Bun by its version, each SourceMod compiler archive is checked against a pinned SHA-256 before it is used, and the files Updater serves are built only from a previous release zip that matches its published `.sha256`.
 
 ## 1.5.6
 

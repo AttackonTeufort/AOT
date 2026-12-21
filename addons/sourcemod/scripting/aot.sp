@@ -31,7 +31,7 @@
 #define AOT_PLUGIN
 #include <aot>
 
-#define AOT_VERSION "1.5.6"
+#define AOT_VERSION "1.5.7"
 
 #include "aot/core.inc"
 #include "aot/ini.inc"
