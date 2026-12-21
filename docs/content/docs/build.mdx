@@ -18,7 +18,9 @@ With [Bun](https://bun.sh), one command downloads the SourceMod compilers AOT su
 bun tools/ci.ts
 ```
 
-Every source file stays under 500 lines. Run `bun install` once in the repo root and git refuses a commit that stages a longer file, with the file named. `bun run hooks` does the same without the install.
+The SourceMod archives are checked against the SHA-256 that `tools/sourcemod.ts` pins for each one before they are unpacked: a changed download fails the build.
+
+Every source file stays under 500 lines. Run `bun run hooks` once in the repo root and git refuses a commit that stages a longer file, with the file named. It sets git's `core.hooksPath` to `.githooks/` for this checkout; `bun install` leaves your git settings alone. `git config --unset core.hooksPath` turns it off again.
 
 ## The repo
 

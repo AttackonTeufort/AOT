@@ -3,6 +3,7 @@
 // Used by tools/ci.ts (the build) and tools/host-check.ts (the in-game check).
 
 import { spawnSync } from "node:child_process";
+import { createHash } from "node:crypto";
 import { existsSync } from "node:fs";
 import { rm, writeFile } from "node:fs/promises";
 import { join } from "node:path";
@@ -15,16 +16,40 @@ import { fetchWithRetry } from "./fetch-retry";
 /**
  * The oldest SourceMod AOT supports and the newest one the test servers run.
  * The first one builds the release: a plugin built by an older compiler loads
- * on every newer SourceMod.
+ * on every newer SourceMod. sha256: of each archive downloaded (the Linux tar
+ * and the Windows zip), checked before it is unpacked: a changed or swapped
+ * file on the release page fails the build instead of reaching a release.
  */
 export const COMPILERS = [
-	{ version: "1.12.0.7264", file: "1.12.0-git7264" },
-	{ version: "1.13.0.7498", file: "1.13.0-git7498" },
+	{
+		file: "1.12.0-git7264",
+		sha256: {
+			linux: "9dcc70fe9aabed71ec75821d40ebab4bb1b81f1dc8df49e82d1e5f53c051e5a7",
+			windows: "ee7def63ee19d56ad612fd7fd74acaa3434e89088ad55a651d795b0764de455a",
+		},
+		version: "1.12.0.7264",
+	},
+	{
+		file: "1.13.0-git7498",
+		sha256: {
+			linux: "fcc76798c420327a52bf239bc89cc12e517e1326b333a5645572ec3661e94eac",
+			windows: "c7c8a46c2d839fd8a10c56cc40ad35c70208c6f3152d62caa2b2428edc9fa5a2",
+		},
+		version: "1.13.0.7498",
+	},
 ] as const;
 
 export type Compiler = (typeof COMPILERS)[number];
 
 const cache = join(repoRoot, "tools/.sourcemod-ci");
+
+/** Throws unless the bytes have the SHA-256 expected (hex), naming the file. */
+export function checkSha256(bytes: Uint8Array, expected: string, name: string): void {
+	const actual = createHash("sha256").update(bytes).digest("hex");
+	if (actual !== expected.toLowerCase()) {
+		throw new Error(`${name}: SHA-256 ${actual} is not the pinned ${expected} (tools/sourcemod.ts COMPILERS)`);
+	}
+}
 
 /** Runs a command and returns its output; a failure throws with the output. */
 export function run(command: string, args: string[], cwd = repoRoot): string {
@@ -59,6 +84,7 @@ async function compilerFolder(compiler: Compiler): Promise<string> {
 		throw new Error(`download failed (${response.status}): ${url}`);
 	}
 	const bytes = new Uint8Array(await response.arrayBuffer());
+	checkSha256(bytes, compiler.sha256[windows ? "windows" : "linux"], asset);
 	// Unpacked next to the cache and moved in when complete: a failed unpack
 	// leaves no folder that the check above would take for a finished one.
 	await replaceFolder(folder, async (staging) => {

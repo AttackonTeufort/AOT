@@ -25,5 +25,5 @@ Reading a map needs its `.bsp`: pass `maps_dir` or set `AOT_TF_MAPS` to a TF2 `t
 
 - `bun tools/ci.ts`: the whole build (compile on two SourceMod versions, line limit of 500 per file, map and mission check, tests, release zip).
 - `bun test tools web`: the tools' and the web's tests. Set `AOT_TF_MAPS` to run the `.bsp` reader's tests on real maps.
-- `bun install` in the repo root (or `bun run hooks`) turns on the pre-commit hook in `.githooks/`: a commit that stages a file over 500 lines is refused, with the file named (`bun tools/check-lines.ts`).
+- `bun run hooks` in the repo root turns on the pre-commit hook in `.githooks/` (opt-in: `bun install` does not change git's hooks path): a commit that stages a file over 500 lines is refused, with the file named (`bun tools/check-lines.ts`).
 - The site and the docs: `bun install --frozen-lockfile`, `bunx tsc --noEmit` and `bun run build` in `site/` and in `docs/`.

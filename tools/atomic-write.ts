@@ -5,20 +5,43 @@
 
 import { randomUUID } from "node:crypto";
 import { existsSync } from "node:fs";
-import { link, mkdir, readFile, rename, rm, writeFile } from "node:fs/promises";
+import { chmod, link, mkdir, open, readFile, rename, rm, stat } from "node:fs/promises";
 import { dirname } from "node:path";
+
+/** The permission bits of the file at path, or null when there is none. */
+async function modeOf(path: string): Promise<number | null> {
+	try {
+		return (await stat(path)).mode & 0o7777;
+	} catch {
+		return null;
+	}
+}
 
 /**
  * Writes a file all at once. exclusive: only when there is no such file yet,
  * checked and created in one step, so of two writers at once one wins and the
  * other gets an error with code EEXIST, instead of both passing a check and
  * the second overwriting the first.
+ *
+ * The staging copy is created new (never an existing file or link of that
+ * name) with the mode of the file it replaces, so a private file is never
+ * readable to others for a moment, and it is removed when any step fails.
  */
 export async function writeFileAtomic(path: string, content: string | Uint8Array, options: { exclusive?: boolean } = {}): Promise<void> {
 	await mkdir(dirname(path), { recursive: true });
 	const staging = `${path}.part-${randomUUID()}`;
-	await writeFile(staging, content);
+	const mode = await modeOf(path);
 	try {
+		const file = await open(staging, "wx", mode ?? 0o666);
+		try {
+			await file.writeFile(content);
+		} finally {
+			await file.close();
+		}
+		// The mode given to open is narrowed by the umask: set it exactly.
+		if (mode !== null) {
+			await chmod(staging, mode);
+		}
 		if (options.exclusive) {
 			// A hard link fails when the name is taken, and never replaces it.
 			await link(staging, path);

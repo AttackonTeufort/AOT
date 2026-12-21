@@ -1,6 +1,6 @@
 import { afterEach, beforeEach, expect, test } from "bun:test";
 import { mkdirSync, writeFileSync } from "node:fs";
-import { mkdtemp, readdir, readFile, rm, writeFile } from "node:fs/promises";
+import { chmod, mkdtemp, readdir, readFile, rm, stat, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 
@@ -22,6 +22,36 @@ test("a file is replaced whole and leaves no staging copy", async () => {
 	await writeFileAtomic(path, "two");
 	expect(await readFile(path, "utf8")).toBe("two");
 	expect(await readdir(join(root, "cfg"))).toEqual(["a.cfg"]);
+});
+
+// Windows has no POSIX permission bits to keep.
+test.skipIf(process.platform === "win32")("a replaced file keeps the mode of the file it replaces", async () => {
+	for (const mode of [0o600, 0o751]) {
+		const path = join(root, `mode-${mode.toString(8)}.cfg`);
+		await writeFile(path, "one");
+		await chmod(path, mode);
+		await writeFileAtomic(path, "two");
+		expect(await readFile(path, "utf8")).toBe("two");
+		expect((await stat(path)).mode & 0o777).toBe(mode);
+	}
+});
+
+test("a write that fails half way keeps the old file and leaves no staging copy", async () => {
+	const path = join(root, "a.cfg");
+	await writeFile(path, "kept");
+	// Content the file write refuses, after the staging copy was created.
+	await expect(writeFileAtomic(path, {} as unknown as string)).rejects.toThrow();
+	expect(await readFile(path, "utf8")).toBe("kept");
+	expect(await readdir(root)).toEqual(["a.cfg"]);
+});
+
+test("a rename that fails leaves no staging copy", async () => {
+	// A folder where the file should go: the rename into place fails.
+	const path = join(root, "taken");
+	mkdirSync(join(path, "inside"), { recursive: true });
+	await expect(writeFileAtomic(path, "new")).rejects.toThrow();
+	expect(await readdir(root)).toEqual(["taken"]);
+	expect(await readdir(path)).toEqual(["inside"]);
 });
 
 test("an exclusive write made twice at once creates the file once", async () => {
