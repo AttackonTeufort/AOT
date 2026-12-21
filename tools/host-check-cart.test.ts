@@ -1,6 +1,6 @@
 import { describe, expect, test } from "bun:test";
 
-import { readCartGoals, readRoundCarts, reportCartGoal } from "./host-check-cart";
+import { readCartGoals, readRoundCarts, reportCartGoal } from "./host-check-objective";
 
 const RESULT = (map: string) => `[HOSTCHECK] RESULT map=${map} active=1 mission=x wave=1 robots=10 moved=10 farthest=3000 mode=2 won=0`;
 const LINE = (text: string) => `L 12/21/2026 - 13:00:00: [aot.smx] AOT: ${text}`;
