@@ -45,8 +45,8 @@ if [ ! -f "$TF2/tf/addons/sourcemod/bin/sourcemod_mm_i486.so" ] && [ ! -d "$TF2/
 	mms=$(curl -fsSL https://mms.alliedmods.net/mmsdrop/1.12/mmsource-latest-linux) || { verdict error "Metamod:Source: no latest build"; exit 2; }
 	curl -fsSL "https://mms.alliedmods.net/mmsdrop/1.12/$mms" -o "$OUT/mms.tar.gz" && tar -xzf "$OUT/mms.tar.gz" -C "$TF2/tf" || { verdict error "Metamod:Source $mms did not install"; exit 2; }
 	note "Metamod:Source $mms sha256 $(sha256sum "$OUT/mms.tar.gz" | cut -c1-16)"
-	smv=$(grep -m1 -o 'file: "[^"]*"' tools/sourcemod.ts | cut -d'"' -f2); smver=$(grep -m1 -o 'version: "[^"]*"' tools/sourcemod.ts | cut -d'"' -f2)
-	smsha=$(grep -m1 -A2 'sha256: {' tools/sourcemod.ts | grep -o 'linux: "[^"]*"' | cut -d'"' -f2)
+	# The newest pinned SourceMod, the one the test servers run: 1.12's has no 64-bit DHooks, which aot.smx needs.
+	read -r smv smver smsha < <(bun -e 'const { COMPILERS } = await import("./tools/sourcemod.ts"); const c = COMPILERS.at(-1); console.log(c.file, c.version, c.sha256.linux)')
 	curl -fsSL "https://github.com/alliedmodders/sourcemod/releases/download/$smver/sourcemod-$smv-linux.tar.gz" -o "$OUT/sm.tar.gz" || { verdict error "SourceMod $smv did not download"; exit 2; }
 	echo "$smsha  $OUT/sm.tar.gz" | sha256sum -c --quiet || { verdict error "SourceMod $smv is not the archive tools/sourcemod.ts pins"; exit 2; }
 	tar -xzf "$OUT/sm.tar.gz" -C "$TF2/tf"
