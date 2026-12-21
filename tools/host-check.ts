@@ -58,6 +58,7 @@ import { ENDS_ARGS, endsSeconds, reportEnds } from "./host-check-ends";
 import { reportSides, SIDE_ARGS, sideSeconds } from "./host-check-side";
 import { reportRestarts } from "./host-check-restart";
 import { reportStands } from "./host-check-stands";
+import { reportCartGoal } from "./host-check-cart";
 import { reportGiantGrow, reportObjective } from "./host-check-objective";
 import { reportRobotSizes } from "./host-check-size";
 import { missionRunFiles, reportSweep, sweepSeconds } from "./host-check-sweep";
@@ -456,7 +457,7 @@ async function check(options: Options): Promise<boolean> {
 	const tankFailed = !reportTanks(log);
 	const restartFailed = !reportRestarts(log, maps.filter((name) => results.get(name)?.active));
 	const endsFailed = !reportEnds(log);
-	const sideFailed = [reportSides(log), reportStands(log), reportObjective(log), reportGiantGrow(log), reportRobotSizes(log)].includes(false);
+	const sideFailed = [reportSides(log), reportStands(log), reportObjective(log), reportCartGoal(log), reportGiantGrow(log), reportRobotSizes(log)].includes(false);
 	const parityFailed = !reportParity(log);
 	const sweepFailed = options.sweep && !reportSweep(log, maps.filter((name) => results.has(name)));
 	if (failure) console.log(`FAIL  ${failure}`);

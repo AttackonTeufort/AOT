@@ -18,7 +18,9 @@
 // line is logged at the first round and whenever it changes:
 //   AOT: <map> round <n>: plays <mode>[, stage <s> of <c> (<round>)] (<points>
 //        points in play, <r> owned by RED and <b> by BLU, <carts> carts on
-//        (<r> RED, <b> BLU)); the map plays <mode>
+//        (<r> RED, <b> BLU, <n> of no team)); the map plays <mode>
+// Most payload maps give their watcher no team (payload_watcher.inc): those
+// carts count too, and only a cart of each team makes a race.
 // Included from map_mode.inc, after its globals.
 
 // The round's entities are read this long after its start: TF2 sets the
@@ -85,6 +87,7 @@ void CheckAotMapModeRound()
     g_AotModeRounds++;
     int redCarts;
     int bluCarts;
+    int otherCarts;
     int watcher = -1;
     while ((watcher = FindEntityByClassname(watcher, "team_train_watcher")) != -1)
     {
@@ -95,6 +98,7 @@ void CheckAotMapModeRound()
         int team = GetAotEntInt(watcher, "m_iTeamNum");
         redCarts += team == view_as<int>(TFTeam_Red) ? 1 : 0;
         bluCarts += team == view_as<int>(TFTeam_Blue) ? 1 : 0;
+        otherCarts += team != view_as<int>(TFTeam_Red) && team != view_as<int>(TFTeam_Blue) ? 1 : 0;
     }
     int points;
     int redPoints;
@@ -123,10 +127,10 @@ void CheckAotMapModeRound()
         FormatEx(stage, sizeof(stage), ", stage %d of %d (%s)", g_AotRoundStage + 1, g_AotRoundStages, stageName);
     }
     char line[256];
-    FormatEx(line, sizeof(line), "plays %s%s (%d points in play, %d owned by RED and %d by BLU, %d carts on (%d RED, %d BLU)); the map plays %s",
-        modeName, stage, points, redPoints, bluPoints, redCarts + bluCarts, redCarts, bluCarts, mapModeName);
-    AotTrace("map_mode_round", "map=%s round=%d mode=%d map_mode=%d stage=%d stages=%d points=%d red_carts=%d blu_carts=%d",
-        g_AotMap, g_AotModeRounds, mode, mapMode, g_AotRoundStage + 1, g_AotRoundStages, points, redCarts, bluCarts);
+    FormatEx(line, sizeof(line), "plays %s%s (%d points in play, %d owned by RED and %d by BLU, %d carts on (%d RED, %d BLU, %d of no team)); the map plays %s",
+        modeName, stage, points, redPoints, bluPoints, redCarts + bluCarts + otherCarts, redCarts, bluCarts, otherCarts, mapModeName);
+    AotTrace("map_mode_round", "map=%s round=%d mode=%d map_mode=%d stage=%d stages=%d points=%d red_carts=%d blu_carts=%d other_carts=%d",
+        g_AotMap, g_AotModeRounds, mode, mapMode, g_AotRoundStage + 1, g_AotRoundStages, points, redCarts, bluCarts, otherCarts);
     if (!StrEqual(line, g_AotRoundLine))
     {
         strcopy(g_AotRoundLine, sizeof(g_AotRoundLine), line);

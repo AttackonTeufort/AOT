@@ -42,6 +42,8 @@ bool PutAotMapBack(char[] why, int maxlen)
         return false;
     }
     int made = RemakeAotCarts();
+    // Each watcher on its own cart first (payload_watcher.inc).
+    PutAotWatcherTrainsBack();
     if (!PutAotCartsBack(why, maxlen))
     {
         return false;
@@ -68,7 +70,7 @@ bool PutAotMapBack(char[] why, int maxlen)
 bool CheckAotMapBack(bool last, char[] why, int maxlen)
 {
     int made = RemakeAotThings(false);
-    int things = PutAotThingsBack();
+    int things = PutAotThingsBack() + PutAotWatcherTrainsBack();
     int outputs = PutAotOutputsBack();
     if (made + things + outputs > 0)
     {

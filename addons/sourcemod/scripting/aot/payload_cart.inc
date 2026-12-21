@@ -85,6 +85,7 @@ void ResetAotPayloadCart()
     g_AotCartGoalFromZone = false;
     g_AotCartGoalWatcher = INVALID_ENT_REFERENCE;
     g_AotCartHoldSince = 0.0;
+    ResetAotPayloadWatcher();
 }
 
 // At OnMapInit: the push zones of each watcher, and the countdown outputs

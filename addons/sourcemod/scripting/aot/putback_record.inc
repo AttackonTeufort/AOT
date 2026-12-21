@@ -175,6 +175,7 @@ void RecordAotMap()
     {
         g_AotRecordWaveTimes[team] = GameRules_GetPropFloat("m_TeamRespawnWaveTimes", team);
     }
+    RecordAotWatcherTrains();
     AotTrace("aot_putback_record", "things=%d outputs=%d keys=%d", g_AotThings.Length, g_AotOnceOutputs.Length, g_AotKeptKeys.Length);
 }
 
@@ -203,6 +204,7 @@ void RefreshAotRecord()
         g_AotThings.SetArray(index, now);
     }
     g_AotRecordProgress = GetAotCartProgress();
+    RecordAotWatcherTrains();
     AotTrace("aot_putback_refresh", "things=%d changed=%d", g_AotThings.Length, changed);
 }
 

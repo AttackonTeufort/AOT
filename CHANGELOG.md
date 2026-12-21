@@ -6,6 +6,8 @@ What changed in each Attack on Teufort release, for server owners. Each section 
 
 ### Fixed
 
+- **Robots keep the payload cart when a map hands its watcher another one.** pl_embargo switches its cart's watcher off and on again to put the bomb on its truck and back, and some staged maps switch one stage's watcher off a moment before the next one's comes on; a look in that moment sent the robots after a player. They now stay on the last cart for two seconds. A wave won while the truck carried the bomb no longer puts the truck on the bomb's rails for the next wave: each watcher gets back the cart it had at the round start. The round's log line also counts carts of no team, which most payload maps have, instead of reading 0 carts on.
+
 - **A mode a host plugin sets before the map loads is kept.** `AOT_SetMode` called while plugins load, before the map has its gamerules, is now played once the map starts instead of `aot_mode` overwriting it. As since 1.5.4, setting the mode that early logs no error.
 
 ### Security

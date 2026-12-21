@@ -28,31 +28,7 @@
 // shape of the objective resource's point arrays (team_objectiveresource.h).
 #define AOT_GOAL_MAX_PREVIOUS 3
 
-// The enabled payload watcher of the stage being played, BLU's first, or -1.
-int FindAotPayloadWatcher()
-{
-    int watcher = -1;
-    int entity = -1;
-    while ((entity = FindEntityByClassname(entity, "team_train_watcher")) != -1)
-    {
-        if (GetEntProp(entity, Prop_Data, "m_bDisabled"))
-        {
-            continue;
-        }
-        if (watcher == -1 || GetEntProp(entity, Prop_Send, "m_iTeamNum") == GetAotAttackSide())
-        {
-            watcher = entity;
-        }
-    }
-    return watcher;
-}
-
-// The cart BLU pushes now, or -1.
-int FindAotPayloadCart()
-{
-    int watcher = FindAotPayloadWatcher();
-    return watcher != -1 ? GetAotWatcherCart(watcher) : -1;
-}
+// FindAotPayloadWatcher and FindAotPayloadCart: payload_watcher.inc.
 
 int GetAotPointArray(int resource, const char[] prop, int element)
 {
