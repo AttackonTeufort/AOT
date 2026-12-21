@@ -20,7 +20,8 @@ verdict() { # <pass|fail|error> <cause> [robots moved stands aotErrors hostRc]
 	jq -n --arg map "$MAP" --arg team "$TEAM" --arg verdict "$1" --arg cause "$2" --argjson robots "${3:-0}" \
 		--argjson moved "${4:-0}" --argjson stands "${5:-0}" --argjson aotErrors "${6:-0}" --argjson hostRc "${7:-0}" \
 		--arg other "$(grep -a -E '^FAIL  ' "$OUT/host-check.txt" 2>/dev/null | grep -a -v -E "^FAIL  $MAP(:|, spawn room)" | cut -c1-200 | head -8)" \
-		'{map:$map, team:$team, verdict:$verdict, cause:$cause, robots:$robots, moved:$moved, stands:$stands, aotErrors:$aotErrors, hostRc:$hostRc, otherFails:($other | split("\n") | map(select(. != "")))}' \
+		--arg to "$(grep -a -o "moved from .* to [-0-9]* [-0-9]* [-0-9]*" "$OUT/aot-log.txt" 2>/dev/null | sed 's/.* to //' | sort | uniq -c | sort -rn | head -5)" \
+		'{map:$map, team:$team, verdict:$verdict, cause:$cause, robots:$robots, moved:$moved, stands:$stands, aotErrors:$aotErrors, hostRc:$hostRc, otherFails:($other | split("\n") | map(select(. != ""))), movedTo:($to | split("\n") | map(select(. != "") | sub("^ +"; "")))}' \
 		> "$OUT/verdict.json"
 	note "$1: $2"
 	[ "$1" = pass ]
@@ -58,13 +59,24 @@ if [ ! -f "$TF2/tf/maps/$MAP.bsp" ]; then
 	id=$(jq -r --arg m "$MAP" '.[] | select(.map == $m) | .workshopId' site/src/data/workshop-maps.json)
 	[ -n "$id" ] || { verdict error "no $MAP.bsp in TF2 and not on the Workshop list"; exit 2; }
 	url=$(curl -fsS -d itemcount=1 -d "publishedfileids[0]=$id" https://api.steampowered.com/ISteamRemoteStorage/GetPublishedFileDetails/v1/ | jq -r '.response.publishedfiledetails[0].file_url // empty')
-	[ -n "$url" ] && curl -fsSL "$url" -o "$TF2/tf/maps/$MAP.bsp" || { verdict error "Workshop item $id ($MAP) did not download"; exit 2; }
+	if [ -n "$url" ]; then
+		curl -fsSL "$url" -o "$TF2/tf/maps/$MAP.bsp"
+	else # SteamPipe content (no file_url): SteamCMD fetches it.
+		"$STEAMCMD/steamcmd.sh" +force_install_dir "$OUT/ws" +login anonymous +workshop_download_item 440 "$id" validate +quit > "$OUT/workshop.log" 2>&1
+		bsp=$(find "$OUT/ws" "$STEAMCMD" -path "*workshop/content/440/$id/*" -name "*.bsp" 2>/dev/null | head -1)
+		[ -n "$bsp" ] && cp "$bsp" "$TF2/tf/maps/$MAP.bsp"
+		rm -rf "$OUT/ws"
+	fi
+	[ -s "$TF2/tf/maps/$MAP.bsp" ] || { verdict error "Workshop item $id ($MAP) did not download: $(grep -a -m1 -i 'error\|fail' "$OUT/workshop.log" 2>/dev/null)"; exit 2; }
 	note "Workshop $id: $(du -h "$TF2/tf/maps/$MAP.bsp" | cut -f1)"
 fi
 
 # The check. Its own limit is 35 minutes for one map (host-check.ts BOOT, MAP and NAV seconds).
 AOT_CHECK_TEAM=$TEAM timeout 2700 bun tools/host-check.ts --server "$TF2" --maps "$MAP" --out "$OUT" > "$OUT/host-check.txt" 2>&1
 rc=$?
+# AOT's own log lines (SourceMod's L*.log): where it moved robots that stood in their spawn room, joins, nav builds.
+cat "$TF2"/tf/addons/sourcemod/logs/L*.log 2>/dev/null | grep -a "AOT: " | cut -c1-300 > "$OUT/aot-log.txt"
+grep -a -o "moved from .* to [-0-9]* [-0-9]* [-0-9]*" "$OUT/aot-log.txt" | sed 's/.* to //' | sort | uniq -c | sort -rn | head -5 | sed "s/^/SWEEP $MAP $TEAM | moved robots to /"
 grep -a -E "^(pass|FAIL|note|nav)  ?" "$OUT/host-check.txt" | cut -c1-240 | sed "s/^/SWEEP $MAP $TEAM | /"
 line=$(grep -a -m1 -E "^(pass|FAIL)  $MAP: " "$OUT/host-check.txt")
 robots=$(echo "$line" | sed -n 's/.* of \([0-9]*\) robots.*/\1/p'); moved=$(echo "$line" | sed -n 's/.*, \([0-9]*\) of [0-9]* robots.*/\1/p')

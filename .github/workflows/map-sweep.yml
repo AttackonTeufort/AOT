@@ -82,6 +82,7 @@ jobs:
           path: |
             dist/map-sweep/*/verdict.json
             dist/map-sweep/*/host-check.txt
+            dist/map-sweep/*/aot-log.txt
           retention-days: 14
       - if: always()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
