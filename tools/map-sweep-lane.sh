@@ -1,6 +1,6 @@
 #!/bin/bash
 # One map, one side of the map sweep (#15) on a Linux machine with nothing installed: the GitHub-hosted runners of
-# .github/workflows/map-sweep.yml. It installs a TF2 dedicated server with SteamCMD (app 232250), Metamod:Source 2.0
+# .github/workflows/map-sweep.yml. It installs a TF2 dedicated server with SteamCMD (app 232250), Metamod:Source 1.12
 # and the SourceMod archive tools/sourcemod.ts pins (checked against its SHA-256), fetches the map from the Workshop
 # when site/src/data/workshop-maps.json lists it, runs the in-game host check (tools/host-check.ts) on that map with
 # the humans on the side asked (AOT_CHECK_TEAM) and writes the verdict:
@@ -42,8 +42,8 @@ if [ ! -x "$TF2/srcds_run_64" ] && [ ! -x "$TF2/srcds_run" ]; then
 	cp "$STEAMCMD/linux32/steamclient.so" "$HOME/.steam/sdk32/" 2>/dev/null
 fi
 if [ ! -f "$TF2/tf/addons/sourcemod/bin/sourcemod_mm_i486.so" ] && [ ! -d "$TF2/tf/addons/sourcemod/bin/x64" ]; then
-	mms=$(curl -fsSL https://mms.alliedmods.net/mmsdrop/2.0/mmsource-latest-linux) || { verdict error "Metamod:Source: no latest build"; exit 2; }
-	curl -fsSL "https://mms.alliedmods.net/mmsdrop/2.0/$mms" -o "$OUT/mms.tar.gz" && tar -xzf "$OUT/mms.tar.gz" -C "$TF2/tf" || { verdict error "Metamod:Source $mms did not install"; exit 2; }
+	mms=$(curl -fsSL https://mms.alliedmods.net/mmsdrop/1.12/mmsource-latest-linux) || { verdict error "Metamod:Source: no latest build"; exit 2; }
+	curl -fsSL "https://mms.alliedmods.net/mmsdrop/1.12/$mms" -o "$OUT/mms.tar.gz" && tar -xzf "$OUT/mms.tar.gz" -C "$TF2/tf" || { verdict error "Metamod:Source $mms did not install"; exit 2; }
 	note "Metamod:Source $mms sha256 $(sha256sum "$OUT/mms.tar.gz" | cut -c1-16)"
 	smv=$(grep -m1 -o 'file: "[^"]*"' tools/sourcemod.ts | cut -d'"' -f2); smver=$(grep -m1 -o 'version: "[^"]*"' tools/sourcemod.ts | cut -d'"' -f2)
 	smsha=$(grep -m1 -A2 'sha256: {' tools/sourcemod.ts | grep -o 'linux: "[^"]*"' | cut -d'"' -f2)
@@ -78,7 +78,7 @@ rc=$?
 cat "$TF2"/tf/addons/sourcemod/logs/L*.log 2>/dev/null | grep -a "AOT: " | cut -c1-300 > "$OUT/aot-log.txt"
 grep -a -o "moved from .* to [-0-9]* [-0-9]* [-0-9]*" "$OUT/aot-log.txt" | sed 's/.* to //' | sort | uniq -c | sort -rn | head -5 | sed "s/^/SWEEP $MAP $TEAM | moved robots to /"
 grep -a -E "^(pass|FAIL|note|nav)  ?" "$OUT/host-check.txt" | cut -c1-240 | sed "s/^/SWEEP $MAP $TEAM | /"
-line=$(grep -a -m1 -E "^(pass|FAIL)  $MAP: " "$OUT/host-check.txt")
+line=$(grep -a -m1 -E "^(pass|FAIL)  $MAP: " "$OUT/host-check.txt" | grep -a -v ": no result$")
 robots=$(echo "$line" | sed -n 's/.* of \([0-9]*\) robots.*/\1/p'); moved=$(echo "$line" | sed -n 's/.*, \([0-9]*\) of [0-9]* robots.*/\1/p')
 stands=$(grep -a -m1 -E "^(FAIL|note)  $MAP, spawn room" "$OUT/host-check.txt" | sed -n 's/.*move \([0-9]*\) robots.*/\1/p')
 aot=$(grep -a -m1 -o "([0-9]* from AOT)" "$OUT/host-check.txt" | tr -dc 0-9)
