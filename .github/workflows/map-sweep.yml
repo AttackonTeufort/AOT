@@ -23,6 +23,10 @@ on:
         description: The humans' sides, comma separated (red, blu)
         required: true
         default: red,blu
+      missions:
+        description: Missions every map runs in place of its own, comma separated, TF2's own too (mvm_decoy_advanced); empty for each map's own
+        required: false
+        default: ""
 
 permissions:
   contents: read
@@ -39,11 +43,14 @@ jobs:
         env:
           MAPS: ${{ inputs.maps }}
           TEAMS: ${{ inputs.teams }}
+          MISSIONS: ${{ inputs.missions }}
         run: |
-          matrix=$(jq -cn --arg maps "$MAPS" --arg teams "$TEAMS" '
+          matrix=$(jq -cn --arg maps "$MAPS" --arg teams "$TEAMS" --arg missions "$MISSIONS" '
+            ($missions | split(",") | map(gsub("\\s"; "")) | map(select(test("^[A-Za-z0-9_-]+$"))) | if . == [] then [""] else . end) as $missions |
             [($maps | split(",") | map(gsub("\\s"; "")) | map(select(test("^[a-z0-9_]+$")))[]) as $map
              | ($teams | split(",") | map(gsub("\\s"; "")) | map(select(. == "red" or . == "blu"))[]) as $team
-             | {map: $map, team: $team}] | {include: .}')
+             | $missions[] as $mission
+             | {map: $map, team: $team, mission: $mission, id: ([$map, $team, $mission] | map(select(. != "")) | join("-"))}] | {include: .}')
           echo "$matrix" | jq -r '.include | length | "\(.) jobs"'
           echo "matrix=$matrix" >> "$GITHUB_OUTPUT"
 
@@ -55,7 +62,7 @@ jobs:
       fail-fast: false
       max-parallel: 20
       matrix: ${{ fromJSON(needs.plan.outputs.matrix) }}
-    name: ${{ matrix.map }} (${{ matrix.team }})
+    name: ${{ matrix.map }} (${{ matrix.team }}) ${{ matrix.mission }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -75,13 +82,14 @@ jobs:
         env:
           MAP: ${{ matrix.map }}
           TEAM: ${{ matrix.team }}
+          MISSION: ${{ matrix.mission }}
           TF2: /mnt/tf2
-          OUT: dist/map-sweep/${{ matrix.map }}-${{ matrix.team }}
+          OUT: dist/map-sweep/${{ matrix.id }}
         run: bash tools/map-sweep-lane.sh
       - if: always()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
-          name: verdict-${{ matrix.map }}-${{ matrix.team }}
+          name: verdict-${{ matrix.id }}
           path: |
             dist/map-sweep/*/verdict.json
             dist/map-sweep/*/host-check.txt
@@ -90,7 +98,7 @@ jobs:
       - if: always()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
-          name: logs-${{ matrix.map }}-${{ matrix.team }}
+          name: logs-${{ matrix.id }}
           path: |
             dist/map-sweep/*/console.log
             dist/map-sweep/*/steamcmd.log
@@ -113,9 +121,9 @@ jobs:
           files=$(find verdicts -name verdict.json | sort)
           {
             [ -n "$files" ] && jq -rs '"## Map sweep: \(map(select(.verdict == "pass")) | length) pass, \(map(select(.verdict != "pass")) | length) fail, of \(length) runs\n"' $files
-            echo "| Map | Humans | Result | Cause | Robots | Left spawn | Moved out by AOT | aot.smx errors | Other host check fails |"
-            echo "|---|---|---|---|---|---|---|---|---|"
-            [ -n "$files" ] && jq -rs 'sort_by(.verdict == "pass", .map, .team)[] | "| `\(.map)` | \(.team) | \(.verdict) | \(.cause | gsub("\\|"; "/")) | \(.robots) | \(.moved) | \(.stands) | \(.aotErrors) | \(.otherFails | length) |"' $files
+            echo "| Map | Humans | Mission | Result | Cause | Robots | Left spawn | Moved out by AOT | aot.smx errors | Other host check fails |"
+            echo "|---|---|---|---|---|---|---|---|---|---|"
+            [ -n "$files" ] && jq -rs 'sort_by(.verdict == "pass", .map, .team, .mission)[] | "| `\(.map)` | \(.team) | \(.mission // "") | \(.verdict) | \(.cause | gsub("\\|"; "/")) | \(.robots) | \(.moved) | \(.stands) | \(.aotErrors) | \(.otherFails | length) |"' $files
           } > out/summary.md
           cat out/summary.md >> "$GITHUB_STEP_SUMMARY"
           cat out/summary.md

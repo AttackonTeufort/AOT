@@ -4,7 +4,9 @@
 # and the SourceMod archive tools/sourcemod.ts pins (checked against its SHA-256), fetches the map from the Workshop
 # when site/src/data/workshop-maps.json lists it, runs the in-game host check (tools/host-check.ts) on that map with
 # the humans on the side asked (AOT_CHECK_TEAM) and writes the verdict:
-#   MAP=pl_upward TEAM=red [TF2=/mnt/tf2] [OUT=dist/map-sweep/<map>-<team>] bash tools/map-sweep-lane.sh
+#   MAP=pl_upward TEAM=red [MISSION=mvm_decoy_advanced] [TF2=/mnt/tf2] [OUT=dist/map-sweep/<map>-<team>] bash tools/map-sweep-lane.sh
+# MISSION is the mission the map runs in place of its own, one of AOT's or TF2's own (#16); the map then also has to
+# run that one to pass.
 # The map passes when robots spawned and left their spawn room (the host check's RESULT line: wave 1 started and
 # robots moved out or took an objective), AOT did not have to move 5 or more of them out (host-check-stands.ts) and
 # SourceMod logged no error from aot.smx. The host check's other checks (wave panel, nests, map file and API, ...)
@@ -12,16 +14,16 @@
 # Bots only: sv_lan 1, 127.0.0.1; nothing joins. Exit 0 when the map passes.
 set -u
 cd "$(dirname "$0")/.."
-MAP=${MAP:?MAP=<map> is required}; TEAM=${TEAM:-red}
-TF2=${TF2:-/mnt/tf2}; OUT=${OUT:-dist/map-sweep/$MAP-$TEAM}; STEAMCMD=${STEAMCMD:-$HOME/steamcmd}
+MAP=${MAP:?MAP=<map> is required}; TEAM=${TEAM:-red}; MISSION=${MISSION:-}
+TF2=${TF2:-/mnt/tf2}; OUT=${OUT:-dist/map-sweep/$MAP-$TEAM${MISSION:+-$MISSION}}; STEAMCMD=${STEAMCMD:-$HOME/steamcmd}
 mkdir -p "$OUT"; OUT=$(cd "$OUT" && pwd)
-note() { echo "SWEEP $MAP $TEAM | $*"; }
+note() { echo "SWEEP $MAP $TEAM${MISSION:+ $MISSION} | $*"; }
 verdict() { # <pass|fail|error> <cause> [robots moved stands aotErrors hostRc]
-	jq -n --arg map "$MAP" --arg team "$TEAM" --arg verdict "$1" --arg cause "$2" --argjson robots "${3:-0}" \
+	jq -n --arg map "$MAP" --arg team "$TEAM" --arg mission "$MISSION" --arg verdict "$1" --arg cause "$2" --argjson robots "${3:-0}" \
 		--argjson moved "${4:-0}" --argjson stands "${5:-0}" --argjson aotErrors "${6:-0}" --argjson hostRc "${7:-0}" \
 		--arg other "$(grep -a -E '^FAIL  ' "$OUT/host-check.txt" 2>/dev/null | grep -a -v -E "^FAIL  $MAP(:|, spawn room)" | cut -c1-200 | head -8)" \
 		--arg to "$(grep -a -o "moved from .* to [-0-9]* [-0-9]* [-0-9]*" "$OUT/aot-log.txt" 2>/dev/null | sed 's/.* to //' | sort | uniq -c | sort -rn | head -5)" \
-		'{map:$map, team:$team, verdict:$verdict, cause:$cause, robots:$robots, moved:$moved, stands:$stands, aotErrors:$aotErrors, hostRc:$hostRc, otherFails:($other | split("\n") | map(select(. != ""))), movedTo:($to | split("\n") | map(select(. != "") | sub("^ +"; "")))}' \
+		'{map:$map, team:$team, mission:$mission, verdict:$verdict, cause:$cause, robots:$robots, moved:$moved, stands:$stands, aotErrors:$aotErrors, hostRc:$hostRc, otherFails:($other | split("\n") | map(select(. != ""))), movedTo:($to | split("\n") | map(select(. != "") | sub("^ +"; "")))}' \
 		> "$OUT/verdict.json"
 	note "$1: $2"
 	[ "$1" = pass ]
@@ -80,7 +82,7 @@ if [ ! -f "$TF2/tf/maps/$MAP.bsp" ]; then
 fi
 
 # The check. Its own limit is 35 minutes for one map (host-check.ts BOOT, MAP and NAV seconds).
-AOT_CHECK_TEAM=$TEAM timeout 2700 bun tools/host-check.ts --server "$TF2" --maps "$MAP" --out "$OUT" > "$OUT/host-check.txt" 2>&1
+AOT_CHECK_TEAM=$TEAM timeout 2700 bun tools/host-check.ts --server "$TF2" --maps "$MAP" ${MISSION:+--mission "$MISSION"} --out "$OUT" > "$OUT/host-check.txt" 2>&1
 rc=$?
 # AOT's own log lines (SourceMod's L*.log): where it moved robots that stood in their spawn room, joins, nav builds.
 cat "$TF2"/tf/addons/sourcemod/logs/L*.log 2>/dev/null | grep -a "AOT: " | cut -c1-300 > "$OUT/aot-log.txt"
@@ -95,6 +97,8 @@ grep -a "aot\.smx" "$OUT/host-check.txt" | head -5 | cut -c1-240 | sed "s/^/SWEE
 if [ -z "$line" ]; then
 	cause=$(grep -a -m1 -E "^FAIL  (the server|the check|$MAP: no result)" "$OUT/host-check.txt" | cut -c7-200)
 	verdict fail "no result: ${cause:-$(tail -1 "$OUT/host-check.txt" | cut -c1-200)}" 0 0 "$stands" "$aot" "$rc"
+elif [ -n "$MISSION" ] && ! echo "$line" | grep -q -i -F ": mission $MISSION,"; then
+	verdict fail "mission: the map ran another one: $(echo "$line" | sed 's/.*: mission \([^,]*\),.*/\1/')" "$robots" "$moved" "$stands" "$aot" "$rc"
 elif [ "${line:0:4}" != pass ]; then
 	verdict fail "robots: ${line#*: }" "$robots" "$moved" "$stands" "$aot" "$rc"
 elif [ "$stands" -ge 5 ]; then
