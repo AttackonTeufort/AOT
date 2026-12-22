@@ -15,9 +15,12 @@ export const DOCS_URL = (process.env.NEXT_PUBLIC_DOCS_URL ?? "").replace(
 	"",
 );
 
-/** The address of a docs page, such as "/docs/install". */
+/**
+ * The address of a docs page, such as "/docs/install". It ends in a slash, as
+ * the docs are served: without it the server answers with two redirects first.
+ */
 export function docsUrl(path = "/docs"): string {
-	return `${DOCS_URL}${path.startsWith("/") ? path : `/${path}`}`;
+	return `${DOCS_URL}${path.startsWith("/") ? path : `/${path}`}`.replace(/\/?(#.*)?$/, "/$1");
 }
 
 export const SITE_NAME = "Attack on Teufort";

@@ -6,6 +6,7 @@ import { errorReportScriptFromEnv } from "@web/error-report";
 import { buildIdFromEnv, freshBuildScript } from "@web/fresh-build";
 import { fetchStars } from "@web/github";
 
+import { DocsLink } from "@/components/docs-link";
 import { DocsShell } from "@/components/docs-shell";
 import { LazyDocsSearch } from "@/components/search-lazy";
 import { API_LABELS } from "@/lib/api-labels";
@@ -67,7 +68,11 @@ export default async function Layout({ children }: { children: React.ReactNode }
 				)}
 			</head>
 			<body className="aot-docs flex min-h-screen flex-col">
-				<RootProvider i18n={{ translations: API_LABELS }} search={{ SearchDialog: LazyDocsSearch, preload: false }}>
+				<RootProvider
+					components={{ Link: DocsLink }}
+					i18n={{ translations: API_LABELS }}
+					search={{ SearchDialog: LazyDocsSearch, preload: false }}
+				>
 					<DocsShell stars={stars} tree={source.getPageTree()}>
 						{children}
 					</DocsShell>
