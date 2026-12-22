@@ -144,7 +144,7 @@ void LookAtSpread()
 {
     int robots = RobotSide();
     int count = PointCount();
-    int with;
+    int crowded;
     char line[160];
     for (int index = 0; index < count; index++)
     {
@@ -162,22 +162,22 @@ void LookAtSpread()
         }
         if (on > 0)
         {
-            with++;
+            crowded++;
             Format(line, sizeof(line), "%s %d:%d", line, index, on);
         }
     }
     g_SpreadLooks++;
-    if (with > g_SpreadMost)
+    if (crowded > g_SpreadMost)
     {
-        g_SpreadMost = with;
+        g_SpreadMost = crowded;
     }
-    if (with >= 2)
+    if (crowded >= 2)
     {
         g_SpreadTicks++;
     }
-    if (with >= 2 || g_StepTicks % 10 == 0)
+    if (crowded >= 2 || g_StepTicks % 10 == 0)
     {
-        PrintToServer("[CPTEST] spread t=%d points_with_robots=%d (point:robots%s)", g_StepTicks, with, line[0] != '\0' ? line : " none");
+        PrintToServer("[CPTEST] spread t=%d points_with_robots=%d (point:robots%s)", g_StepTicks, crowded, line[0] != '\0' ? line : " none");
     }
 }
 
