@@ -8,6 +8,8 @@ What changed in each Attack on Teufort release, for server owners. Each section 
 
 - **Control points are never locked behind a robot count.** On control point maps the humans' next point no longer waits until they destroy 40 to 60% of the wave's robots, and the lock messages in chat and on the point are gone with it. The map's own order of points stays. Taking a point is harder through its capture time instead: about four times the map's own time for that point (it was two), growing with more humans and on x10 and x1000 servers up to six times (it was three). A robot on the point still blocks the capture. The new defaults are `aot_cp_gate_share_max 0`, `aot_cp_cap_time 4.0` and `aot_cp_cap_time_max 6.0`; `aot_cp_gate_share_max 0.6` turns the lock and its messages back on. **Updater keeps your `cfg/sourcemod/aot.cfg`, so a server that has these three lines in it must change them there.**
 
+- **The payload bar moves smoothly with a Tank.** It was brought up to the leading Tank once a second, so it moved in steps behind it. It is brought up ten times a second now.
+
 ## 1.5.8
 
 A TF2 server running Attack on Teufort no longer crashes after a round win on maps with a small nav mesh and many robot spawn points, seen on cp_orange_transport_alpha3. Update every server on 1.5.7 or older.

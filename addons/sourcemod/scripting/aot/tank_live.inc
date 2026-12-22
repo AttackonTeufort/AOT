@@ -62,6 +62,8 @@ public void OnAotTankSpawned(int entity)
     if (g_AotTankRoutePayload)
     {
         HideAotTankCart();
+        // The payload bar follows the leading Tank (tank_cart.inc).
+        StartAotTankCartRide();
     }
     float origin[3];
     GetEntPropVector(entity, Prop_Data, "m_vecAbsOrigin", origin);
@@ -407,10 +409,7 @@ void TickAotTank()
     if (g_AotTanks.Length == 0)
     {
         RestoreAotTankCart();
-        return;
     }
-    // The payload bar follows the leading Tank (tank_cart.inc).
-    FollowAotTankCart();
 }
 
 public Action CommandAotTankRoute(int client, int args)

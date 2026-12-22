@@ -11,8 +11,9 @@
 // no point (tank_live.inc). It used to stay hidden where it stood, so the
 // payload bar did not move with the Tank and the next Tank started back at the
 // cart, at the start of the track, after the first one had taken checkpoints.
-// Now, every second, the hidden cart is put on its own track beside the Tank
-// that is furthest along: the train watcher measures the cart, so the payload
+// Now the hidden cart is put on its own track beside the Tank that is
+// furthest along, ten times a second (#98: once a second, the bar moved in
+// steps behind the Tank): the train watcher measures the cart, so the payload
 // bar (and its alarm near the end) follows that Tank. When the last Tank is
 // gone the cart is shown there, so the robots push on from where the Tank got
 // to, and the next Tank starts there (tank_start.inc). Tanks sent while others
@@ -26,6 +27,9 @@
 // back after a while, and this one is never pushed. The map's value comes
 // back with the cart.
 // Included from tank_start.inc.
+
+// Seconds between two places of the hidden cart.
+#define AOT_TANK_CART_EVERY 0.1
 
 // The cart's nodes in track order: [path_track reference, route node index]
 ArrayList g_AotTankCartTrack;
@@ -44,6 +48,8 @@ int g_AotTankLandNode = -1;
 // Models welded to the cart (phys_constraint), not parented: [reference,
 // place in the cart's frame (3), angles less the cart's (3)]
 ArrayList g_AotTankCartWelds;
+// Runs while a Tank is out.
+Handle g_AotTankCartTimer;
 
 void ClearAotTankCartTrack()
 {
@@ -114,7 +120,26 @@ int GetAotTankCartLimit()
     return -1;
 }
 
-// Every second while a Tank is out (TickAotTank).
+// From a Tank's spawn (OnAotTankSpawned) until TickAotTank took the last one off its list.
+void StartAotTankCartRide()
+{
+    if (g_AotTankCartTimer == null)
+    {
+        g_AotTankCartTimer = CreateTimer(AOT_TANK_CART_EVERY, Timer_AotTankCart, _, TIMER_REPEAT);
+    }
+}
+
+public Action Timer_AotTankCart(Handle timer)
+{
+    if (g_AotTanks.Length == 0)
+    {
+        g_AotTankCartTimer = null;
+        return Plugin_Stop;
+    }
+    FollowAotTankCart();
+    return Plugin_Continue;
+}
+
 void FollowAotTankCart()
 {
     int cart = EntRefToEntIndex(g_AotTankCartRef);
