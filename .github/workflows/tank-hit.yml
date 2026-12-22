@@ -1,9 +1,10 @@
 name: Tank hit test
 
 # What hits a Tank on a payload map, and how smoothly the payload bar follows
-# it (#98), on free GitHub-hosted runners: each map and AOT version is a job
-# that installs a TF2 dedicated server and runs tools/tank-hit-check.ts on it
-# (through tools/map-sweep-lane.sh with TANK_HIT=1), bots only.
+# it (#98), or how the cart comes back after the last Tank (#99), on free
+# GitHub-hosted runners: each map and AOT version is a job that installs a TF2
+# dedicated server and runs tools/tank-hit-check.ts or tools/tank-cart-check.ts
+# on it (through tools/map-sweep-lane.sh), bots only.
 #
 # Run by hand only (Actions > Tank hit test > Run workflow, or
 # gh workflow run tank-hit.yml -f maps=pl_upward,pl_badwater).
@@ -20,6 +21,11 @@ on:
         description: AOT releases to test, comma separated; "code" is this branch's code
         required: true
         default: code
+      check:
+        description: "hit: what hits the Tank (#98). cart: how the cart comes back after it (#99)"
+        type: choice
+        options: [hit, cart]
+        default: hit
 
 permissions:
   contents: read
@@ -68,7 +74,8 @@ jobs:
         env:
           MAP: ${{ matrix.map }}
           AOT_VERSION: ${{ matrix.version != 'code' && matrix.version || '' }}
-          TANK_HIT: "1"
+          TANK_HIT: ${{ inputs.check == 'hit' && '1' || '' }}
+          TANK_CART: ${{ inputs.check == 'cart' && '1' || '' }}
           TF2: /mnt/tf2
           OUT: dist/tank-hit
         run: bash tools/map-sweep-lane.sh
@@ -76,11 +83,11 @@ jobs:
         env:
           TITLE: ${{ matrix.map }} ${{ matrix.version }}
         run: |
-          { echo "## $TITLE"; echo '```'; grep -a -E "TANKHIT\] (MODEL|BONES|LAUNCHER|HITS|SURFACE|FLOOR|PAST|BAR|COST|RESULT)|^(pass|FAIL)" dist/tank-hit/tank-hit.txt | cut -c1-300; echo '```'; } >> "$GITHUB_STEP_SUMMARY" || true
+          { echo "## $TITLE"; echo '```'; grep -a -E "TANKCART\]|TANKHIT\] (MODEL|BONES|LAUNCHER|HITS|SURFACE|FLOOR|PAST|BAR|COST|RESULT)|^(pass|FAIL)" dist/tank-hit/tank-hit.txt | cut -c1-300; echo '```'; } >> "$GITHUB_STEP_SUMMARY" || true
       - if: always()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
-          name: tank-hit-${{ matrix.map }}-${{ matrix.version }}
+          name: tank-${{ inputs.check }}-${{ matrix.map }}-${{ matrix.version }}
           path: |
             dist/tank-hit/tank-hit.txt
             dist/tank-hit/console.log

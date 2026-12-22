@@ -124,12 +124,16 @@ export const aotTestFiles: AotFile[] = [
 	file("addons/sourcemod/scripting/tests/aot_team_vote_test.sp"),
 	file("addons/sourcemod/scripting/tests/aot_mode_early_test.sp"),
 	file("addons/sourcemod/scripting/tests/aot_cp_test.sp"),
+	file("addons/sourcemod/scripting/tests/aot_tank_cart_test.sp"),
 	file("addons/sourcemod/scripting/tests/aot_tank_hit_test.sp"),
 ];
 /** Includes of the test plugins: line-checked, not compiled on their own. */
 export const aotTestIncludes: AotFile[] = [
 	file("addons/sourcemod/scripting/tests/aot_host_check/map_state.inc"),
 	file("addons/sourcemod/scripting/tests/aot_host_check/sweep.inc"),
+	file("addons/sourcemod/scripting/tests/aot_tank_cart_test/measure.inc"),
+	file("addons/sourcemod/scripting/tests/aot_tank_cart_test/setup.inc"),
+	file("addons/sourcemod/scripting/tests/aot_tank_cart_test/shown.inc"),
 	file("addons/sourcemod/scripting/tests/aot_tank_hit_test/bar.inc"),
 	file("addons/sourcemod/scripting/tests/aot_tank_hit_test/count.inc"),
 	file("addons/sourcemod/scripting/tests/aot_tank_hit_test/model.inc"),

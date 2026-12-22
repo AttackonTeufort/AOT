@@ -12,6 +12,7 @@
 # WINS=1 also runs the win check (tools/win-check.ts, #94) with that AOT and once more without AOT: bots win round
 # after round and the server has to stay up. A crash with AOT fails the map; win-check.txt holds both lines.
 # TANK_HIT=1 runs the Tank hit check (tools/tank-hit-check.ts, #98) in place of the host check: tank-hit.txt.
+# TANK_CART=1 runs the Tank cart check (tools/tank-cart-check.ts, #99) in its place: tank-hit.txt too.
 # FASTDL=<url> is where a map comes from that is neither in TF2 nor on the Workshop list (<url>/maps/<map>.bsp.bz2).
 # The map passes when robots spawned and left their spawn room (the host check's RESULT line: wave 1 started and
 # robots moved out or took an objective), AOT did not have to move 5 or more of them out (host-check-stands.ts) and
@@ -112,8 +113,9 @@ elif [ -n "$AOT_VERSION" ]; then
 	note "AOT $AOT_VERSION sha256 ${sum:0:16}"
 fi
 
-if [ -n "${TANK_HIT:-}" ]; then
-	timeout 2400 bun tools/tank-hit-check.ts --server "$TF2" --map "$MAP" "${release[@]}" --out "$OUT" 2>&1 | tee "$OUT/tank-hit.txt"
+if [ -n "${TANK_HIT:-}${TANK_CART:-}" ]; then
+	check=tank-hit; [ -z "${TANK_CART:-}" ] || check=tank-cart
+	timeout 2400 bun "tools/$check-check.ts" --server "$TF2" --map "$MAP" "${release[@]}" --out "$OUT" 2>&1 | tee "$OUT/tank-hit.txt"
 	exit "${PIPESTATUS[0]}"
 fi
 

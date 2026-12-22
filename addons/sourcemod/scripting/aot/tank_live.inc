@@ -197,6 +197,8 @@ void RestoreAotTankCart()
     if (g_AotTankCartParts.Length > 0)
     {
         AotTrace("aot_tank_cart", "restored=%d", g_AotTankCartParts.Length);
+        SettleAotTankCart();
+        FreeAotTankCartPlayers();
     }
     g_AotTankCartParts.Clear();
     LandAotTankCart();

@@ -83,7 +83,7 @@ for (local child = self.FirstMoveChild(); child != null; child = child.NextMoveP
 }
 
 /** This code as a release folder. */
-async function buildRelease(out: string): Promise<string> {
+export async function buildRelease(out: string): Promise<string> {
 	const smx = join(out, "aot.smx");
 	await compilePlugin(COMPILERS[0], "aot.sp", smx);
 	const folder = join(out, "release");
@@ -91,7 +91,8 @@ async function buildRelease(out: string): Promise<string> {
 	return folder;
 }
 
-async function play(server: string, port: number, map: string): Promise<string> {
+/** A server on the map until the test plugin prints its result (tag) or the time is up; its console log. */
+export async function play(server: string, port: number, map: string, tag = "TANKHIT", seconds = RUN_SECONDS): Promise<string> {
 	const args = ["-game", "tf", "-console", "-condebug", "-nohltv", "-port", String(port), "+ip", "127.0.0.1", "+maxplayers", "32", "+sv_lan", "1"];
 	args.push("+tf_allow_server_hibernation", "0", "+map", map);
 	const child = spawn(join(server, "srcds_run_64"), args, { cwd: server, stdio: "ignore" });
@@ -104,14 +105,28 @@ async function play(server: string, port: number, map: string): Promise<string> 
 	});
 	const log = join(server, "tf/console.log");
 	const read = async () => (existsSync(log) ? await readFile(log, "latin1") : "");
-	const deadline = Date.now() + RUN_SECONDS * 1000;
-	while (ended === "" && Date.now() < deadline && !(await read()).includes("[TANKHIT] RESULT")) {
+	const deadline = Date.now() + seconds * 1000;
+	while (ended === "" && Date.now() < deadline && !(await read()).includes(`[${tag}] RESULT`)) {
 		await new Promise((done) => setTimeout(done, 2000));
 	}
 	console.log(`the server ${ended === "" ? "ran to the end of the check" : `stopped: ${ended}`}`);
 	if (ended === "") child.kill("SIGKILL");
 	await new Promise((done) => setTimeout(done, 2000));
 	return await read();
+}
+
+/** AOT's settings with the test's mission, the humans on RED. */
+export async function missionSettings(files: AotFile[], out: string): Promise<void> {
+	const cfg = files.find(({ to }) => to === "cfg/sourcemod/aot.cfg");
+	if (!cfg) {
+		throw new Error("the release has no cfg/sourcemod/aot.cfg");
+	}
+	let settings = await readFile(cfg.from, "utf8");
+	for (const [name, value] of [["aot_popfile", MISSION], ["aot_team_start", "red"], ["aot_blu_role", "attack"]]) {
+		settings = settings.replace(new RegExp(`^${name} .*$`, "m"), `${name} "${value}"`);
+	}
+	await writeFile(join(out, "aot.cfg"), settings);
+	cfg.from = join(out, "aot.cfg");
 }
 
 async function main(argv: readonly string[]): Promise<void> {
@@ -145,16 +160,7 @@ async function main(argv: readonly string[]): Promise<void> {
 	await compilePlugin(COMPILERS[0], "tests/aot_tank_hit_test.sp", smx);
 	const release = given.get("--release");
 	const files: AotFile[] = await releaseFiles(release ? resolve(release) : await buildRelease(out), out);
-	const cfg = files.find(({ to }) => to === "cfg/sourcemod/aot.cfg");
-	if (!cfg) {
-		throw new Error("the release has no cfg/sourcemod/aot.cfg");
-	}
-	let settings = await readFile(cfg.from, "utf8");
-	for (const [name, value] of [["aot_popfile", MISSION], ["aot_team_start", "red"], ["aot_blu_role", "attack"]]) {
-		settings = settings.replace(new RegExp(`^${name} .*$`, "m"), `${name} "${value}"`);
-	}
-	await writeFile(join(out, "aot.cfg"), settings);
-	cfg.from = join(out, "aot.cfg");
+	await missionSettings(files, out);
 	files.push(
 		{ from: smx, to: "addons/sourcemod/plugins/aot_tank_hit_test.smx" },
 		{ from: join(out, "points.txt"), to: "addons/sourcemod/data/aot_tank_points.txt" },
