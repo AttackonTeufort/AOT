@@ -18,3 +18,9 @@ test("a server that reaches the end passed, one where nobody won or that never p
 	expect(winVerdict("no AOT", "cp_a", { exit: "exit code 1", text: "" })).toStartWith("none  cp_a, no AOT: the server stopped (exit code 1) before the first win");
 	expect(winVerdict("no AOT", "cp_a", { exit: null, text: WIN })).toStartWith("none  cp_a, no AOT: out of time");
 });
+
+test("with AOT, a list of exits longer than the mesh fails even when the server stays up", () => {
+	const text = `${MESH}${WIN}[WINCHECK] WON n=1 team=red\n[WINCHECK] DONE map=cp_a asked=1 won=1\n`;
+	expect(winVerdict("AOT", "cp_a", { exit: null, text })).toStartWith("FAIL  cp_a, AOT: the server stayed up, but TF2's list of exits (RED 48, BLU 555) was longer than its mesh of 410 areas");
+	expect(winVerdict("no AOT", "cp_a", { exit: null, text })).toStartWith("pass  cp_a, no AOT: ");
+});

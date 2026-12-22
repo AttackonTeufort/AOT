@@ -30,7 +30,13 @@ const RUN_SECONDS = 900;
 
 export type WinRun = { exit: string | null; text: string };
 
-/** One run's line: did the server outlive every win? */
+const NO_AOT = "no AOT";
+
+/**
+ * One run's line: did the server outlive every win? With AOT it also fails
+ * when a side's list of exits is longer than the mesh: TF2 then reads past the
+ * mesh's end (win-check.nut), which does not crash every time.
+ */
 export function winVerdict(name: string, map: string, { exit, text }: WinRun): string {
 	const wins = [...text.matchAll(/\[WINCHECK\] WIN n=(\d+) team=(\w+) wave=(\d) red=(\d+) blu=(\d+)/g)];
 	const meshes = [...text.matchAll(/\[WINCHECK\] MESH areas=(\d+) red_points=(\d+) red_exits=(\d+) blu_points=(\d+) blu_exits=(\d+)/g)];
@@ -40,6 +46,10 @@ export function winVerdict(name: string, map: string, { exit, text }: WinRun): s
 	const counts = mesh
 		? `; the mesh has ${mesh[1]} areas, RED ${mesh[2]} spawn points and ${mesh[3]} listed exits, BLU ${mesh[4]} and ${mesh[5]}`
 		: "";
+	const over = meshes.find((counted) => Math.max(Number(counted[3]), Number(counted[5])) > Number(counted[1]));
+	if (/\[WINCHECK\] DONE /.test(text) && over && name !== NO_AOT) {
+		return `FAIL  ${map}, ${name}: the server stayed up, but TF2's list of exits (RED ${over[3]}, BLU ${over[5]}) was longer than its mesh of ${over[1]} areas`;
+	}
 	if (/\[WINCHECK\] DONE /.test(text)) {
 		return `${won > 0 ? "pass" : "none"}  ${map}, ${name}: the server stayed up through ${won} of ${wins.length} wins${counts}`;
 	}
@@ -110,7 +120,7 @@ async function main(argv: readonly string[]): Promise<void> {
 	}
 	const server = resolve(given.get("--server") as string);
 	const out = resolve(given.get("--out") ?? "dist/win-check");
-	const name = given.get("--name") ?? (release ? "AOT" : "no AOT");
+	const name = given.get("--name") ?? (release ? "AOT" : NO_AOT);
 	await mkdir(out, { recursive: true });
 	const smx = join(out, "aot_win_check.smx");
 	await compilePlugin(COMPILERS[0], "tests/aot_win_check.sp", smx);
