@@ -10,6 +10,8 @@ name: Map sweep
 #
 # Run by hand only (Actions > Map sweep > Run workflow, or
 # gh workflow run map-sweep.yml -f maps=pl_upward,koth_slime -f teams=red,blu).
+# versions checks releases in place of this branch's code, side by side; wins
+# adds the win check (tools/win-check.ts, #94).
 # Every action is pinned by its full commit SHA, as in build.yml.
 
 on:
@@ -25,6 +27,19 @@ on:
         default: red,blu
       missions:
         description: Missions every map runs in place of its own, comma separated, TF2's own too (mvm_decoy_advanced); empty for each map's own
+        required: false
+        default: ""
+      versions:
+        description: AOT releases to check, comma separated (1.5.6,1.5.7); empty for this branch's code
+        required: false
+        default: ""
+      wins:
+        description: Also let bots win round after round, with AOT and without it, and see that the server stays up
+        type: boolean
+        required: false
+        default: false
+      fastdl:
+        description: Download address (sv_downloadurl) for maps that are neither in TF2 nor on the Workshop list
         required: false
         default: ""
 
@@ -44,13 +59,16 @@ jobs:
           MAPS: ${{ inputs.maps }}
           TEAMS: ${{ inputs.teams }}
           MISSIONS: ${{ inputs.missions }}
+          VERSIONS: ${{ inputs.versions }}
         run: |
-          matrix=$(jq -cn --arg maps "$MAPS" --arg teams "$TEAMS" --arg missions "$MISSIONS" '
+          matrix=$(jq -cn --arg maps "$MAPS" --arg teams "$TEAMS" --arg missions "$MISSIONS" --arg versions "$VERSIONS" '
+            ($versions | split(",") | map(gsub("\\s"; "")) | map(select(test("^[0-9]+\\.[0-9]+\\.[0-9]+$"))) | if . == [] then [""] else . end) as $versions |
             ($missions | split(",") | map(gsub("\\s"; "")) | map(select(test("^[A-Za-z0-9_-]+$"))) | if . == [] then [""] else . end) as $missions |
             [($maps | split(",") | map(gsub("\\s"; "")) | map(select(test("^[a-z0-9_]+$")))[]) as $map
              | ($teams | split(",") | map(gsub("\\s"; "")) | map(select(. == "red" or . == "blu"))[]) as $team
              | $missions[] as $mission
-             | {map: $map, team: $team, mission: $mission, id: ([$map, $team, $mission] | map(select(. != "")) | join("-"))}] | {include: .}')
+             | $versions[] as $version
+             | {map: $map, team: $team, mission: $mission, version: $version, id: ([$map, $team, $mission, $version] | map(select(. != "")) | join("-"))}] | {include: .}')
           echo "$matrix" | jq -r '.include | length | "\(.) jobs"'
           echo "matrix=$matrix" >> "$GITHUB_OUTPUT"
 
@@ -62,7 +80,7 @@ jobs:
       fail-fast: false
       max-parallel: 20
       matrix: ${{ fromJSON(needs.plan.outputs.matrix) }}
-    name: ${{ matrix.map }} (${{ matrix.team }}) ${{ matrix.mission }}
+    name: ${{ matrix.map }} (${{ matrix.team }}) ${{ matrix.mission }} ${{ matrix.version }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -83,6 +101,9 @@ jobs:
           MAP: ${{ matrix.map }}
           TEAM: ${{ matrix.team }}
           MISSION: ${{ matrix.mission }}
+          AOT_VERSION: ${{ matrix.version }}
+          WINS: ${{ inputs.wins && '1' || '' }}
+          FASTDL: ${{ inputs.fastdl }}
           TF2: /mnt/tf2
           OUT: dist/map-sweep/${{ matrix.id }}
         run: bash tools/map-sweep-lane.sh
@@ -94,6 +115,8 @@ jobs:
             dist/map-sweep/*/verdict.json
             dist/map-sweep/*/host-check.txt
             dist/map-sweep/*/aot-log.txt
+            dist/map-sweep/*/win-check.txt
+            dist/map-sweep/*/segfaults.txt
           retention-days: 14
       - if: always()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
@@ -101,6 +124,7 @@ jobs:
           name: logs-${{ matrix.id }}
           path: |
             dist/map-sweep/*/console.log
+            dist/map-sweep/*/win-*.log
             dist/map-sweep/*/steamcmd.log
           retention-days: 7
 
@@ -121,9 +145,9 @@ jobs:
           files=$(find verdicts -name verdict.json | sort)
           {
             [ -n "$files" ] && jq -rs '"## Map sweep: \(map(select(.verdict == "pass")) | length) pass, \(map(select(.verdict != "pass")) | length) fail, of \(length) runs\n"' $files
-            echo "| Map | Humans | Mission | Result | Cause | Robots | Left spawn | Moved out by AOT | aot.smx errors | Other host check fails |"
-            echo "|---|---|---|---|---|---|---|---|---|---|"
-            [ -n "$files" ] && jq -rs 'sort_by(.verdict == "pass", .map, .team, .mission)[] | "| `\(.map)` | \(.team) | \(.mission // "") | \(.verdict) | \(.cause | gsub("\\|"; "/")) | \(.robots) | \(.moved) | \(.stands) | \(.aotErrors) | \(.otherFails | length) |"' $files
+            echo "| Map | Humans | Mission | AOT | Result | Cause | Robots | Left spawn | Moved out by AOT | aot.smx errors | Other host check fails | Win check |"
+            echo "|---|---|---|---|---|---|---|---|---|---|---|---|"
+            [ -n "$files" ] && jq -rs 'sort_by(.verdict == "pass", .map, .team, .mission, .version)[] | "| `\(.map)` | \(.team) | \(.mission // "") | \(.version // "" | if . == "" then "this branch" else . end) | \(.verdict) | \(.cause | gsub("\\|"; "/")) | \(.robots) | \(.moved) | \(.stands) | \(.aotErrors) | \(.otherFails | length) | \(.wins // [] | join("<br>") | gsub("\\|"; "/")) |"' $files
           } > out/summary.md
           cat out/summary.md >> "$GITHUB_STEP_SUMMARY"
           cat out/summary.md

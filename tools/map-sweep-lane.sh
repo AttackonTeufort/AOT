@@ -7,6 +7,10 @@
 #   MAP=pl_upward TEAM=red [MISSION=mvm_decoy_advanced] [TF2=/mnt/tf2] [OUT=dist/map-sweep/<map>-<team>] bash tools/map-sweep-lane.sh
 # MISSION is the mission the map runs in place of its own, one of AOT's or TF2's own (#16); the map then also has to
 # run that one to pass.
+# AOT_VERSION=1.5.6 checks that release (its zip from GitHub, against its SHA-256) in place of the code checked out.
+# WINS=1 also runs the win check (tools/win-check.ts, #94) with that AOT and once more without AOT: bots win round
+# after round and the server has to stay up. A crash with AOT fails the map; win-check.txt holds both lines.
+# FASTDL=<url> is where a map comes from that is neither in TF2 nor on the Workshop list (<url>/maps/<map>.bsp.bz2).
 # The map passes when robots spawned and left their spawn room (the host check's RESULT line: wave 1 started and
 # robots moved out or took an objective), AOT did not have to move 5 or more of them out (host-check-stands.ts) and
 # SourceMod logged no error from aot.smx. The host check's other checks (wave panel, nests, map file and API, ...)
@@ -15,15 +19,17 @@
 set -u
 cd "$(dirname "$0")/.."
 MAP=${MAP:?MAP=<map> is required}; TEAM=${TEAM:-red}; MISSION=${MISSION:-}
-TF2=${TF2:-/mnt/tf2}; OUT=${OUT:-dist/map-sweep/$MAP-$TEAM${MISSION:+-$MISSION}}; STEAMCMD=${STEAMCMD:-$HOME/steamcmd}
+AOT_VERSION=${AOT_VERSION:-}; WINS=${WINS:-}; FASTDL=${FASTDL:-}
+TF2=${TF2:-/mnt/tf2}; OUT=${OUT:-dist/map-sweep/$MAP-$TEAM${MISSION:+-$MISSION}${AOT_VERSION:+-$AOT_VERSION}}; STEAMCMD=${STEAMCMD:-$HOME/steamcmd}
 mkdir -p "$OUT"; OUT=$(cd "$OUT" && pwd)
-note() { echo "SWEEP $MAP $TEAM${MISSION:+ $MISSION} | $*"; }
+note() { echo "SWEEP $MAP $TEAM${MISSION:+ $MISSION}${AOT_VERSION:+ $AOT_VERSION} | $*"; }
 verdict() { # <pass|fail|error> <cause> [robots moved stands aotErrors hostRc]
-	jq -n --arg map "$MAP" --arg team "$TEAM" --arg mission "$MISSION" --arg verdict "$1" --arg cause "$2" --argjson robots "${3:-0}" \
+	jq -n --arg map "$MAP" --arg team "$TEAM" --arg mission "$MISSION" --arg version "$AOT_VERSION" --arg verdict "$1" --arg cause "$2" --argjson robots "${3:-0}" \
 		--argjson moved "${4:-0}" --argjson stands "${5:-0}" --argjson aotErrors "${6:-0}" --argjson hostRc "${7:-0}" \
 		--arg other "$(grep -a -E '^FAIL  ' "$OUT/host-check.txt" 2>/dev/null | grep -a -v -E "^FAIL  $MAP(:|, spawn room)" | cut -c1-200 | head -8)" \
+		--arg wins "$(cat "$OUT/win-check.txt" 2>/dev/null | cut -c1-400)" \
 		--arg to "$(grep -a -o "moved from .* to [-0-9]* [-0-9]* [-0-9]*" "$OUT/aot-log.txt" 2>/dev/null | sed 's/.* to //' | sort | uniq -c | sort -rn | head -5)" \
-		'{map:$map, team:$team, mission:$mission, verdict:$verdict, cause:$cause, robots:$robots, moved:$moved, stands:$stands, aotErrors:$aotErrors, hostRc:$hostRc, otherFails:($other | split("\n") | map(select(. != ""))), movedTo:($to | split("\n") | map(select(. != "") | sub("^ +"; "")))}' \
+		'{map:$map, team:$team, mission:$mission, version:$version, verdict:$verdict, cause:$cause, robots:$robots, moved:$moved, stands:$stands, aotErrors:$aotErrors, hostRc:$hostRc, otherFails:($other | split("\n") | map(select(. != ""))), wins:($wins | split("\n") | map(select(. != ""))), movedTo:($to | split("\n") | map(select(. != "") | sub("^ +"; "")))}' \
 		> "$OUT/verdict.json"
 	note "$1: $2"
 	[ "$1" = pass ]
@@ -67,6 +73,12 @@ fi
 # A Workshop map: its file from Steam's public API (no key) into tf/maps.
 if [ ! -f "$TF2/tf/maps/$MAP.bsp" ]; then
 	id=$(jq -r --arg m "$MAP" '.[] | select(.map == $m) | .workshopId' site/src/data/workshop-maps.json)
+	if [ -z "$id" ] && [ -n "$FASTDL" ]; then
+		curl -fsSL "${FASTDL%/}/maps/$MAP.bsp.bz2" | bunzip2 > "$TF2/tf/maps/$MAP.bsp"
+		[ -s "$TF2/tf/maps/$MAP.bsp" ] || { rm -f "$TF2/tf/maps/$MAP.bsp"; verdict error "$MAP.bsp.bz2 did not download from the FASTDL address"; exit 2; }
+	fi
+fi
+if [ ! -f "$TF2/tf/maps/$MAP.bsp" ]; then
 	[ -n "$id" ] || { verdict error "no $MAP.bsp in TF2 and not on the Workshop list"; exit 2; }
 	url=$(curl -fsS -d itemcount=1 -d "publishedfileids[0]=$id" https://api.steampowered.com/ISteamRemoteStorage/GetPublishedFileDetails/v1/ | jq -r '.response.publishedfiledetails[0].file_url // empty')
 	if [ -n "$url" ]; then
@@ -81,9 +93,29 @@ if [ ! -f "$TF2/tf/maps/$MAP.bsp" ]; then
 	note "Workshop $id: $(du -h "$TF2/tf/maps/$MAP.bsp" | cut -f1)"
 fi
 
+# The release asked for, in place of the code checked out.
+release=()
+if [ -n "$AOT_VERSION" ]; then
+	from=https://github.com/AttackonTeufort/AOT/releases/download/v$AOT_VERSION; zip=$OUT/aot-$AOT_VERSION.zip
+	curl -fsSL "$from/aot-$AOT_VERSION.zip" -o "$zip" && sum=$(curl -fsSL "$from/aot-$AOT_VERSION.zip.sha256" | cut -c1-64) || { verdict error "AOT $AOT_VERSION has no release to download"; exit 2; }
+	echo "$sum  $zip" | sha256sum -c --quiet || { verdict error "aot-$AOT_VERSION.zip is not the file its SHA-256 names"; exit 2; }
+	release=(--release "$zip")
+	note "AOT $AOT_VERSION sha256 ${sum:0:16}"
+fi
+
 # The check. Its own limit is 35 minutes for one map (host-check.ts BOOT, MAP and NAV seconds).
-AOT_CHECK_TEAM=$TEAM timeout 2700 bun tools/host-check.ts --server "$TF2" --maps "$MAP" ${MISSION:+--mission "$MISSION"} --out "$OUT" > "$OUT/host-check.txt" 2>&1
+AOT_CHECK_TEAM=$TEAM timeout 2700 bun tools/host-check.ts --server "$TF2" --maps "$MAP" ${MISSION:+--mission "$MISSION"} "${release[@]}" --out "$OUT" > "$OUT/host-check.txt" 2>&1
 rc=$?
+# Bots that win round after round, with this AOT and without any (#94). The kernel's line of a crash holds the
+# address in the server's code, which tells one crash from another.
+if [ -n "$WINS" ]; then
+	[ ${#release[@]} -gt 0 ] || release=(--release "$OUT/release")
+	for with in aot none; do
+		if [ "$with" = aot ]; then what=("${release[@]}" --name "AOT${AOT_VERSION:+ $AOT_VERSION}"); else what=(--none --name "no AOT"); fi
+		timeout 1200 bun tools/win-check.ts --server "$TF2" --map "$MAP" "${what[@]}" --nav "$OUT/navs/$MAP.nav" --out "$OUT" 2>&1 | tail -3 | tee -a "$OUT/win-check.txt" | sed "s/^/SWEEP $MAP $TEAM | /"
+	done
+	sudo -n dmesg 2>/dev/null | grep -a "srcds_linux.*segfault" | sed 's/^/kernel: /' | tee "$OUT/segfaults.txt"
+fi
 # AOT's own log lines (SourceMod's L*.log): where it moved robots that stood in their spawn room, joins, nav builds.
 cat "$TF2"/tf/addons/sourcemod/logs/L*.log 2>/dev/null | grep -a "AOT: " | cut -c1-300 > "$OUT/aot-log.txt"
 grep -a -o "moved from .* to [-0-9]* [-0-9]* [-0-9]*" "$OUT/aot-log.txt" | sed 's/.* to //' | sort | uniq -c | sort -rn | head -5 | sed "s/^/SWEEP $MAP $TEAM | moved robots to /"
@@ -105,6 +137,8 @@ elif [ "$stands" -ge 5 ]; then
 	verdict fail "spawn room: AOT had to move $stands robots out" "$robots" "$moved" "$stands" "$aot" "$rc"
 elif [ "$aot" -gt 0 ]; then
 	verdict fail "$aot error lines from aot.smx" "$robots" "$moved" "$stands" "$aot" "$rc"
+elif grep -q "^FAIL" "$OUT/win-check.txt" 2>/dev/null; then
+	verdict fail "win check: $(grep -m1 "^FAIL" "$OUT/win-check.txt" | sed 's/^FAIL  [^:]*: //' | cut -c1-200)" "$robots" "$moved" "$stands" "$aot" "$rc"
 else
 	verdict pass "$moved of $robots robots left their spawn" "$robots" "$moved" "$stands" "$aot" "$rc"
 fi
