@@ -152,9 +152,3 @@ bool IsRobot(int client)
 {
     return client >= 1 && client <= MaxClients && IsClientInGame(client) && AOT_IsMissionBot(client) && GetClientTeam(client) == RobotSide();
 }
-
-bool IsWaveRunning()
-{
-    int resource = Resource();
-    return resource != -1 && GetEntProp(resource, Prop_Send, "m_bMannVsMachineBetweenWaves") == 0;
-}
