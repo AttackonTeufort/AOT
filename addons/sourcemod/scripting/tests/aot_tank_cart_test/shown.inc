@@ -114,13 +114,13 @@ Action WatchCart(int tank, float passed)
     if (tank != -1)
     {
         // The next Tank is out.
-        bool forward = Progress() > g_ShownProgress;
+        bool wentOn = Progress() > g_ShownProgress;
         PrintToServer("[TANKCART] END case=%d moved=%.0f progress=%.3f->%.3f told=%d", g_Case, moved, g_ShownProgress, Progress(), g_Told);
         if (g_MovedAt == 0.0)
         {
             Fail(g_Case == CASE_PUSH ? "not_pushed" : "no_roll_back");
         }
-        else if (forward != (g_Case == CASE_PUSH))
+        else if (wentOn != (g_Case == CASE_PUSH))
         {
             Fail("wrong_way");
         }
