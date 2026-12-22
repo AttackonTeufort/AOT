@@ -124,11 +124,17 @@ export const aotTestFiles: AotFile[] = [
 	file("addons/sourcemod/scripting/tests/aot_team_vote_test.sp"),
 	file("addons/sourcemod/scripting/tests/aot_mode_early_test.sp"),
 	file("addons/sourcemod/scripting/tests/aot_cp_test.sp"),
+	file("addons/sourcemod/scripting/tests/aot_tank_hit_test.sp"),
 ];
 /** Includes of the test plugins: line-checked, not compiled on their own. */
 export const aotTestIncludes: AotFile[] = [
 	file("addons/sourcemod/scripting/tests/aot_host_check/map_state.inc"),
 	file("addons/sourcemod/scripting/tests/aot_host_check/sweep.inc"),
+	file("addons/sourcemod/scripting/tests/aot_tank_hit_test/bar.inc"),
+	file("addons/sourcemod/scripting/tests/aot_tank_hit_test/count.inc"),
+	file("addons/sourcemod/scripting/tests/aot_tank_hit_test/model.inc"),
+	file("addons/sourcemod/scripting/tests/aot_tank_hit_test/setup.inc"),
+	file("addons/sourcemod/scripting/tests/aot_tank_hit_test/shots.inc"),
 ];
 /** The release's own files: the README (install, settings, the API) and the license. */
 export const aotDocs: AotFile[] = [file("README.md"), file("LICENSE")];

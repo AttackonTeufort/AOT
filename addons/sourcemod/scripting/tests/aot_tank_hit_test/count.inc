@@ -1,0 +1,169 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
+// Copyright (C) 2020-2026 Attack on Teufort contributors
+//
+// The Tank hit test's counts: which shots the Tank took, where, and what the
+// rockets beside it did. Included from tests/aot_tank_hit_test.sp.
+
+#define MISSES_PRINTED 60
+
+int g_MissesPrinted;
+// [drive or not][size][side][weapon]
+int g_Fired[2][SIZES][SIDES][WEAPONS];
+int g_Hits[2][SIZES][SIDES][WEAPONS];
+int g_Covered[SIZES][SIDES];
+// How far before the seen surface the box stops a shot: the most, the sum, and
+// the furthest behind the surface it did.
+float g_EarlyMost[SIZES][SIDES][2];
+float g_EarlySum[SIZES][SIDES][2];
+float g_LateMost[SIZES][SIDES][2];
+// [size][launcher][distance]: fired, touched the Tank, hurt it; damage and gaps.
+int g_Floor[SIZES][LAUNCHERS][DISTANCES][3];
+float g_FloorSum[SIZES][LAUNCHERS][DISTANCES][3];
+int g_Past[SIZES][LAUNCHERS][PASTS][3];
+float g_PastSum[SIZES][LAUNCHERS][PASTS][3];
+
+void CountTrace(int index, int side, int weapon, bool hit, float room, const float start[3])
+{
+    g_Fired[0][g_Size][side][weapon]++;
+    if (!hit)
+    {
+        PrintMiss("stop", weapon, side, index, -1);
+        return;
+    }
+    g_Hits[0][g_Size][side][weapon]++;
+    float end[3];
+    TR_GetEndPosition(end);
+    float early = room - GetVectorDistance(start, end);
+    g_EarlySum[g_Size][side][weapon] += early;
+    if (early > g_EarlyMost[g_Size][side][weapon])
+    {
+        g_EarlyMost[g_Size][side][weapon] = early;
+    }
+    if (-early > g_LateMost[g_Size][side][weapon])
+    {
+        g_LateMost[g_Size][side][weapon] = -early;
+    }
+}
+
+void PrintMiss(const char[] kind, int weapon, int side, int index, int other)
+{
+    if (g_MissesPrinted++ >= MISSES_PRINTED)
+    {
+        return;
+    }
+    char class[64] = "nothing";
+    if (other >= 0 && IsValidEntity(other))
+    {
+        GetEntityClassname(other, class, sizeof(class));
+    }
+    PrintToServer("[TANKHIT] MISS %s size=%.2f stop=%d weapon=%s side=%s part=%d at=%.0f,%.0f,%.0f went_off_on=%s", kind, g_Tanks[g_Size], g_Stop + 1, g_WeaponNames[weapon], g_SideNames[side],
+        g_Points.Get(index, 1), g_Points.Get(index, 2), g_Points.Get(index, 3), g_Points.Get(index, 4), class);
+}
+
+void CountShots()
+{
+    for (int row = 0; row < g_Shots.Length; row++)
+    {
+        Shot shot;
+        g_Shots.GetArray(row, shot);
+        int entity = EntRefToEntIndex(shot.ref);
+        if (entity != INVALID_ENT_REFERENCE)
+        {
+            RemoveEntity(entity);
+        }
+        if (shot.kind == KIND_STOP || shot.kind == KIND_DRIVE)
+        {
+            int drive = shot.kind == KIND_DRIVE ? 1 : 0;
+            g_Fired[drive][g_Size][shot.side][shot.weapon]++;
+            // A rocket that touched it went off on it; an arrow and a pipe have to have hurt it too.
+            if (shot.touched && (shot.weapon <= WEAPON_FAST || shot.blows > 0))
+            {
+                g_Hits[drive][g_Size][shot.side][shot.weapon]++;
+            }
+            else
+            {
+                PrintMiss(shot.touched ? "touched-no-damage" : (drive == 1 ? "drive" : "stop"), shot.weapon, shot.side, shot.what, shot.other);
+            }
+        }
+        else if (shot.kind == KIND_FLOOR)
+        {
+            CountBeside(shot, g_Floor[g_Size][shot.weapon][shot.what], g_FloorSum[g_Size][shot.weapon][shot.what]);
+        }
+        else
+        {
+            CountBeside(shot, g_Past[g_Size][shot.weapon][shot.what], g_PastSum[g_Size][shot.weapon][shot.what]);
+        }
+    }
+    g_Shots.Clear();
+    g_Plan.Clear();
+}
+
+void CountBeside(Shot shot, int counts[3], float sums[3])
+{
+    if (shot.other == -1)
+    {
+        return;
+    }
+    counts[0]++;
+    counts[1] += shot.touched ? 1 : 0;
+    counts[2] += shot.blows > 0 ? 1 : 0;
+    sums[0] += shot.hurt;
+    sums[1] += shot.seenGap;
+    sums[2] += shot.boxGap;
+}
+
+void PrintBeside(const char[] kind, int size, int launcher, float distance, const int counts[3], const float sums[3])
+{
+    if (counts[0] > 0)
+    {
+        float count = float(counts[0]);
+        PrintToServer("[TANKHIT] %s size=%.2f launcher=%s distance=%.0f fired=%d touched=%d hurt=%d damage=%.0f seen_gap=%.0f box_gap=%.0f",
+            kind, g_Tanks[size], g_LauncherNames[launcher], distance, counts[0], counts[1], counts[2], sums[0] / count, sums[1] / count, sums[2] / count);
+    }
+}
+
+// The counts, a line each. Returns how many shots at the Tank it did not take.
+int PrintShots()
+{
+    int missed = 0;
+    for (int size = 0; size <= g_Size && size < SIZES; size++)
+    {
+        for (int drive = 0; drive < 2; drive++)
+        {
+            for (int side = 0; side < SIDES; side++)
+            {
+                char line[256];
+                for (int weapon = 0; weapon < WEAPONS; weapon++)
+                {
+                    int fired = g_Fired[drive][size][side][weapon];
+                    missed += fired - g_Hits[drive][size][side][weapon];
+                    if (fired > 0)
+                    {
+                        Format(line, sizeof(line), "%s %s=%d/%d", line, g_WeaponNames[weapon], g_Hits[drive][size][side][weapon], fired);
+                    }
+                }
+                PrintToServer("[TANKHIT] HITS %s size=%.2f side=%s%s", drive == 1 ? "drive" : "stop", g_Tanks[size], g_SideNames[side], line);
+            }
+        }
+        for (int side = 0; side < SIDES; side++)
+        {
+            float bullets = float(g_Hits[0][size][side][WEAPON_BULLET]);
+            float boxes = float(g_Hits[0][size][side][WEAPON_BOX]);
+            PrintToServer("[TANKHIT] SURFACE size=%.2f side=%s covered=%d bullet_early=%.1f most=%.1f late=%.1f box_early=%.1f most=%.1f late=%.1f", g_Tanks[size], g_SideNames[side], g_Covered[size][side],
+                bullets > 0.0 ? g_EarlySum[size][side][0] / bullets : 0.0, g_EarlyMost[size][side][0], g_LateMost[size][side][0],
+                boxes > 0.0 ? g_EarlySum[size][side][1] / boxes : 0.0, g_EarlyMost[size][side][1], g_LateMost[size][side][1]);
+        }
+        for (int launcher = 0; launcher < LAUNCHERS; launcher++)
+        {
+            for (int row = 0; row < DISTANCES; row++)
+            {
+                PrintBeside("FLOOR", size, launcher, g_Distances[row], g_Floor[size][launcher][row], g_FloorSum[size][launcher][row]);
+            }
+            for (int row = 0; row < PASTS; row++)
+            {
+                PrintBeside("PAST", size, launcher, g_Pasts[row], g_Past[size][launcher][row], g_PastSum[size][launcher][row]);
+            }
+        }
+    }
+    return missed;
+}

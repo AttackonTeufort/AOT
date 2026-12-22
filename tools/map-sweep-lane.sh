@@ -11,6 +11,7 @@
 # AOT_BUILD=<folder> checks the release zip in that folder, against the .sha256 beside it: a release not out yet.
 # WINS=1 also runs the win check (tools/win-check.ts, #94) with that AOT and once more without AOT: bots win round
 # after round and the server has to stay up. A crash with AOT fails the map; win-check.txt holds both lines.
+# TANK_HIT=1 runs the Tank hit check (tools/tank-hit-check.ts, #98) in place of the host check: tank-hit.txt.
 # FASTDL=<url> is where a map comes from that is neither in TF2 nor on the Workshop list (<url>/maps/<map>.bsp.bz2).
 # The map passes when robots spawned and left their spawn room (the host check's RESULT line: wave 1 started and
 # robots moved out or took an objective), AOT did not have to move 5 or more of them out (host-check-stands.ts) and
@@ -109,6 +110,11 @@ elif [ -n "$AOT_VERSION" ]; then
 	echo "$sum  $zip" | sha256sum -c --quiet || { verdict error "aot-$AOT_VERSION.zip is not the file its SHA-256 names"; exit 2; }
 	release=(--release "$zip")
 	note "AOT $AOT_VERSION sha256 ${sum:0:16}"
+fi
+
+if [ -n "${TANK_HIT:-}" ]; then
+	timeout 2400 bun tools/tank-hit-check.ts --server "$TF2" --map "$MAP" "${release[@]}" --out "$OUT" 2>&1 | tee "$OUT/tank-hit.txt"
+	exit "${PIPESTATUS[0]}"
 fi
 
 # The check. Its own limit is 35 minutes for one map (host-check.ts BOOT, MAP and NAV seconds).

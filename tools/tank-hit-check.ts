@@ -1,0 +1,162 @@
+// The Tank hit check (#98): does what a player sees of a Tank on a payload map
+// take his shots, and how smoothly does the payload bar follow it?
+//
+//   bun tools/tank-hit-check.ts --server <srcds folder> --map <map> [--release <zip>]
+//       [--out <folder>] [--port 27155]
+//
+// --server   a TF2 dedicated server with Metamod:Source and SourceMod, not
+//            running; its own plugins are moved aside for the run.
+// --release  a release's zip in place of the code checked out.
+// --out      where the console log and the results go, default dist/tank-hit.
+//
+// It reads the Tank's models out of the server's files (tools/tank-models.ts),
+// gives points on their outside to the test plugin
+// (addons/sourcemod/scripting/tests/aot_tank_hit_test.sp), plays the mission
+// adv_wormhole_wreck on the map and prints the plugin's lines. Exit 0 when
+// every shot at the Tank hit it. Linux only: the sweep's lane runs it
+// (tools/map-sweep-lane.sh with TANK_HIT=1, .github/workflows/tank-hit.yml).
+
+import { spawn } from "node:child_process";
+import { existsSync } from "node:fs";
+import { copyFile, mkdir, readFile, writeFile } from "node:fs/promises";
+import { join, resolve } from "node:path";
+
+import type { AotFile } from "./aot-files";
+import { installForCheck, restoreServer } from "./host-check-install";
+import { COMPILERS, compilePlugin, run } from "./sourcemod";
+import { boxCorners, extents, type Model, onTank, outsidePoints, readTankModels, SIDES, TANK_PARTS, type Vec } from "./tank-models";
+import { releaseFiles } from "./win-check";
+
+/** Seconds a run gets: the server's start and map, a mesh if the map has none, three Tanks. */
+const RUN_SECONDS = 1700;
+/** Points per part and side. */
+const POINTS = 30;
+const MISSION = "adv_wormhole_wreck";
+
+const show = ({ max, min }: { max: Vec; min: Vec }) => `(${min.map((value) => value.toFixed(0)).join(" ")})(${max.map((value) => value.toFixed(0)).join(" ")})`;
+
+/** The Tank's bones as its file has them, for the script that compares them with the Tank in play. */
+function boneScript(tank: Model): string {
+	const bones = tank.bones.slice(0, 64).map(({ name, toBone }) => {
+		const at = [0, 1, 2].map((column) => -[0, 1, 2].reduce((sum, row) => sum + (toBone[row * 4 + column] as number) * (toBone[row * 4 + 3] as number), 0));
+		return `	["${name}", ${at.map((value) => value.toFixed(2)).join(", ")}],`;
+	});
+	return `// Written by tools/tank-hit-check.ts: how far the Tank's bones are from where its model file has them.
+local bones = [
+${bones.join("\n")}
+]
+local scale = self.GetModelScale()
+local far = 0.0
+local name = "none"
+local found = 0
+foreach (bone in bones) {
+	local id = self.LookupBone(bone[0])
+	if (id < 0) continue
+	found++
+	local want = self.GetOrigin() + self.GetForwardVector() * (bone[1] * scale) - self.GetRightVector() * (bone[2] * scale) + self.GetUpVector() * (bone[3] * scale)
+	local off = (self.GetBoneOrigin(id) - want).Length()
+	if (off > far) { far = off; name = bone[0] }
+}
+printl("[TANKHIT] BONES found=" + found + " of=" + bones.len() + " furthest_off=" + far + " bone=" + name + " scale=" + scale)
+`;
+}
+
+/** This code as a release folder. */
+async function buildRelease(out: string): Promise<string> {
+	const smx = join(out, "aot.smx");
+	await compilePlugin(COMPILERS[0], "aot.sp", smx);
+	const folder = join(out, "release");
+	run(process.execPath, ["tools/package.ts", "--smx", smx, "--out", folder]);
+	return folder;
+}
+
+async function play(server: string, port: number, map: string): Promise<string> {
+	const args = ["-game", "tf", "-console", "-condebug", "-nohltv", "-port", String(port), "+ip", "127.0.0.1", "+maxplayers", "32", "+sv_lan", "1"];
+	args.push("+tf_allow_server_hibernation", "0", "+map", map);
+	const child = spawn(join(server, "srcds_run_64"), args, { cwd: server, stdio: "ignore" });
+	let ended = "";
+	child.on("exit", (code, signal) => {
+		ended = signal ?? `exit code ${code}`;
+	});
+	child.on("error", (error) => {
+		ended = error.message;
+	});
+	const log = join(server, "tf/console.log");
+	const read = async () => (existsSync(log) ? await readFile(log, "latin1") : "");
+	const deadline = Date.now() + RUN_SECONDS * 1000;
+	while (ended === "" && Date.now() < deadline && !(await read()).includes("[TANKHIT] RESULT")) {
+		await new Promise((done) => setTimeout(done, 2000));
+	}
+	console.log(`the server ${ended === "" ? "ran to the end of the check" : `stopped: ${ended}`}`);
+	if (ended === "") child.kill("SIGKILL");
+	await new Promise((done) => setTimeout(done, 2000));
+	return await read();
+}
+
+async function main(argv: readonly string[]): Promise<void> {
+	const given = new Map<string, string>();
+	for (let index = 0; index < argv.length; index += 2) {
+		given.set(argv[index] as string, argv[index + 1] ?? "");
+	}
+	const map = given.get("--map");
+	if (!given.get("--server") || !map) {
+		throw new Error("--server <srcds folder> and --map <map> are required");
+	}
+	const server = resolve(given.get("--server") as string);
+	const out = resolve(given.get("--out") ?? "dist/tank-hit");
+	await mkdir(out, { recursive: true });
+
+	const models = readTankModels(join(server, "tf/tf2_misc_dir.vpk"));
+	const tank = models[0] as Model;
+	const parts = models.map((model, index) => (index === 0 ? tank.vertices.map(({ at }) => at) : onTank(tank, model)));
+	for (const [index, places] of parts.entries()) {
+		console.log(`[TANKHIT] MODEL ${TANK_PARTS[index]} vertices=${places.length} seen=${show(extents(places))}`);
+	}
+	console.log(`[TANKHIT] MODEL hull=${show(tank.hull)} hit_boxes=${tank.boxes.length} ${show(extents(boxCorners(tank)))} all_seen=${show(extents(parts.flat()))}`);
+	const points = outsidePoints(parts, POINTS);
+	console.log(`[TANKHIT] MODEL points=${points.length} ${SIDES.map((side, index) => `${side}=${points.filter((point) => point.side === index).length}`).join(" ")}`);
+	const { max, min } = extents(parts.flat());
+	const lines = [[...min, ...max], ...points.map(({ at, part, side }) => [side, part, ...at])].map((row) => row.map((value) => Number(value.toFixed(2))).join(" "));
+	await writeFile(join(out, "points.txt"), `${lines.join("\n")}\n`);
+	await writeFile(join(out, "bones.nut"), boneScript(tank));
+
+	const smx = join(out, "aot_tank_hit_test.smx");
+	await compilePlugin(COMPILERS[0], "tests/aot_tank_hit_test.sp", smx);
+	const release = given.get("--release");
+	const files: AotFile[] = await releaseFiles(release ? resolve(release) : await buildRelease(out), out);
+	const cfg = files.find(({ to }) => to === "cfg/sourcemod/aot.cfg");
+	if (!cfg) {
+		throw new Error("the release has no cfg/sourcemod/aot.cfg");
+	}
+	let settings = await readFile(cfg.from, "utf8");
+	for (const [name, value] of [["aot_popfile", MISSION], ["aot_team_start", "red"], ["aot_blu_role", "attack"]]) {
+		settings = settings.replace(new RegExp(`^${name} .*$`, "m"), `${name} "${value}"`);
+	}
+	await writeFile(join(out, "aot.cfg"), settings);
+	cfg.from = join(out, "aot.cfg");
+	files.push(
+		{ from: smx, to: "addons/sourcemod/plugins/aot_tank_hit_test.smx" },
+		{ from: join(out, "points.txt"), to: "addons/sourcemod/data/aot_tank_points.txt" },
+		{ from: join(out, "bones.nut"), to: "scripts/vscripts/aot_tank_bones.nut" }
+	);
+	await installForCheck(server, files, true);
+	let log = "";
+	try {
+		log = await play(server, Number(given.get("--port") ?? 27155), map);
+		await copyFile(join(server, "tf/console.log"), join(out, "console.log")).catch(() => undefined);
+	} finally {
+		await restoreServer(server);
+	}
+	const wanted = /\[TANKHIT\]|^L .*(\[SM\]|error)|AOT: |AN ERROR HAS OCCURRED/i;
+	console.log(log.split(/\r?\n/).filter((line) => wanted.test(line)).map((line) => line.slice(0, 400)).slice(0, 600).join("\n"));
+	const passed = / pass=1/.test(/\[TANKHIT\] RESULT.*/.exec(log)?.[0] ?? "");
+	console.log(`${passed ? "pass" : "FAIL"}  ${map}: ${/\[TANKHIT\] RESULT (.*)/.exec(log)?.[1] ?? "no result (see console.log)"}`);
+	process.exitCode = passed ? 0 : 1;
+}
+
+if (import.meta.main) {
+	await main(process.argv.slice(2)).catch((error) => {
+		console.error(error instanceof Error ? error.message : String(error));
+		process.exitCode = 2;
+	});
+}

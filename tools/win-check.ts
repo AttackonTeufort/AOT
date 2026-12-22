@@ -69,7 +69,8 @@ async function filesUnder(folder: string, prefix = ""): Promise<string[]> {
 	return found;
 }
 
-async function releaseFiles(release: string, out: string): Promise<AotFile[]> {
+/** A release's files, from its folder or its zip. */
+export async function releaseFiles(release: string, out: string): Promise<AotFile[]> {
 	let folder = release;
 	if (!(await stat(release)).isDirectory()) {
 		folder = join(out, "win-release");
