@@ -1,6 +1,7 @@
 "use client";
 
 import * as Lightbox from "@ramka/react/lightbox";
+import { closeOnOutsideClick } from "@web/outside-close";
 import { ChevronLeft, ChevronRight, X, ZoomIn, ZoomOut } from "lucide-react";
 import { type ComponentProps, type ReactNode, type SyntheticEvent, useCallback, useState } from "react";
 
@@ -175,6 +176,8 @@ function MediaSlide({ item, index, total }: { item: MediaItem; index: number; to
 }
 
 function MediaViewer({ items, children }: { items: MediaItem[]; children: ReactNode }) {
+	const [handle] = useState(() => Lightbox.createHandle());
+	const [outsideClose] = useState(() => closeOnOutsideClick(handle));
 	const many = items.length > 1;
 	const hasImage = items.some((item) => item.kind !== "video");
 
@@ -184,6 +187,7 @@ function MediaViewer({ items, children }: { items: MediaItem[]; children: ReactN
 
 	return (
 		<Lightbox.Root
+			handle={handle}
 			onBeforeClose={pauseVideos}
 			onValueChange={pauseVideos}
 			scrollTriggerIntoView={[...SCROLL_TO_TRIGGER]}
@@ -196,6 +200,7 @@ function MediaViewer({ items, children }: { items: MediaItem[]; children: ReactN
 					aria-label={hasImage ? LABELS.imageViewer : LABELS.videoViewer}
 					className="mv-content"
 					data-many={many || undefined}
+					{...outsideClose}
 				>
 					<div className="mv-top mv-chrome">
 						{hasImage ? (

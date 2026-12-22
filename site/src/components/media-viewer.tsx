@@ -14,6 +14,7 @@
  */
 
 import * as Lightbox from "@ramka/react/lightbox";
+import { closeOnOutsideClick } from "@web/outside-close";
 import {
 	type CSSProperties,
 	type ReactNode,
@@ -226,6 +227,8 @@ export function MediaViewer({
 	items: MediaItem[];
 	children: ReactNode;
 }) {
+	const [handle] = useState(() => Lightbox.createHandle());
+	const [outsideClose] = useState(() => closeOnOutsideClick(handle));
 	const many = items.length > 1;
 	const hasImage = items.some((item) => item.kind !== "video");
 
@@ -235,6 +238,7 @@ export function MediaViewer({
 
 	return (
 		<Lightbox.Root
+			handle={handle}
 			onBeforeClose={pauseVideos}
 			onValueChange={pauseVideos}
 			scrollTriggerIntoView={[...SCROLL_TO_TRIGGER]}
@@ -247,6 +251,7 @@ export function MediaViewer({
 					aria-label={hasImage ? LABELS.imageViewer : LABELS.videoViewer}
 					className="mv-content"
 					data-many={many || undefined}
+					{...outsideClose}
 				>
 					<div className="mv-top mv-chrome">
 						{hasImage ? (
