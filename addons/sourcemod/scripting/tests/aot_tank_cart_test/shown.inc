@@ -12,6 +12,13 @@ float g_MovedAt;
 float g_LastMovedAt;
 float g_LastPlace[3];
 float g_ShownProgress;
+// When somebody was last at a cart that should roll back, and how often.
+float g_ClearedAt;
+int g_Cleared;
+// TF2 turns a train by the track ahead, and one that rolls back by the track
+// behind it: at a node its slope or its bend differs by itself.
+#define TURN_MOST 12.0
+#define TURN_BACK_MOST 45.0
 
 // In AOT's trace: the cart is solid again, the players in it are not free yet.
 void CartShown()
@@ -22,6 +29,8 @@ void CartShown()
     g_Told = false;
     g_MovedAt = 0.0;
     g_LastMovedAt = 0.0;
+    g_ClearedAt = 0.0;
+    g_Cleared = 0;
     int cart = RobotCart();
     int standIn = GetClientOfUserId(g_StandIn);
     if (cart != -1 && standIn > 0 && IsPlayerAlive(standIn))
@@ -98,7 +107,7 @@ Action WatchCart(int tank, float passed)
         float turned = Between(now, before);
         PrintToServer("[TANKCART] FACES case=%d shown_pitch=%.0f shown_yaw=%.0f moving_pitch=%.0f moving_yaw=%.0f turned=%.1f progress=%.3f",
             g_Case, Turn(g_ShownAngles[0]), Turn(g_ShownAngles[1]), Turn(angles[0]), Turn(angles[1]), turned, Progress());
-        if (turned > 12.0)
+        if (turned > (GetEntPropFloat(cart, Prop_Data, "m_flSpeed") < 0.0 ? TURN_BACK_MOST : TURN_MOST))
         {
             Fail("turned");
         }
@@ -130,9 +139,35 @@ Action WatchCart(int tank, float passed)
     return Plugin_Continue;
 }
 
+// Whoever stands at the cart keeps it from rolling back: back to their spawn.
+void ClearCart(int cart, float passed)
+{
+    float place[3];
+    float at[3];
+    GetEntPropVector(cart, Prop_Data, "m_vecAbsOrigin", place);
+    for (int client = 1; client <= MaxClients; client++)
+    {
+        if (!IsClientInGame(client) || !IsPlayerAlive(client))
+        {
+            continue;
+        }
+        GetEntPropVector(client, Prop_Data, "m_vecAbsOrigin", at);
+        if (GetVectorDistance(at, place) < 250.0)
+        {
+            TF2_RespawnPlayer(client);
+            g_ClearedAt = passed;
+            g_Cleared++;
+        }
+    }
+}
+
 // The last Tank's cart: when it starts to roll back, and where it stops.
 Action WatchRoll(int cart, float passed)
 {
+    if (g_MovedAt == 0.0)
+    {
+        ClearCart(cart, passed);
+    }
     bool rests = g_MovedAt > 0.0 && passed - g_LastMovedAt >= 4.0;
     if (!rests && passed < ROLL_MOST)
     {
@@ -154,13 +189,13 @@ Action WatchRoll(int cart, float passed)
             owner = GetEntProp(control, Prop_Send, "m_iTeamNum");
         }
     }
-    PrintToServer("[TANKCART] REST case=%d map_time=%d rolled_after=%.1f rests=%d at_progress=%.3f from=%.3f point_far=%.0f point_owner=%d robots=%d speed=%.0f",
-        g_Case, g_RecedeTime, g_MovedAt, rests, Progress(), g_ShownProgress, nearest, owner, RobotSide(), GetEntPropFloat(cart, Prop_Data, "m_flSpeed"));
+    PrintToServer("[TANKCART] REST case=%d map_time=%d rolled_after=%.1f cleared=%d last=%.1f rests=%d at_progress=%.3f from=%.3f point_far=%.0f point_owner=%d robots=%d speed=%.0f",
+        g_Case, g_RecedeTime, g_MovedAt, g_Cleared, g_ClearedAt, rests, Progress(), g_ShownProgress, nearest, owner, RobotSide(), GetEntPropFloat(cart, Prop_Data, "m_flSpeed"));
     if (g_MovedAt == 0.0)
     {
         Fail("no_roll_back");
     }
-    else if (FloatAbs(g_MovedAt - float(g_RecedeTime)) > 5.0)
+    else if (g_MovedAt < RecedeTime() - 5.0 || g_MovedAt > g_ClearedAt + RecedeTime() + 5.0)
     {
         Fail("roll_back_time");
     }
@@ -168,6 +203,13 @@ Action WatchRoll(int cart, float passed)
     JumpToWave();
     SetPhase(PHASE_TANK);
     return Plugin_Continue;
+}
+
+// The map's own seconds, or TF2's where it names none.
+float RecedeTime()
+{
+    ConVar own = FindConVar("tf_escort_recede_time");
+    return g_RecedeTime > 0 ? float(g_RecedeTime) : (own != null ? own.FloatValue : 30.0);
 }
 
 // The robot stands beside the cart. When it does not count as a pusher, TF2 is

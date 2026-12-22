@@ -11,9 +11,10 @@
 // track is as wide as its cart, and TF2 drives a Tank from node to node without
 // looking at how big it is, so at full size its sides and roof went through
 // walls, gates and ceilings. So a Tank gets the footprint of the cart whose
-// track it takes, its collision box with it: TF2 scales the box each time the
-// Tank turns. aot_tank_size sets one size for every map instead.
+// track it takes, and tank_box.inc keeps its collision box that size. aot_tank_size sets one size for every map instead.
 // Included from aot.sp, after tank_live.inc.
+
+#include "tank_box.inc"
 
 // The smallest and largest share of TF2's own size the cart may give a Tank,
 // and the share for a cart with no size to measure.
@@ -82,6 +83,7 @@ void SizeAotTank(int tank)
     float full[3];
     float cart[3];
     GetAotBoxSize(tank, full);
+    KeepAotTankFullBox(tank);
     bool measured = GetAotCartSize(cart);
     g_AotTankSize = g_CvarAotTankSize.FloatValue;
     if (g_AotTankSize <= 0.0)
@@ -95,6 +97,7 @@ void SizeAotTank(int tank)
         }
     }
     SetAotRobotScale(tank, g_AotTankSize);
+    StartAotTankBox(tank);
     // Its treads and its bomb are models of their own that follow it.
     int part = -1;
     while ((part = FindEntityByClassname(part, "prop_dynamic*")) != -1)

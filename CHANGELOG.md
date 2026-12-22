@@ -2,6 +2,14 @@
 
 What changed in each Attack on Teufort release, for server owners. Each section is that release's notes on GitHub.
 
+## Unreleased
+
+### Fixed
+
+- **Shots hit the whole Tank.** On payload maps, where a Tank is as big as the cart, TF2 shrank its solid box twice: at 35% of TF2's size the Tank stopped shots with only 12% of it, so rockets, arrows and bullets went through most of what players saw. The box is as big as the Tank now and turns with it.
+
+- **The payload cart is solid and faces the right way when it comes back.** After the last Tank the cart could face backwards and let players and shots through until robots pushed it, and players could end up stuck inside. It comes back facing along its track, solid at once, a player in its place is put beside it, and it rolls back after the map's own time.
+
 ## 1.5.9
 
 Control points are taken by holding them, not by a robot count, the payload bar moves smoothly with a Tank, and the mission menu shows each mission once. The crash after a round win, fixed in 1.5.8, stays fixed. Update every server on 1.5.8 or older.

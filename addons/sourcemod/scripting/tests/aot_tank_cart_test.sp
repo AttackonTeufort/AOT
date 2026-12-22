@@ -44,7 +44,11 @@
 // the restart case: until the wave starts over.
 #define DRIVE_LEAST 20.0
 #define DRIVE_MOST 150.0
-#define DRIVE_ON 10.0
+#define DRIVE_ON 4.0
+// A Tank that starts this far along the track (B's checkpoint was the last
+// one) dies soon, before it is at the end.
+#define DRIVE_NEAR_END 0.95
+#define DRIVE_SHORT 3.0
 #define DRIVE_RESTART 8.0
 #define SOON 5
 // Seconds from the cart's return to the push, and until TF2 is told of a
@@ -259,7 +263,7 @@ Action Drive(int tank, float passed)
         }
         case CASE_OWN:
         {
-            enough = enough && g_TookAt > 0.0 && GetGameTime() - g_TookAt >= DRIVE_ON;
+            enough = (g_TookAt > 0.0 && GetGameTime() - g_TookAt >= DRIVE_ON) || (passed >= DRIVE_SHORT && Progress() >= DRIVE_NEAR_END);
         }
         case CASE_RESTART:
         {
