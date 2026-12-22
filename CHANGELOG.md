@@ -2,7 +2,9 @@
 
 What changed in each Attack on Teufort release, for server owners. Each section is that release's notes on GitHub.
 
-## Unreleased
+## 1.5.9
+
+Control points are taken by holding them, not by a robot count, the payload bar moves smoothly with a Tank, and the mission menu shows each mission once. The crash after a round win, fixed in 1.5.8, stays fixed. Update every server on 1.5.8 or older.
 
 ### Changed
 
