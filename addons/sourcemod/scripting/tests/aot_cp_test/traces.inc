@@ -17,6 +17,12 @@ public void AOT_OnTrace(const char[] kind, const char[] detail)
     else if (StrEqual(kind, "cp_gate"))
     {
         bool shut = StrContains(detail, "state=shut") != -1;
+        if (shut && g_Step == STEP_PLAY)
+        {
+            int need = FieldInt(detail, "need");
+            g_NeedMost = need > g_NeedMost ? need : g_NeedMost;
+            g_AfterGate += g_Phase == PHASE_AFTER && StrContains(detail, "why=capture") != -1 ? 1 : 0;
+        }
         if (shut && g_Step == STEP_PLAY && g_Phase == PHASE_SHUT && g_GateNeed == -1)
         {
             g_GateNeed = FieldInt(detail, "need");
@@ -33,16 +39,20 @@ public void AOT_OnTrace(const char[] kind, const char[] detail)
     }
     else if (StrEqual(kind, "cp_hold"))
     {
+        g_Holds++;
         if (g_Target == -1 && g_Step == STEP_PLAY && g_Phase == PHASE_SHUT)
         {
-            g_Target = FieldInt(detail, "index", -1);
-            g_RobotsOwned = PointArray("m_iOwner", g_Target) == RobotSide() ? 1 : 0;
-            g_HasSpot = FindPointSpot(g_Target, g_Spot);
-            PrintToServer("[CPTEST] the humans' next point is %d (robots own it %d), spot %d", g_Target, g_RobotsOwned, g_HasSpot);
+            PickTarget(FieldInt(detail, "index", -1));
         }
     }
     else if (StrEqual(kind, "cp_cap_time"))
     {
+        // No gate names the humans' next point: it is the first one AOT slows.
+        if (g_Mode == MODE_RULES && g_Target == -1 && g_Step == STEP_PLAY && FieldFloat(detail, "scale") > 1.0)
+        {
+            PickTarget(FieldInt(detail, "index", -1));
+            NextPhase(PHASE_CAPTURE);
+        }
         if (FieldInt(detail, "index", -1) == g_Target && g_Target != -1 && FieldFloat(detail, "scale") > 1.0)
         {
             g_Scale = FieldFloat(detail, "scale");
@@ -63,4 +73,16 @@ public void AOT_OnTrace(const char[] kind, const char[] detail)
     {
         g_Decay = FieldFloat(detail, "time");
     }
+}
+
+void PickTarget(int index)
+{
+    g_Target = index;
+    if (index == -1)
+    {
+        return;
+    }
+    g_RobotsOwned = PointArray("m_iOwner", index) == RobotSide() ? 1 : 0;
+    g_HasSpot = FindPointSpot(index, g_Spot);
+    PrintToServer("[CPTEST] the humans' next point is %d (robots own it %d), spot %d", index, g_RobotsOwned, g_HasSpot);
 }

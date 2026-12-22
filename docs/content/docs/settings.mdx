@@ -38,14 +38,14 @@ They live in `cfg/sourcemod/aot.cfg`.
 | `aot_defend_spawn_distance` | `1000` | Humans attacking on BLU: the least distance, in units, between a robot's forward spawn and any living BLU human. |
 | `aot_mission_vote` | `1` | Players may vote to switch the mission between waves (`!missions`). `0`: only admins switch. |
 | `aot_mission_vote_percent` | `0.6` | Share of yes votes, of those who voted, a mission vote needs to pass (`0` to `1`). |
-| `aot_cp_rules` | `1` | Control point maps (five points, attack/defend, territorial control), in a wave: the humans' next point stays locked until they destroy a share of the wave's robots, their captures are slower, and a capture nobody stands on falls back fast. Some robots hold the humans' next point or go back for a point they lost. `0`: TF2's capture rules as they are. |
-| `aot_cp_gate_share` | `0.4` | Share of the wave's robots the humans destroy in wave 1 before their next point unlocks. The lock comes back at each wave start and after each point they take. A locked point shows TF2's lock on the HUD where the robots hold it; chat and a hint on the point say how many robots are left. `0`: no lock. |
+| `aot_cp_rules` | `1` | Control point maps (five points, attack/defend, territorial control), in a wave: the humans' captures are slower, and a capture nobody stands on falls back fast. Points follow the map's own order and are never locked behind a robot count, unless you turn that on with `aot_cp_gate_share_max`. Some robots hold the humans' next point or go back for a point they lost. `0`: TF2's capture rules as they are. |
+| `aot_cp_gate_share` | `0.4` | Only while `aot_cp_gate_share_max` is above `0`: share of the wave's robots the humans destroy in wave 1 before their next point unlocks. The lock comes back at each wave start and after each point they take. A locked point shows TF2's lock on the HUD where the robots hold it; chat and a hint on the point say how many robots are left. |
 | `aot_cp_gate_share_wave` | `0.025` | Added to `aot_cp_gate_share` for each wave after the first. |
-| `aot_cp_gate_share_max` | `0.6` | The most the share grows to. |
-| `aot_cp_cap_time` | `2.0` | The humans' capture time on control point maps, times the map's own. |
+| `aot_cp_gate_share_max` | `0` | The most the share grows to. `0`: no lock in any wave. `0.6` turns the lock on: 40% of the robots in wave 1, a little more each wave, at most 60%. |
+| `aot_cp_cap_time` | `4.0` | The humans' capture time on control point maps, times the map's own for that point. With the defaults one human gets 4 times, 6 humans 4.25 times and 10 humans 4.45 times. |
 | `aot_cp_cap_time_player` | `0.05` | Added to `aot_cp_cap_time` for each human on the team past the first. |
 | `aot_cp_cap_time_modded` | `0.5` | Added to `aot_cp_cap_time` on a tf2x10 or tf2x1000 server. |
-| `aot_cp_cap_time_max` | `3.0` | The most the humans' capture time grows to, times the map's own. |
+| `aot_cp_cap_time_max` | `6.0` | The most the humans' capture time grows to, times the map's own. |
 | `aot_cp_cappers` | `2` | Humans on a point who speed its capture up, the first to step on it; the others still block the robots. `0`: all of them. |
 | `aot_cp_scout_double` | `0` | `1`: a Scout (and the Pain Train) captures as two players, as in TF2. |
 | `aot_cp_decay` | `12` | Seconds a capture nobody stands on takes to fall back to nothing (TF2's `mp_capdeteriorate_time`, for the map; the map's own value comes back after it). It is the robots' captures too. `0`: the map's own. |

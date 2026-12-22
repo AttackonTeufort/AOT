@@ -1,17 +1,18 @@
 #!/bin/bash
-# AOT's control point work in game (epic #90): the robots spread over every open point (#68) and the humans' points
-# earned, not run over (#79), on a Windows test VM with the CI TF2 server (C:\tf2ds-ci, or $CP_SERVER / $RENOWN_CI_SERVER).
+# AOT's control point work in game (epic #90): the robots spread over every open point (#68) and the humans' slower
+# captures without (#96) and with (#79) the lock behind a robot count, on a Windows test VM with the CI TF2 server (C:\tf2ds-ci, or $CP_SERVER / $RENOWN_CI_SERVER).
 # Run it through azrun-win.sh, which puts the commit on a free aotwin VM:
 #   bash azrun-win.sh AOT <sha> 'CP_MODE=spread bash tools/cp-lane-win.sh'
 #   bash azrun-win.sh AOT <sha> 'CP_MODE=rules CP_MAPS=cp_dustbowl,cp_gravelpit bash tools/cp-lane-win.sh'
-# CP_MODE     spread (#68: the humans on RED, the robots attack) or rules (#79: the humans attack as BLU); default spread
-# CP_MAPS     comma list (default spread: cp_steel,cp_degrootkeep,cp_yukon_final; rules:
+# CP_MODE     spread (#68: the humans on RED, the robots attack), rules (#96: the humans attack as BLU, AOT's default
+#             aot_cp_* settings, no lock) or gate (#79: the same with the lock on, aot_cp_gate_share_max 0.6); default spread
+# CP_MAPS     comma list (default spread: cp_steel,cp_degrootkeep,cp_yukon_final; rules and gate:
 #             cp_dustbowl,cp_gravelpit,cp_badlands,cp_granary)
 # CP_POP      the mission (aot_popfile; default mvm_decoy, TF2's normal Decoy)
 # CP_WATCH    spread: seconds of waves watched at most (default 300)
 # CP_SECONDS  hard limit of one server run (default 1500)
 # Each map is one server run of tests/aot_cp_test.sp (see that plugin for what it plays and checks), with aot_team_start
-# red (spread) or blu and aot_blu_role attack (rules) in the installed aot.cfg. The build, the server lock, the install
+# red (spread) or blu and aot_blu_role attack (rules, gate) in the installed aot.cfg. The build, the server lock, the install
 # and the putting back are tools/goal-lane-win.ts's, as tools/blu-lane-win.sh uses them. Bots only: sv_lan 1, 127.0.0.1.
 # Output: per run the [CPTEST] / [AOT TRACE] / AOT: / error lines, then one CP-ROW line per run, the console logs in
 # dist/cp/cp-logs.zip, and a last line CP-END. Exit 0 when every run passed.
@@ -21,8 +22,8 @@ cd "$(dirname "$0")/.."
 mode=${CP_MODE:-spread}
 case "$mode" in
 	spread) maps=${CP_MAPS:-cp_steel,cp_degrootkeep,cp_yukon_final}; team=red ;;
-	rules) maps=${CP_MAPS:-cp_dustbowl,cp_gravelpit,cp_badlands,cp_granary}; team=blu ;;
-	*) echo "CP-ERROR CP_MODE must be spread or rules, not '$mode'"; echo "CP-END rc=64"; exit 64 ;;
+	rules | gate) maps=${CP_MAPS:-cp_dustbowl,cp_gravelpit,cp_badlands,cp_granary}; team=blu ;;
+	*) echo "CP-ERROR CP_MODE must be spread, rules or gate, not '$mode'"; echo "CP-END rc=64"; exit 64 ;;
 esac
 pop=${CP_POP:-mvm_decoy}; watch=${CP_WATCH:-300}; secs=${CP_SECONDS:-1500}
 SRV=${CP_SERVER:-${RENOWN_CI_SERVER:-C:\\tf2ds-ci}}; SRVU=$(cygpath -u "$SRV"); SRVW=$(cygpath -m "$SRV")
@@ -85,6 +86,8 @@ CFG=$SRVU/tf/cfg/sourcemod/aot.cfg
 # The installed aot.cfg (an installed file: the restore takes it off or puts the server's own back).
 grep -q '^aot_popfile ' "$CFG" || { echo "CP-ERROR the installed aot.cfg has no aot_popfile line"; rc=6; exit 6; }
 sed -i -e "s/^aot_popfile .*/aot_popfile \"$pop\"/" -e "s/^aot_team_start .*/aot_team_start \"$team\"/" -e 's/^aot_blu_role .*/aot_blu_role "attack"/' -e 's/^aot_mode .*/aot_mode "team"/' "$CFG"
+# The lock behind a robot count is off by default (#96); the gate mode turns it on.
+[ "$mode" = gate ] && sed -i 's/^aot_cp_gate_share_max .*/aot_cp_gate_share_max "0.6"/' "$CFG"
 echo "CP cfg: $(grep -a -E '^aot_(popfile|team_start|blu_role|mode|cp_[a-z_]+) ' "$CFG" | tr -d '\r' | tr '\n' ' ')"
 
 IFS=, read -ra maplist <<< "$maps"

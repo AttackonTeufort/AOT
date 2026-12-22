@@ -7,7 +7,9 @@
 
 // AOT: the gate on the humans' next control point (cp_rules.inc). It shuts at
 // each wave start and after each point the humans take; it opens once they
-// destroyed the share of the wave's robots it asks for since it shut.
+// destroyed the share of the wave's robots it asks for since it shut. Off by
+// default (aot_cp_gate_share_max 0): it then asks for no robots, shuts no
+// point and says nothing.
 // While it is shut, every point the humans could take now is shut for their
 // team: the capture area's SetTeamCanCap "<team> 0", which stops a capture on
 // every point (also on a point that needs only itself, which TF2 lets a team
@@ -141,6 +143,13 @@ void TickAotCpGate(int resource)
     if (g_AotCpNeed == -1)
     {
         WorkOutAotCpGate(resource);
+    }
+    if (g_AotCpNeed > 0 && GetAotCpGateShare() <= 0.0)
+    {
+        // Turned off in a wave: the points it shut open below, with no message.
+        g_AotCpNeed = 0;
+        g_AotCpTold = false;
+        AotTrace("cp_gate", "state=open kills=%d why=turned_off", g_AotCpKills);
     }
     if (g_AotCpNeed > 0)
     {

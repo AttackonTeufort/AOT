@@ -3,7 +3,7 @@
 //
 // In-game test of AOT's control point work, bots only (sv_lan 1), run by
 // tools/cp-lane-win.sh. Stand-in bots count as humans (aot_test_human) and
-// take no damage. Two modes (-aot_cp_test_mode):
+// take no damage. Three modes (-aot_cp_test_mode):
 //   spread (#68), the humans on RED and the robots attacking: one stand-in
 //     readies up and stays in RED's spawn. Each second of the wave the robots
 //     standing on (or within SPREAD_MARGIN of) each point the robots do not own
@@ -11,8 +11,16 @@
 //     3 or more looks, and AOT's robot_spread trace planned 2 or more points.
 //     Watches -aot_cp_test_watch s of waves (default 300); a lost wave (the
 //     robots took every point) is played again.
-//   rules (#79), the humans attacking as BLU: three stand-ins (a Scout, then
-//     two Soldiers) ready up. At the wave's start AOT's gate must shut (trace
+//   rules (#96), the humans attacking as BLU with AOT's default settings:
+//     three stand-ins (a Scout, then two Soldiers) ready up and go onto the
+//     humans' next point (the first one AOT slows, cp_cap_time) as the wave
+//     starts. AOT's gate must ask for no robots (cp_gate need=0) and hold no
+//     point (no cp_hold), also after the capture, and the point must be open
+//     to them at once. They kill only the robots on the point until they
+//     capture it. The capture time, the cappers and the decay are checked as
+//     in the gate mode.
+//   gate (#79), the same with the gate on (aot_cp_gate_share_max above 0): at
+//     the wave's start AOT's gate must shut (trace
 //     cp_gate state=shut need>0) and hold the humans' next point (cp_hold). The
 //     stand-ins go onto that point; for 14 s the point must stay shut to them
 //     (m_bTeamCanCap 0, no capture, the HUD lock where the robots own it). Then
@@ -37,6 +45,7 @@
 
 #define MODE_SPREAD 0
 #define MODE_RULES 1
+#define MODE_GATE 2
 #define STAND_INS 3
 #define JOIN_AFTER 8
 #define READY_AT 20
@@ -49,7 +58,7 @@
 #define SHUT_LOOK_FROM 8
 #define SHUT_LOOK_TO 22
 #define GATE_LIMIT 300
-#define CAPTURE_LIMIT 240
+#define CAPTURE_LIMIT 300
 #define AFTER_LOOK 6
 
 #define STEP_WAIT 0
@@ -60,6 +69,7 @@
 #define PHASE_CAPTURE 1
 #define PHASE_AFTER 2
 
+char g_ModeNames[][] = { "spread", "rules", "gate" };
 char g_Names[STAND_INS][16] = { "CP Scout", "CP One", "CP Two" };
 
 int g_Mode;
@@ -84,7 +94,11 @@ int g_TraceOpenMost;
 int g_SpreadPlans;
 int g_HoldPlans;
 int g_RobotCaptures;
-// Rules (#79).
+// Rules (#96) and gate (#79). The most robots any gate asked for, the points
+// it held and the times it was worked out after the capture.
+int g_NeedMost = -1;
+int g_Holds;
+int g_AfterGate;
 int g_GateNeed = -1;
 int g_GateOpened;
 int g_ShutAgain;
@@ -126,7 +140,7 @@ public void OnPluginStart()
 {
     char mode[16];
     GetCommandLineParam("-aot_cp_test_mode", mode, sizeof(mode), "spread");
-    g_Mode = StrEqual(mode, "rules") ? MODE_RULES : MODE_SPREAD;
+    g_Mode = StrEqual(mode, "rules") ? MODE_RULES : StrEqual(mode, "gate") ? MODE_GATE : MODE_SPREAD;
     HookEvent("mvm_begin_wave", Event_WaveBegin, EventHookMode_PostNoCopy);
     HookEvent("mvm_wave_failed", Event_WaveFailed, EventHookMode_PostNoCopy);
     HookEvent("mvm_wave_complete", Event_WaveComplete, EventHookMode_PostNoCopy);
@@ -143,7 +157,7 @@ public void AOT_OnMissionLoaded(const char[] map, const char[] popfile)
 {
     g_Mission = true;
     g_HumanTeam = AOT_GetHumanTeam();
-    PrintToServer("[CPTEST] mission loaded mode=%s map=%s mission=%s human_team=%d points=%d", g_Mode == MODE_RULES ? "rules" : "spread", map, popfile, g_HumanTeam, PointCount());
+    PrintToServer("[CPTEST] mission loaded mode=%s map=%s mission=%s human_team=%d points=%d", g_ModeNames[g_Mode], map, popfile, g_HumanTeam, PointCount());
     ServerCommand("tf_mvm_min_players_to_start 1");
 }
 
@@ -170,9 +184,9 @@ public void Event_WaveFailed(Event event, const char[] name, bool dontBroadcast)
     }
     g_Lost++;
     PrintToServer("[CPTEST] wave lost after %d s; played again", g_StepTicks);
-    if (g_Mode == MODE_RULES)
+    if (g_Mode != MODE_SPREAD)
     {
-        // The rules test starts over: a new gate, a new next point.
+        // The test starts over: a new gate, a new next point.
         g_GateNeed = -1;
         g_Target = -1;
         g_HasSpot = false;
@@ -187,7 +201,7 @@ public void Event_WaveComplete(Event event, const char[] name, bool dontBroadcas
     if (g_Step == STEP_PLAY)
     {
         PrintToServer("[CPTEST] wave won after %d s", g_StepTicks);
-        Finish(g_Mode == MODE_RULES && g_Phase != PHASE_AFTER ? "the wave ended before the capture" : "");
+        Finish(g_Mode != MODE_SPREAD && g_Phase != PHASE_AFTER ? "the wave ended before the capture" : "");
     }
 }
 
@@ -205,7 +219,7 @@ public void Event_Captured(Event event, const char[] name, bool dontBroadcast)
         g_RobotCaptures++;
         return;
     }
-    if (g_Mode != MODE_RULES || team != g_HumanTeam)
+    if (g_Mode == MODE_SPREAD || team != g_HumanTeam)
     {
         return;
     }
@@ -285,7 +299,7 @@ public Action Timer_Tick(Handle timer)
         return g_StepTicks >= GIVE_UP_AFTER ? Finish("no wave began") : Plugin_Continue;
     }
     g_PlayedTicks++;
-    return g_Mode == MODE_RULES ? TickRules() : TickSpread();
+    return g_Mode != MODE_SPREAD ? TickRules() : TickSpread();
 }
 
 Action TickSpread()
@@ -306,6 +320,10 @@ Action TickRules()
     }
     if (g_Target == -1)
     {
+        if (g_Mode == MODE_RULES)
+        {
+            return g_StepTicks >= 15 ? Finish("AOT slowed no point for the humans") : Plugin_Continue;
+        }
         return g_StepTicks >= 15 ? Finish(g_GateNeed > 0 ? "the gate held no point" : "the gate never shut") : Plugin_Continue;
     }
     PlaceStandIns(g_Target, g_Phase == PHASE_SHUT ? PLACE_AT : 0);
@@ -343,7 +361,7 @@ Action TickRules()
             {
                 g_HudAfter = locked;
                 g_CanCapAfter = canCap;
-                PrintToServer("[CPTEST] gate open: humans can cap %d, HUD lock %d", canCap, locked);
+                PrintToServer("[CPTEST] point open: humans can cap %d, HUD lock %d", canCap, locked);
             }
             KillRobots(g_Target);
             if (capping == humans && g_CapStart < 0.0)
@@ -402,16 +420,26 @@ Action Finish(const char[] stopped)
     else
     {
         ConVar capTime = FindConVar("aot_cp_cap_time");
-        float least = capTime != null ? capTime.FloatValue : 2.0;
-        Fail(failed, sizeof(failed), g_GateNeed <= 0, "gate_shut");
-        Fail(failed, sizeof(failed), g_Target == -1, "hold");
-        Fail(failed, sizeof(failed), g_ShutLooks == 0 || g_CanCapShut > 0 || g_CappingShut > 0 || g_CapturedShut > 0, "shut");
-        Fail(failed, sizeof(failed), g_RobotsOwned == 1 && g_HudLockedLooks < g_ShutLooks, "hud_lock");
-        Fail(failed, sizeof(failed), g_GateOpened != 1 || g_HudAfter == 1 || g_CanCapAfter != 1, "gate_open");
+        float least = capTime != null ? capTime.FloatValue : 4.0;
+        if (g_Mode == MODE_RULES)
+        {
+            Fail(failed, sizeof(failed), g_NeedMost != 0 || g_Holds > 0, "gate_off");
+            Fail(failed, sizeof(failed), g_Target == -1, "target");
+            Fail(failed, sizeof(failed), g_HudAfter == 1 || g_CanCapAfter != 1, "point_open");
+            Fail(failed, sizeof(failed), g_AfterGate == 0, "gate_off_after");
+        }
+        else
+        {
+            Fail(failed, sizeof(failed), g_GateNeed <= 0, "gate_shut");
+            Fail(failed, sizeof(failed), g_Target == -1, "hold");
+            Fail(failed, sizeof(failed), g_ShutLooks == 0 || g_CanCapShut > 0 || g_CappingShut > 0 || g_CapturedShut > 0, "shut");
+            Fail(failed, sizeof(failed), g_RobotsOwned == 1 && g_HudLockedLooks < g_ShutLooks, "hud_lock");
+            Fail(failed, sizeof(failed), g_GateOpened != 1 || g_HudAfter == 1 || g_CanCapAfter != 1, "gate_open");
+            Fail(failed, sizeof(failed), g_ShutAgain != 1, "shut_again");
+        }
         Fail(failed, sizeof(failed), g_Scale < least - 0.01, "cap_time");
         Fail(failed, sizeof(failed), g_ScoutLimited == 0 || g_ThirdLimited == 0, "cappers");
         Fail(failed, sizeof(failed), g_CapTook < 0.0 || g_CapTook + 1.0 < 0.8 * g_CapWant, "capture");
-        Fail(failed, sizeof(failed), g_ShutAgain != 1, "shut_again");
         Fail(failed, sizeof(failed), g_Decay <= 0.0, "decay");
     }
     int length = strlen(failed);
@@ -431,8 +459,8 @@ Action Finish(const char[] stopped)
     }
     else
     {
-        PrintToServer("[CPTEST] RESULT mode=rules map=%s waves=%d lost=%d need=%d target=%d robots_own=%d shut_looks=%d can_cap_shut=%d hud_locked=%d capping_shut=%d captured_shut=%d opened=%d hud_after=%d can_cap_after=%d scale=%.2f time=%.2f took=%.1f want=%.1f scout_limited=%d third_limited=%d capper_traces=%d shut_again=%d decay=%.0f hold_plans=%d robot_deaths=%d placed=%d pass=%d failed=%s",
-            map, g_Waves, g_Lost, g_GateNeed, g_Target, g_RobotsOwned, g_ShutLooks, g_CanCapShut, g_HudLockedLooks, g_CappingShut, g_CapturedShut, g_GateOpened, g_HudAfter, g_CanCapAfter,
+        PrintToServer("[CPTEST] RESULT mode=%s map=%s waves=%d lost=%d need_most=%d holds=%d need=%d target=%d robots_own=%d shut_looks=%d can_cap_shut=%d hud_locked=%d capping_shut=%d captured_shut=%d opened=%d hud_after=%d can_cap_after=%d scale=%.2f time=%.2f took=%.1f want=%.1f scout_limited=%d third_limited=%d capper_traces=%d shut_again=%d decay=%.0f hold_plans=%d robot_deaths=%d placed=%d pass=%d failed=%s",
+            g_ModeNames[g_Mode], map, g_Waves, g_Lost, g_NeedMost, g_Holds, g_GateNeed, g_Target, g_RobotsOwned, g_ShutLooks, g_CanCapShut, g_HudLockedLooks, g_CappingShut, g_CapturedShut, g_GateOpened, g_HudAfter, g_CanCapAfter,
             g_Scale, g_ScaledTime, g_CapTook, g_CapWant, g_ScoutLimited, g_ThirdLimited, g_CapperTraces, g_ShutAgain, g_Decay, g_HoldPlans, g_RobotDeaths, g_Placed, pass, failed);
     }
     CreateTimer(3.0, Timer_Quit, _, TIMER_FLAG_NO_MAPCHANGE);

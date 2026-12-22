@@ -23,10 +23,10 @@ int StandInIndex(int client)
     return -1;
 }
 
-// The rules test plays three (a Scout first), the spread test one.
+// The rules and gate tests play three (a Scout first), the spread test one.
 int StandInCount()
 {
-    return g_Mode == MODE_RULES ? STAND_INS : 1;
+    return g_Mode != MODE_SPREAD ? STAND_INS : 1;
 }
 
 void JoinStandIns()
@@ -51,7 +51,7 @@ void JoinStandIns()
         if (g_HumanTeam > 1 && GetClientTeam(client) != g_HumanTeam)
         {
             ChangeClientTeam(client, g_HumanTeam);
-            TF2_SetPlayerClass(client, index == 0 && g_Mode == MODE_RULES ? TFClass_Scout : TFClass_Soldier, false, true);
+            TF2_SetPlayerClass(client, index == 0 && g_Mode != MODE_SPREAD ? TFClass_Scout : TFClass_Soldier, false, true);
             TF2_RespawnPlayer(client);
         }
     }

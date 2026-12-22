@@ -9,19 +9,19 @@
 // a control point map AOT turned into Mann vs. Machine (five points,
 // attack/defend, territorial control; not King of the Hill, payload or a mode
 // with its own goal), during a wave:
-//   - the gate (cp_gate.inc): the points the humans may take next stay shut
-//     until they destroyed a share of the wave's robots: aot_cp_gate_share in
-//     wave 1, aot_cp_gate_share_wave more in each later wave, at most
-//     aot_cp_gate_share_max, and never more robots than the wave has left. It
-//     shuts again after each point the humans take, so they cannot take one
-//     point after the other without fighting the robots in between. A shut
-//     point shows TF2's lock on the HUD where the robots hold it, and chat
-//     and a hint on the point say how many robots are left to destroy;
 //   - slower captures (cp_capture.inc): the humans' capture time is the map's
 //     times aot_cp_cap_time, plus aot_cp_cap_time_player for each human past
 //     the first and aot_cp_cap_time_modded on a x10 or x1000 server, at most
 //     aot_cp_cap_time_max. Only the first aot_cp_cappers humans on a point
 //     speed its capture up, and a Scout counts as one (aot_cp_scout_double);
+//   - the gate (cp_gate.inc), off by default (#96: aot_cp_gate_share_max 0).
+//     On, the points the humans may take next stay shut until they destroyed
+//     a share of the wave's robots: aot_cp_gate_share in wave 1,
+//     aot_cp_gate_share_wave more in each later wave, at most
+//     aot_cp_gate_share_max, and never more robots than the wave has left. It
+//     shuts again after each point the humans take. A shut point shows TF2's
+//     lock on the HUD where the robots hold it, and chat and a hint on the
+//     point say how many robots are left to destroy;
 //   - a capture nobody stands on falls back in aot_cp_decay seconds (TF2's
 //     mp_capdeteriorate_time, for the map; the map's own value comes back at
 //     the map's end);
@@ -56,14 +56,14 @@ ConVar g_CvarAotCpDecay;
 // From OnPluginStart (aot.sp).
 void InitAotCpRules()
 {
-    g_CvarAotCpRules = CreateConVar("aot_cp_rules", "1", "Control point maps: the humans' next point opens after they destroyed a share of the wave's robots, captures are slower and fall back fast", _, true, 0.0, true, 1.0);
-    g_CvarAotCpGateShare = CreateConVar("aot_cp_gate_share", "0.4", "Share of the wave's robots the humans destroy in wave 1 before their next control point opens (0: no gate)", _, true, 0.0, true, 1.0);
+    g_CvarAotCpRules = CreateConVar("aot_cp_rules", "1", "Control point maps: the humans' captures are slower and fall back fast, and some robots hold the humans' next point", _, true, 0.0, true, 1.0);
+    g_CvarAotCpGateShare = CreateConVar("aot_cp_gate_share", "0.4", "Share of the wave's robots the humans destroy in wave 1 before their next control point opens, while aot_cp_gate_share_max is above 0", _, true, 0.0, true, 1.0);
     g_CvarAotCpGateWave = CreateConVar("aot_cp_gate_share_wave", "0.025", "Added to aot_cp_gate_share for each wave after the first", _, true, 0.0, true, 1.0);
-    g_CvarAotCpGateMax = CreateConVar("aot_cp_gate_share_max", "0.6", "The most aot_cp_gate_share grows to", _, true, 0.0, true, 1.0);
-    g_CvarAotCpCapTime = CreateConVar("aot_cp_cap_time", "2.0", "The humans' capture time on control point maps, times the map's own", _, true, 1.0, true, 10.0);
+    g_CvarAotCpGateMax = CreateConVar("aot_cp_gate_share_max", "0", "The most aot_cp_gate_share grows to (0: no gate, points are never locked behind a robot count)", _, true, 0.0, true, 1.0);
+    g_CvarAotCpCapTime = CreateConVar("aot_cp_cap_time", "4.0", "The humans' capture time on control point maps, times the map's own", _, true, 1.0, true, 10.0);
     g_CvarAotCpCapTimePlayer = CreateConVar("aot_cp_cap_time_player", "0.05", "Added to aot_cp_cap_time for each human on the team past the first", _, true, 0.0, true, 1.0);
     g_CvarAotCpCapTimeModded = CreateConVar("aot_cp_cap_time_modded", "0.5", "Added to aot_cp_cap_time on a x10 or x1000 server", _, true, 0.0, true, 5.0);
-    g_CvarAotCpCapTimeMax = CreateConVar("aot_cp_cap_time_max", "3.0", "The most the humans' capture time grows to, times the map's own", _, true, 1.0, true, 10.0);
+    g_CvarAotCpCapTimeMax = CreateConVar("aot_cp_cap_time_max", "6.0", "The most the humans' capture time grows to, times the map's own", _, true, 1.0, true, 10.0);
     g_CvarAotCpCappers = CreateConVar("aot_cp_cappers", "2", "Humans on a point who speed its capture up (0: all of them)", _, true, 0.0, true, 32.0);
     g_CvarAotCpScoutDouble = CreateConVar("aot_cp_scout_double", "0", "A Scout captures as two players on control point maps", _, true, 0.0, true, 1.0);
     g_CvarAotCpDecay = CreateConVar("aot_cp_decay", "12.0", "Seconds a capture nobody stands on takes to fall back on control point maps (mp_capdeteriorate_time; 0: the map's own)", _, true, 0.0, true, 300.0);

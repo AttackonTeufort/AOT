@@ -2,6 +2,12 @@
 
 What changed in each Attack on Teufort release, for server owners. Each section is that release's notes on GitHub.
 
+## Unreleased
+
+### Changed
+
+- **Control points are never locked behind a robot count.** On control point maps the humans' next point no longer waits until they destroy 40 to 60% of the wave's robots, and the lock messages in chat and on the point are gone with it. The map's own order of points stays. Taking a point is harder through its capture time instead: about four times the map's own time for that point (it was two), growing with more humans and on x10 and x1000 servers up to six times (it was three). A robot on the point still blocks the capture. The new defaults are `aot_cp_gate_share_max 0`, `aot_cp_cap_time 4.0` and `aot_cp_cap_time_max 6.0`; `aot_cp_gate_share_max 0.6` turns the lock and its messages back on. **Updater keeps your `cfg/sourcemod/aot.cfg`, so a server that has these three lines in it must change them there.**
+
 ## 1.5.7
 
 Robots keep the payload cart on maps that swap or stage their carts, giants stop shrinking at every narrow place, robots get out of the spawn rooms on ctf_thundermountain and pl_wutville_event, and the side vote counts the players there when it ends. Update every server on 1.5.6.

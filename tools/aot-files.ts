@@ -123,6 +123,7 @@ export const aotTestFiles: AotFile[] = [
 	file("addons/sourcemod/scripting/tests/aot_command_words_test.sp"),
 	file("addons/sourcemod/scripting/tests/aot_team_vote_test.sp"),
 	file("addons/sourcemod/scripting/tests/aot_mode_early_test.sp"),
+	file("addons/sourcemod/scripting/tests/aot_cp_test.sp"),
 ];
 /** Includes of the test plugins: line-checked, not compiled on their own. */
 export const aotTestIncludes: AotFile[] = [
