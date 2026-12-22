@@ -3,10 +3,10 @@ import type { CSSProperties } from "react";
 import { preload } from "react-dom";
 
 import { fetchStars } from "@web/github";
-import { fetchRelease } from "@web/release";
 
 import { GithubButton } from "@/components/github-button";
 import { InstallButton } from "@/components/install-button";
+import { BUILD_AGENT, buildRelease } from "@/lib/build-release";
 import { RENOWN_URL } from "@/lib/renown-data";
 import { AotAgentDialog } from "./aot-agent";
 import { AGENT_DIALOG, AGENT_LOGOS } from "./aot-agent-facts";
@@ -59,8 +59,8 @@ export async function AotHero() {
 		media: WIDE_SCREEN,
 	});
 	const [stars, release] = await Promise.all([
-		fetchStars(fetch, "aot-site-build"),
-		fetchRelease(fetch, "aot-site-build"),
+		fetchStars(fetch, BUILD_AGENT),
+		buildRelease(),
 	]);
 	return (
 		<div className="aot-hero">
