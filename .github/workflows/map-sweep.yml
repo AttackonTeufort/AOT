@@ -11,7 +11,9 @@ name: Map sweep
 # Run by hand only (Actions > Map sweep > Run workflow, or
 # gh workflow run map-sweep.yml -f maps=pl_upward,koth_slime -f teams=red,blu).
 # versions checks releases in place of this branch's code, side by side; wins
-# adds the win check (tools/win-check.ts, #94).
+# adds the win check (tools/win-check.ts, #94). A map that is neither in TF2
+# nor on the Workshop list can be a <map>.bsp.bz2 on a draft release, named by
+# draft: only people who can write to this repository see a draft.
 # Every action is pinned by its full commit SHA, as in build.yml.
 
 on:
@@ -40,6 +42,10 @@ on:
         default: false
       fastdl:
         description: Download address (sv_downloadurl) for maps that are neither in TF2 nor on the Workshop list
+        required: false
+        default: ""
+      draft:
+        description: Tag of a draft release that holds <map>.bsp.bz2 for maps that are neither in TF2 nor on the Workshop list
         required: false
         default: ""
 
@@ -75,6 +81,10 @@ jobs:
   sweep:
     needs: plan
     runs-on: ubuntu-latest
+    # A draft release can only be read with write access. The token goes to the
+    # one step that fetches the map, never to the checkout or the server.
+    permissions:
+      contents: write
     timeout-minutes: 90
     strategy:
       fail-fast: false
@@ -96,6 +106,16 @@ jobs:
           sudo apt-get update -qq && sudo DEBIAN_FRONTEND=noninteractive apt-get install -y -qq lib32gcc-s1 lib32stdc++6 lib32z1 libcurl3t64-gnutls:i386 > /dev/null
           sudo mkdir -p /mnt/tf2 && sudo chown "$USER" /mnt/tf2
           df -h / /mnt | tail -2
+      - name: The map from the draft release
+        if: ${{ inputs.draft != '' }}
+        env:
+          GH_TOKEN: ${{ github.token }}
+          DRAFT: ${{ inputs.draft }}
+          MAP: ${{ matrix.map }}
+        run: |
+          mkdir -p "$RUNNER_TEMP/fastdl/maps"
+          gh release download "$DRAFT" -R "$GITHUB_REPOSITORY" -p "$MAP.bsp.bz2" -D "$RUNNER_TEMP/fastdl/maps" || echo "$MAP.bsp.bz2 is not on $DRAFT: TF2 or the Workshop has to have it"
+          ls -l "$RUNNER_TEMP/fastdl/maps"
       - name: Host check on ${{ matrix.map }}, humans on ${{ matrix.team }}
         env:
           MAP: ${{ matrix.map }}
@@ -103,7 +123,7 @@ jobs:
           MISSION: ${{ matrix.mission }}
           AOT_VERSION: ${{ matrix.version }}
           WINS: ${{ inputs.wins && '1' || '' }}
-          FASTDL: ${{ inputs.fastdl }}
+          FASTDL: ${{ inputs.draft != '' && format('file://{0}/fastdl', runner.temp) || inputs.fastdl }}
           TF2: /mnt/tf2
           OUT: dist/map-sweep/${{ matrix.id }}
         run: bash tools/map-sweep-lane.sh
