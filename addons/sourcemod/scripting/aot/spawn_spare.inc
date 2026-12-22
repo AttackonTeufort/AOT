@@ -119,7 +119,8 @@ void HandleAotSpareEntity(int entity, const char[] classname)
 }
 
 // A point of the side not played goes (side_live.inc). A taken slot's point
-// was made again with the map: it gets its name back.
+// was made again with the map: it gets its name back. One the mission sends no
+// robots to starts switched off (IsAotSpareSpawnPoint, spawn_names.inc).
 public void OnAotSpareSpawnPost(int entity)
 {
     if (DropAotOtherSideSpawn(entity))
@@ -130,5 +131,9 @@ public void OnAotSpareSpawnPost(int entity)
     if (slot != -1 && g_AotSpareNames[slot][0] != '\0')
     {
         DispatchKeyValue(entity, "targetname", g_AotSpareNames[slot]);
+    }
+    if (IsAotSpareSpawnPoint(entity))
+    {
+        SetEntProp(entity, Prop_Data, "m_bDisabled", 1);
     }
 }

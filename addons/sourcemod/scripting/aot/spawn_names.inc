@@ -139,11 +139,47 @@ void RememberAotSpawnNames(const char[] loadName)
     g_NextAotSpawnCheckAt = 0.0;
 }
 
+// The server's console loads a mission past AOT (missions.inc): its names
+// count as well, or its robots would have no spawn point that is on.
+void AddAotSpawnNames(const char[] loadName)
+{
+    if (g_AotSpawnNames != null)
+    {
+        AOT_CollectSpawnNames(loadName, g_AotSpawnNames);
+        g_NextAotSpawnCheckAt = 0.0;
+    }
+}
+
+// The mission sends robots to this name.
+bool IsAotSpawnNameUsed(const char[] name)
+{
+    int dummy;
+    return StrEqual(name, "spawnbot", false) || (g_AotSpawnNames != null && g_AotSpawnNames.GetValue(name, dummy));
+}
+
+// One of AOT's own points under a name the mission does not use: there for a
+// mission switched to later (spawns.inc). It is off until then. TF2 lists each
+// exit of a spawn room once per spawn point in it that is on
+// (CTFNavMesh::DecorateMesh), then reads its list of all areas as far as that
+// list is long (CollectSpawnRoomThresholdAreas, when bots of the side that won
+// look for the losers). cp_orange_transport_alpha3 has 1212 areas; with 186
+// points on in BLU's room the list had 1674 entries, and the server crashed.
+bool IsAotSpareSpawnPoint(int entity)
+{
+    if (GetAotSpawnIdSide(GetEntProp(entity, Prop_Data, "m_iHammerID")) == 0)
+    {
+        return false;
+    }
+    char name[64];
+    GetEntPropString(entity, Prop_Data, "m_iName", name, sizeof(name));
+    return !IsAotSpawnNameUsed(name);
+}
+
 // A map with stages or checkpoints (Upward, Hoodoo, Thunder Mountain) switches
 // every spawn point that is not part of the current stage off when a round
 // starts, and the robot spawns are among them: the self-test on Upward found
 // "spawnbot: all 16 are disabled" and no robot came. The spawn points the
-// mission uses are switched back on.
+// mission uses are switched back on, and AOT's own that it does not use off.
 void TickAotSpawnPoints()
 {
     if (!g_AotRuntime || !AotDue(g_NextAotSpawnCheckAt, 2.0))
@@ -151,17 +187,31 @@ void TickAotSpawnPoints()
         return;
     }
     int enabled;
-    int dummy;
+    int spare;
     char name[64];
     int entity = -1;
     while ((entity = FindEntityByClassname(entity, "info_player_teamspawn")) != -1)
     {
-        if (!HasEntProp(entity, Prop_Data, "m_bDisabled") || !GetEntProp(entity, Prop_Data, "m_bDisabled"))
+        if (!HasEntProp(entity, Prop_Data, "m_bDisabled"))
+        {
+            continue;
+        }
+        bool off = GetEntProp(entity, Prop_Data, "m_bDisabled") != 0;
+        if (IsAotSpareSpawnPoint(entity))
+        {
+            if (!off)
+            {
+                AcceptEntityInput(entity, "Disable");
+                spare++;
+            }
+            continue;
+        }
+        if (!off)
         {
             continue;
         }
         GetEntPropString(entity, Prop_Data, "m_iName", name, sizeof(name));
-        if (name[0] == '\0' || (strncmp(name, "spawnbot", 8, false) != 0 && (g_AotSpawnNames == null || !g_AotSpawnNames.GetValue(name, dummy))))
+        if (strncmp(name, "spawnbot", 8, false) != 0 && !IsAotSpawnNameUsed(name))
         {
             continue;
         }
@@ -170,7 +220,11 @@ void TickAotSpawnPoints()
     }
     if (enabled > 0)
     {
-        LogMessage("AOT: %s switched %d robot spawn points off for this round; they are back on", g_AotMap, enabled);
+        LogMessage("AOT: %d robot spawn points the mission uses were off on %s; they are on now", enabled, g_AotMap);
         AotTrace("aot_spawns_on", "count=%d", enabled);
+    }
+    if (spare > 0)
+    {
+        LogMessage("AOT: %d robot spawn points the mission does not use are off on %s now", spare, g_AotMap);
     }
 }

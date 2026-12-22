@@ -347,8 +347,9 @@ public Action OnAotPopfileCommand(int client, const char[] command, int args)
     }
     char asked[AOT_MAX_MISSION];
     GetCmdArg(1, asked, sizeof(asked));
-    if (args > 0 && g_AotPopfileTimer != null && !StrEqual(asked, g_AotAskedPopfile, false))
+    if (args > 0 && !StrEqual(asked, g_AotAskedPopfile, false))
     {
+        AddAotSpawnNames(asked);
         delete g_AotPopfileTimer;
     }
     return Plugin_Continue;

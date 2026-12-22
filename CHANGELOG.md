@@ -2,6 +2,14 @@
 
 What changed in each Attack on Teufort release, for server owners. Each section is that release's notes on GitHub.
 
+## 1.5.8
+
+A TF2 server running Attack on Teufort no longer crashes after a round win on maps with a small nav mesh and many robot spawn points, seen on cp_orange_transport_alpha3. Update every server on 1.5.7.
+
+### Fixed
+
+- **The server stays up after a round win.** AOT adds robot spawn points for every mission a map can switch to, and all of them were on at once. TF2 lists each exit of a spawn room once per spawn point in it that is on, and on cp_orange_transport_alpha3 that list got longer than the nav mesh (1674 entries for 1212 areas), so the server read past its end and crashed when the winning side's bots went looking for the losers. Only the spawn points the running mission uses are on now; the others come on when a mission that uses them loads, from a vote, the menu or the server console.
+
 ## 1.5.7
 
 Robots keep the payload cart on maps that swap or stage their carts, giants stop shrinking at every narrow place, robots get out of the spawn rooms on ctf_thundermountain and pl_wutville_event, and the side vote counts the players there when it ends. Update every server on 1.5.6.
