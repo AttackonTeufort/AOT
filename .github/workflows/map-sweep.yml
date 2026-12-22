@@ -14,6 +14,8 @@ name: Map sweep
 # adds the win check (tools/win-check.ts, #94). A map that is neither in TF2
 # nor on the Workshop list can be a <map>.bsp.bz2 on a draft release, named by
 # draft: only people who can write to this repository see a draft.
+# commit checks a release before it is out: that commit is built and packaged
+# as release.yml does it, and every job runs that one zip (aot-build artifact).
 # Every action is pinned by its full commit SHA, as in build.yml.
 
 on:
@@ -33,6 +35,10 @@ on:
         default: ""
       versions:
         description: AOT releases to check, comma separated (1.5.6,1.5.7); empty for this branch's code
+        required: false
+        default: ""
+      commit:
+        description: Commit or tag to build and check as a release before it is out, in place of versions and of this branch's code
         required: false
         default: ""
       wins:
@@ -65,7 +71,7 @@ jobs:
           MAPS: ${{ inputs.maps }}
           TEAMS: ${{ inputs.teams }}
           MISSIONS: ${{ inputs.missions }}
-          VERSIONS: ${{ inputs.versions }}
+          VERSIONS: ${{ inputs.commit == '' && inputs.versions || '' }}
         run: |
           matrix=$(jq -cn --arg maps "$MAPS" --arg teams "$TEAMS" --arg missions "$MISSIONS" --arg versions "$VERSIONS" '
             ($versions | split(",") | map(gsub("\\s"; "")) | map(select(test("^[0-9]+\\.[0-9]+\\.[0-9]+$"))) | if . == [] then [""] else . end) as $versions |
@@ -78,8 +84,38 @@ jobs:
           echo "$matrix" | jq -r '.include | length | "\(.) jobs"'
           echo "matrix=$matrix" >> "$GITHUB_OUTPUT"
 
-  sweep:
+  # The release zip of the commit asked for, built once by that commit's own tools/ci.ts.
+  build:
     needs: plan
+    if: ${{ inputs.commit != '' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ inputs.commit }}
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2.2.0
+        with:
+          bun-version: 1.3.14
+      - name: Build, check and package AOT
+        run: |
+          bun tools/ci.ts --out dist
+          echo "commit $(git rev-parse HEAD)" >> "$GITHUB_STEP_SUMMARY"
+          cat dist/aot-*.zip.sha256 >> "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: aot-build
+          path: |
+            dist/aot-*.zip
+            dist/aot-*.zip.sha256
+          if-no-files-found: error
+          retention-days: 14
+
+  sweep:
+    needs: [plan, build]
+    if: ${{ !cancelled() && needs.plan.result == 'success' && (needs.build.result == 'success' || needs.build.result == 'skipped') }}
     runs-on: ubuntu-latest
     # A draft release can only be read with write access. The token goes to the
     # one step that fetches the map, never to the checkout or the server.
@@ -116,12 +152,18 @@ jobs:
           mkdir -p "$RUNNER_TEMP/fastdl/maps"
           gh release download "$DRAFT" -R "$GITHUB_REPOSITORY" -p "$MAP.bsp.bz2" -D "$RUNNER_TEMP/fastdl/maps" || echo "$MAP.bsp.bz2 is not on $DRAFT: TF2 or the Workshop has to have it"
           ls -l "$RUNNER_TEMP/fastdl/maps"
+      - if: ${{ inputs.commit != '' }}
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: aot-build
+          path: ${{ runner.temp }}/aot-build
       - name: Host check on ${{ matrix.map }}, humans on ${{ matrix.team }}
         env:
           MAP: ${{ matrix.map }}
           TEAM: ${{ matrix.team }}
           MISSION: ${{ matrix.mission }}
           AOT_VERSION: ${{ matrix.version }}
+          AOT_BUILD: ${{ inputs.commit != '' && format('{0}/aot-build', runner.temp) || '' }}
           WINS: ${{ inputs.wins && '1' || '' }}
           FASTDL: ${{ inputs.draft != '' && format('file://{0}/fastdl', runner.temp) || inputs.fastdl }}
           TF2: /mnt/tf2

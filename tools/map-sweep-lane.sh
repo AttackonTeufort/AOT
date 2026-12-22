@@ -8,6 +8,7 @@
 # MISSION is the mission the map runs in place of its own, one of AOT's or TF2's own (#16); the map then also has to
 # run that one to pass.
 # AOT_VERSION=1.5.6 checks that release (its zip from GitHub, against its SHA-256) in place of the code checked out.
+# AOT_BUILD=<folder> checks the release zip in that folder, against the .sha256 beside it: a release not out yet.
 # WINS=1 also runs the win check (tools/win-check.ts, #94) with that AOT and once more without AOT: bots win round
 # after round and the server has to stay up. A crash with AOT fails the map; win-check.txt holds both lines.
 # FASTDL=<url> is where a map comes from that is neither in TF2 nor on the Workshop list (<url>/maps/<map>.bsp.bz2).
@@ -95,7 +96,14 @@ fi
 
 # The release asked for, in place of the code checked out.
 release=()
-if [ -n "$AOT_VERSION" ]; then
+if [ -n "${AOT_BUILD:-}" ]; then
+	zip=$(ls "$AOT_BUILD"/aot-*.zip 2>/dev/null | head -1)
+	[ -n "$zip" ] && sum=$(cut -c1-64 "$zip.sha256") || { verdict error "no release zip with its .sha256 in AOT_BUILD"; exit 2; }
+	echo "$sum  $zip" | sha256sum -c --quiet || { verdict error "${zip##*/} is not the file its SHA-256 names"; exit 2; }
+	AOT_VERSION=$(basename "$zip" .zip); AOT_VERSION=${AOT_VERSION#aot-}
+	release=(--release "$zip")
+	note "the build of AOT $AOT_VERSION sha256 ${sum:0:16}"
+elif [ -n "$AOT_VERSION" ]; then
 	from=https://github.com/AttackonTeufort/AOT/releases/download/v$AOT_VERSION; zip=$OUT/aot-$AOT_VERSION.zip
 	curl -fsSL "$from/aot-$AOT_VERSION.zip" -o "$zip" && sum=$(curl -fsSL "$from/aot-$AOT_VERSION.zip.sha256" | cut -c1-64) || { verdict error "AOT $AOT_VERSION has no release to download"; exit 2; }
 	echo "$sum  $zip" | sha256sum -c --quiet || { verdict error "aot-$AOT_VERSION.zip is not the file its SHA-256 names"; exit 2; }
