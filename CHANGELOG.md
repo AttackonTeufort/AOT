@@ -10,6 +10,8 @@ What changed in each Attack on Teufort release, for server owners. Each section 
 
 - **The payload cart is solid and faces the right way when it comes back.** After the last Tank the cart could face backwards and let players and shots through until robots pushed it, and players could end up stuck inside. It comes back facing along its track, solid at once, a player in its place is put beside it, and it rolls back after the map's own time.
 
+- **`aot_version` shows the version that runs.** After an update at a map change it kept showing the old version until TF2 restarted.
+
 ## 1.5.9
 
 Control points are taken by holding them, not by a robot count, the payload bar moves smoothly with a Tank, and the mission menu shows each mission once. The crash after a round win, fixed in 1.5.8, stays fixed. Update every server on 1.5.8 or older.
