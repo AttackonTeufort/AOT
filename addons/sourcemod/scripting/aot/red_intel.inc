@@ -24,6 +24,45 @@
 int g_AotRedIntel[AOT_MAX_RED_INTEL];
 int g_AotRedIntelCount;
 
+// An intel with no nav area this near is out of every robot's reach: TF2's
+// bots get no path at all to it and stand still where they spawned.
+// Mannpower maps are like that, made for the grappling hook AOT leaves out:
+// the mesh of ctf_thundermountain ends 880 units from BLU's intel and 2900
+// from RED's, and the one of ctf_hellfire covers one base only.
+#define AOT_INTEL_MESH_NEAR 600
+// Whether this intel has a nav area near it, on the flag's unused health: a
+// round restart makes a new flag, which is looked at again.
+#define AOT_INTEL_ON_MESH 1
+#define AOT_INTEL_OFF_MESH 2
+bool g_AotIntelOffMeshLogged;
+
+// Not while the humans attack as BLU: the intel is theirs to take then, and
+// the robots walk to the marker anyway.
+bool IsAotIntelOffMesh(int flag)
+{
+    if (IsAotBluAttack())
+    {
+        return false;
+    }
+    int state = GetEntProp(flag, Prop_Data, "m_iHealth");
+    if (state != AOT_INTEL_ON_MESH && state != AOT_INTEL_OFF_MESH)
+    {
+        // With no mesh loaded yet the next tick looks again.
+        RunAotScript(flag, "if(NavMesh.GetNavAreaCount()>0)NetProps.SetPropInt(self,\"m_iHealth\",NavMesh.GetNearestNavArea(self.GetOrigin(),%d,false,false)?%d:%d)", AOT_INTEL_MESH_NEAR, AOT_INTEL_ON_MESH, AOT_INTEL_OFF_MESH);
+        state = GetEntProp(flag, Prop_Data, "m_iHealth");
+    }
+    if (state != AOT_INTEL_OFF_MESH)
+    {
+        return false;
+    }
+    if (!g_AotIntelOffMeshLogged)
+    {
+        g_AotIntelOffMeshLogged = true;
+        LogMessage("AOT: the robots on %s have no way to the intel (no navigation mesh near it), so they go for the players", g_AotMap);
+    }
+    return true;
+}
+
 // RED's intel flags of the map, found again every tick: a round restart
 // makes new ones.
 void FindAotRedIntel()
@@ -41,7 +80,13 @@ void FindAotRedIntel()
         {
             continue;
         }
-        if (IsAotRedIntel(flag))
+        // One the robots cannot walk to is off, and the marker takes them to a
+        // player instead (IsAotMarkerWanted).
+        if (IsAotRedIntel(flag) && IsAotIntelOffMesh(flag))
+        {
+            KeepAotRobotIntelOff(flag);
+        }
+        else if (IsAotRedIntel(flag))
         {
             // The attackers' own until a side switch: on again.
             if (ForgetAotZoneOff(flag))

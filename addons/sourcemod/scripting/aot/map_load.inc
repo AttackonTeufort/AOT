@@ -77,7 +77,16 @@ void AppendAotLogic(const char[] mapName, const char[] raw)
     // Robots cannot walk without a mesh (nav.inc). With humans on BLU they
     // start in RED's base, attacking or on the map loaded reversed.
     bool blu = WantsAotBluLoad();
-    if (!CheckAotNavMesh(raw, mapName, blu))
+    bool walkable = CheckAotNavMesh(raw, mapName, blu);
+    // A mesh of one base only (ctf_hellfire): a random side is the one whose
+    // robots can walk.
+    if (!walkable && IsAotNavForOtherSide() && GetAotSettledSide() == 0)
+    {
+        blu = !blu;
+        LogMessage("AOT: %s has a navigation mesh for the robots of the other side, so the humans play %s", mapName, blu ? "BLU" : "RED");
+        walkable = CheckAotNavMesh(raw, mapName, blu);
+    }
+    if (!walkable)
     {
         g_AotPopfile[0] = '\0';
         return;

@@ -17,7 +17,10 @@
 //     the setup gates shut it is one spawn room (pl_snowycoast).
 // So AOT looks at the spawn points in the map's entity list before the map
 // starts, starts nav_generate at the robots' spawn and opens the gates first
-// (nav.inc). That is done once for a map: maps/<map>.aotnav marks it.
+// (nav.inc). That is done once for a map: maps/<map>.aotnav marks it, with the
+// side the robots were on. On a map whose bases have no way between them
+// (ctf_hellfire) the mesh covers that side's base only, so it is made again
+// when the robots start in the other one.
 // A mesh AOT made wins over the map's own, as TF2 reads the one in maps/ first.
 // Included from nav.inc.
 
@@ -254,7 +257,29 @@ bool WasAotNavMade(const char[] raw)
     return FileExists(path);
 }
 
-void MarkAotNavMade(const char[] raw)
+// Made from where these robots start: once more would give the same mesh. A
+// mark from before 1.5.8 names no side.
+bool WasAotNavMadeFor(const char[] raw, bool robotsRed)
+{
+    char path[PLATFORM_MAX_PATH];
+    FormatEx(path, sizeof(path), "maps/%s.aotnav", raw);
+    File file = OpenFile(path, "r");
+    if (file == null)
+    {
+        return false;
+    }
+    char line[192];
+    bool found;
+    while (!found && file.ReadLine(line, sizeof(line)))
+    {
+        TrimString(line);
+        found = StrEqual(line, robotsRed ? "robots=red" : "robots=blu");
+    }
+    delete file;
+    return found;
+}
+
+void MarkAotNavMade(const char[] raw, bool robotsRed)
 {
     char path[PLATFORM_MAX_PATH];
     FormatEx(path, sizeof(path), "maps/%s.aotnav", raw);
@@ -265,6 +290,7 @@ void MarkAotNavMade(const char[] raw)
         return;
     }
     file.WriteLine("AOT made this map's navigation mesh from the robots' spawn. Delete this file to have it made again.");
+    file.WriteLine(robotsRed ? "robots=red" : "robots=blu");
     delete file;
 }
 

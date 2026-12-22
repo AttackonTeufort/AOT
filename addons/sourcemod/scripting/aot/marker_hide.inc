@@ -300,6 +300,7 @@ void OnAotMarkerHideMapStart()
 {
     g_AotMarkerHiddenLogged = false;
     g_AotIntelHiddenLogged = false;
+    g_AotIntelOffMeshLogged = false;
     for (int index = 0; index < AOT_MAX_RED_INTEL; index++)
     {
         g_AotHiddenIntel[index] = INVALID_ENT_REFERENCE;

@@ -56,19 +56,35 @@ int GetAotStartSide()
 // BLU: reversed, or for BLU to attack (aot_blu_role, blu_attack.inc).
 bool WantsAotBluLoad()
 {
-    char value[16];
-    g_CvarAotMode.GetString(value, sizeof(value));
-    if (ParseAotMode(value) != AOT_MODE_TEAM || !IsAotBotAttributesGuarded())
+    if (!CanAotLoadBlu())
     {
         g_AotNextSide = 0;
-        return false;
     }
-    int side = g_AotNextSide != 0 ? g_AotNextSide : GetAotStartSide();
+    int side = GetAotSettledSide();
     if (side == 0)
     {
         side = GetRandomInt(0, 1) == 0 ? view_as<int>(TFTeam_Red) : view_as<int>(TFTeam_Blue);
     }
     return side == view_as<int>(TFTeam_Blue);
+}
+
+// Humans on BLU need team mode and the BLU guard.
+bool CanAotLoadBlu()
+{
+    char value[16];
+    g_CvarAotMode.GetString(value, sizeof(value));
+    return ParseAotMode(value) == AOT_MODE_TEAM && IsAotBotAttributesGuarded();
+}
+
+// The side a load is for by the last switch and the cvars, or 0 when either
+// will do (aot_team_start random).
+int GetAotSettledSide()
+{
+    if (!CanAotLoadBlu())
+    {
+        return view_as<int>(TFTeam_Red);
+    }
+    return g_AotNextSide != 0 ? g_AotNextSide : GetAotStartSide();
 }
 
 // The map can load reversed: AOT runs on it this load, and it is not an mvm_

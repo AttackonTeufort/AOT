@@ -41,8 +41,11 @@ bool g_AotNavAwake;
 char g_AotNavNextMapBefore[PLATFORM_MAX_PATH];
 // The mesh of this map should be made (again), starting at the robots' spawn.
 bool g_AotNavWanted;
-bool g_AotNavSeeded;
-float g_AotNavSeed[3];
+// Where the robots start, on BLU (0) and on RED (1): the server's first map
+// loads before aot.cfg says which side they are on.
+bool g_AotNavSeeded[2];
+float g_AotNavSeed[2][3];
+bool g_AotNavRobotsRed;
 char g_AotNavRaw[PLATFORM_MAX_PATH];
 // The robots of the other side could walk too: the mesh reaches where they
 // would start (side_live.inc).
@@ -87,7 +90,8 @@ bool HasAotNavMesh(const char[] raw)
 void FinishAotNavGenerate()
 {
     g_AotNavWanted = false;
-    g_AotNavSeeded = false;
+    g_AotNavSeeded[0] = false;
+    g_AotNavSeeded[1] = false;
     g_AotNavGatesOpen = false;
     g_NextAotNavAt = 0.0;
     KeepAotNavAwake(false);
@@ -154,13 +158,14 @@ bool CheckAotNavMesh(const char[] raw, const char[] mapName, bool robotsRed)
 {
     strcopy(g_AotNavRaw, sizeof(g_AotNavRaw), raw);
     g_AotNavOtherSide = false;
+    g_AotNavWanted = false;
+    g_AotNavRobotsRed = robotsRed;
     ArrayList starts[2];
     bool known = CollectAotStarts(robotsRed, starts);
-    if (UseAotMapStarts(mapName, robotsRed, starts[0]) || known)
-    {
-        starts[0].GetArray(0, g_AotNavSeed, 3);
-        g_AotNavSeeded = true;
-    }
+    KeepAotNavSeed(robotsRed, starts[0], UseAotMapStarts(mapName, robotsRed, starts[0]) || known);
+    ArrayList other = starts[1].Clone();
+    KeepAotNavSeed(!robotsRed, other, UseAotMapStarts(mapName, !robotsRed, other) || other.Length > 0);
+    delete other;
     bool usable = HasAotNavMesh(raw);
     if (!usable)
     {
@@ -175,6 +180,24 @@ bool CheckAotNavMesh(const char[] raw, const char[] mapName, bool robotsRed)
     delete starts[0];
     delete starts[1];
     return usable;
+}
+
+void KeepAotNavSeed(bool robotsRed, ArrayList starts, bool known)
+{
+    int side = robotsRed ? 1 : 0;
+    g_AotNavSeeded[side] = known;
+    if (known)
+    {
+        float at[3];
+        starts.GetArray(0, at, 3);
+        g_AotNavSeed[side] = at;
+    }
+}
+
+// The mesh of this load covers the robots' start on the other side.
+bool IsAotNavForOtherSide()
+{
+    return g_AotNavOtherSide;
 }
 
 // The mesh is there: false when it has no area where the robots start.
@@ -204,7 +227,7 @@ bool CheckAotNavStarts(const char[] raw, const char[] mapName, bool robotsRed, A
     {
         return true;
     }
-    g_AotNavWanted = !WasAotNavMade(raw);
+    g_AotNavWanted = robots ? !WasAotNavMade(raw) : !WasAotNavMadeFor(raw, robotsRed);
     LogMessage("AOT: the navigation mesh of %s does not reach the %s' spawn%s. %s", mapName, robots ? "humans" : "robots",
         robots ? "" : ", where TF2 then makes no robot, so it runs as the normal map",
         !g_AotNavWanted ? "AOT already made it once; a better one must be made by hand" : (g_CvarAotNavGenerate.BoolValue ? "AOT makes a new one once the server is empty" : "aot_nav_generate 1 lets AOT make a new one"));
@@ -256,11 +279,17 @@ void TickAotNav()
         OpenAotNavGates();
         return;
     }
-    if (g_AotNavSeeded)
+    // aot.cfg has been read by now: from where the next load's robots start.
+    int humans = GetAotSettledSide();
+    bool robotsRed = humans == 0 ? g_AotNavRobotsRed : humans == view_as<int>(TFTeam_Blue);
+    int seeded = robotsRed ? 1 : 0;
+    if (g_AotNavSeeded[seeded])
     {
-        MoveAotNavSeed(g_AotNavSeed);
+        float at[3];
+        at = g_AotNavSeed[seeded];
+        MoveAotNavSeed(at);
     }
-    MarkAotNavMade(g_AotNavRaw);
+    MarkAotNavMade(g_AotNavRaw, robotsRed);
     g_AotNavGenerating = true;
     g_AotNavStartedAt = now;
     g_AotNavCheatsBefore = g_CvarCheats.IntValue;
