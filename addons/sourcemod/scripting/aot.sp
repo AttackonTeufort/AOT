@@ -37,6 +37,7 @@
 #include "aot/ini.inc"
 #include "aot/map_file.inc"
 #include "aot/mission_catalog.inc"
+#include "aot/mission_names.inc"
 #include "aot/objective.inc"
 #include "aot/robot_reach.inc"
 #include "aot/robot_join.inc"

@@ -234,7 +234,9 @@ bool IsAotCatalogEntryOnMap(AotCatalogEntry entry, const char[] mapName)
 
 // The missions a map can run: those of its own file first, then the
 // catalogue's, each once. A mission of the file that only names a catalogue
-// template ("<map>_<template>") stands for that template. Returns how many.
+// template ("<map>_<template>") stands for that template. Versions of one
+// mission that would look the same are left out (mission_names.inc); they
+// still run by name. Returns how many.
 int GetAotAvailableMissions(const char[] mapName, ArrayList entries)
 {
     EnsureAotMissionCatalog();
@@ -267,6 +269,7 @@ int GetAotAvailableMissions(const char[] mapName, ArrayList entries)
         }
     }
     delete seen;
+    HideAotMissionTwins(entries);
     return entries.Length;
 }
 
@@ -334,14 +337,20 @@ bool GetAotLastMission(const char[] mapName, char[] mission, int maxlen)
 // aot_default_mission "random": a mission this map can run, picked anew each
 // time it loads. It is one its map file lists, or a catalogue mission for all
 // maps or for this one of a normal, intermediate or advanced tier, and its
-// files are complete. The mission the map ran last is picked only when no
-// other is complete. False when there is none; mission then stays as it was.
+// files are complete. A mission with a version with Tanks and one without
+// counts once. The mission the map ran last is picked only when no other is
+// complete. False when there is none; mission then stays as it was.
 bool PickAotRandomMission(const char[] mapName, char[] mission, int maxlen)
 {
     ArrayList entries = new ArrayList(sizeof(AotCatalogEntry));
     GetAotAvailableMissions(mapName, entries);
+    MergeAotTankVersions(entries);
     char last[AOT_MAX_MISSION];
-    GetAotLastMission(mapName, last, sizeof(last));
+    AotCatalogEntry lastEntry;
+    if (GetAotLastMission(mapName, last, sizeof(last)))
+    {
+        DescribeAotListedMission(mapName, last, lastEntry);
+    }
     ArrayList picks = new ArrayList(ByteCountToCells(AOT_MAX_MISSION));
     bool lastOffered = false;
     AotCatalogEntry entry;
@@ -352,7 +361,8 @@ bool PickAotRandomMission(const char[] mapName, char[] mission, int maxlen)
         {
             continue;
         }
-        if (last[0] != '\0' && StrEqual(entry.name, last, false))
+        // Another version of the mission it ran last is that mission too.
+        if (last[0] != '\0' && (StrEqual(entry.name, last, false) || IsAotSameMission(entry, lastEntry)))
         {
             lastOffered = true;
             continue;
@@ -414,57 +424,4 @@ int GetAotCatalogTime()
 {
     EnsureAotMissionCatalog();
     return g_AotCatalogTime;
-}
-
-// ---- lists for the menus (mission_vote.inc) ---------------------------------------
-
-// Where a mission is in a list of AotCatalogEntry, or -1.
-int FindAotEntry(ArrayList entries, const char[] mission)
-{
-    AotCatalogEntry entry;
-    for (int index = 0; index < entries.Length; index++)
-    {
-        entries.GetArray(index, entry);
-        if (StrEqual(entry.name, mission, false))
-        {
-            return index;
-        }
-    }
-    return -1;
-}
-
-// The missions this map can run, and the running one wherever it came from
-// (aot_popfile or another plugin). The caller deletes the list.
-ArrayList GetAotMenuMissions()
-{
-    ArrayList entries = new ArrayList(sizeof(AotCatalogEntry));
-    GetAotAvailableMissions(g_AotMap, entries);
-    if (g_AotPlanned && g_AotPopfile[0] != '\0' && FindAotEntry(entries, g_AotPopfile) == -1)
-    {
-        AotCatalogEntry entry;
-        DescribeAotListedMission(g_AotMap, g_AotPopfile, entry);
-        entry.listed = false;
-        entries.PushArray(entry);
-    }
-    return entries;
-}
-
-bool IsAotRunningMission(const char[] mission)
-{
-    return g_AotPlanned && StrEqual(mission, g_AotPopfile, false);
-}
-
-// The label of a mission this map can run, else its name.
-void GetAotMissionLabel(const char[] mission, char[] label, int maxlen)
-{
-    strcopy(label, maxlen, mission);
-    ArrayList entries = GetAotMenuMissions();
-    int index = FindAotEntry(entries, mission);
-    if (index != -1)
-    {
-        AotCatalogEntry entry;
-        entries.GetArray(index, entry);
-        strcopy(label, maxlen, entry.label);
-    }
-    delete entries;
 }

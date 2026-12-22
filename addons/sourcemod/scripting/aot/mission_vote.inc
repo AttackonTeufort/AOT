@@ -55,12 +55,14 @@ public Action Command_AotMissions(int client, int args)
     ArrayList lines = new ArrayList(ByteCountToCells(256));
     AotCatalogEntry entry;
     char line[256];
+    char label[AOT_MISSION_LABEL];
     char loadName[AOT_MAX_MISSION];
     int shown;
     for (int index = 0; index < entries.Length; index++)
     {
         entries.GetArray(index, entry);
-        if (filter[0] != '\0' && StrContains(entry.name, filter, false) == -1 && StrContains(entry.label, filter, false) == -1 && !StrEqual(entry.tier, filter, false) && !StrEqual(entry.source, filter, false))
+        FormatAotEntryLabel(entry, label, sizeof(label));
+        if (filter[0] != '\0' && StrContains(entry.name, filter, false) == -1 && StrContains(label, filter, false) == -1 && !StrEqual(entry.tier, filter, false) && !StrEqual(entry.source, filter, false))
         {
             continue;
         }
@@ -68,7 +70,7 @@ public Action Command_AotMissions(int client, int args)
         {
             strcopy(entry.tier, sizeof(entry.tier), "-");
         }
-        FormatEx(line, sizeof(line), "%s: %s [%s", entry.name, entry.label, entry.tier);
+        FormatEx(line, sizeof(line), "%s: %s [%s", entry.name, label, entry.tier);
         if (entry.waves > 0)
         {
             // Off payload maps each Tank is a giant (mission_tanks.inc).
@@ -192,7 +194,7 @@ Menu BuildAotTierMenu()
         entries.GetArray(index, entry);
         counts[GetAotTierRank(entry.tier)]++;
     }
-    char running[64];
+    char running[AOT_MISSION_LABEL];
     GetAotMissionLabel(g_AotPopfile, running, sizeof(running));
     Menu menu = new Menu(Menu_AotTiers);
     menu.SetTitle("Missions on %s\nRunning: %s", g_AotMap, running);
@@ -247,7 +249,8 @@ Menu BuildAotTierMissions(int rank)
     menu.ExitBackButton = true;
     ArrayList entries = GetAotMenuMissions();
     AotCatalogEntry entry;
-    char text[96];
+    char label[AOT_MISSION_LABEL];
+    char text[128];
     for (int index = 0; index < entries.Length; index++)
     {
         entries.GetArray(index, entry);
@@ -255,14 +258,15 @@ Menu BuildAotTierMissions(int rank)
         {
             continue;
         }
+        FormatAotEntryLabel(entry, label, sizeof(label));
         bool running = IsAotRunningMission(entry.name);
         if (entry.waves > 0)
         {
-            FormatEx(text, sizeof(text), "%s (%d waves)%s", entry.label, entry.waves, running ? ", running" : "");
+            FormatEx(text, sizeof(text), "%s (%d waves)%s", label, entry.waves, running ? ", running" : "");
         }
         else
         {
-            FormatEx(text, sizeof(text), "%s%s", entry.label, running ? ", running" : "");
+            FormatEx(text, sizeof(text), "%s%s", label, running ? ", running" : "");
         }
         menu.AddItem(entry.name, text, running ? ITEMDRAW_DISABLED : ITEMDRAW_DEFAULT);
     }
@@ -293,13 +297,15 @@ public int Menu_AotMissions(Menu menu, MenuAction action, int client, int item)
 // a vote.
 void ChooseAotMission(int client, const char[] mission)
 {
+    char label[AOT_MISSION_LABEL];
+    GetAotMissionLabel(mission, label, sizeof(label));
     if (!g_AotPlanned)
     {
         PrintToChat(client, "[AOT] This map does not run AOT missions.");
     }
     else if (IsAotRunningMission(mission))
     {
-        PrintToChat(client, "[AOT] %s is already running.", mission);
+        PrintToChat(client, "[AOT] %s is already running.", label);
     }
     else if (!IsAotMissionOnMap(mission, g_AotMap))
     {
@@ -318,7 +324,7 @@ void ChooseAotMission(int client, const char[] mission)
 // Switches now; client 0 for a passed vote.
 bool SwitchAotMission(int client, const char[] mission)
 {
-    char label[64];
+    char label[AOT_MISSION_LABEL];
     GetAotMissionLabel(mission, label, sizeof(label));
     if (!LoadAotMission(mission))
     {
@@ -360,7 +366,7 @@ void StartAotMissionVote(int client, const char[] mission)
     }
     else
     {
-        char label[64];
+        char label[AOT_MISSION_LABEL];
         GetAotMissionLabel(mission, label, sizeof(label));
         Menu vote = new Menu(Menu_AotMissionVote, MenuAction_End | MenuAction_VoteEnd | MenuAction_VoteCancel);
         vote.SetTitle("Switch the mission to %s?\n(it starts at wave 1)", label);

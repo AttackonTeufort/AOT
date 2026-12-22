@@ -50,7 +50,15 @@ To run one mission on every map, set `aot_popfile` to its name. `auto`, the defa
 
 A map can also run every mission in the mission catalogue, `configs/aot/missions.cfg`, with no file of its own. The catalogue has 150 missions for all maps, 120 of AOT's and 30 of TF2's own Mann vs. Machine missions, and 4 more that are made for one map and run only there. Players open the list with `!mission` and vote for one between waves, and an admin switches at once with `sm_aot_mission <name>` (see [Settings](/settings)).
 
-`bun tools/mission-catalog.ts` writes the catalogue from `scripts/population` and TF2's list of its missions. A template whose `#base` file is missing stays out (36 today), and `--check` fails when the file is out of date.
+The catalogue has some missions in more than one version: AOT's copy without Tanks, TF2's own file, and a copy made for one map. The menu, the votes, chat and `sm_aot_missions` show each mission once:
+
+- On a map with its own copy, only that copy.
+- On a payload map, the version with Tanks and the one without. Every mission that sends Tanks there says so, for example "Mech Mutilation [Tanks]".
+- On every other map, one version, since each Tank comes as a giant there.
+
+A version the menu leaves out still runs by its name: with `!mission <name>`, `sm_aot_mission <name>`, `aot_popfile`, `aot_default_mission` and in another plugin's map list.
+
+`bun tools/mission-catalog.ts` writes the catalogue from `scripts/population` and TF2's list of its missions. A template whose `#base` file is missing stays out (36 today), and `--check` fails when the file is out of date or when two missions of a map would have the same name in the menu.
 
 ## Check it
 
@@ -62,7 +70,7 @@ TF2 crashes on the next round start when a mission file or one of its `#base` fi
 
 ## The default mission
 
-`aot_default_mission` is `random` unless you change it. Each time a map loads, it starts with a random mission it can run: one its map file lists, or a normal, intermediate or advanced mission of the catalogue. It is not the mission the map ran last time when the map has another. A mission whose files are incomplete is skipped. When none is complete, the map runs `int_big_apple_barricade`: six waves, no Tanks, and robots that all come from `spawnbot`, so it fits any map.
+`aot_default_mission` is `random` unless you change it. Each time a map loads, it starts with a random mission it can run: one its map file lists, or a normal, intermediate or advanced mission of the catalogue. A mission with two versions counts once. It is not the mission the map ran last time when the map has another. A mission whose files are incomplete is skipped. When none is complete, the map runs `int_big_apple_barricade`: six waves, no Tanks, and robots that all come from `spawnbot`, so it fits any map.
 
 To fix a mission on purpose:
 
@@ -74,7 +82,7 @@ A map picks its mission in this order: `aot_popfile`, the first mission of its m
 
 ## Tanks
 
-Tanks come only to payload maps. A Tank follows the cart's track there. On every other map AOT removes each Tank as it spawns, and the wave goes on without it. `sm_aot_tank_route` shows the route on the current map.
+Tanks come only to payload maps. A Tank follows the cart's track there. On every other map a Giant Heavy comes in place of each Tank, for the same money. `sm_aot_tank_route` shows the route on the current map.
 
 A Tank is as big as the map's cart, so it fits where the cart fits, and it takes each checkpoint on its way as the cart does. `aot_tank_size` sets one size for every map instead.
 

@@ -9,13 +9,16 @@
 //   bun tools/mission-catalog.ts --check   fail when the file is out of date (tools/ci.ts)
 //
 // A shipped mission that cannot run fails both: it would be offered and then
-// refused. The templates kept out of the release (assets/_popfiles/popfiles)
+// refused. So do two missions of a map that read the same in its menu
+// (tools/mission-names.ts). The templates kept out of the release (assets/_popfiles/popfiles)
 // are named with the reason, so they are not forgotten.
 
 import { existsSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
 import { join, relative } from "node:path";
 
 import { MISSION_CATALOG, repoRoot } from "./aot-files";
+import { readMapFiles } from "./map-files";
+import { nameProblems, tf2Spelling } from "./mission-names";
 import { type MissionSurvey, ORIGINALS_DIR, POPULATION_DIR, surveyMission } from "./mission-survey";
 
 /** TF2's own missions: every server has them, so only their names and counts are kept here. */
@@ -169,14 +172,16 @@ export function buildCatalog(root: string = repoRoot): CatalogMission[] {
 		if (seen.has(mission.name.toLowerCase())) throw new Error(`mission ${mission.name} is listed twice`);
 		seen.add(mission.name.toLowerCase());
 	}
-	return all;
+	return tf2Spelling(all);
 }
 
-function main(argv: readonly string[]) {
+async function main(argv: readonly string[]) {
 	const check = argv.includes("--check");
 	const unknown = argv.filter((arg) => arg !== "--check");
 	if (unknown.length > 0) throw new Error(`unknown option ${unknown.join(" ")}; usage: bun tools/mission-catalog.ts [--check]`);
 	const missions = buildCatalog();
+	const unclear = nameProblems(missions, await readMapFiles(repoRoot));
+	if (unclear.length > 0) throw new Error(`players could not tell these missions apart:\n  ${unclear.join("\n  ")}`);
 	const text = formatCatalog(missions);
 	const target = join(repoRoot, MISSION_CATALOG);
 	const aot = missions.filter((mission) => mission.source === "aot");
@@ -199,7 +204,7 @@ function main(argv: readonly string[]) {
 
 if (import.meta.main) {
 	try {
-		main(process.argv.slice(2));
+		await main(process.argv.slice(2));
 	} catch (error) {
 		console.error(error instanceof Error ? error.message : String(error));
 		process.exitCode = 1;

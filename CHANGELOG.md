@@ -10,6 +10,8 @@ What changed in each Attack on Teufort release, for server owners. Each section 
 
 - **The payload bar moves smoothly with a Tank.** It was brought up to the leading Tank once a second, so it moved in steps behind it. It is brought up ten times a second now.
 
+- **The mission menu shows each mission once.** 18 missions were listed two or three times under one name: AOT's copy, TF2's own file and a copy made for one map. On payload maps the version with Tanks now says so, for example "Mech Mutilation [Tanks]", as does every other mission that sends Tanks there. On other maps, where a Tank comes as a giant, each mission is there once, and a map with its own copy shows only that one. The votes, chat and `sm_aot_missions` use the same names, and the random pick at map load counts each mission once. A version the menu leaves out still runs by its name, so votes by name, server settings and saved map lists keep working.
+
 ## 1.5.8
 
 A TF2 server running Attack on Teufort no longer crashes after a round win on maps with a small nav mesh and many robot spawn points, seen on cp_orange_transport_alpha3. Update every server on 1.5.7 or older.
