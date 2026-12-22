@@ -137,6 +137,7 @@ export const aotTestIncludes: AotFile[] = [
 	file("addons/sourcemod/scripting/tests/aot_tank_hit_test/bar.inc"),
 	file("addons/sourcemod/scripting/tests/aot_tank_hit_test/count.inc"),
 	file("addons/sourcemod/scripting/tests/aot_tank_hit_test/model.inc"),
+	file("addons/sourcemod/scripting/tests/aot_tank_hit_test/players.inc"),
 	file("addons/sourcemod/scripting/tests/aot_tank_hit_test/setup.inc"),
 	file("addons/sourcemod/scripting/tests/aot_tank_hit_test/shots.inc"),
 ];
