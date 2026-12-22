@@ -24,7 +24,7 @@ import { join, resolve } from "node:path";
 import type { AotFile } from "./aot-files";
 import { installForCheck, restoreServer } from "./host-check-install";
 import { COMPILERS, compilePlugin, run } from "./sourcemod";
-import { boxCorners, extents, type Model, onTank, outsidePoints, readTankModels, SIDES, TANK_PARTS, type Vec } from "./tank-models";
+import { boxCorners, extents, type Model, onTank, outsidePoints, placedBones, readTankModels, SIDES, TANK_PARTS, type Vec } from "./tank-models";
 import { releaseFiles } from "./win-check";
 
 /** Seconds a run gets: the server's start and map, a mesh if the map has none, three Tanks. */
@@ -35,29 +35,50 @@ const MISSION = "adv_wormhole_wreck";
 
 const show = ({ max, min }: { max: Vec; min: Vec }) => `(${min.map((value) => value.toFixed(0)).join(" ")})(${max.map((value) => value.toFixed(0)).join(" ")})`;
 
-/** The Tank's bones as its file has them, for the script that compares them with the Tank in play. */
-function boneScript(tank: Model): string {
-	const bones = tank.bones.slice(0, 64).map(({ name, toBone }) => {
-		const at = [0, 1, 2].map((column) => -[0, 1, 2].reduce((sum, row) => sum + (toBone[row * 4 + column] as number) * (toBone[row * 4 + 3] as number), 0));
-		return `	["${name}", ${at.map((value) => value.toFixed(2)).join(", ")}],`;
-	});
-	return `// Written by tools/tank-hit-check.ts: how far the Tank's bones are from where its model file has them.
+/** A script that compares where the bones of the Tank in play and of its parts are with where the files put them. */
+function boneScript(models: Model[]): string {
+	const rows = models.flatMap((model, part) =>
+		placedBones(models[0] as Model, model)
+			.slice(0, 64)
+			.map((placed, bone) => `	[${part}, "${model.bones[bone]?.name}", ${[3, 7, 11].map((cell) => (placed[cell] as number).toFixed(2)).join(", ")}],`)
+	);
+	return `// Written by tools/tank-hit-check.ts.
+local names = ${JSON.stringify(TANK_PARTS)}
 local bones = [
-${bones.join("\n")}
+${rows.join("\n")}
 ]
 local scale = self.GetModelScale()
-local far = 0.0
-local name = "none"
-local found = 0
-foreach (bone in bones) {
-	local id = self.LookupBone(bone[0])
-	if (id < 0) continue
-	found++
-	local want = self.GetOrigin() + self.GetForwardVector() * (bone[1] * scale) - self.GetRightVector() * (bone[2] * scale) + self.GetUpVector() * (bone[3] * scale)
-	local off = (self.GetBoneOrigin(id) - want).Length()
-	if (off > far) { far = off; name = bone[0] }
+local origin = self.GetOrigin()
+local axes = [self.GetForwardVector(), self.GetRightVector() * -1.0, self.GetUpVector()]
+local function check(entity, part) {
+	local far = 0.0
+	local name = "none"
+	local found = 0
+	foreach (bone in bones) {
+		if (bone[0] != part) continue
+		local id = entity.LookupBone(bone[1])
+		if (id < 0) continue
+		found++
+		local at = entity.GetBoneOrigin(id) - origin
+		local turn = entity.GetBoneAngles(id)
+		local text = ""
+		local off = 0.0
+		foreach (row, axis in axes) {
+			local is = at.Dot(axis) / scale
+			off += (is - bone[2 + row]) * (is - bone[2 + row])
+			text += " " + is
+		}
+		foreach (way in [turn.Forward(), turn.Left(), turn.Up()]) text += " | " + way.Dot(axes[0]) + " " + way.Dot(axes[1]) + " " + way.Dot(axes[2])
+		off = sqrt(off)
+		if (off > far) { far = off; name = bone[1] }
+		if (off > 3.0) printl("[TANKHIT] BONE " + names[part] + " " + bone[1] + " file=" + bone[2] + " " + bone[3] + " " + bone[4] + " play=" + text)
+	}
+	printl("[TANKHIT] BONES " + names[part] + " found=" + found + " furthest_off=" + far + " bone=" + name + " scale=" + scale)
 }
-printl("[TANKHIT] BONES found=" + found + " of=" + bones.len() + " furthest_off=" + far + " bone=" + name + " scale=" + scale)
+check(self, 0)
+for (local child = self.FirstMoveChild(); child != null; child = child.NextMovePeer()) {
+	foreach (part, name in names) if (part > 0 && child.GetModelName().find(name) != null) check(child, part)
+}
 `;
 }
 
@@ -108,9 +129,9 @@ async function main(argv: readonly string[]): Promise<void> {
 
 	const models = readTankModels(join(server, "tf/tf2_misc_dir.vpk"));
 	const tank = models[0] as Model;
-	const parts = models.map((model, index) => (index === 0 ? tank.vertices.map(({ at }) => at) : onTank(tank, model)));
+	const parts = models.map((model) => onTank(tank, model));
 	for (const [index, places] of parts.entries()) {
-		console.log(`[TANKHIT] MODEL ${TANK_PARTS[index]} vertices=${places.length} seen=${show(extents(places))}`);
+		console.log(`[TANKHIT] MODEL ${TANK_PARTS[index]} bones=${models[index]?.bones.length} vertices=${places.length} seen=${show(extents(places))}`);
 	}
 	console.log(`[TANKHIT] MODEL hull=${show(tank.hull)} hit_boxes=${tank.boxes.length} ${show(extents(boxCorners(tank)))} all_seen=${show(extents(parts.flat()))}`);
 	const points = outsidePoints(parts, POINTS);
@@ -118,7 +139,7 @@ async function main(argv: readonly string[]): Promise<void> {
 	const { max, min } = extents(parts.flat());
 	const lines = [[...min, ...max], ...points.map(({ at, part, side }) => [side, part, ...at])].map((row) => row.map((value) => Number(value.toFixed(2))).join(" "));
 	await writeFile(join(out, "points.txt"), `${lines.join("\n")}\n`);
-	await writeFile(join(out, "bones.nut"), boneScript(tank));
+	await writeFile(join(out, "bones.nut"), boneScript(models));
 
 	const smx = join(out, "aot_tank_hit_test.smx");
 	await compilePlugin(COMPILERS[0], "tests/aot_tank_hit_test.sp", smx);

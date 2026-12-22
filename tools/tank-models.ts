@@ -5,13 +5,16 @@
 //
 // A model is a .mdl (bones, hit boxes) and a .vvd (vertices). The treads and
 // the bomb are models of their own whose bones follow the Tank's bones of the
-// same name. Model units: x to the front, y to the left, z up.
+// same name. A .vvd has its vertices where they were drawn, a .mdl the bones'
+// matrices into their own space and their places at rest: a vertex goes
+// through both. Model units: x to the front, y to the left, z up.
 
 import { readVpk, readVpkFile, type Vpk } from "./vpk";
 
 export type Vec = [number, number, number];
 export type Vertex = { bone: number; normal: Vec; at: Vec };
-export type Bone = { name: string; toBone: number[] };
+/** toBone: from the drawing into the bone's space. rest: from there into the model's. Both 3x4, row by row. */
+export type Bone = { name: string; parent: number; rest: number[]; toBone: number[] };
 export type HitBox = { bone: number; max: Vec; min: Vec };
 export type Model = { bones: Bone[]; boxes: HitBox[]; hull: { max: Vec; min: Vec }; vertices: Vertex[] };
 export type Point = { at: Vec; part: number; side: number };
@@ -44,7 +47,15 @@ export function readMdl(bytes: Uint8Array): Omit<Model, "vertices"> {
 	const bones: Bone[] = [];
 	for (let index = 0; index < int(156); index++) {
 		const at = int(160) + index * 216;
-		bones.push({ name: text(view, at + int(at)), toBone: Array.from({ length: 12 }, (_, cell) => view.getFloat32(at + 96 + cell * 4, true)) });
+		const local = turned([44, 48, 52, 56].map((off) => view.getFloat32(at + off, true)), vec(view, at + 32));
+		const parent = int(at + 4);
+		const host = bones[parent];
+		bones.push({
+			name: text(view, at + int(at)),
+			parent,
+			rest: host ? chained(host.rest, local) : local,
+			toBone: Array.from({ length: 12 }, (_, cell) => view.getFloat32(at + 96 + cell * 4, true)),
+		});
 	}
 	const boxes: HitBox[] = [];
 	if (int(172) > 0) {
@@ -73,16 +84,30 @@ export function readVvd(bytes: Uint8Array): Vertex[] {
 	return vertices;
 }
 
-/** A place through a bone's 3x4 matrix, and back. */
+/** The 3x4 matrix of a turn (x, y, z, w) and a place. */
+function turned(turn: number[], at: Vec): number[] {
+	const [x, y, z, w] = turn as [number, number, number, number];
+	return [
+		...[1 - 2 * (y * y + z * z), 2 * (x * y - z * w), 2 * (x * z + y * w), at[0]],
+		...[2 * (x * y + z * w), 1 - 2 * (x * x + z * z), 2 * (y * z - x * w), at[1]],
+		...[2 * (x * z - y * w), 2 * (y * z + x * w), 1 - 2 * (x * x + y * y), at[2]],
+	];
+}
+
+/** Two 3x4 matrices as one: first the inner, then the outer. */
+export function chained(outer: number[], inner: number[]): number[] {
+	const cell = (row: number, column: number) =>
+		[0, 1, 2].reduce((sum, at) => sum + (outer[row * 4 + at] as number) * (inner[at * 4 + column] as number), column === 3 ? (outer[row * 4 + 3] as number) : 0);
+	return [0, 1, 2].flatMap((row) => [0, 1, 2, 3].map((column) => cell(row, column)));
+}
+
+/** A place through a 3x4 matrix. */
 export function through(matrix: number[], at: Vec): Vec {
 	const m = matrix as [number, number, number, number, number, number, number, number, number, number, number, number];
 	return [0, 4, 8].map((row) => (m[row] as number) * at[0] + (m[row + 1] as number) * at[1] + (m[row + 2] as number) * at[2] + (m[row + 3] as number)) as Vec;
 }
-export function back(matrix: number[], at: Vec): Vec {
-	const off = [0, 1, 2].map((row) => at[row as 0] - (matrix[row * 4 + 3] as number));
-	return [0, 1, 2].map((column) => [0, 1, 2].reduce((sum, row) => sum + (matrix[row * 4 + column] as number) * (off[row] as number), 0)) as Vec;
-}
 
+/** The box around places. */
 export function extents(places: Vec[]): { max: Vec; min: Vec } {
 	const most: Vec = [-Infinity, -Infinity, -Infinity];
 	const least: Vec = [Infinity, Infinity, Infinity];
@@ -99,18 +124,33 @@ export function extents(places: Vec[]): { max: Vec; min: Vec } {
 export const boxCorners = ({ bones, boxes }: Pick<Model, "bones" | "boxes">): Vec[] =>
 	boxes.flatMap(({ bone, max, min }) =>
 		[0, 1, 2, 3, 4, 5, 6, 7].map((corner) =>
-			back((bones[bone] as Bone).toBone, [corner & 1 ? max[0] : min[0], corner & 2 ? max[1] : min[1], corner & 4 ? max[2] : min[2]])
+			through((bones[bone] as Bone).rest, [corner & 1 ? max[0] : min[0], corner & 2 ? max[1] : min[1], corner & 4 ? max[2] : min[2]])
 		)
 	);
 
-/** The part's vertices where the Tank's bones of the same name put them. */
+/** A part's bones where the Tank's bones of the same name put them (the Tank itself: where they are at rest). */
+export function placedBones(tank: Model, part: Model): number[][] {
+	const hosts = new Map(tank.bones.map((bone) => [bone.name.toLowerCase(), bone.rest]));
+	const placed: number[][] = [];
+	for (const { name, parent, rest } of part.bones) {
+		const host = hosts.get(name.toLowerCase());
+		const before = part.bones[parent];
+		const moved = placed[parent];
+		placed.push(host ?? (before && moved ? chained(chained(moved, inverse(before.rest)), rest) : rest));
+	}
+	return placed;
+}
+
+/** The matrix back. */
+function inverse(matrix: number[]): number[] {
+	const cell = (row: number, column: number) => matrix[column * 4 + row] as number;
+	return [0, 1, 2].flatMap((row) => [cell(row, 0), cell(row, 1), cell(row, 2), -[0, 1, 2].reduce((sum, at) => sum + cell(row, at) * (matrix[at * 4 + 3] as number), 0)]);
+}
+
+/** The part's vertices on the Tank. */
 export function onTank(tank: Model, part: Model): Vec[] {
-	const bones = new Map(tank.bones.map((bone) => [bone.name.toLowerCase(), bone]));
-	return part.vertices.map(({ at, bone }) => {
-		const own = part.bones[bone];
-		const host = own && bones.get(own.name.toLowerCase());
-		return own && host ? back(host.toBone, through(own.toBone, at)) : at;
-	});
+	const matrices = placedBones(tank, part).map((placed, bone) => chained(placed, (part.bones[bone] as Bone).toBone));
+	return part.vertices.map(({ at, bone }) => through(matrices[bone] as number[], at));
 }
 
 /**
