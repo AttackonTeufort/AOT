@@ -4,6 +4,7 @@ import {
 	type ErrorReport,
 	errorReport,
 	errorReportScript,
+	errorReportScriptFromEnv,
 	newErrorId,
 	type ReportWindow,
 	reportBuild,
@@ -67,7 +68,7 @@ describe("the catcher", () => {
 		errorReport(page.win, TRACE_URL, BUILD, "aot-site", () => "E-ABCD2345", () => 1000);
 		page.fire("click", {
 			target: {
-				closest: () => ({ getAttribute: () => null, tagName: "A", textContent: "  Server  setup " }),
+				closest: () => ({ getAttribute: () => "My profile", tagName: "A", textContent: "Server setup" }),
 			},
 		});
 		const error = new Error("map list is empty");
@@ -87,8 +88,9 @@ describe("the catcher", () => {
 		expect(sent?.stack).toContain("map list is empty");
 		expect(sent?.breadcrumbs.map((crumb) => [crumb.type, crumb.text])).toEqual([
 			["page", "/docs/servers/"],
-			["click", "Server setup"],
+			["click", "a"],
 		]);
+		expect(JSON.stringify(sent)).not.toMatch(/Server setup|My profile/);
 		expect(page.logged).toEqual(["Error E-ABCD2345: quote this id when you report the problem."]);
 	});
 
@@ -128,6 +130,12 @@ describe("the catcher", () => {
 });
 
 describe("the inline script", () => {
+	test("is only in production builds", () => {
+		expect(errorReportScriptFromEnv({ NODE_ENV: "production" })).toContain(JSON.stringify(TRACE_URL));
+		expect(errorReportScriptFromEnv({ NODE_ENV: "development" })).toBe("");
+		expect(errorReportScriptFromEnv({})).toBe("");
+	});
+
 	test("is one call with the build and runs on its own", () => {
 		const script = errorReportScript(reportBuild("b</script>", null, null));
 		expect(script).not.toContain("</script>");

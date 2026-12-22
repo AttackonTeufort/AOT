@@ -7,8 +7,9 @@
 // What is sent: the message and stack, the page's path (never its query or
 // hash, which could hold a token), this build (fresh-build.ts and
 // build-info.ts), the browser, screen size, theme and language, and the
-// visitor's last 20 steps on the page (pages shown, links and buttons
-// clicked, by their label). No cookies, no form text, nothing typed.
+// visitor's last 20 steps on the page (pages shown, and that a link or button
+// was clicked, never which one or its text). No cookies, no form text, nothing
+// typed. Only production builds have the catcher.
 //
 // It goes with sendBeacon as text, so it needs no preflight and leaves even
 // while the page unloads; the API lets this one path through from our other
@@ -116,8 +117,7 @@ export function errorReport(
 			const target = event.target as { closest?: (selector: string) => Element | null } | null;
 			const hit = target?.closest?.("a,button,summary,[role=button]");
 			if (hit) {
-				const label = hit.getAttribute("aria-label") || hit.textContent || hit.tagName;
-				crumb("click", label.slice(0, 80));
+				crumb("click", hit.tagName.toLowerCase());
 			}
 		},
 		{ capture: true, passive: true }
@@ -179,8 +179,15 @@ export function errorReportScript(build: ReportBuild): string {
 	return `(${errorReport})(window,${json(TRACE_URL)},${json(build)},"aot-site",${newErrorId},Date.now);`;
 }
 
-/** The script for this build, from the environment tools/web.ts gives both builds. */
+/**
+ * The script for this build, from the environment tools/web.ts gives both
+ * builds. Empty outside a production build: a developer's own errors stay on
+ * their computer.
+ */
 export function errorReportScriptFromEnv(env: Record<string, string | undefined>): string {
+	if (env.NODE_ENV !== "production") {
+		return "";
+	}
 	const info = buildInfoFromEnv(env);
 	return errorReportScript(reportBuild(buildIdFromEnv(env), info.commit, info.version));
 }
