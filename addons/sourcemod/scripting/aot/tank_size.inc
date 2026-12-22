@@ -14,8 +14,6 @@
 // track it takes, and tank_box.inc keeps its collision box that size. aot_tank_size sets one size for every map instead.
 // Included from aot.sp, after tank_live.inc.
 
-#include "tank_box.inc"
-
 // The smallest and largest share of TF2's own size the cart may give a Tank,
 // and the share for a cart with no size to measure.
 #define AOT_TANK_SIZE_LEAST 0.35
@@ -25,6 +23,9 @@
 ConVar g_CvarAotTankSize;
 // The last Tank's, for its wreck.
 float g_AotTankSize = 1.0;
+
+// Reads g_AotTankSize, so it comes after it.
+#include "tank_box.inc"
 
 void InitAotTankSize()
 {
