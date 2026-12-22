@@ -75,6 +75,21 @@ ArrayList g_Plan;
 int g_Launchers[LAUNCHERS] = { INVALID_ENT_REFERENCE, ... };
 int g_RocketDamage;
 
+// [drive or not][size][side][weapon]
+int g_Fired[2][SIZES][SIDES][WEAPONS];
+int g_Hits[2][SIZES][SIDES][WEAPONS];
+int g_Covered[SIZES][SIDES];
+// How far before the seen surface the box stops a shot: the most, the sum, and
+// the furthest behind the surface it did.
+float g_EarlyMost[SIZES][SIDES][2];
+float g_EarlySum[SIZES][SIDES][2];
+float g_LateMost[SIZES][SIDES][2];
+// [size][launcher][distance]: fired, touched the Tank, hurt it; damage and gaps.
+int g_Floor[SIZES][LAUNCHERS][DISTANCES][3];
+float g_FloorSum[SIZES][LAUNCHERS][DISTANCES][3];
+int g_Past[SIZES][LAUNCHERS][PASTS][3];
+float g_PastSum[SIZES][LAUNCHERS][PASTS][3];
+
 void InitShots()
 {
     g_Shots = new ArrayList(sizeof(Shot));
