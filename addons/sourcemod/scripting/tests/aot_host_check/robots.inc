@@ -13,6 +13,7 @@
 // going for when they do not leave their spawn.
 
 #include "norobots.inc"
+#include "goal_way.inc"
 
 // Robots no farther than this are watched CLOSE_EXTRA_SECONDS longer, and the
 // report says where they stand: 500 units is out of most spawn rooms, but a
@@ -147,6 +148,10 @@ void PrintStillRobots()
         GetClientAbsOrigin(client, at);
         PrintToServer("[HOSTCHECK] STILL class=%d from=%.0f,%.0f,%.0f at=%.0f,%.0f,%.0f far=%.0f", view_as<int>(TF2_GetPlayerClass(client)),
             g_Origin[client][0], g_Origin[client][1], g_Origin[client][2], at[0], at[1], at[2], g_Far[client]);
+        if (printed == 0)
+        {
+            PrintGoalWays(at);
+        }
         if (printed++ < 2)
         {
             PrintRobotReach(at);
