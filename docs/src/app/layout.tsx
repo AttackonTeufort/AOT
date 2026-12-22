@@ -7,7 +7,7 @@ import { buildIdFromEnv, freshBuildScript } from "@web/fresh-build";
 import { fetchStars } from "@web/github";
 
 import { DocsShell } from "@/components/docs-shell";
-import DocsSearch from "@/components/search";
+import { LazyDocsSearch } from "@/components/search-lazy";
 import { API_LABELS } from "@/lib/api-labels";
 import { SITE_NAME, SITE_URL } from "@/lib/site";
 import { source } from "@/lib/source";
@@ -67,7 +67,7 @@ export default async function Layout({ children }: { children: React.ReactNode }
 				)}
 			</head>
 			<body className="aot-docs flex min-h-screen flex-col">
-				<RootProvider i18n={{ translations: API_LABELS }} search={{ SearchDialog: DocsSearch }}>
+				<RootProvider i18n={{ translations: API_LABELS }} search={{ SearchDialog: LazyDocsSearch, preload: false }}>
 					<DocsShell stars={stars} tree={source.getPageTree()}>
 						{children}
 					</DocsShell>

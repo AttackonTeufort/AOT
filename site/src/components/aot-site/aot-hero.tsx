@@ -171,7 +171,7 @@ export async function AotHero() {
 						<span aria-hidden className="aot-agents">
 							{AGENT_LOGOS.map((logo) => (
 								<span className="aot-agents__chip" key={logo.file}>
-									<img alt="" decoding="async" height={16} src={`/assets/logos/${logo.file}.svg`} width={16} />
+									<img alt="" decoding="async" fetchPriority="low" height={16} src={`/assets/logos/${logo.file}.svg`} width={16} />
 								</span>
 							))}
 						</span>

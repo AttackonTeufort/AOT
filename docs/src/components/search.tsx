@@ -14,8 +14,9 @@ import {
 	type SharedProps,
 } from "fumadocs-ui/components/dialog/search";
 
-// Search runs in the browser on the index built at /docs/api/search.
-const client = staticClient({ from: "/docs/api/search" });
+// Search runs in the browser on the index built at /docs/api/search.json. The
+// web server compresses it by its name: without .json it is sent whole.
+const client = staticClient({ from: "/docs/api/search.json" });
 
 export default function DocsSearch(props: SharedProps) {
 	const { search, setSearch, query } = useDocsSearch({ client });
