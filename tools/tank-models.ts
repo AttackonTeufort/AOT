@@ -7,7 +7,10 @@
 // the bomb are models of their own whose bones follow the Tank's bones of the
 // same name. A .vvd has its vertices where they were drawn, a .mdl the bones'
 // matrices into their own space and their places at rest: a vertex goes
-// through both. Model units: x to the front, y to the left, z up.
+// through both. The Tank's files are drawn lying down (x to the left, y up,
+// z to the front) and the game stands it up (UPRIGHT): that is where the bones
+// of a Tank in play are, and the file's hull is upright already.
+// Model units here: x to the front, y to the left, z up.
 
 import { readVpk, readVpkFile, type Vpk } from "./vpk";
 
@@ -37,7 +40,10 @@ const text = (view: DataView, at: number) => {
 };
 const vec = (view: DataView, at: number): Vec => [view.getFloat32(at, true), view.getFloat32(at + 4, true), view.getFloat32(at + 8, true)];
 
-/** Bones, hit boxes and hull of a .mdl. */
+/** From the way the files are drawn to the way the game stands the Tank. */
+const UPRIGHT = [0, 0, 1, 0, 1, 0, 0, 0, 0, 1, 0, 0];
+
+/** Bones, hit boxes and hull of a .mdl, upright. */
 export function readMdl(bytes: Uint8Array): Omit<Model, "vertices"> {
 	const view = new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength);
 	if (text(view, 0).slice(0, 4) !== "IDST") {
@@ -53,7 +59,7 @@ export function readMdl(bytes: Uint8Array): Omit<Model, "vertices"> {
 		bones.push({
 			name: text(view, at + int(at)),
 			parent,
-			rest: host ? chained(host.rest, local) : local,
+			rest: chained(host ? host.rest : UPRIGHT, local),
 			toBone: Array.from({ length: 12 }, (_, cell) => view.getFloat32(at + 96 + cell * 4, true)),
 		});
 	}

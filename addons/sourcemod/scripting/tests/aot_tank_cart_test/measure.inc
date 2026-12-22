@@ -27,7 +27,7 @@ bool MeasureStock()
     return Measure("stock", true);
 }
 
-bool Measure(const char[] name, bool stock)
+bool Measure(const char[] name, bool mapsOwn)
 {
     int cart = RobotCart();
     if (cart == -1)
@@ -43,7 +43,7 @@ bool Measure(const char[] name, bool stock)
     float off = OffTrack();
     PrintToServer("[TANKCART] CART %s at=(%.0f %.0f %.0f) pitch=%.0f yaw=%.0f off_track=%.0f shots=%.2f players=%.2f welded=%d progress=%.3f",
         name, g_ShownAt[0], g_ShownAt[1], g_ShownAt[2], Turn(g_ShownAngles[0]), Turn(g_ShownAngles[1]), off, shots, boxes, g_Welds, Progress());
-    if (stock)
+    if (mapsOwn)
     {
         g_StockShots = shots;
         g_StockBoxes = boxes;
