@@ -234,7 +234,7 @@ public void Event_Captured(Event event, const char[] name, bool dontBroadcast)
     {
         g_CapTook = g_CapStart >= 0.0 ? GetGameTime() - g_CapStart : 0.0;
         g_CapWant = CaptureWant(index);
-        PrintToServer("[CPTEST] the stand-ins took point %d in %.1f s; 2 cappers at AOT's time %.2f need %.1f s", index, g_CapTook, g_ScaledTime, g_CapWant);
+        PrintToServer("[CPTEST] the stand-ins took point %d in %.1f s; at AOT's time %.2f they need %.1f s (the map wants %d players)", index, g_CapTook, g_ScaledTime, g_CapWant, RequiredCappers(index));
         NextPhase(PHASE_AFTER);
     }
 }
@@ -244,8 +244,7 @@ public void Event_Captured(Event event, const char[] name, bool dontBroadcast)
 // at the capture time AOT set: the map's time x2 x the cappers it needs.
 float CaptureWant(int index)
 {
-    int required = PointArray("m_iTeamReqCappers", index + g_HumanTeam * MAX_POINTS);
-    required = required < 1 ? 1 : required;
+    int required = RequiredCappers(index);
     ConVar style = FindConVar("mp_capstyle");
     if (style != null && style.IntValue == 0)
     {
@@ -445,7 +444,10 @@ Action Finish(const char[] stopped)
             Fail(failed, sizeof(failed), g_ShutAgain != 1, "shut_again");
         }
         Fail(failed, sizeof(failed), g_Scale < least - 0.01 || (ad && g_Scale > least + 0.01), "cap_time");
-        Fail(failed, sizeof(failed), g_ScoutLimited == 0 || (g_ThirdLimited == 0) != ad, "cappers");
+        // AOT counts 2 on a 5CP point, or as many as the map wants there
+        // (cp_granary's middle): the third stand-in is left out only below 3.
+        bool allCount = ad || RequiredCappers(g_Target) >= STAND_INS;
+        Fail(failed, sizeof(failed), g_ScoutLimited == 0 || (g_ThirdLimited == 0) != allCount, "cappers");
         Fail(failed, sizeof(failed), g_CapTook < 0.0 || g_CapTook + 1.0 < 0.8 * g_CapWant, "capture");
         Fail(failed, sizeof(failed), !ad && g_Decay <= 0.0, "decay");
     }

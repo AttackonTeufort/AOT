@@ -44,7 +44,17 @@ bool IsNextPoint(int index)
     if (first < 0 || first >= MAX_POINTS)
     {
         // The map names none (cp_badlands, cp_granary): TF2 opens only the
-        // point beside the humans' farthest one.
+        // point beside the humans' farthest one, or the first point while they
+        // own none (cp_outpost).
+        bool owned;
+        for (int point = 0; point < PointCount() && !owned; point++)
+        {
+            owned = PointArray("m_iOwner", point) == g_HumanTeam;
+        }
+        if (!owned)
+        {
+            return index == 0;
+        }
         return (index > 0 && PointArray("m_iOwner", index - 1) == g_HumanTeam)
             || (index + 1 < PointCount() && PointArray("m_iOwner", index + 1) == g_HumanTeam);
     }
@@ -57,6 +67,13 @@ bool IsNextPoint(int index)
         }
     }
     return true;
+}
+
+// The players the map wants on a point for the humans, at least 1.
+int RequiredCappers(int index)
+{
+    int required = index < 0 ? 1 : PointArray("m_iTeamReqCappers", index + g_HumanTeam * MAX_POINTS);
+    return required < 1 ? 1 : required;
 }
 
 // The point index of a capture area, or -1.
