@@ -93,6 +93,7 @@
 #include "aot/goal_rd.inc"
 #include "aot/goal_pd_pickup.inc"
 #include "aot/goal_pd_zone.inc"
+#include "aot/goal_pd_way.inc"
 #include "aot/goal_pd_zone_old.inc"
 #include "aot/goal_pd.inc"
 #include "aot/goal_sd.inc"

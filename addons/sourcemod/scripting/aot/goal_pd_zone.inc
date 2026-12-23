@@ -22,6 +22,7 @@
 //   - In Mann vs. Machine a robot that touches a zone with a flag plants the
 //     bomb (CTFBotMvMDeployBomb): it says so to everybody and blows itself up.
 //     A robot with a pickup does not feel the zone; the zone still feels it.
+//   - A zone no robot can walk to is brought to them (goal_pd_way.inc).
 //   - A robot with a pickup is no bomb carrier either: its three upgrades
 //     (taunt, warning sound, buffs) are put off for the length of the map.
 // All of it only with aot_pd_rd_scoring 1; at 0 goal_pd_zone_old.inc runs.
@@ -213,8 +214,7 @@ int FindAotPdOpenZone(int team, float origin[3])
         return -1;
     }
     int zone = GetAotPdZone(slot);
-    GetAotEntityCenter(zone, origin);
-    DropAotGoalToGround(origin);
+    GetAotPdZonePlace(zone, origin);
     return zone;
 }
 
@@ -236,8 +236,10 @@ void KeepAotPdZones()
     {
         NoteAotPdZone(zone);
     }
+    HookAotPdBank();
     if (IsAotBluAttack())
     {
+        ResetAotPdWays();
         return;
     }
     int side = GetAotAttackSide();
@@ -263,6 +265,11 @@ void KeepAotPdZones()
         {
             SetEntProp(zone, Prop_Send, "m_iTeamNum", team);
         }
+    }
+    zone = g_AotPdZoneWanted == -1 ? -1 : GetAotPdZone(g_AotPdZoneWanted);
+    if (zone != -1)
+    {
+        KeepAotPdZoneInReach(zone, side);
     }
 }
 
@@ -321,6 +328,7 @@ void ResetAotPdZones()
             }
         }
     }
+    ResetAotPdWays();
     g_AotPdZoneWanted = -1;
     delete g_AotPdScoringIds;
     for (int slot = 0; slot < AOT_PD_MAX_ZONES; slot++)

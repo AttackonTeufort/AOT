@@ -21,7 +21,8 @@
 //     nearer to for AOT_PD_GIVE_UP seconds (out of their reach) is left;
 //   - while the zone is open and a robot carries points, the marker goes on
 //     the zone instead, so the other robots come to guard the banking;
-//   - the capture zones and the banking are goal_pd_zone.inc's, or with
+//   - the capture zones and the banking are goal_pd_zone.inc's and
+//     goal_pd_way.inc's, or with
 //     aot_pd_rd_scoring 0 goal_pd_zone_old.inc's;
 //   - the attackers' score reaching the win score is the attackers' objective
 //     (AotAttackersReachedObjective, "pd"): the wave is lost. Every wave
@@ -171,9 +172,16 @@ void TickAotPd()
     {
         return;
     }
-    LogMessage("AOT: %s banked %d of %d Player Destruction points on %s in wave %d", side == view_as<int>(TFTeam_Red) ? "RED" : "BLU", score, win, g_AotMap, GetAotWave());
     float origin[3];
-    AotAttackersReachedObjective(-1, FindAotPdBankZone(side, origin), AOT_PD_OBJECTIVE);
+    ReachAotPdObjective(score, win, FindAotPdBankZone(side, origin));
+}
+
+// The attackers' score is the win score: from the tick, or on the point itself
+// (goal_pd_way.inc).
+void ReachAotPdObjective(int score, int win, int zone)
+{
+    LogMessage("AOT: %s banked %d of %d Player Destruction points on %s in wave %d", GetAotAttackSide() == view_as<int>(TFTeam_Red) ? "RED" : "BLU", score, win, g_AotMap, GetAotWave());
+    AotAttackersReachedObjective(-1, zone, AOT_PD_OBJECTIVE);
 }
 
 // A wave starts: both scores from zero, as the round's own start has them.

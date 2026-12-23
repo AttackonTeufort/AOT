@@ -433,6 +433,11 @@ void OpenAotNavGates()
     {
         if (GetEntProp(timer, Prop_Data, "m_iHammerID") != 0 && GetEntProp(timer, Prop_Send, "m_nSetupTimeLength") > 0)
         {
+            // Asteroid's gates open a second earlier (setup_gates.inc).
+            if (FindEntityByClassname(-1, "tf_logic_robot_destruction") != -1)
+            {
+                FireEntityOutput(timer, "On1SecRemain", timer);
+            }
             FireEntityOutput(timer, "OnSetupFinished", timer);
         }
     }
