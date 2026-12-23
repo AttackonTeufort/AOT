@@ -20,6 +20,14 @@
 // A bullet at the very edge of a hit box may pass it: it is tried this much
 // further up, down and to the sides too, in units.
 #define EDGE 2.0
+// A pipe goes off where a line from 32 units behind it to 32 ahead ends: with a
+// wall that close behind it the blast is at that wall, away from the Tank. That
+// is TF2's own rule, and no player stands so close to a wall that it happens to
+// their pipe. So a pipe starts with this much room behind it.
+#define PIPE_BACK 36.0
+#define PIPE_LOOKS_BACK 32.0
+// How far a pipe's box for touches reaches: it goes off on the Tank this close.
+#define PIPE_TOUCH 2.0
 
 // Whether no other shot is on its way close to this one's. The rockets beside
 // the Tank wait for all that aim at it.
@@ -100,7 +108,7 @@ bool IsBehindGround(int tank, const float start[3], const float target[3], float
     }
     float end[3];
     TR_GetEndPosition(end);
-    return GetVectorDistance(end, target) > GROUND_NEAR + body;
+    return GetVectorDistance(end, target) > GROUND_NEAR + (body < PIPE_TOUCH ? body : PIPE_TOUCH);
 }
 
 // Whether a shot that starts here starts in a wall. TF2 lets it fly for one
@@ -120,11 +128,43 @@ bool IsStuck(int tank, const float start[3], float body, float fall)
     return TR_StartSolid() || TR_DidHit();
 }
 
-// Moves a shot's start out of the wall behind it, and with raise the whole way
-// up over uneven ground. False when the shot does not fit through there.
-bool FindWay(int tank, float start[3], float target[3], const float away[3], float body, float fall, bool raise)
+bool IsInWall(int tank, const float place[3])
 {
-    while (IsStuck(tank, start, body, fall))
+    float end[3];
+    end = place;
+    end[2] -= FLOOR_DEEP;
+    TR_TraceRayFilter(place, end, MASK_SOLID, RayType_EndPoint, Filter_World, tank);
+    return TR_StartSolid() || !TR_DidHit();
+}
+
+// Whether the map is this close behind a place on a shot's way.
+bool IsWallBehind(int tank, const float place[3], const float away[3], float back)
+{
+    float end[3];
+    for (int axis = 0; axis < 3; axis++)
+    {
+        end[axis] = place[axis] + away[axis] * back;
+    }
+    TR_TraceRayFilter(place, end, MASK_SOLID, RayType_EndPoint, Filter_World, tank);
+    return TR_StartSolid() || TR_DidHit();
+}
+
+// What a pipe that touches something met before, and what is behind it there.
+void LookAtPipe(int entity, int tank, const float place[3], Shot shot)
+{
+    float away[3];
+    SubtractVectors(shot.start, shot.target, away);
+    NormalizeVector(away, away);
+    shot.bounced = GetEntProp(entity, Prop_Send, "m_bTouched") != 0;
+    shot.walled = IsWallBehind(tank, place, away, PIPE_LOOKS_BACK);
+}
+
+// Moves a shot's start out of the wall behind it (a pipe's PIPE_BACK further), and with
+// raise the whole way up over uneven ground. False when the shot does not fit
+// through there.
+bool FindWay(int tank, float start[3], float target[3], const float away[3], float body, float fall, bool raise, bool pipe = false)
+{
+    while (IsStuck(tank, start, body, fall) || (pipe && IsWallBehind(tank, start, away, PIPE_BACK)))
     {
         for (int axis = 0; axis < 3; axis++)
         {
@@ -149,6 +189,29 @@ bool FindWay(int tank, float start[3], float target[3], const float away[3], flo
         target[2] += 2.0;
     }
     return false;
+}
+
+// A bullet's trace at a point, on past it by further units. The map stops it
+// whatever the filter says, so it flies over the ground as the other shots do.
+void TraceBullet(int tank, int index, int side, const float start[3], const float target[3], const float away[3], float further)
+{
+    float from[3];
+    float at[3];
+    from = start;
+    at = target;
+    if (!FindWay(tank, from, at, away, 0.0, 0.0, side != SIDE_TOP))
+    {
+        g_BehindGround++;
+        return;
+    }
+    float end[3];
+    for (int axis = 0; axis < 3; axis++)
+    {
+        end[axis] = at[axis] - away[axis] * further;
+    }
+    TR_TraceRayFilter(from, end, MASK_SHOT, RayType_EndPoint, Filter_Tank, tank);
+    int met = TR_DidHit() ? TR_GetEntityIndex() : -1;
+    CountTrace(index, side, WEAPON_BULLET, met == tank || BulletBeside(tank, from, end), GetVectorDistance(from, at), from, met);
 }
 
 // Whether a bullet that passed the Tank hits it a little beside its way. The

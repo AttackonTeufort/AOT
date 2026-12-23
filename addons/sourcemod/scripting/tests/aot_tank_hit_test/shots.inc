@@ -51,7 +51,8 @@ float g_Reach[WEAPONS] = { 250.0, 250.0, 250.0, 250.0, 250.0, 90.0, 200.0 };
 // How far a weapon's projectile reaches around its middle however it is turned
 // (a rocket is a point, and stays off the ground by this much),
 // and the share of the map's gravity that pulls it down.
-float g_Bodies[WEAPONS] = { 0.0, 0.0, 0.5, 0.5, 0.5, 5.0, 1.8 };
+// The pipe's is the furthest corner of its physics model.
+float g_Bodies[WEAPONS] = { 0.0, 0.0, 0.5, 0.5, 0.5, 7.0, 1.8 };
 float g_Falls[WEAPONS] = { 0.0, 0.0, 0.0, 0.0, 0.0, 1.0, 0.1 };
 float g_Distances[DISTANCES] = { 1.0, 3.0, 6.0, 12.0, 25.0, 50.0, 100.0, 140.0 };
 float g_Pasts[PASTS] = { 6.0, 20.0 };
@@ -77,6 +78,9 @@ enum struct Shot
     float start[3];
     float target[3];
     float flew;
+    // For a pipe: it met something else first, or a wall was behind its blast.
+    bool bounced;
+    bool walled;
     // The last thing it touched that is not solid.
     int passed;
 }
@@ -94,6 +98,8 @@ int g_RocketDamage;
 int g_StrayBlows;
 // Shots not fired: the ground or a wall is in front of the point, so nobody sees it from there.
 int g_BehindGround;
+// Points a pipe has no room to be fired at: the Direct Hit's rocket is fired there instead.
+int g_NoPipeRoom;
 // Traces at the box exactly along the Tank's axes: how many, and how many hit.
 // They do not count for the result (AimOut).
 int g_Straight[2];
@@ -273,14 +279,13 @@ void TraceAll(int tank)
             g_Covered[g_Size][side]++;
             continue;
         }
+        TraceBullet(tank, index, side, start, target, away, TRACE_ON * scale);
         float end[3];
         end = away;
         ScaleVector(end, -TRACE_ON * scale);
         AddVectors(target, end, end);
-        TR_TraceRayFilter(start, end, MASK_SHOT, RayType_EndPoint, Filter_Tank, tank);
-        CountTrace(index, side, WEAPON_BULLET, TR_GetEntityIndex() == tank || BulletBeside(tank, start, end), room, start);
         TR_ClipRayToEntity(start, end, MASK_SOLID, RayType_EndPoint, tank);
-        CountTrace(index, side, WEAPON_BOX, TR_DidHit(), room, start);
+        CountTrace(index, side, WEAPON_BOX, TR_DidHit(), room, start, -1);
         SideOut(tank, side, away);
         for (int axis = 0; axis < 3; axis++)
         {
@@ -324,8 +329,14 @@ void FireAt(int tank, int standIn, int kind, int weapon, int side, int index)
         AddVectors(target, ahead, target);
     }
     float pull = 0.5 * FindConVar("sv_gravity").FloatValue * g_Falls[weapon];
-    if (!FindWay(tank, start, target, away, g_Bodies[weapon], pull * time * time, side != SIDE_TOP))
+    if (!FindWay(tank, start, target, away, g_Bodies[weapon], pull * time * time, side != SIDE_TOP, weapon == WEAPON_PIPE))
     {
+        if (weapon == WEAPON_PIPE)
+        {
+            g_NoPipeRoom++;
+            FireAt(tank, standIn, kind, WEAPON_DIRECT, side, index);
+            return;
+        }
         g_BehindGround++;
         return;
     }
@@ -390,15 +401,6 @@ void FireBeside(int tank, int standIn, int kind, int launcher, int side, int row
     Watch(MakeRocket(standIn, launcher, start, velocity), kind, launcher, side, row, start, start);
 }
 
-bool IsInWall(int tank, const float place[3])
-{
-    float end[3];
-    end = place;
-    end[2] -= FLOOR_DEEP;
-    TR_TraceRayFilter(place, end, MASK_SOLID, RayType_EndPoint, Filter_World, tank);
-    return TR_StartSolid() || !TR_DidHit();
-}
-
 void Watch(int entity, int kind, int weapon, int side, int what, const float start[3], const float target[3])
 {
     Shot shot;
@@ -458,6 +460,10 @@ public Action OnShotTouch(int entity, int other)
     shot.seenGap = SeenGap(tank, place);
     shot.boxGap = BoxGap(tank, place);
     shot.flew = GetVectorDistance(shot.start, place);
+    if (shot.weapon == WEAPON_PIPE && (shot.kind == KIND_STOP || shot.kind == KIND_DRIVE))
+    {
+        LookAtPipe(entity, tank, place, shot);
+    }
     g_Shots.SetArray(row, shot);
     return Plugin_Continue;
 }

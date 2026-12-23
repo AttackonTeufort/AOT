@@ -12,8 +12,13 @@ int g_MissesPrinted[WEAPONS];
 // how many, and how many went through. A Tank of TF2's own size lets them
 // through as well, so they do not count for the result.
 int g_Bare[2];
+// How far from the seen Tank pipes went off on it: how many, the sum, the most,
+// and how many further than PIPE_FAR. It does not count for the result.
+#define PIPE_FAR 12.0
+int g_PipeBlasts[SIZES][2];
+float g_PipeGaps[SIZES][2];
 
-void CountTrace(int index, int side, int weapon, bool hit, float room, const float start[3])
+void CountTrace(int index, int side, int weapon, bool hit, float room, const float start[3], int met)
 {
     if (weapon == WEAPON_BULLET && g_Points.Get(index, 5) == 1)
     {
@@ -24,7 +29,7 @@ void CountTrace(int index, int side, int weapon, bool hit, float room, const flo
     g_Fired[0][g_Size][side][weapon]++;
     if (!hit)
     {
-        PrintMiss("stop", weapon, side, index, -1, "");
+        PrintMiss("stop", weapon, side, index, met, "");
         return;
     }
     g_Hits[0][g_Size][side][weapon]++;
@@ -67,8 +72,8 @@ void DescribeShot(Shot shot, bool alive, char[] how, int length)
     {
         GetEntityClassname(other, passed, sizeof(passed));
     }
-    FormatEx(how, length, " flew=%.0f/%.0f seen_gap=%.0f box_gap=%.0f passed=%s still_there=%d",
-        shot.flew, GetVectorDistance(shot.start, shot.target), shot.seenGap, shot.boxGap, passed, alive ? 1 : 0);
+    FormatEx(how, length, " flew=%.0f/%.0f seen_gap=%.0f box_gap=%.0f passed=%s still_there=%d bounced=%d wall_behind=%d",
+        shot.flew, GetVectorDistance(shot.start, shot.target), shot.seenGap, shot.boxGap, passed, alive ? 1 : 0, shot.bounced ? 1 : 0, shot.walled ? 1 : 0);
 }
 
 // Takes the shots in the air away uncounted: AOT put the Tank somewhere else
@@ -113,13 +118,20 @@ void CountShots()
                 continue;
             }
             g_Fired[drive][g_Size][shot.side][shot.weapon]++;
+            if (shot.weapon == WEAPON_PIPE && shot.touched)
+            {
+                g_PipeBlasts[g_Size][0]++;
+                g_PipeBlasts[g_Size][1] += shot.seenGap > PIPE_FAR ? 1 : 0;
+                g_PipeGaps[g_Size][0] += shot.seenGap;
+                g_PipeGaps[g_Size][1] = shot.seenGap > g_PipeGaps[g_Size][1] ? shot.seenGap : g_PipeGaps[g_Size][1];
+            }
             if (hit)
             {
                 g_Hits[drive][g_Size][shot.side][shot.weapon]++;
             }
             else
             {
-                char how[160];
+                char how[200];
                 DescribeShot(shot, entity != INVALID_ENT_REFERENCE, how, sizeof(how));
                 PrintMiss(shot.touched ? "touched-no-damage" : (drive == 1 ? "drive" : "stop"), shot.weapon, shot.side, shot.what, shot.other, how);
             }
@@ -169,8 +181,11 @@ int PrintShots()
     PrintToServer("[TANKHIT] NO_HIT_BOX bullets=%d through=%d", g_Bare[0], g_Bare[1]);
     PrintToServer("[TANKHIT] SECOND_TRY shots=%d", g_AgainAll);
     PrintToServer("[TANKHIT] BEHIND_GROUND shots_not_fired=%d", g_BehindGround);
+    PrintToServer("[TANKHIT] NO_PIPE_ROOM rockets_instead=%d", g_NoPipeRoom);
     for (int size = 0; size <= g_Size && size < SIZES; size++)
     {
+        PrintToServer("[TANKHIT] PIPE_GAP size=%.2f pipes=%d average=%.1f most=%.1f further_than_%.0f=%d", g_Tanks[size], g_PipeBlasts[size][0],
+            g_PipeBlasts[size][0] > 0 ? g_PipeGaps[size][0] / float(g_PipeBlasts[size][0]) : 0.0, g_PipeGaps[size][1], PIPE_FAR, g_PipeBlasts[size][1]);
         for (int drive = 0; drive < 2; drive++)
         {
             for (int side = 0; side < SIDES; side++)
