@@ -2,13 +2,17 @@
 
 What changed in each Attack on Teufort release, for server owners. Each section is that release's notes on GitHub.
 
-## Unreleased
+## 1.5.10
+
+Shots hit the whole Tank on payload maps, the payload cart is solid and faces the right way when it comes back after the last Tank, and carts that a map turns on late are found.
 
 ### Fixed
 
 - **Shots hit the whole Tank.** On payload maps, where a Tank is as big as the cart, TF2 shrank its solid box twice: at 35% of TF2's size the Tank stopped shots with only 12% of it, so rockets, arrows and bullets went through most of what players saw. The box is as big as the Tank now and turns with it.
 
 - **The payload cart is solid and faces the right way when it comes back.** After the last Tank the cart could face backwards and let players and shots through until robots pushed it, and players could end up stuck inside. It comes back facing along its track, solid at once, a player in its place is put beside it, and it rolls back after the map's own time. A cart that was rolling back as a Tank came rolls back again after it.
+
+- **A cart the map turns on late counts in that round.** pl_chilly and pl_terror_event turn their cart on 1 to 1.2 seconds into the round. AOT looked half a second in and took the round for one without a cart. It now looks once more 1.5 seconds later.
 
 - **`aot_version` shows the version that runs.** After an update at a map change it kept showing the old version until TF2 restarted.
 
