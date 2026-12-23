@@ -12,7 +12,7 @@ Shots hit the whole Tank on payload maps, the payload cart is solid and faces th
 
 - **The payload cart is solid and faces the right way when it comes back.** After the last Tank the cart could face backwards and let players and shots through until robots pushed it, and players could end up stuck inside. It comes back facing along its track, solid at once, a player in its place is put beside it, and it rolls back after the map's own time. A cart that was rolling back as a Tank came rolls back again after it.
 
-- **A cart the map turns on late counts in that round.** pl_chilly and pl_terror_event turn their cart on 1 to 1.2 seconds into the round. AOT looked half a second in and took the round for one without a cart. It now looks once more 1.5 seconds later.
+- **A cart the map turns on late counts in that round.** pl_chilly and pl_terror_event turn their cart on 1 to 1.2 seconds into the round. AOT looked half a second to a second in, took the round for one without a cart, and skipped its Tanks. It now looks once more 1.5 seconds later for both the round and the Tank route.
 
 - **The payload bar no longer stops and jumps with a Tank.** Since 1.5.9 it follows the Tank ten times a second, but where a map's track has points close together it jumped ahead and stood still for up to 0.9 seconds until the Tank caught up. It moves on evenly there now.
 

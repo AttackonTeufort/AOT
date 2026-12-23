@@ -62,6 +62,10 @@
 // Seconds a Tank may sit at the end of its route before BLU is given the
 // round anyway (its deploy animation takes about 8 seconds).
 #define AOT_TANK_DEPLOY_GRACE 20.0
+// A map can turn its cart's watcher on 1 to 1.2 seconds into the round
+// (map_mode_round.inc: pl_chilly, pl_terror_event). If the first look found a
+// payload map with no watcher on yet, look once more after this.
+#define AOT_TANK_LATE_ROUTE_DELAY 1.5
 
 char g_AotTankMap[PLATFORM_MAX_PATH];
 char g_AotTankPopfile[AOT_MAX_MISSION];
@@ -166,12 +170,32 @@ public void Event_AotTankWaveBegin(Event event, const char[] name, bool dontBroa
     g_AotTankDeployHandled = false;
     g_AotTankSkipLogged = false;
     ForgetAotTankLanding();
-    EnsureAotTankWorldAhead();
+    if (g_AotTankRoutePlanned && g_AotTankRoutePayload && g_AotTankRoute.Length < 2 && FindAotPayloadWatcher() != -1)
+    {
+        ReplanAotTankRoute();
+    }
+    else
+    {
+        EnsureAotTankWorldAhead();
+    }
 }
 
 public Action Timer_AotTankEnsure(Handle timer)
 {
     EnsureAotTankWorldAhead();
+    if (g_AotTankRoutePlanned && g_AotTankInMission && g_AotTankRoutePayload && g_AotTankRoute.Length < 2)
+    {
+        CreateTimer(AOT_TANK_LATE_ROUTE_DELAY, Timer_AotTankEnsureLate, _, TIMER_FLAG_NO_MAPCHANGE);
+    }
+    return Plugin_Stop;
+}
+
+public Action Timer_AotTankEnsureLate(Handle timer)
+{
+    if (g_AotTankRoutePlanned && g_AotTankInMission && g_AotTankRoutePayload && g_AotTankRoute.Length < 2 && FindAotPayloadWatcher() != -1)
+    {
+        ReplanAotTankRoute();
+    }
     return Plugin_Stop;
 }
 
