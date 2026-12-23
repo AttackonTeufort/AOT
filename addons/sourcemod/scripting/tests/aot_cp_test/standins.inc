@@ -31,6 +31,8 @@ int StandInCount()
 
 void JoinStandIns()
 {
+    // AOT puts the humans on BLU only after the mission has loaded.
+    g_HumanTeam = AOT_GetHumanTeam();
     for (int index = 0; index < StandInCount(); index++)
     {
         int client = Stand(index);
