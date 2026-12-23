@@ -5,9 +5,9 @@
 #endif
 #define _AOT_PUTBACK_INCLUDED
 
-// AOT: a payload map put back to the start of its round, between waves and
+// AOT: a map put back to the start of its round, between waves and
 // without a round restart (putback_record.inc has what it looked like then):
-//   - the cart goes to the first node of its track, with TF2's own
+//   - on a payload map the cart goes to the first node of its track, with TF2's own
 //     TeleportToPathTrack, and stops;
 //   - every control point goes back to its owner at the round start with
 //     SetOwner (TF2 lets points change owner at any time in MvM; the point's
@@ -18,6 +18,8 @@
 //     are switched back with their own inputs;
 //   - each output that fired for the last time gets its uses back;
 //   - the watcher reads the track again (RoundActivate), for the HUD;
+//   - the map's own flags go home and the scores of a mode with one go to
+//     zero;
 //   - the setup gates are closed again, and open at the next wave
 //     (setup_gates.inc).
 // A map's relays may still be waiting (Goldrush's last one takes 15 seconds),
@@ -41,12 +43,17 @@ bool PutAotMapBack(char[] why, int maxlen)
         strcopy(why, maxlen, "no record of the round start; some maps keep the restart");
         return false;
     }
-    int made = RemakeAotCarts();
+    int made;
+    bool cart = IsAotCartRound();
+    if (cart)
+    {
+        made = RemakeAotCarts();
+    }
     // Each watcher on its own cart first, and the robots take the one that is
     // on now (payload_watcher.inc).
     PutAotWatcherTrainsBack();
     ForgetAotLiveWatcher();
-    if (!PutAotCartsBack(why, maxlen))
+    if (cart && !PutAotCartsBack(why, maxlen))
     {
         return false;
     }
@@ -54,6 +61,8 @@ bool PutAotMapBack(char[] why, int maxlen)
     made += RemakeAotThings(false);
     int things = PutAotThingsBack();
     int outputs = PutAotOutputsBack();
+    int flags = PutAotFlagsBack();
+    PutAotScoresBack();
     CloseAotSetupTimers();
     PutAotWaveTimesBack();
     int watcher = -1;
@@ -62,7 +71,7 @@ bool PutAotMapBack(char[] why, int maxlen)
         AcceptEntityInput(watcher, "RoundActivate");
     }
     ReplanAotTankRoute();
-    AotTrace("aot_putback", "points=%d made=%d things=%d outputs=%d", points, made, things, outputs);
+    AotTrace("aot_putback", "points=%d made=%d things=%d outputs=%d flags=%d", points, made, things, outputs, flags);
     return true;
 }
 
@@ -83,7 +92,12 @@ bool CheckAotMapBack(bool last, char[] why, int maxlen)
         return true;
     }
     AotTrace("aot_putback_cart_again", "last=%d why=%s", last, why);
-    return !last && PutAotCartsBack(why, maxlen) && CheckAotCartsBack(why, maxlen);
+    if (last)
+    {
+        return false;
+    }
+    PutAotPointsBack();
+    return (!IsAotCartRound() || PutAotCartsBack(why, maxlen)) && CheckAotCartsBack(why, maxlen);
 }
 
 // AOT_NO_STATE when the entity was not there at the round start.
@@ -332,6 +346,46 @@ void ResetAotCounters()
             SetVariantFloat(StringToFloat(kept.value));
             AcceptEntityInput(counter, "SetValueNoFire");
         }
+    }
+}
+
+// ---- Flags and scores ----------------------------------------------------------------
+
+// The map's own flags (RED's intelligence, the Australium) that are not at
+// home. Not the marker, nor what Player Destruction drops: neither is the
+// map's.
+int PutAotFlagsBack()
+{
+    int home;
+    int flag = -1;
+    while ((flag = FindEntityByClassname(flag, "item_teamflag")) != -1)
+    {
+        if (flag == GetAotMarker() || GetEntProp(flag, Prop_Data, "m_iHammerID") == 0 || GetEntProp(flag, Prop_Send, "m_nFlagStatus") == 0)
+        {
+            continue;
+        }
+        AcceptEntityInput(flag, "ForceDrop");
+        AcceptEntityInput(flag, "ForceResetSilent");
+        home++;
+    }
+    return home;
+}
+
+// The next wave zeroes the attackers' score too; this is for the HUD between
+// the waves.
+void PutAotScoresBack()
+{
+    ResetAotFlagCaptures();
+    int side = GetAotAttackSide();
+    int logic = FindAotPdLogic();
+    if (logic != -1)
+    {
+        SetAotPdScore(logic, side, 0);
+    }
+    logic = FindAotRdLogic();
+    if (logic != -1)
+    {
+        SetAotRdScore(logic, side, 0);
     }
 }
 

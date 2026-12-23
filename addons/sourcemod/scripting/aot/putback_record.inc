@@ -5,10 +5,10 @@
 #endif
 #define _AOT_PUTBACK_RECORD_INCLUDED
 
-// AOT: a payload map as its round started, so a won wave can put it back
+// AOT: a map as its round started, so a won wave can put it back
 // without a round restart (putback.inc).
-// Two things are lost while a cart rolls: the state of what its checkpoints
-// switch (doors, spawn rooms, points, triggers), and the outputs that switch
+// Two things are lost while a wave is played: the state of what a cart's
+// checkpoints, a captured point or a delivery switch (doors, spawn rooms, points, triggers), and the outputs that switch
 // them. An output a map lets fire only once is taken off its entity after its
 // last use (CBaseEntityOutput::FireOutput), and an entity a map kills is gone.
 //   - From the map's entity list, before the entities exist: the outputs and
@@ -98,11 +98,11 @@ void ResetAotRecord()
 
 // ---- The state at the round start ------------------------------------------------
 
-// What a cart's checkpoints can switch. Not the round wins:
+// What an objective can switch. Not the round wins:
 // AOT runs those itself (map_rules.inc).
 bool IsAotRecordedClass(const char[] classname)
 {
-    static const char starts[][] = { "func_", "trigger_", "logic_", "team_control_point", "team_train_watcher", "team_round_timer", "prop_dynamic", "info_player_teamspawn", "info_particle_system", "path_track", "filter_", "math_counter", "item_healthkit", "item_ammopack" };
+    static const char starts[][] = { "func_", "trigger_", "logic_", "tf_logic_", "passtime_logic", "item_teamflag", "team_control_point", "team_train_watcher", "team_round_timer", "prop_dynamic", "info_player_teamspawn", "info_particle_system", "path_track", "filter_", "math_counter", "item_healthkit", "item_ammopack" };
     for (int index = 0; index < sizeof(starts); index++)
     {
         if (strncmp(classname, starts[index], strlen(starts[index]), false) == 0)

@@ -14,10 +14,9 @@
 //     about 15 seconds before the wave. Between waves AOT holds that output
 //     back. At the wave's start the map's timer ends its setup for real
 //     (attack_timer.inc), and the map opens its gates itself, with its own
-//     sounds and relays. A lost wave, or one BLU won on the objective,
+//     sounds and relays. A lost wave
 //     restarts the round, which shuts the gates again.
-//   - A wave won by destroying every robot restarts nothing, and the gates
-//     stay open. A moment after it AOT closes them (blu_gates_lump.inc says
+//   - A won wave restarts nothing (wave_finish.inc), and the gates stay open. A moment after it AOT closes them (blu_gates_lump.inc says
 //     which doors they are); a gate with a player in it waits until it is
 //     free. When the next wave begins AOT opens what it closed: the map's
 //     timer is out of its setup then and would not open them again.

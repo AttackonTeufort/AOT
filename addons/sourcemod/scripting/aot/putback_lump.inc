@@ -87,7 +87,7 @@ bool IsAotKillInput(const char[] input)
 void ReadAotPutBackMap()
 {
     ResetAotRecord();
-    if (!g_AotPlanned || IsAotMvmMap() || !HasAotLumpClass("team_train_watcher"))
+    if (!g_AotPlanned || IsAotMvmMap())
     {
         return;
     }
@@ -116,22 +116,6 @@ void ReadAotPutBackMap()
     }
     delete killed;
     delete carried;
-}
-
-bool HasAotLumpClass(const char[] wanted)
-{
-    char classname[64];
-    for (int index = 0; index < EntityLump.Length(); index++)
-    {
-        EntityLumpEntry entry = EntityLump.Get(index);
-        GetAotLumpKey(entry, "classname", classname, sizeof(classname));
-        delete entry;
-        if (StrEqual(classname, wanted, false))
-        {
-            return true;
-        }
-    }
-    return false;
 }
 
 // A copy's own number. Not for spawn points: AOT's share theirs on purpose.

@@ -319,7 +319,8 @@ void ResetAotControlPoints(const char[] when)
     }
     if (HasAotStages() && StrEqual(when, "wave_complete"))
     {
-        // The round restarts for the next stage (payload_reset.inc).
+        // The put back does it from the round start (payload_reset.inc), or
+        // the round restarts for the next stage.
         return;
     }
     int reset;

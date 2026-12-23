@@ -36,6 +36,7 @@ void InitAotPlayModes()
     InitAotBluGates();
     InitAotBotAttributesGuard();
     InitAotWaveEnd();
+    InitAotWaveFinish();
     InitAotRobotTeam();
     InitAotHumanSounds();
     InitAotGiantGrow();

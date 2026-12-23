@@ -46,6 +46,7 @@ bool g_CartKnown;
 
 #include "doors.inc"
 #include "putback.inc"
+#include "won.inc"
 
 void ResetPayload()
 {
@@ -59,6 +60,7 @@ void ResetPayload()
     g_CartAfter = -1.0;
     g_CartKnown = false;
     ResetPutback();
+    ResetWon();
 }
 
 // From PlayWaveBegan, after NotePlayTrains: where the carts start.
@@ -75,10 +77,8 @@ void PayloadWaveBegan()
             g_CartStart[i] = g_TrainStart[i];
         }
     }
-    if (g_CartKnown)
-    {
-        NotePutback(false);
-    }
+    // Compared on every map (won.inc), not only where a cart ran.
+    NotePutback(false);
 }
 
 // How far the farthest cart is from its start now. A round restart makes the
@@ -140,6 +140,7 @@ void PayloadSawTrace(const char[] kind, const char[] detail)
         g_CartResets++;
         PutbackSawTrace(detail);
     }
+    WonSawTrace(kind, detail);
 }
 
 // A robot life began in wave 1: where it stands one frame later.

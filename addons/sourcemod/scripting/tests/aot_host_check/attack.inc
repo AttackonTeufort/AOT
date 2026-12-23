@@ -17,7 +17,13 @@
 //       - King of the Hill: it takes the hill and RED may no longer capture
 //         it, so BLU's clock runs out (180 seconds on Viaduct);
 //       - CTF: it picks up RED's intel and brings it to BLU's capture zone,
-//         where it deploys it as a human does.
+//         where it deploys it as a human does;
+//       - Special Delivery: the same with the Australium, in the map's zone;
+//       - Player and Robot Destruction, PASS Time: BLU's score goes to the
+//         win score;
+//       - Arena: it takes the point.
+//     A mode without an objective for BLU (Versus Saxton Hale, Zombie
+//     Infection) is won by killing the robots, after ATTACK_KILL seconds.
 //     AOT must then win the wave for BLU and move the mission to wave 2.
 //  3. Wave 2, as before.
 // The PLAY line adds attack=<0|1> did=<what the stand-in did> attack_won=<0|1:
@@ -26,6 +32,10 @@
 
 #define ATTACK_WATCH 30
 #define ATTACK_OBJECTIVE 270
+// Without an objective, or with one that has not won the wave (a hill takes
+// 180 seconds), the robots die.
+#define ATTACK_KILL 45
+#define ATTACK_KILL_LATE 230
 // The stand-in walks into BLU's zone again this long after the last time, if
 // it still has the intel (a deploy takes about 4 seconds).
 #define ATTACK_ZONE_AGAIN 12.0
@@ -92,10 +102,102 @@ void AttackTick(int standIn)
     {
         TakeAttackHill(standIn);
     }
-    else if (!TakeAttackBasePoint(standIn))
+    else if (!TakeAttackScore() && !TakeAttackArena(standIn) && !CarryAttackAustralium(standIn) && !TakeAttackBasePoint(standIn))
     {
         CarryAttackIntel(standIn);
     }
+}
+
+void AttackOrKill(int standIn, int ticks)
+{
+    if (ticks >= ATTACK_KILL_LATE || (ticks >= ATTACK_KILL && StrEqual(g_AttackDid, "none")))
+    {
+        if (GameRules_GetRoundState() == RoundState_RoundRunning)
+        {
+            KillRobots(standIn);
+        }
+        return;
+    }
+    AttackTick(standIn);
+}
+
+// The modes a score wins.
+bool TakeAttackScore()
+{
+    static const char logics[][] = {"tf_logic_player_destruction", "tf_logic_robot_destruction"};
+    for (int i = 0; i < sizeof(logics); i++)
+    {
+        int logic = FindEntityByClassname(-1, logics[i]);
+        int win = logic != -1 ? GetEntProp(logic, Prop_Send, "m_nMaxPoints") : 0;
+        if (win > 0)
+        {
+            SetEntProp(logic, Prop_Send, "m_nBlueScore", win);
+            SetEntProp(logic, Prop_Send, "m_nBlueTargetPoints", win);
+            strcopy(g_AttackDid, sizeof(g_AttackDid), "score");
+            return true;
+        }
+    }
+    ConVar goals = FindConVar("tf_passtime_scores_per_round");
+    if (goals == null || goals.IntValue <= 0 || FindEntityByClassname(-1, "passtime_logic") == -1)
+    {
+        return false;
+    }
+    int team = -1;
+    while ((team = FindEntityByClassname(team, "tf_team")) != -1)
+    {
+        if (GetEntProp(team, Prop_Send, "m_iTeamNum") == view_as<int>(TFTeam_Blue))
+        {
+            SetEntProp(team, Prop_Send, "m_nFlagCaptures", goals.IntValue);
+            strcopy(g_AttackDid, sizeof(g_AttackDid), "score");
+        }
+    }
+    return true;
+}
+
+bool TakeAttackArena(int standIn)
+{
+    int point = FindEntityByClassname(-1, "team_control_point");
+    if (point == -1 || FindEntityByClassname(-1, "tf_logic_arena") == -1)
+    {
+        return false;
+    }
+    SetAttackPointBlu(point, standIn, "arena");
+    return true;
+}
+
+// Special Delivery: the Australium picked up, then its zone switched on and
+// the stand-in put in it. The lift that opens the zone takes most of a minute.
+bool CarryAttackAustralium(int standIn)
+{
+    int flag = -1;
+    while ((flag = FindEntityByClassname(flag, "item_teamflag")) != -1 && GetEntProp(flag, Prop_Send, "m_nType") != 4)
+    {
+    }
+    int zone = FindEntityByClassname(-1, "func_capturezone");
+    if (flag == -1 || zone == -1)
+    {
+        return false;
+    }
+    float at[3];
+    if (GetEntPropEnt(standIn, Prop_Send, "m_hItem") != flag)
+    {
+        GetEntPropVector(flag, Prop_Data, "m_vecAbsOrigin", at);
+        at[2] += 8.0;
+        TeleportEntity(standIn, at, NULL_VECTOR, view_as<float>({0.0, 0.0, 0.0}));
+        return true;
+    }
+    strcopy(g_AttackDid, sizeof(g_AttackDid), "sd");
+    AcceptEntityInput(zone, "Enable");
+    float mins[3];
+    float maxs[3];
+    GetEntPropVector(zone, Prop_Data, "m_vecAbsOrigin", at);
+    GetEntPropVector(zone, Prop_Data, "m_vecMins", mins);
+    GetEntPropVector(zone, Prop_Data, "m_vecMaxs", maxs);
+    at[0] += (mins[0] + maxs[0]) * 0.5;
+    at[1] += (mins[1] + maxs[1]) * 0.5;
+    at[2] += mins[2] + 8.0;
+    TeleportEntity(standIn, at, NULL_VECTOR, view_as<float>({0.0, 0.0, 0.0}));
+    return true;
 }
 
 void SetAttackPointBlu(int point, int standIn, const char[] did)

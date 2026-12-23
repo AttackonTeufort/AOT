@@ -55,7 +55,8 @@ void OpenAotSetupGates()
         AotTrace("aot_setup_gates", "timer=%s setup=%d", name, GetEntProp(timer, Prop_Send, "m_nSetupTimeLength"));
         // A cart the map brings in during the setup (payload_cart.inc).
         FireAotCartCountdowns(timer);
-        if (FindEntityByClassname(-1, "tf_logic_robot_destruction") != -1)
+        // Once: a map put back after a won wave (putback.inc) still has its robots.
+        if (FindEntityByClassname(-1, "tf_logic_robot_destruction") != -1 && FindEntityByClassname(-1, "tf_robot_destruction_robot") == -1)
         {
             FireEntityOutput(timer, "On1SecRemain", timer);
         }

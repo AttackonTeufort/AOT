@@ -1,0 +1,62 @@
+// The host check's look at a won wave. Reads the [HOSTCHECK] WON line of the
+// check plugin (tests/aot_host_check/won.inc): between the win of wave 1 and
+// the start of wave 2 no round starts, no player is respawned, no building is
+// lost and the map is as it was when wave 1 began; and in wave 2 the
+// objective can be taken again.
+
+export type Won = ReadonlyMap<string, string>;
+
+/** Maps that keep the round restart: g_AotRestartMaps in putback_record.inc. */
+const KEEPS_RESTART: ReadonlySet<string> = new Set(["pl_frontier_final"]);
+
+/** Each map's report, by map. */
+export function readWons(log: string): Map<string, Won> {
+	const found = new Map<string, Won>();
+	for (const match of log.matchAll(/\[HOSTCHECK\] WON map=(\S+) (.*)/g)) {
+		found.set(match[1] as string, new Map((match[2] as string).trim().split(/\s+/).map((field) => field.split("=") as [string, string])));
+	}
+	return found;
+}
+
+/** Why this map may restart its round after a won wave; empty when it may not. */
+export function mayRestart(report: Won, map: string): string {
+	if (KEEPS_RESTART.has(map)) return "this map keeps the round restart";
+	return report.get("stage") === "1" ? "the next wave is on another stage" : "";
+}
+
+export function wonProblems(report: Won, map = ""): string[] {
+	const problems: string[] = [];
+	const number = (name: string) => Number(report.get(name));
+	if (number("wave2") !== 1) return ["wave 2 did not begin after wave 1 was won"];
+	if (mayRestart(report, map) === "") {
+		if (report.get("finish") === "restart") problems.push("AOT restarted the round to end the wave (the log says why)");
+		if (report.get("how") === "restart") problems.push("AOT restarted the round to put the map back (the log says why)");
+		if (number("rounds") !== 0) problems.push(`the round started ${number("rounds")} times between the waves`);
+		if (number("respawns") !== 0) problems.push("a living player was respawned");
+		if (number("building") !== 1) problems.push("a building was lost");
+	}
+	for (const [name, what] of [["doors", "doors"], ["rooms", "spawn rooms"], ["points", "points"]] as const) {
+		if (number(name) !== 0) problems.push(`${number(name)} ${what} were not as in wave 1`);
+	}
+	if (number("again") === 0) problems.push("the objective could not be played again in wave 2");
+	return problems;
+}
+
+export function wonSummary(report: Won, map = ""): string {
+	const by = report.get("by") === "objective" ? `its objective (${report.get("did")})` : report.get("finish") === "robots" ? "killing the robots" : "the clock";
+	const next = report.get("again") === "1" ? "played again in wave 2" : "wave 2 began";
+	const restart = mayRestart(report, map);
+	const how = restart === "" ? "no round restart, no respawn, buildings kept" : `the round may restart: ${restart}`;
+	return `won by ${by}; ${how}; ${next}`;
+}
+
+/** Prints each map that has a report; whether every won wave went on as it should. */
+export function reportWons(log: string): boolean {
+	let fine = true;
+	for (const [map, report] of readWons(log)) {
+		const problems = wonProblems(report, map);
+		fine &&= problems.length === 0;
+		console.log(problems.length > 0 ? `FAIL  ${map}, won wave: ${problems.join("; ")}` : `pass  ${map}, won wave: ${wonSummary(report, map)}`);
+	}
+	return fine;
+}

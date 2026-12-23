@@ -11,10 +11,12 @@
 //     PLAY_OBJECTIVE seconds, until they capture a point or the intel. The cart's travel and the doors that open within PLAY_GATE
 //     seconds of a capture (the map's gates) are counted.
 //  2. Win: the stand-in kills every robot and Tank of the wave, up to
-//     PLAY_WIN seconds, until TF2 says the wave is complete.
+//     PLAY_WIN seconds, until TF2 says the wave is complete. On King of the
+//     Hill and Zombie Infection RED first holds out for HOLD_TIME (won.inc).
 //  3. Wave 2: the stand-in readies, up to PLAY_WAVE2 seconds, until wave 2
 //     begins. Nobody starts it by hand. On a payload map the robots push
-//     the cart again (putback.inc). Then wave 2 is restarted (restart.inc).
+//     the cart again (putback.inc), and on every map the objective is played
+//     again (won.inc). Then wave 2 is restarted (restart.inc).
 // One line a map:
 //   [HOSTCHECK] PLAY map=<map> kind=<pl|ad|ctf|other> captured=<points the
 //               robots took, or intel they captured> cart=<units> gates=<doors opened after a capture>
@@ -244,9 +246,14 @@ public void Event_PlayFlag(Event event, const char[] name, bool dontBroadcast)
 
 public void Event_PlayWaveComplete(Event event, const char[] name, bool dontBroadcast)
 {
-    if (g_PlayArmed)
+    if (g_WaveWon)
+    {
+        WonAgain();
+    }
+    else if (g_PlayArmed)
     {
         g_WaveWon = true;
+        WonFirst(StandIn());
         MoneyWaveWon();
         PayloadWaveWon();
     }
@@ -262,6 +269,7 @@ void PlaySawWaveBegin()
         if (g_Wave2 == 1)
         {
             PutbackSawWave2();
+            WonSawNextWave();
         }
     }
 }
@@ -338,7 +346,7 @@ public Action Timer_Play(Handle timer)
         }
         else if (g_PlayStep == 5)
         {
-            AttackTick(standIn);
+            AttackOrKill(standIn, g_PlayTicks);
         }
         return Plugin_Continue;
     }
@@ -350,7 +358,11 @@ public Action Timer_Play(Handle timer)
             g_PlayTicks = 0;
             return Plugin_Continue;
         }
-        if (g_PlayTicks >= PLAY_WIN)
+        if (HoldTick(standIn, g_PlayTicks))
+        {
+            return Plugin_Continue;
+        }
+        if (g_PlayTicks >= PLAY_WIN + HOLD_TIME)
         {
             return EndPlay();
         }
@@ -373,6 +385,10 @@ public Action Timer_Play(Handle timer)
         StartClosets("between", standIn);
     }
     if (PutbackTick())
+    {
+        return Plugin_Continue;
+    }
+    if (WonTick(standIn))
     {
         return Plugin_Continue;
     }
@@ -448,6 +464,7 @@ Action EndPlay()
         IsAttackMode(), g_AttackDid, g_AttackWon, g_AttackNext);
     PrintRequired(map);
     PrintPayload(map, g_Captured);
+    PrintWon(map);
     PrintWaveCash(map);
     g_PlayStep = 0;
     StartWaveIcons();

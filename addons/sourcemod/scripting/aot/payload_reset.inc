@@ -5,10 +5,11 @@
 #endif
 #define _AOT_PAYLOAD_RESET_INCLUDED
 
-// AOT: on a payload map the cart goes back to the start after a won wave.
-// Each wave starts from the map's own layout (map_rules.inc). On a payload map
-// that is the cart, its checkpoints and the spawn rooms and doors they open.
-//   - A moment after a won wave, when the cart has moved, AOT puts all of it
+// AOT: the map goes back to its start after a won wave, in every mode.
+// Each wave starts from the map's own layout (map_rules.inc): its points, flags
+// and doors, and on a payload map the cart, its checkpoints and the spawn rooms
+// they open. The name of this file is from when only payload needed it.
+//   - A moment after a won wave AOT puts all of it
 //     back by itself (putback.inc): nobody spawns again, nothing is said,
 //     the wave number and the upgrades are not touched, and each human gets
 //     the money a round start would give (putback_money.inc).
@@ -20,7 +21,8 @@
 //     (CPopulationManager::Initialize).
 // Both happen:
 //   - not after the mission's last wave, not once the next wave has started,
-//     and not when the cart never left its start;
+//     not when the next wave is on another stage of the map, and not when a
+//     payload map's cart never left its start;
 // The restart:
 //   - nothing of a lost wave reaches the players: nobody lost anything. Mann
 //     vs. Machine says "wave failed" four ways, and none is sent: the round
@@ -35,8 +37,8 @@
 //     (players lost their uncollected cash this way in 1.1.2). It is counted
 //     as picked up between waves, as TF2 counts a late pickup, so every RED
 //     player gets it now and again from TF2's sum at the round start.
-// A wave won by the humans attacking as BLU restarts the round by itself
-// (blu_attack.inc), so the cart is back already and nothing happens here.
+// A wave won on the objective ends the same way (wave_finish.inc). Where that
+// is not possible the round restarts by itself, and nothing happens here.
 // Included from aot.sp.
 
 // The round restarts this long after the won wave: TF2 has taken the wave's
@@ -93,7 +95,7 @@ void ResetAotPayloadReset()
 
 public void OnAotPayloadWaveWon(Event event, const char[] name, bool dontBroadcast)
 {
-    if (AreAotMapRulesWanted() && HasAotMapCart())
+    if (AreAotMapRulesWanted())
     {
         CreateTimer(AOT_CART_RESET_DELAY, Timer_AotCartReset, _, TIMER_FLAG_NO_MAPCHANGE);
     }
@@ -110,7 +112,7 @@ public void OnAotPayloadResetRoundStart(Event event, const char[] name, bool don
     g_AotCartResetting = false;
     g_AotPayloadRoundAt = GetGameTime();
     g_AotRecordAt = GetGameTime() + AOT_PUTBACK_RECORD_DELAY;
-    // Not a payload matter, but this is AOT's round start (filter_guard.inc).
+    // Not a matter of the put back, but this is AOT's round start (filter_guard.inc).
     GuardAotFilters();
 }
 
@@ -160,7 +162,7 @@ public Action Timer_AotCartReset(Handle timer)
         // The next stage's own restart puts the cart there (attack_stages.inc).
         strcopy(skip, sizeof(skip), "next_stage");
     }
-    else if (progress < AOT_CART_MOVED)
+    else if (IsAotCartRound() && progress < AOT_CART_MOVED)
     {
         strcopy(skip, sizeof(skip), "cart_at_start");
     }
@@ -211,15 +213,15 @@ void RestartAotForCart(float progress, const char[] why)
         LogMessage("AOT: %s cannot be put back between waves (%s); its round restarts after a won wave", g_AotMap, why);
     }
     int cash = CollectAotLeftoverCash();
-    LogMessage("AOT: wave won on %s with the cart %.0f%% along its track; the round restarts to put the cart back ($%d left on the ground goes to the team)", g_AotMap, progress * 100.0, cash);
+    LogMessage("AOT: wave won on %s; the round restarts to put the map back: %s ($%d left on the ground goes to the team)", g_AotMap, why, cash);
     AotTrace("aot_cart_reset", "wave=%d progress=%.3f cash=%d result=restart", GetAotWave(), progress, cash);
     if (cash > 0)
     {
-        PrintToChatAll("[AOT] Wave won! The payload cart goes back to the start for the next wave. The $%d left on the ground is yours.", cash);
+        PrintToChatAll("[AOT] Wave won! The map goes back to its start for the next wave. The $%d left on the ground is yours.", cash);
     }
     else
     {
-        PrintToChatAll("[AOT] Wave won! The payload cart goes back to the start for the next wave.");
+        PrintToChatAll("[AOT] Wave won! The map goes back to its start for the next wave.");
     }
     g_AotCartResetting = true;
     if (!WinAotRoundForBlu())

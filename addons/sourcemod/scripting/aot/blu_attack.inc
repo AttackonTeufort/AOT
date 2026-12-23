@@ -22,10 +22,13 @@
 // round. So with the humans attacking:
 //   - killing every robot of the wave wins it, as TF2 makes it;
 //   - completing the objective wins it too: AOT pays out the cash left on
-//     the ground, reports the wave as won (mvm_wave_complete, for AOT and
-//     other plugins) and moves the mission on to the next wave with TF2's own
-//     tf_mvm_jump_to_wave, or ends it with tf_mvm_force_victory after the
-//     last wave. Both are cheat commands: AOT lifts the cheat flag for the
+//     the ground and has TF2 end the wave as won (wave_finish.inc). Nobody
+//     spawns again and the map is put back (payload_reset.inc). When the next
+//     wave is played on another stage of the map, or TF2 cannot end the wave,
+//     AOT reports it as won itself (mvm_wave_complete, for AOT and other
+//     plugins) and moves the mission on with TF2's own tf_mvm_jump_to_wave,
+//     or ends it with tf_mvm_force_victory after the last wave: that restarts
+//     the round. Both are cheat commands: AOT lifts the cheat flag for the
 //     one call and puts it back, and sv_cheats stays 0;
 //   - running out of time loses it: the map's own round timer runs in each
 //     wave (attack_timer.inc), and at its end BLU wins the round, which is a
@@ -89,21 +92,46 @@ public void Frame_AotAttackWaveWon()
     // on a hill (koth_clock.inc).
     char team[8];
     strcopy(team, sizeof(team), GetAotTargetTeam() == view_as<int>(TFTeam_Red) ? "RED" : "BLU");
-    FireAotWaveWonEvent("mvm_wave_complete");
     if (wave < waves)
     {
         LogMessage("AOT: %s won wave %d of %d on %s (%s, $%d collected); wave %d is next", team, wave, waves, g_AotMap, g_AotAttackWonBy, cash, wave + 1);
         AotTrace("aot_attack_won", "objective=%s wave=%d next=%d cash=%d", g_AotAttackWonBy, wave, wave + 1, cash);
         PrintToChatAll("[AOT] Objective complete! %s wins wave %d. Get ready for wave %d.", team, wave, wave + 1);
+    }
+    else
+    {
+        LogMessage("AOT: %s won the last wave (%d) on %s (%s, $%d collected); the mission is complete", team, wave, g_AotMap, g_AotAttackWonBy, cash);
+        AotTrace("aot_attack_won", "objective=%s wave=%d next=0 cash=%d", g_AotAttackWonBy, wave, cash);
+        PrintToChatAll("[AOT] Objective complete! %s wins the last wave and the mission.", team);
+    }
+    if (wave < waves && HasAotStages() && GetAotStageOfWave(wave + 1) != GetAotStage())
+    {
+        // Another part of the map: only a round start loads it.
+        AotTrace("aot_wave_finish", "wave=%d result=next_stage", wave);
+        MoveAotWonWave(wave, "the next wave is on another stage");
+        return;
+    }
+    char why[96];
+    if (!FinishAotWave(wave, why, sizeof(why)))
+    {
+        AotTrace("aot_wave_finish", "wave=%d result=restart", wave);
+        MoveAotWonWave(wave, why);
+    }
+}
+
+// The won wave's old way on: TF2's commands, which restart the round.
+void MoveAotWonWave(int wave, const char[] why)
+{
+    LogMessage("AOT: the round restarts after wave %d on %s: %s", wave, g_AotMap, why);
+    FireAotWaveWonEvent("mvm_wave_complete");
+    if (wave < GetAotWaveCount())
+    {
         char next[8];
         IntToString(wave + 1, next, sizeof(next));
         AskAotStageForWave(wave + 1);
         RunAotCheatCommand("tf_mvm_jump_to_wave", next);
         return;
     }
-    LogMessage("AOT: %s won the last wave (%d) on %s (%s, $%d collected); the mission is complete", team, wave, g_AotMap, g_AotAttackWonBy, cash);
-    AotTrace("aot_attack_won", "objective=%s wave=%d next=0 cash=%d", g_AotAttackWonBy, wave, cash);
-    PrintToChatAll("[AOT] Objective complete! %s wins the last wave and the mission.", team);
     FireAotWaveWonEvent("mvm_mission_complete");
     RunAotCheatCommand("tf_mvm_force_victory", "");
 }

@@ -5,7 +5,7 @@
 #endif
 #define _AOT_PUTBACK_CART_INCLUDED
 
-// AOT: the cart and the control points of a payload map put back
+// AOT: a payload map's cart, and the control points of any map, put back
 // (putback.inc). The cart goes to the start node of its watcher's track, or
 // to the node it spawned on, or to the node nearest to it, when that is not
 // where it stood at the round start; a cart farther than AOT_PUTBACK_CART_RANGE from there is not back.

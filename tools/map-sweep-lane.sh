@@ -157,7 +157,7 @@ elif [ "$stands" -ge 5 ]; then
 	verdict fail "spawn room: AOT had to move $stands robots out" "$robots" "$moved" "$stands" "$aot" "$rc"
 elif [ "$aot" -gt 0 ]; then
 	verdict fail "$aot error lines from aot.smx" "$robots" "$moved" "$stands" "$aot" "$rc"
-elif part=$(grep -a -m1 -E "^FAIL  $MAP, (map parts|sounds|wave ends|waves as BLU): " "$OUT/host-check.txt"); then
+elif part=$(grep -a -m1 -E "^FAIL  $MAP, (map parts|sounds|wave ends|won wave|waves as BLU): " "$OUT/host-check.txt"); then
 	verdict fail "$(echo "${part#*, }" | cut -c1-200)" "$robots" "$moved" "$stands" "$aot" "$rc"
 elif grep -q "^FAIL" "$OUT/win-check.txt" 2>/dev/null; then
 	verdict fail "win check: $(grep -m1 "^FAIL" "$OUT/win-check.txt" | sed 's/^FAIL  [^:]*: //' | cut -c1-200)" "$robots" "$moved" "$stands" "$aot" "$rc"
