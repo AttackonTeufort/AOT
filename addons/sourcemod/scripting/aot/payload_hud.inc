@@ -19,8 +19,9 @@
 // Nothing on the server reads the HUD type outside training. The flag is
 // read by the server for payload race scoring and attack/defend, which do
 // not apply in Mann vs. Machine.
-// A map is payload when it has a team_train_watcher, as TF2 itself decides
-// (CTFGameRules::Activate) and as the rest of AOT does. The values are set on
+// A map is payload when it has a cart, as the rest of AOT has it
+// (map_mode.inc). In the control point part of a mixed map (cppl_gavle) the
+// HUD type goes back to control points. The values are set on
 // the play tick while AOT runs on the map, so a mission switch, a lost wave
 // or a round restart cannot leave them unset; nothing is written when they
 // already match. The game rules are made again for each map, so the next map
@@ -29,12 +30,15 @@
 
 // TF2's HUD types (tf_shareddefs.h).
 #define AOT_HUDTYPE_UNDEFINED 0
+#define AOT_HUDTYPE_CP 2
 #define AOT_HUDTYPE_ESCORT 3
 
 void TickAotPayloadHud()
 {
-    if (FindEntityByClassname(-1, "team_train_watcher") == -1)
+    TickAotPointRound();
+    if (!IsAotCartRound())
     {
+        LeaveAotPayloadHud();
         return;
     }
     bool race = FindEntityByClassname(-1, "tf_logic_multiple_escort") != -1;
@@ -47,4 +51,16 @@ void TickAotPayloadHud()
     GameRules_SetProp("m_nHudType", AOT_HUDTYPE_ESCORT);
     GameRules_SetProp("m_bMultipleTrains", race ? 1 : 0);
     AotTrace("aot_payload_hud", "%s hud_type %d->%d multiple_trains %d->%d game_type %d", g_AotMap, hud, GameRules_GetProp("m_nHudType"), trains, GameRules_GetProp("m_bMultipleTrains"), GameRules_GetProp("m_nGameType"));
+}
+
+// A map with a cart, in its control point part.
+void LeaveAotPayloadHud()
+{
+    if (!HasAotMapCart() || GameRules_GetProp("m_nHudType") != AOT_HUDTYPE_ESCORT)
+    {
+        return;
+    }
+    GameRules_SetProp("m_nHudType", AOT_HUDTYPE_CP);
+    GameRules_SetProp("m_bMultipleTrains", 0);
+    AotTrace("aot_payload_hud", "%s hud_type %d->%d multiple_trains 0 game_type %d", g_AotMap, AOT_HUDTYPE_ESCORT, GameRules_GetProp("m_nHudType"), GameRules_GetProp("m_nGameType"));
 }

@@ -2,6 +2,20 @@
 
 What changed in each Attack on Teufort release, for server owners. Each section is that release's notes on GitHub.
 
+## 1.5.12
+
+Humans attacking as BLU take points on attack/defend maps faster, maps with a point part and a cart part run both, and humans on BLU sound like humans.
+
+### Changed
+
+- **Attack/defend points take twice the map's own time, not up to five times.** Humans attacking as BLU on maps such as cp_outpost, cp_dustbowl and cp_gravelpit race the clock, but their captures were slowed as much as on 5CP maps: with two players on a tf2x1000 server a 14 second point took 85 seconds. It takes about 37 now, every player on the point speeds it up, and it falls back at the map's own speed. Maps where the humans defend and 5CP maps such as cp_badlands stay as they were. New settings: `aot_cp_ad_cap_time` (2.0), `aot_cp_ad_cappers` (0: all) and `aot_cp_ad_decay` (0: the map's own). A server's own `aot.cfg` needs no change.
+
+### Fixed
+
+- **Maps with a point part and a cart part play both.** cppl_gavle starts with control points and goes on with a payload cart. AOT took it for a payload map in both, also in the first, which has no cart. It now looks at each part as its round starts: points in the first, the cart and its Tanks in the second. With humans defending, every wave is the map's first part. With humans attacking as BLU, the waves go through all parts.
+
+- **Humans on BLU no longer sound like robots.** TF2 gives everyone on BLU robot footsteps, a robot voice and robot fall and death sounds in Mann vs. Machine. Humans on BLU get their normal ones now. As a server cannot see what floor a player walks on, their steps sound like concrete everywhere, or like water in water. Turn it off with `aot_blu_human_sounds 0`.
+
 ## 1.5.11
 
 Humans attacking as BLU no longer die at every respawn once the robots a wave needs are destroyed.

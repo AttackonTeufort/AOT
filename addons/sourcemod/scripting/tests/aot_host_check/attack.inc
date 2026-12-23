@@ -122,7 +122,7 @@ bool TakeAttackBasePoint(int standIn)
     {
         if (GetEntProp(point, Prop_Data, "m_iPointIndex") == index)
         {
-            SetAttackPointBlu(point, standIn, FindEntityByClassname(-1, "team_train_watcher") != -1 ? "cart" : "point");
+            SetAttackPointBlu(point, standIn, CountCartWatchers(true) > 0 ? "cart" : "point");
             return true;
         }
     }

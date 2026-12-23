@@ -324,7 +324,7 @@ int GetAotGoalPointIndex()
 
 void GetAotPointObjective(char[] objective, int maxlen)
 {
-    strcopy(objective, maxlen, FindEntityByClassname(-1, "team_train_watcher") != -1 ? "cart" : "point");
+    strcopy(objective, maxlen, IsAotCartRound() ? "cart" : "point");
 }
 
 // The trigger_capture_area that captures this point, or -1.

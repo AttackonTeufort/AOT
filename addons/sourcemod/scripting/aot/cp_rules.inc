@@ -13,7 +13,10 @@
 //     times aot_cp_cap_time, plus aot_cp_cap_time_player for each human past
 //     the first and aot_cp_cap_time_modded on a x10 or x1000 server, at most
 //     aot_cp_cap_time_max. Only the first aot_cp_cappers humans on a point
-//     speed its capture up, and a Scout counts as one (aot_cp_scout_double);
+//     speed its capture up, and a Scout counts as one (aot_cp_scout_double).
+//     Humans who attack on an attack/defend map are on the clock, so there it
+//     is aot_cp_ad_cap_time times the map's own and nothing more, all of
+//     aot_cp_ad_cappers count, and it falls back at aot_cp_ad_decay (#102);
 //   - the gate (cp_gate.inc), off by default (#96: aot_cp_gate_share_max 0).
 //     On, the points the humans may take next stay shut until they destroyed
 //     a share of the wave's robots: aot_cp_gate_share in wave 1,
@@ -49,6 +52,9 @@ ConVar g_CvarAotCpCapTimeMax;
 ConVar g_CvarAotCpCappers;
 ConVar g_CvarAotCpScoutDouble;
 ConVar g_CvarAotCpDecay;
+ConVar g_CvarAotCpAdCapTime;
+ConVar g_CvarAotCpAdCappers;
+ConVar g_CvarAotCpAdDecay;
 
 #include "cp_gate.inc"
 #include "cp_capture.inc"
@@ -67,6 +73,9 @@ void InitAotCpRules()
     g_CvarAotCpCappers = CreateConVar("aot_cp_cappers", "2", "Humans on a point who speed its capture up (0: all of them)", _, true, 0.0, true, 32.0);
     g_CvarAotCpScoutDouble = CreateConVar("aot_cp_scout_double", "0", "A Scout captures as two players on control point maps", _, true, 0.0, true, 1.0);
     g_CvarAotCpDecay = CreateConVar("aot_cp_decay", "12.0", "Seconds a capture nobody stands on takes to fall back on control point maps (mp_capdeteriorate_time; 0: the map's own)", _, true, 0.0, true, 300.0);
+    g_CvarAotCpAdCapTime = CreateConVar("aot_cp_ad_cap_time", "2.0", "Attack/defend maps, the humans attacking: their capture time, times the map's own, in place of aot_cp_cap_time and all that is added to it", _, true, 1.0, true, 10.0);
+    g_CvarAotCpAdCappers = CreateConVar("aot_cp_ad_cappers", "0", "Attack/defend maps, the humans attacking: humans on a point who speed its capture up (0: all of them)", _, true, 0.0, true, 32.0);
+    g_CvarAotCpAdDecay = CreateConVar("aot_cp_ad_decay", "0", "Attack/defend maps, the humans attacking: seconds a capture nobody stands on takes to fall back (0: the map's own)", _, true, 0.0, true, 300.0);
     HookEvent("mvm_begin_wave", OnAotCpWaveBegin, EventHookMode_PostNoCopy);
     HookEvent("mvm_wave_complete", OnAotCpWaveOver, EventHookMode_PostNoCopy);
     HookEvent("mvm_wave_failed", OnAotCpWaveOver, EventHookMode_PostNoCopy);
@@ -93,7 +102,14 @@ bool IsAotCpRulesMap()
     {
         return false;
     }
-    return FindEntityByClassname(-1, "team_train_watcher") == -1 && GetAotObjectiveResource() != -1;
+    return !IsAotCartRound() && GetAotObjectiveResource() != -1;
+}
+
+// The humans attack on an attack/defend map: they race the map's clock, and
+// the aot_cp_ad_ settings hold in place of the others.
+bool IsAotCpAttackDefend()
+{
+    return IsAotBluAttack() && GetAotMapMode() == AOT_MAPMODE_AD;
 }
 
 // The rules apply now: such a map, in a wave.

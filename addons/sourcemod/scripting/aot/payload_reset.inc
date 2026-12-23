@@ -93,7 +93,7 @@ void ResetAotPayloadReset()
 
 public void OnAotPayloadWaveWon(Event event, const char[] name, bool dontBroadcast)
 {
-    if (AreAotMapRulesWanted() && FindEntityByClassname(-1, "team_train_watcher") != -1)
+    if (AreAotMapRulesWanted() && HasAotMapCart())
     {
         CreateTimer(AOT_CART_RESET_DELAY, Timer_AotCartReset, _, TIMER_FLAG_NO_MAPCHANGE);
     }

@@ -46,6 +46,10 @@ float g_AotCpDecayWas = -1.0;
 // The humans' capture time, times the map's own.
 float GetAotCpCapScale()
 {
+    if (IsAotCpAttackDefend())
+    {
+        return g_CvarAotCpAdCapTime.FloatValue;
+    }
     int humans = CountAotHumans(GetAotTargetTeam());
     float scale = g_CvarAotCpCapTime.FloatValue + g_CvarAotCpCapTimePlayer.FloatValue * float(humans > 1 ? humans - 1 : 0);
     if (GetAotTankServerScale() > 1.0)
@@ -271,10 +275,10 @@ int GetAotCpRank(int client)
     return rank;
 }
 
-// aot_cp_cappers, or the players the point needs at least (a map may ask for more).
+// aot_cp_cappers (aot_cp_ad_cappers), or the players the point needs at least (a map may ask for more).
 int GetAotCpCappers(int resource, int index, int team)
 {
-    int cappers = g_CvarAotCpCappers.IntValue;
+    int cappers = IsAotCpAttackDefend() ? g_CvarAotCpAdCappers.IntValue : g_CvarAotCpCappers.IntValue;
     if (cappers <= 0)
     {
         return MAXPLAYERS;
@@ -368,7 +372,8 @@ void SetAotCpDecay(bool on)
     {
         return;
     }
-    float want = g_CvarAotCpDecay != null ? g_CvarAotCpDecay.FloatValue : 0.0;
+    ConVar setting = on && IsAotCpAttackDefend() ? g_CvarAotCpAdDecay : g_CvarAotCpDecay;
+    float want = setting != null ? setting.FloatValue : 0.0;
     if (on && want > 0.0)
     {
         if (g_AotCpDecayWas < 0.0)

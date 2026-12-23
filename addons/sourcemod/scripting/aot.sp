@@ -31,7 +31,7 @@
 #define AOT_PLUGIN
 #include <aot>
 
-#define AOT_VERSION "1.5.11"
+#define AOT_VERSION "1.5.12"
 
 #include "aot/core.inc"
 #include "aot/ini.inc"
@@ -111,6 +111,7 @@
 #include "aot/team_side.inc"
 #include "aot/map_swap.inc"
 #include "aot/robot_team.inc"
+#include "aot/human_sounds.inc"
 #include "aot/giant_grow.inc"
 #include "aot/robot_size.inc"
 #include "aot/team_vote.inc"
@@ -131,6 +132,7 @@
 #include "aot/announcer.inc"
 #include "aot/attack_stages.inc"
 #include "aot/attack_replay.inc"
+#include "aot/map_parts.inc"
 #include "aot/blu_guard.inc"
 #include "aot/wave_end.inc"
 #include "aot/side_live.inc"

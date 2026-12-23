@@ -4,6 +4,8 @@
 // the environment, for it takes many minutes a map. The walk through the
 // mission's waves (host-check-walk.ts) runs after it.
 
+import { reportParts } from "./host-check-parts";
+import { reportSounds } from "./host-check-sounds";
 import { reportWalks } from "./host-check-walk";
 
 /** The server option that turns it on; the check plugin looks for it. */
@@ -41,7 +43,7 @@ export function endsProblems(ends: Ends): string[] {
 
 /** Prints each map that ran it; whether every one ended its waves right. */
 export function reportEnds(log: string): boolean {
-	let fine = reportWalks(log);
+	let fine = [reportParts(log), reportSounds(log), reportWalks(log)].every(Boolean);
 	for (const [map, ends] of readEnds(log)) {
 		const problems = endsProblems(ends);
 		fine &&= problems.length === 0;

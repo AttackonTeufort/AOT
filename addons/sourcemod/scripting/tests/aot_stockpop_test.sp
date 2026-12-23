@@ -167,7 +167,7 @@ public void OnMapStart()
     g_Panel = 0;
     g_Giants = 0;
     GetCommandLineParam("-aot_stockpop_test_mission", g_Wanted, sizeof(g_Wanted), "");
-    g_Payload = FindEntityByClassname(-1, "team_train_watcher") != -1;
+    g_Payload = false;
     CreateTimer(1.0, Timer_Tick, _, TIMER_REPEAT | TIMER_FLAG_NO_MAPCHANGE);
 }
 
@@ -175,7 +175,8 @@ public void AOT_OnMissionLoaded(const char[] map, const char[] popfile)
 {
     g_Mission = true;
     strcopy(g_Loaded, sizeof(g_Loaded), popfile);
-    g_Payload = FindEntityByClassname(-1, "team_train_watcher") != -1;
+    char objective[16];
+    g_Payload = AOT_GetObjective(objective, sizeof(objective)) == AOT_Objective_Payload;
     ReadMissionFile(popfile);
     PrintToServer("[STOCKTEST] mission loaded map=%s mission=%s wanted=%s human_team=%d payload=%d waves=%d tank_wave=%d tanks=%d",
         map, popfile, g_Wanted, AOT_GetHumanTeam(), g_Payload, g_FileWaves, g_TankWave, g_TankCount);

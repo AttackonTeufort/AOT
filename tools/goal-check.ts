@@ -5,7 +5,8 @@
 //       [--max <n>] [--seconds <n>] [--out <folder>] [--port 27155]
 //
 // The mode is the map's prefix: pd_ (Player Destruction) or rd_ (Robot
-// Destruction). The mode's own test plugin (tests/aot_<mode>_test.sp) plays
+// Destruction), or cp_, where the humans attack on BLU and take a point (#96,
+// #102: tests/aot_cp_test.sp, mode rules). The mode's own test plugin (tests/aot_<mode>_test.sp) plays
 // waves with bots until one is lost, or for --seconds of wave (900).
 // --max lowers the map's win score, so a short run can see the wave lost to
 // it; 0 keeps the map's own. The mission is one without a Tank, the humans'
@@ -22,7 +23,7 @@ import { COMPILERS, compilePlugin } from "./sourcemod";
 import { buildRelease, missionSettings, play } from "./tank-hit-check";
 import { releaseFiles } from "./win-check";
 
-const MODES = ["pd", "rd"];
+const MODES = ["pd", "rd", "cp"];
 /** The server's start, a mesh when the map has none, and the wait for the first wave. */
 const START_SECONDS = 900;
 
@@ -45,22 +46,22 @@ async function main(argv: readonly string[]): Promise<void> {
 	await compilePlugin(COMPILERS[0], `tests/aot_${mode}_test.sp`, smx);
 	const release = given.get("--release");
 	const files: AotFile[] = await releaseFiles(release ? resolve(release) : await buildRelease(out), out);
-	await missionSettings(files, out);
+	await missionSettings(files, out, mode === "cp" ? "blu" : "red");
 	files.push({ from: smx, to: `addons/sourcemod/plugins/aot_${mode}_test.smx` });
 	await installForCheck(server, files, true);
 	const tag = `${mode.toUpperCase()}TEST`;
 	let log = "";
 	try {
-		const options = [`-aot_${mode}_test_max`, given.get("--max") || "0", `-aot_${mode}_test_seconds`, String(seconds)];
+		const options = [`-aot_${mode}_test_seconds`, String(seconds), ...(mode === "cp" ? ["-aot_cp_test_mode", "rules"] : [`-aot_${mode}_test_max`, given.get("--max") || "0"])];
 		log = await play(server, Number(given.get("--port") ?? 27155), map, tag, seconds + START_SECONDS, options);
 		await copyFile(join(server, "tf/console.log"), join(out, "console.log")).catch(() => undefined);
 	} finally {
 		await restoreServer(server);
 	}
-	const wanted = new RegExp(`\\[${tag}\\]|\\[AOT TRACE\\] (aot_${mode}|aot_objective|aot_wave_lost|aot_round_win|robot_goal)|^L .*(\\[SM\\]|error)|AOT: |AN ERROR HAS OCCURRED`, "i");
+	const wanted = new RegExp(`\\[${tag}\\]|\\[AOT TRACE\\] (aot_${mode}|aot_objective|aot_wave_lost|aot_round_win|robot_goal|cp_)|^L .*(\\[SM\\]|error)|AOT: |AN ERROR HAS OCCURRED`, "i");
 	console.log(log.split(/\r?\n/).filter((line) => wanted.test(line)).map((line) => line.slice(0, 400)).slice(0, 1500).join("\n"));
 	const result = new RegExp(`\\[${tag}\\] RESULT (.*)`).exec(log)?.[1];
-	const passed = / ok=1/.test(result ?? "");
+	const passed = / (ok|pass)=1/.test(result ?? "");
 	console.log(`${passed ? "pass" : "FAIL"}  ${map}: ${result ?? "no result (see console.log)"}`);
 	process.exitCode = passed ? 0 : 1;
 }

@@ -2,7 +2,8 @@ name: Goal test
 
 # Whether the robots play a mode's own objective and the wave is lost to it
 # (#71), on free GitHub-hosted runners: each Player Destruction or Robot
-# Destruction map is a job that installs a TF2 dedicated server and runs
+# Destruction map (or a cp_ map, where the humans on BLU take a point, #102)
+# is a job that installs a TF2 dedicated server and runs
 # tools/goal-check.ts on it (through tools/map-sweep-lane.sh), bots only.
 #
 # Run by hand only (Actions > Goal test > Run workflow, or
@@ -13,7 +14,7 @@ on:
   workflow_dispatch:
     inputs:
       maps:
-        description: pd_ and rd_ maps, comma separated
+        description: pd_, rd_ and cp_ maps (cp_ with the humans attacking on BLU), comma separated
         required: true
         default: pd_watergate,rd_asteroid
       versions:
@@ -47,7 +48,7 @@ jobs:
           SCORES: ${{ inputs.max }}
         run: |
           matrix=$(jq -cn --arg maps "$MAPS" --arg versions "$VERSIONS" --arg scores "$SCORES" '
-            [($maps | split(",") | map(gsub("\\s"; "")) | map(select(test("^(pd|rd)_[a-z0-9_]+$")))[]) as $map
+            [($maps | split(",") | map(gsub("\\s"; "")) | map(select(test("^(pd|rd|cp)_[a-z0-9_]+$")))[]) as $map
              | ($versions | split(",") | map(gsub("\\s"; "")) | map(select(test("^(code|[0-9]+\\.[0-9]+\\.[0-9]+)$")))[]) as $version
              | ($scores | split(",") | map(gsub("\\s"; "")) | map(select(test("^[0-9]+$")))[]) as $max
              | {map: $map, version: $version, max: $max}] | {include: .}')

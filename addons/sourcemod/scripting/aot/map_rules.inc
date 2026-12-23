@@ -312,7 +312,7 @@ void UnlockAotHumanPoints()
 // points of the stages before it are the attackers', on every map.
 void ResetAotControlPoints(const char[] when)
 {
-    bool payload = FindEntityByClassname(-1, "team_train_watcher") != -1;
+    bool payload = IsAotCartRound();
     if (payload && !HasAotStages())
     {
         return;

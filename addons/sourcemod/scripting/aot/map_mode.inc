@@ -14,7 +14,9 @@
 //   - a cart (team_train_watcher) is Payload; Payload Race with
 //     tf_logic_multiple_escort, as TF2 has it, or with carts of both teams
 //     (a map with several stages has one cart of the same team for each, as
-//     Gold Rush does, and stays Payload);
+//     Gold Rush does, and stays Payload). A cart follows a track: a watcher
+//     with no start node only makes something glow (Snowplow's train, the
+//     Krampus) and is no cart;
 //   - control points: King of the Hill with tf_logic_koth, else attack and
 //     defend when only one team owns points at the start (in stages when it
 //     has several team_control_point_round, as Dustbowl), else Territorial
@@ -129,7 +131,8 @@ void ForgetAotMapMode()
 }
 
 // owner: a point's first owner, else the entity's team; script: its vscripts.
-void CountAotMapEntity(AotMapCounts counts, const char[] classname, int owner, const char[] script = "")
+// track: a watcher's start node.
+void CountAotMapEntity(AotMapCounts counts, const char[] classname, int owner, const char[] script = "", const char[] track = "")
 {
     if (script[0] != '\0')
     {
@@ -152,6 +155,10 @@ void CountAotMapEntity(AotMapCounts counts, const char[] classname, int owner, c
     }
     else if (StrEqual(classname, "team_train_watcher", false))
     {
+        if (track[0] == '\0')
+        {
+            return;
+        }
         counts.carts++;
         counts.redCarts += owner == view_as<int>(TFTeam_Red) ? 1 : 0;
         counts.bluCarts += owner == view_as<int>(TFTeam_Blue) ? 1 : 0;
@@ -218,6 +225,7 @@ void DetectAotMapMode(const char[] mapName)
     char classname[64];
     char owner[8];
     char script[PLATFORM_MAX_PATH];
+    char track[64];
     for (int index = 0; index < EntityLump.Length(); index++)
     {
         EntityLumpEntry entry = EntityLump.Get(index);
@@ -225,8 +233,9 @@ void DetectAotMapMode(const char[] mapName)
         bool point = StrEqual(classname, "team_control_point", false);
         GetAotLumpKey(entry, point ? "point_default_owner" : "TeamNum", owner, sizeof(owner));
         GetAotLumpKey(entry, "vscripts", script, sizeof(script));
+        GetAotLumpKey(entry, "start_node", track, sizeof(track));
         delete entry;
-        CountAotMapEntity(counts, classname, StringToInt(owner), script);
+        CountAotMapEntity(counts, classname, StringToInt(owner), script, track);
     }
     // Stripper.smx edits the lump before AOT can, and its old AOT configs added
     // the Mann vs. Machine logic to normal maps (entities.inc).
@@ -247,6 +256,7 @@ void DetectAotMapModeLive()
     };
     AotMapCounts counts;
     char name[64];
+    char track[64];
     char script[PLATFORM_MAX_PATH];
     for (int index = 0; index < sizeof(classes); index++)
     {
@@ -264,7 +274,8 @@ void DetectAotMapModeLive()
             {
                 GetEntPropString(entity, Prop_Data, "m_iszVScripts", script, sizeof(script));
             }
-            CountAotMapEntity(counts, classes[index], owner, script);
+            GetAotWatcherStart(entity, track, sizeof(track));
+            CountAotMapEntity(counts, classes[index], owner, script, track);
         }
     }
     SetAotMapMode(g_AotMap, counts);
@@ -432,11 +443,18 @@ stock int GetAotMapVariants()
     return g_AotMapVariants;
 }
 
-// The map has a cart: Payload or Payload Race. Tanks come only here (#14).
-stock bool IsAotCartMap()
+// The map has a cart, in the round being played or in another one.
+bool HasAotMapCart()
 {
-    int mode = GetAotMapMode();
-    return mode == AOT_MAPMODE_PAYLOAD || mode == AOT_MAPMODE_RACE;
+    GetAotMapMode();
+    return g_AotMapCounts.carts > 0;
+}
+
+// The round being played is about the map's cart. Not on a map without one,
+// nor in the control point part of a mixed map (map_mode_round.inc).
+bool IsAotCartRound()
+{
+    return HasAotMapCart() && (!g_AotPointRound || CountAotLiveCarts() > 0);
 }
 
 // The map is King of the Hill (its own tf_logic_koth), read from the map.

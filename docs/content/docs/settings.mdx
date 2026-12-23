@@ -34,6 +34,7 @@ They live in `cfg/sourcemod/aot.cfg`.
 | `aot_blu_cash_hud` | `1` | Show BLU humans their money at the bottom left of the screen, where TF2 shows RED's credits panel. `0`: off, for players with a custom HUD. See [Read the HUD](/hud#the-credits-panel). |
 | `aot_clock_hud` | `1` | Show the wave's clocks (the round timer, or both King of the Hill clocks) as text under the wave panel, which covers TF2's own clocks. `0`: off. See [Read the HUD](/hud#the-wave-clock). |
 | `aot_blu_announcer` | `1` | Humans attacking on BLU: keep the announcer from lines meant for RED's humans. Killing the last robots no longer plays "don't all die at once" (it plays when every BLU human is dead instead), and the hatch alerts about the humans' own Tank and bomb stay silent. `0`: TF2's lines as they are. |
+| `aot_blu_human_sounds` | `1` | Humans on BLU: their steps, voices, deaths and falls sound human, and the robots on RED sound like robots. In Mann vs. Machine TF2 gives the robots' sounds to everyone on BLU. While it is on, the server makes the footsteps, since each player's game would play the robots' for BLU. A human's step on BLU sounds like concrete, or like water, whatever the ground is. `0`: TF2's own sounds, by team. |
 | `aot_defend_spawn` | `1` | Humans attacking on BLU: normal robots spawn at hidden spots ahead of BLU, near the next checkpoint or point, out of the humans' sight and never behind the cart, instead of in their spawn room. A robot still in its spawn room after 10 seconds is moved there too. Giants, Tanks, Sentry Busters, Engineers and Spies keep TF2's own spawn. `0`: robots spawn in their spawn room. |
 | `aot_defend_spawn_distance` | `1000` | Humans attacking on BLU: the least distance, in units, between a robot's forward spawn and any living BLU human. |
 | `aot_mission_vote` | `1` | Players may vote to switch the mission between waves (`!missions`). `0`: only admins switch. |
@@ -49,6 +50,9 @@ They live in `cfg/sourcemod/aot.cfg`.
 | `aot_cp_cappers` | `2` | Humans on a point who speed its capture up, the first to step on it; the others still block the robots. `0`: all of them. |
 | `aot_cp_scout_double` | `0` | `1`: a Scout (and the Pain Train) captures as two players, as in TF2. |
 | `aot_cp_decay` | `12` | Seconds a capture nobody stands on takes to fall back to nothing (TF2's `mp_capdeteriorate_time`, for the map; the map's own value comes back after it). It is the robots' captures too. `0`: the map's own. |
+| `aot_cp_ad_cap_time` | `2.0` | Attack/defend maps with the humans attacking, who race the map's clock: their capture time, times the map's own. It holds there in place of `aot_cp_cap_time` and everything added to it, on tf2x10 and tf2x1000 servers too. |
+| `aot_cp_ad_cappers` | `0` | The same maps: humans on a point who speed its capture up. `0`: all of them. |
+| `aot_cp_ad_decay` | `0` | The same maps: seconds a capture nobody stands on takes to fall back. `0`: the map's own. |
 
 ## Admin commands
 

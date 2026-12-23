@@ -185,7 +185,7 @@ void SendAotGateBotInput(const char[] input, const char[] attributes)
 // AOT_GATE_NONE on a payload map or with no point left for BLU.
 int GetAotGateForBlu()
 {
-    if (FindEntityByClassname(-1, "team_train_watcher") != -1)
+    if (IsAotCartRound())
     {
         return AOT_GATE_NONE;
     }

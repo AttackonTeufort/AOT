@@ -22,7 +22,7 @@ void PlanAotTankRoute()
     // 2026). Every other map has no route, so its Tanks are kept out. The Tank
     // is the attackers': with the humans attacking as BLU (blu_attack.inc) it
     // goes BLU's way for them, and RED's robots shoot it down.
-    if (FindEntityByClassname(-1, "team_train_watcher") != -1)
+    if (IsAotCartRound())
     {
         g_AotTankRoutePayload = true;
         if (PlanAotTankPayloadRoute(reason, sizeof(reason)))
@@ -32,7 +32,7 @@ void PlanAotTankRoute()
     }
     else
     {
-        strcopy(reason, sizeof(reason), "not a payload map");
+        strcopy(reason, sizeof(reason), HasAotMapCart() ? "this part of the map has no cart" : "not a payload map");
     }
     if (g_AotTankRoute.Length < 2)
     {

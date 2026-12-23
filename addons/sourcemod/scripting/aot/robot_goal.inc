@@ -226,7 +226,7 @@ bool FindAotRobotGoal(float origin[3], char[] kind, int maxlen, int &index)
         strcopy(kind, maxlen, "cart");
         return true;
     }
-    if (FindEntityByClassname(-1, "team_train_watcher") != -1)
+    if (IsAotCartRound())
     {
         // A payload map between stages: no cart to push yet.
         return false;

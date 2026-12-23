@@ -69,6 +69,10 @@ public void AOT_OnTrace(const char[] kind, const char[] detail)
             g_ThirdLimited += index > 0 && FieldInt(detail, "on", -1) == g_Target ? 1 : 0;
         }
     }
+    else if (StrEqual(kind, "map_mode_round"))
+    {
+        g_RoundMode = FieldInt(detail, "mode");
+    }
     else if (StrEqual(kind, "cp_decay") && FieldFloat(detail, "time") != FieldFloat(detail, "was"))
     {
         g_Decay = FieldFloat(detail, "time");

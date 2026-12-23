@@ -116,13 +116,13 @@ export async function play(server: string, port: number, map: string, tag = "TAN
 }
 
 /** AOT's settings with the test's mission, the humans on RED. */
-export async function missionSettings(files: AotFile[], out: string): Promise<void> {
+export async function missionSettings(files: AotFile[], out: string, team = "red"): Promise<void> {
 	const cfg = files.find(({ to }) => to === "cfg/sourcemod/aot.cfg");
 	if (!cfg) {
 		throw new Error("the release has no cfg/sourcemod/aot.cfg");
 	}
 	let settings = await readFile(cfg.from, "utf8");
-	for (const [name, value] of [["aot_popfile", MISSION], ["aot_team_start", "red"], ["aot_blu_role", "attack"]]) {
+	for (const [name, value] of [["aot_popfile", MISSION], ["aot_team_start", team], ["aot_blu_role", "attack"]]) {
 		settings = settings.replace(new RegExp(`^${name} .*$`, "m"), `${name} "${value}"`);
 	}
 	await writeFile(join(out, "aot.cfg"), settings);

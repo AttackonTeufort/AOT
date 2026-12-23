@@ -37,6 +37,7 @@ void InitAotPlayModes()
     InitAotBotAttributesGuard();
     InitAotWaveEnd();
     InitAotRobotTeam();
+    InitAotHumanSounds();
     InitAotGiantGrow();
     InitAotDefendSpawn();
     g_AotModeForward = new GlobalForward("AOT_OnModeChanged", ET_Ignore, Param_Cell, Param_Cell);
@@ -78,6 +79,7 @@ void OnAotModesMapEnd()
 public void OnPluginEnd()
 {
     OnAotModesMapEnd();
+    GiveBackAotSteps();
     SetAotNestRange(false);
     // A mesh build left behind would keep sv_cheats on with nobody refused (nav.inc).
     FinishAotNavGenerate();
@@ -94,6 +96,7 @@ void StartAotPlayModes()
     UpdateAotRobotSlots();
     StartAotBluSpawn();
     StartAotBluCash();
+    StartAotHumanSounds();
 }
 
 void OnAotModesClientDisconnect(int client)
@@ -108,6 +111,7 @@ void OnAotModesClientDisconnect(int client)
     ForgetAotPortraitClient(client);
     ForgetAotBluHudClient(client);
     ForgetAotTestHuman(client);
+    ForgetAotHumanSoundsClient(client);
 }
 
 public void OnAotModesPlayerSpawn(Event event, const char[] name, bool dontBroadcast)
@@ -154,6 +158,7 @@ void TickAotPlayModes()
     TickAotMapRules();
     TickAotTeams();
     TickAotRobotTeam();
+    TickAotHumanSounds();
     UpdateAotRobotSlots();
     TickAotBluSpawn();
     SyncAotBluCash();

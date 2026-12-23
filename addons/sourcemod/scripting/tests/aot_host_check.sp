@@ -34,7 +34,8 @@
 // ([HOSTCHECK] WAVECASH and UPGRADES, aot_host_check/money.inc), and that no
 // intel nobody carries was on the players' HUD ([HOSTCHECK] INTEL,
 // aot_host_check/intel.inc). It also sends a Tank ([HOSTCHECK] TANK,
-// aot_host_check/tank.inc).
+// aot_host_check/tank.inc), and says of each wave on a map with a cart what it
+// was played on ([HOSTCHECK] PART, aot_host_check/parts.inc).
 // A map with no navigation mesh is first given one by AOT (its nav.inc); the
 // map loads again after that and the check starts over, after printing
 //   [HOSTCHECK] NAV map=<map> seconds=<how long the mesh took>
@@ -71,6 +72,8 @@ int g_StandIn;
 #include "aot_host_check/intel.inc"
 #include "aot_host_check/tank.inc"
 #include "aot_host_check/side.inc"
+#include "aot_host_check/parts.inc"
+#include "aot_host_check/sounds.inc"
 #include "aot_host_check/nav_join.inc"
 
 #define MAPS_FILE "data/aot_host_check_maps.txt"
@@ -130,6 +133,7 @@ public void OnPluginStart()
 public void OnMapStart()
 {
     g_StandIn = 0;
+    SoundsMapStart();
     g_Ticks = 0;
     g_MissionTicks = 0;
     g_WaveTicks = 0;
@@ -315,6 +319,8 @@ public Action OnStandInDamage(int victim, int &attacker, int &inflictor, float &
 
 public void Event_Wave(Event event, const char[] name, bool dontBroadcast)
 {
+    PartsSawWaveBegin();
+    SoundsSawWaveBegin();
     if (!g_Wave)
     {
         g_Wave = true;

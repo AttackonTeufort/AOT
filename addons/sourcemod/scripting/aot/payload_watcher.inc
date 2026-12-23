@@ -67,13 +67,17 @@ int RankAotWatcher(int watcher)
 // The payload watcher of the stage being played, or -1.
 int FindAotPayloadWatcher()
 {
+    if (!IsAotCartRound())
+    {
+        return -1;
+    }
     int live = EntRefToEntIndex(g_AotLiveWatcher);
     int best = -1;
     int bestRank;
     int entity = -1;
     while ((entity = FindEntityByClassname(entity, "team_train_watcher")) != -1)
     {
-        if (GetEntProp(entity, Prop_Data, "m_bDisabled"))
+        if (GetEntProp(entity, Prop_Data, "m_bDisabled") || !IsAotCartWatcher(entity))
         {
             continue;
         }

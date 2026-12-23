@@ -19,6 +19,8 @@
 //     to them at once. They kill only the robots on the point until they
 //     capture it. The capture time, the cappers and the decay are checked as
 //     in the gate mode.
+//     On an attack/defend map (cp_dustbowl) AOT's time is aot_cp_ad_cap_time
+//     and no more, the third stand-in counts, and the decay is the map's (#102).
 //   gate (#79), the same with the gate on (aot_cp_gate_share_max above 0): at
 //     the wave's start AOT's gate must shut (trace
 //     cp_gate state=shut need>0) and hold the humans' next point (cp_hold). The
@@ -122,6 +124,7 @@ int g_ScoutLimited;
 int g_ThirdLimited;
 int g_CapperTraces;
 float g_Decay = -1.0;
+int g_RoundMode;
 
 #include "aot_cp_test/points.inc"
 #include "aot_cp_test/standins.inc"
@@ -236,7 +239,8 @@ public void Event_Captured(Event event, const char[] name, bool dontBroadcast)
     }
 }
 
-// TF2's time for 2 cappers (mp_capstyle 1: the second adds half a player)
+// TF2's time for 2 cappers, or all three on an attack/defend map (mp_capstyle 1:
+// the second adds half a player, the third a third)
 // at the capture time AOT set: the map's time x2 x the cappers it needs.
 float CaptureWant(int index)
 {
@@ -247,7 +251,8 @@ float CaptureWant(int index)
     {
         return g_ScaledTime;
     }
-    int cappers = required > 2 ? required : 2;
+    int most = g_RoundMode == 3 ? STAND_INS : 2;
+    int cappers = required > most ? required : most;
     float rate;
     for (int player = 1; player <= cappers; player++)
     {
@@ -419,7 +424,9 @@ Action Finish(const char[] stopped)
     }
     else
     {
-        ConVar capTime = FindConVar("aot_cp_cap_time");
+        // AOT's mode 3: the humans attack on an attack/defend map.
+        bool ad = g_RoundMode == 3;
+        ConVar capTime = FindConVar(ad ? "aot_cp_ad_cap_time" : "aot_cp_cap_time");
         float least = capTime != null ? capTime.FloatValue : 4.0;
         if (g_Mode == MODE_RULES)
         {
@@ -437,10 +444,10 @@ Action Finish(const char[] stopped)
             Fail(failed, sizeof(failed), g_GateOpened != 1 || g_HudAfter == 1 || g_CanCapAfter != 1, "gate_open");
             Fail(failed, sizeof(failed), g_ShutAgain != 1, "shut_again");
         }
-        Fail(failed, sizeof(failed), g_Scale < least - 0.01, "cap_time");
-        Fail(failed, sizeof(failed), g_ScoutLimited == 0 || g_ThirdLimited == 0, "cappers");
+        Fail(failed, sizeof(failed), g_Scale < least - 0.01 || (ad && g_Scale > least + 0.01), "cap_time");
+        Fail(failed, sizeof(failed), g_ScoutLimited == 0 || (g_ThirdLimited == 0) != ad, "cappers");
         Fail(failed, sizeof(failed), g_CapTook < 0.0 || g_CapTook + 1.0 < 0.8 * g_CapWant, "capture");
-        Fail(failed, sizeof(failed), g_Decay <= 0.0, "decay");
+        Fail(failed, sizeof(failed), !ad && g_Decay <= 0.0, "decay");
     }
     int length = strlen(failed);
     bool pass = length == 0;

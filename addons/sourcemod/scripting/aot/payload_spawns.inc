@@ -96,7 +96,7 @@ void TickAotPayloadSpawns()
     if (g_AotForwardSnapshotAt > 0.0 && GetGameTime() >= g_AotForwardSnapshotAt)
     {
         g_AotForwardSnapshotAt = 0.0;
-        if (AreAotMapRulesWanted() && (FindEntityByClassname(-1, "team_train_watcher") != -1 || GetAotStage() > 0))
+        if (AreAotMapRulesWanted() && (HasAotMapCart() || GetAotStage() > 0))
         {
             TakeAotHomeSpawns();
         }

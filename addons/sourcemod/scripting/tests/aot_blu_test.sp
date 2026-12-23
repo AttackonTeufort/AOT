@@ -417,7 +417,8 @@ Action Finish(const char[] stopped)
     g_Step = STEP_DONE;
     char map[PLATFORM_MAX_PATH];
     GetCurrentMap(map, sizeof(map));
-    bool payload = FindEntityByClassname(-1, "team_train_watcher") != -1;
+    char objective[16];
+    bool payload = AOT_GetObjective(objective, sizeof(objective)) == AOT_Objective_Payload;
     char failed[256];
     if (g_Waves == 0 || g_Wave < 2)
     {

@@ -12,6 +12,9 @@
 // entities decide what it plays within the map's kind:
 //   - a map with a cart: Payload Race while carts of both teams are on, as in
 //     each stage of Pipeline, else Payload;
+//   - a map with a cart and, in this round, no cart but points to stand on:
+//     the control point part of a mixed map (cppl_gavle's first stage), read
+//     from its points as below. IsAotCartRound tells every part of AOT;
 //   - a map with control points (not King of the Hill): the points of the
 //     round being played and their first owners, as at map load.
 // Flags are left out: AOT's bomb is one, and it is no part of the map. The
@@ -38,6 +41,9 @@ int g_AotRoundMode = AOT_MAPMODE_UNKNOWN;
 int g_AotRoundStage = -1;
 int g_AotRoundStages;
 char g_AotRoundLine[256];
+// The control point part of a map that has a cart too.
+bool g_AotPointRound;
+float g_NextAotPointRoundAt;
 
 // From OnPluginStart (modes.inc).
 void InitAotMapModeRound()
@@ -53,6 +59,8 @@ void ResetAotMapModeRound()
     g_AotRoundStage = -1;
     g_AotRoundStages = 0;
     g_AotRoundLine[0] = '\0';
+    g_AotPointRound = false;
+    g_NextAotPointRoundAt = 0.0;
 }
 
 public void OnAotMapModeRoundStart(Event event, const char[] name, bool dontBroadcast)
@@ -79,6 +87,53 @@ public Action Timer_AotMapModeCarts(Handle timer, int round)
         CheckAotMapModeRound();
     }
     return Plugin_Stop;
+}
+
+// On the shared tick (payload_hud.inc): a map that brings its cart on in the
+// middle of a round goes on as the payload part.
+void TickAotPointRound()
+{
+    if (g_AotPointRound && AotDue(g_NextAotPointRoundAt, 1.0) && CountAotLiveCarts() > 0)
+    {
+        CheckAotMapModeRound();
+    }
+}
+
+// Where the watcher's track begins; empty on a watcher that follows no track.
+void GetAotWatcherStart(int entity, char[] node, int maxlen)
+{
+    node[0] = '\0';
+    if (HasEntProp(entity, Prop_Data, "m_iszStartNode"))
+    {
+        GetEntPropString(entity, Prop_Data, "m_iszStartNode", node, maxlen);
+    }
+}
+
+// The watcher follows a cart (map_mode.inc).
+bool IsAotCartWatcher(int watcher)
+{
+    char node[64];
+    GetAotWatcherStart(watcher, node, sizeof(node));
+    return node[0] != '\0';
+}
+
+// The carts that are on, of every team.
+int CountAotLiveCarts()
+{
+    int carts;
+    int watcher = -1;
+    while ((watcher = FindEntityByClassname(watcher, "team_train_watcher")) != -1)
+    {
+        carts += !GetAotEntInt(watcher, "m_bDisabled") && IsAotCartWatcher(watcher) ? 1 : 0;
+    }
+    return carts;
+}
+
+// The point is taken by standing on it: its capture area does not ride a cart.
+bool IsAotStandingPoint(int point)
+{
+    int area = FindAotCaptureArea(point);
+    return area != -1 && GetEntPropEnt(area, Prop_Data, "m_hMoveParent") == -1;
 }
 
 // The mode of the round being played; the map's before its first round.
@@ -110,7 +165,7 @@ int CheckAotMapModeRound()
     int watcher = -1;
     while ((watcher = FindEntityByClassname(watcher, "team_train_watcher")) != -1)
     {
-        if (GetAotEntInt(watcher, "m_bDisabled"))
+        if (GetAotEntInt(watcher, "m_bDisabled") || !IsAotCartWatcher(watcher))
         {
             continue;
         }
@@ -122,10 +177,17 @@ int CheckAotMapModeRound()
     int points;
     int redPoints;
     int bluPoints;
+    int standing;
     char stageName[64];
-    CountAotRoundPoints(points, redPoints, bluPoints, stageName, sizeof(stageName));
+    CountAotRoundPoints(points, redPoints, bluPoints, standing, stageName, sizeof(stageName));
     int mode = mapMode;
-    if ((mapMode == AOT_MAPMODE_PAYLOAD || mapMode == AOT_MAPMODE_RACE) && redCarts + bluCarts > 0)
+    bool cartMap = mapMode == AOT_MAPMODE_PAYLOAD || mapMode == AOT_MAPMODE_RACE;
+    g_AotPointRound = cartMap && redCarts + bluCarts + otherCarts == 0 && points > 0 && standing == points;
+    if (g_AotPointRound)
+    {
+        mode = DecideAotPointMode(false, redPoints, bluPoints, g_AotMapCounts.rounds);
+    }
+    else if (cartMap && redCarts + bluCarts > 0)
     {
         bool race = g_AotMapCounts.multipleEscort || (redCarts > 0 && bluCarts > 0);
         mode = race ? AOT_MAPMODE_RACE : AOT_MAPMODE_PAYLOAD;
@@ -161,7 +223,8 @@ int CheckAotMapModeRound()
 
 // The control points of the round being played (all of them on a map without
 // rounds), AOT's own left out, and which stage that round is.
-void CountAotRoundPoints(int &points, int &redPoints, int &bluPoints, char[] stageName, int maxlen)
+// standing: how many are taken by standing on them.
+void CountAotRoundPoints(int &points, int &redPoints, int &bluPoints, int &standing, char[] stageName, int maxlen)
 {
     int resource = GetAotObjectiveResource();
     bool mini = resource != -1 && GetEntProp(resource, Prop_Send, "m_bPlayingMiniRounds") != 0;
@@ -181,6 +244,7 @@ void CountAotRoundPoints(int &points, int &redPoints, int &bluPoints, char[] sta
             continue;
         }
         points++;
+        standing += IsAotStandingPoint(point) ? 1 : 0;
         int owner = GetAotEntInt(point, "m_iDefaultOwner");
         redPoints += owner == view_as<int>(TFTeam_Red) ? 1 : 0;
         bluPoints += owner == view_as<int>(TFTeam_Blue) ? 1 : 0;

@@ -8,7 +8,9 @@
 // AOT: a mission's Tanks on a map without a cart. Included from aot.sp.
 //
 // Tanks run only on payload and payload race maps (IsAotTankMap, read from
-// the map's own carts): they follow the cart's track (tank.inc). On every
+// the map's own carts): they follow the cart's track (tank.inc). A mixed map
+// (cppl_gavle) has a part with control points only: the waves played there
+// (attack_stages.inc) lose their Tanks and the others keep them. On every
 // other map a mission's Tank squads come out of the mission before TF2 reads
 // it, so the wave panel, the wave bar and the money never count a Tank that
 // cannot come. Each Tank becomes one giant of similar weight: a Giant Heavy
@@ -29,18 +31,12 @@
 #define AOT_NO_TANK_HEALTH_SHARE 6
 #define AOT_NO_TANK_BASE_DEPTH 4
 
-// A Tank may run here: the map's own carts make it payload or payload race
-// (map_mode.inc decides, for every part of AOT).
-bool IsAotTankMap()
-{
-    return IsAotCartMap();
-}
-
-// On a map without a cart: loadName becomes the mission's copy without Tanks,
+// On a map or in waves without a cart: loadName becomes the mission's copy without Tanks,
 // when the mission sends any. False when the mission runs from its own file.
 bool AdaptAotMissionTanks(const char[] mission, char[] loadName, int maxlen)
 {
-    if (IsAotTankMap())
+    ReadAotMapParts();
+    if (!HasAotNoTankWaves())
     {
         return false;
     }
@@ -67,7 +63,7 @@ bool AdaptAotMissionTanks(const char[] mission, char[] loadName, int maxlen)
     char adapted[AOT_MAX_MISSION];
     FormatEx(adapted, sizeof(adapted), "%s/%s", AOT_NO_TANK_FOLDER, loadName);
     strcopy(loadName, maxlen, adapted);
-    LogMessage("AOT: %s has no cart, so mission %s runs without Tanks: its %d Tank squads send a Giant Heavy each, for the same money (file %s.pop)", g_AotMap, mission, tanks, loadName);
+    LogMessage("AOT: %s has no cart%s, so mission %s runs without Tanks there: %d Tank squads send a Giant Heavy each, for the same money (file %s.pop)", g_AotMap, HasAotMapCart() ? " in one of its parts" : "", mission, tanks, loadName);
     AotTrace("aot_no_tank", "map=%s mission=%s tanks=%d file=%s", g_AotMap, mission, tanks, loadName);
     return true;
 }
@@ -152,6 +148,7 @@ bool WriteAotNoTankCopy(const char[] source, const char[] target, const char[] s
     int depth;
     int tankDepth = -1;
     int tankHealth;
+    int wave;
     bool ok = true;
     while (ok && !input.EndOfFile() && input.ReadLine(line, sizeof(line)))
     {
@@ -183,6 +180,8 @@ bool WriteAotNoTankCopy(const char[] source, const char[] target, const char[] s
                 depth++;
                 strcopy(blocks[depth], sizeof(blocks[]), key);
                 key[0] = '\0';
+                // WaveSchedule > Wave.
+                wave += depth == 2 && StrEqual(blocks[2], "Wave", false) ? 1 : 0;
             }
             else if (StrEqual(token, "}"))
             {
@@ -192,7 +191,7 @@ bool WriteAotNoTankCopy(const char[] source, const char[] target, const char[] s
             else if (key[0] == '\0')
             {
                 strcopy(key, sizeof(key), token);
-                if (tankDepth == -1 && StrEqual(token, "Tank", false))
+                if (tankDepth == -1 && StrEqual(token, "Tank", false) && IsAotNoTankWave(depth >= 2 && StrEqual(blocks[2], "Wave", false) ? wave : 0))
                 {
                     // Only a Tank of its own line, right in its squad.
                     if (!first || !StrEqual(blocks[depth], "WaveSpawn", false))

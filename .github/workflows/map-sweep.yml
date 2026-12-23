@@ -46,6 +46,11 @@ on:
         type: boolean
         required: false
         default: false
+      ends:
+        description: "Humans on BLU: also play every wave of the mission, so each stage of the map (about 30 more minutes a map)"
+        type: boolean
+        required: false
+        default: false
       fastdl:
         description: Download address (sv_downloadurl) for maps that are neither in TF2 nor on the Workshop list
         required: false
@@ -121,7 +126,7 @@ jobs:
     # one step that fetches the map, never to the checkout or the server.
     permissions:
       contents: write
-    timeout-minutes: 90
+    timeout-minutes: 100
     strategy:
       fail-fast: false
       max-parallel: 20
@@ -165,6 +170,7 @@ jobs:
           AOT_VERSION: ${{ matrix.version }}
           AOT_BUILD: ${{ inputs.commit != '' && format('{0}/aot-build', runner.temp) || '' }}
           WINS: ${{ inputs.wins && '1' || '' }}
+          AOT_CHECK_ENDS: ${{ inputs.ends && matrix.team == 'blu' && '1' || '' }}
           FASTDL: ${{ inputs.draft != '' && format('file://{0}/fastdl', runner.temp) || inputs.fastdl }}
           TF2: /mnt/tf2
           OUT: dist/map-sweep/${{ matrix.id }}

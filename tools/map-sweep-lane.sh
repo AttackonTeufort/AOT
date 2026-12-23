@@ -13,8 +13,9 @@
 # after round and the server has to stay up. A crash with AOT fails the map; win-check.txt holds both lines.
 # TANK_HIT=1 runs the Tank hit check (tools/tank-hit-check.ts, #98) in place of the host check: tank-hit.txt.
 # TANK_CART=1 runs the Tank cart check (tools/tank-cart-check.ts, #99) in its place: tank-hit.txt too.
-# GOAL=1 runs the goal check (tools/goal-check.ts, #71) in its place on a pd_ or rd_ map, with GOAL_MAX as the win
-# score (0: the map's own): tank-hit.txt too.
+# GOAL=1 runs the goal check (tools/goal-check.ts, #71) in its place on a pd_, rd_ or cp_ map, with GOAL_MAX as the
+# win score (0: the map's own): tank-hit.txt too.
+# AOT_CHECK_ENDS=1 with TEAM=blu also plays every wave of the mission (tools/host-check-ends.ts, about 30 minutes).
 # FASTDL=<url> is where a map comes from that is neither in TF2 nor on the Workshop list (<url>/maps/<map>.bsp.bz2).
 # The map passes when robots spawned and left their spawn room (the host check's RESULT line: wave 1 started and
 # robots moved out or took an objective), AOT did not have to move 5 or more of them out (host-check-stands.ts) and
@@ -123,7 +124,7 @@ if [ -n "${TANK_HIT:-}${TANK_CART:-}${GOAL:-}" ]; then
 fi
 
 # The check. Its own limit is 35 minutes for one map (host-check.ts BOOT, MAP and NAV seconds).
-AOT_CHECK_TEAM=$TEAM timeout 2700 bun tools/host-check.ts --server "$TF2" --maps "$MAP" ${MISSION:+--mission "$MISSION"} "${release[@]}" --out "$OUT" > "$OUT/host-check.txt" 2>&1
+AOT_CHECK_TEAM=$TEAM timeout $((${AOT_CHECK_ENDS:-0} ? 4800 : 2700)) bun tools/host-check.ts --server "$TF2" --maps "$MAP" ${MISSION:+--mission "$MISSION"} "${release[@]}" --out "$OUT" > "$OUT/host-check.txt" 2>&1
 rc=$?
 # Bots that win round after round, with this AOT and without any (#94). The kernel's line of a crash holds the
 # address in the server's code, which tells one crash from another.
@@ -156,6 +157,8 @@ elif [ "$stands" -ge 5 ]; then
 	verdict fail "spawn room: AOT had to move $stands robots out" "$robots" "$moved" "$stands" "$aot" "$rc"
 elif [ "$aot" -gt 0 ]; then
 	verdict fail "$aot error lines from aot.smx" "$robots" "$moved" "$stands" "$aot" "$rc"
+elif part=$(grep -a -m1 -E "^FAIL  $MAP, (map parts|sounds|wave ends|waves as BLU): " "$OUT/host-check.txt"); then
+	verdict fail "$(echo "${part#*, }" | cut -c1-200)" "$robots" "$moved" "$stands" "$aot" "$rc"
 elif grep -q "^FAIL" "$OUT/win-check.txt" 2>/dev/null; then
 	verdict fail "win check: $(grep -m1 "^FAIL" "$OUT/win-check.txt" | sed 's/^FAIL  [^:]*: //' | cut -c1-200)" "$robots" "$moved" "$stands" "$aot" "$rc"
 else
