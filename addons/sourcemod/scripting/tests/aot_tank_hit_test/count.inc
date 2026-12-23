@@ -76,6 +76,32 @@ void DescribeShot(Shot shot, bool alive, char[] how, int length)
         shot.flew, GetVectorDistance(shot.start, shot.target), shot.seenGap, shot.boxGap, passed, alive ? 1 : 0, shot.bounced ? 1 : 0, shot.walled ? 1 : 0);
 }
 
+// A thing the map itself has there (a road's brush beside the track) took the
+// shot before it was at its point, twice: that shot says nothing about the Tank.
+// The ground (entity 0) is not meant: a shot is not aimed through it.
+bool IsStoppedByMap(Shot shot)
+{
+    if (shot.other <= MaxClients || !IsValidEntity(shot.other) || GetEntProp(shot.other, Prop_Data, "m_iHammerID") == 0
+        || shot.flew >= GetVectorDistance(shot.start, shot.target) || shot.seenGap <= 0.0 || shot.boxGap <= 0.0)
+    {
+        return false;
+    }
+    char class[64];
+    char name[64];
+    GetEntityClassname(shot.other, class, sizeof(class));
+    GetEntPropString(shot.other, Prop_Data, "m_iName", name, sizeof(name));
+    if (strncmp(class, "func_", 5) != 0)
+    {
+        return false;
+    }
+    if (g_MapStopped < MISSES_PRINTED)
+    {
+        PrintToServer("[TANKHIT] MAP_STOPPED size=%.2f stop=%d weapon=%s side=%s by=%s name=%s flew=%.0f/%.0f seen_gap=%.0f", g_Tanks[g_Size], g_Stop + 1,
+            g_WeaponNames[shot.weapon], g_SideNames[shot.side], class, name, shot.flew, GetVectorDistance(shot.start, shot.target), shot.seenGap);
+    }
+    return true;
+}
+
 // Takes the shots in the air away uncounted: AOT put the Tank somewhere else
 // after they were aimed. They are fired again where it is now.
 void DropShots()
@@ -115,6 +141,11 @@ void CountShots()
                 g_Again.Set(again, shot.weapon, 1);
                 g_Again.Set(again, shot.side, 2);
                 g_Again.Set(again, shot.what, 3);
+                continue;
+            }
+            if (!hit && drive == 0 && IsStoppedByMap(shot))
+            {
+                g_MapStopped++;
                 continue;
             }
             g_Fired[drive][g_Size][shot.side][shot.weapon]++;
@@ -181,6 +212,7 @@ int PrintShots()
     PrintToServer("[TANKHIT] NO_HIT_BOX bullets=%d through=%d", g_Bare[0], g_Bare[1]);
     PrintToServer("[TANKHIT] SECOND_TRY shots=%d", g_AgainAll);
     PrintToServer("[TANKHIT] BEHIND_GROUND shots_not_fired=%d", g_BehindGround);
+    PrintToServer("[TANKHIT] BY_MAP shots_stopped=%d", g_MapStopped);
     PrintToServer("[TANKHIT] NO_PIPE_ROOM rockets_instead=%d", g_NoPipeRoom);
     for (int size = 0; size <= g_Size && size < SIZES; size++)
     {

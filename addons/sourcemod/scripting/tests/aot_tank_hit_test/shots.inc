@@ -100,6 +100,8 @@ int g_StrayBlows;
 int g_BehindGround;
 // Points a pipe has no room to be fired at: the Direct Hit's rocket is fired there instead.
 int g_NoPipeRoom;
+// Shots a thing of the map itself took on their way (IsStoppedByMap).
+int g_MapStopped;
 // Traces at the box exactly along the Tank's axes: how many, and how many hit.
 // They do not count for the result (AimOut).
 int g_Straight[2];
