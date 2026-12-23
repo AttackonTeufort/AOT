@@ -121,6 +121,7 @@ bool LockedTries(int standIn)
     int area = HasLockedPoints(resource) ? FindLockedArea(resource, GetClientTeam(standIn)) : -1;
     if (area == -1)
     {
+        PrintToServer("[HOSTCHECK] LOCKTRY try=%d area=-1", g_LockedTried);
         g_LockedTried = LOCKED_TRIES;
         return false;
     }
@@ -157,6 +158,8 @@ public Action Timer_LockedLook(Handle timer)
     {
         g_LockedStood++;
     }
+    PrintToServer("[HOSTCHECK] LOCKTRY try=%d area=%d alive=%d stood=%d at=%.0f,%.0f,%.0f box=%.0f,%.0f,%.0f..%.0f,%.0f,%.0f",
+        g_LockedTried, area, IsPlayerAlive(standIn), g_LockedStood, at[0], at[1], at[2], mins[0], mins[1], mins[2], maxs[0], maxs[1], maxs[2]);
     for (int index = 0; index < GetEntProp(resource, Prop_Send, "m_iNumControlPoints"); index++)
     {
         if (GetEntProp(resource, Prop_Send, "m_iCappingTeam", _, index) == GetClientTeam(standIn))

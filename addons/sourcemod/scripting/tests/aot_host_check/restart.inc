@@ -27,12 +27,15 @@
 
 #define RESTART_MESS 8
 #define RESTART_WAIT 45
+// Seconds for the next wave to begin when wave 2 is over already.
+#define RESTART_NEXT 90
 #define RESTART_MAX 16
 #define RESTART_NEAR 64.0
 
 // 0 not started, 1 noting between waves, 2 in the wave, 3 restarted, 4 done.
 int g_RestartStep;
 int g_RestartTicks;
+int g_RestartWaited;
 int g_RestartEarly;
 int g_RestartCalled;
 int g_RestartAgain;
@@ -59,6 +62,7 @@ void ResetRestart()
         HookEvent("mvm_wave_complete", Event_RestartWon, EventHookMode_PostNoCopy);
     }
     g_RestartStep = 0;
+    g_RestartWaited = 0;
     g_RestartFailed = 0;
     g_RestartWon = 0;
     g_RestartCalled = -1;
@@ -240,7 +244,9 @@ void MessUpWave(int standIn)
     int attackers = DefendSide() == view_as<int>(TFTeam_Red) ? view_as<int>(TFTeam_Blue) : view_as<int>(TFTeam_Red);
     int base = resource != -1 ? GetEntProp(resource, Prop_Send, "m_iBaseControlPoints", _, DefendSide()) : -1;
     int point = -1;
-    while (!GameRules_GetProp("m_bPlayingKoth") && (point = FindEntityByClassname(point, "team_control_point")) != -1)
+    // On a map with one point (King of the Hill, Arena) taking it ends the wave.
+    bool several = resource != -1 && GetEntProp(resource, Prop_Send, "m_iNumControlPoints") > 1;
+    while (several && !GameRules_GetProp("m_bPlayingKoth") && (point = FindEntityByClassname(point, "team_control_point")) != -1)
     {
         if (GetEntProp(point, Prop_Data, "m_iPointIndex") != base && GetEntProp(point, Prop_Send, "m_iTeamNum") != attackers)
         {
@@ -311,6 +317,18 @@ bool RestartTick(int standIn, bool ready, bool wave2)
         if (!wave2 || g_RestartStep == 0)
         {
             return false;
+        }
+        if (IsBetweenWaves() || GameRules_GetRoundState() != RoundState_RoundRunning)
+        {
+            // The part on won waves let the robots or the stand-in finish that
+            // wave (won.inc): the one that begins next is restarted.
+            if (++g_RestartWaited > RESTART_NEXT)
+            {
+                g_RestartStep = 4;
+                return false;
+            }
+            ReadyStandIn(standIn);
+            return true;
         }
         g_RestartStep = 2;
         g_RestartTicks = 0;

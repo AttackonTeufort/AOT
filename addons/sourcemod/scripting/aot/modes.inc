@@ -79,6 +79,10 @@ void OnAotModesMapEnd()
 {
     RestoreAotRobotSlots();
     ResetAotRobotSizes();
+    // The clock of an empty server stands still a moment after the map starts:
+    // with a time left from the last map the next one would wait for a player.
+    g_NextAotModeTickAt = 0.0;
+    g_NextAotMapRulesAt = 0.0;
 }
 
 public void OnPluginEnd()
