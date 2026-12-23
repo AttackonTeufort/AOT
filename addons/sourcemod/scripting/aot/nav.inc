@@ -69,6 +69,12 @@ float g_AotNavRefusedLogAt;
 #define AOT_NAV_LOOK 5.0
 // The setup gates get this long to open.
 #define AOT_NAV_GATES 10.0
+// TF2 works out which areas of the mesh see each other, up to 6000 units apart
+// (nav_max_view_distance). On zi_murky, with 6,800 areas, the server dies as it
+// starts on that (#15), so there it looks no further than this.
+#define AOT_NAV_VIEW_CVAR "nav_max_view_distance"
+#define AOT_NAV_VIEW_SHORT 1500.0
+float g_AotNavViewBefore = -1.0;
 
 void InitAotNav()
 {
@@ -109,8 +115,29 @@ void FinishAotNavGenerate()
     {
         g_CvarNextMap.SetString(g_AotNavNextMapBefore);
     }
+    ShortenAotNavView(false);
     g_AotNavGenerating = false;
     LogMessage("AOT: the navigation mesh build of %s is over: sv_cheats is %d again, and players may join", g_AotMap, g_CvarCheats != null ? g_CvarCheats.IntValue : 0);
+}
+
+void ShortenAotNavView(bool shorten)
+{
+    ConVar view = FindConVar(AOT_NAV_VIEW_CVAR);
+    if (view == null)
+    {
+        return;
+    }
+    if (shorten && g_AotNavViewBefore < 0.0)
+    {
+        g_AotNavViewBefore = view.FloatValue;
+        view.FloatValue = AOT_NAV_VIEW_SHORT;
+        AotTrace("nav_view", "map=%s before=%.0f now=%.0f", g_AotMap, g_AotNavViewBefore, view.FloatValue);
+    }
+    else if (!shorten && g_AotNavViewBefore >= 0.0)
+    {
+        view.FloatValue = g_AotNavViewBefore;
+        g_AotNavViewBefore = -1.0;
+    }
 }
 
 // sv_cheats is on for a mesh: from the start of nav_generate until the map
@@ -319,5 +346,9 @@ void TickAotNav()
     }
     LogMessage("AOT: making the navigation mesh of %s (nav_generate); the map loads again as AOT when it is done", g_AotMap);
     AotTrace("nav_generate", "map=%s", g_AotMap);
+    if (StrEqual(g_AotMap, "zi_murky", false))
+    {
+        ShortenAotNavView(true);
+    }
     ServerCommand("nav_generate");
 }

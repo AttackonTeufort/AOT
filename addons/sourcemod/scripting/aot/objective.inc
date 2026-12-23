@@ -377,10 +377,12 @@ bool MoveAotMarkerToGoal()
         MoveAotPointOntoMesh(place);
     }
     bool fresh = changed || GetAotMarker() == -1;
-    // A cart that rolls on out of the robots' reach: the marker stays where
-    // they can walk to until the next look.
-    if (!fresh && g_AotReachMoved)
+    // A cart that rolls on out of the robots' reach, and a zone that rides on
+    // a train (pd_selbyen), on the mesh at one moment and off it at the next:
+    // the marker stays where they can walk to until the next look.
+    if (!fresh && (g_AotReachMoved || StrEqual(kind, "zone")))
     {
+        g_AotReachMoved = true;
         g_AotMarkerPlaceAt = place;
     }
     else if (!PlaceAotMarker(place))
