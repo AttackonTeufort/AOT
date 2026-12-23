@@ -26,6 +26,10 @@
 // The round's entities are read this long after its start: TF2 sets the
 // round's points and carts up in that frame.
 #define AOT_MODE_ROUND_DELAY 0.5
+// A map can turn its cart on later than that: pl_chilly and pl_terror_event
+// pick the cart's track first and enable its watcher 1 to 1.2 seconds into the
+// round. A round of a cart map with no cart on is read once more after this.
+#define AOT_MODE_CART_DELAY 1.5
 // TF2's MAX_CONTROL_POINTS: the size of m_bInMiniRound.
 #define AOT_MODE_ROUND_POINTS 8
 
@@ -58,7 +62,22 @@ public void OnAotMapModeRoundStart(Event event, const char[] name, bool dontBroa
 
 public Action Timer_AotMapModeRound(Handle timer)
 {
-    CheckAotMapModeRound();
+    g_AotModeRounds++;
+    int carts = CheckAotMapModeRound();
+    if (carts == 0 && (g_AotMapMode == AOT_MAPMODE_PAYLOAD || g_AotMapMode == AOT_MAPMODE_RACE))
+    {
+        CreateTimer(AOT_MODE_CART_DELAY, Timer_AotMapModeCarts, g_AotModeRounds, TIMER_FLAG_NO_MAPCHANGE);
+    }
+    return Plugin_Stop;
+}
+
+// The same round again, unless the next one has been read since.
+public Action Timer_AotMapModeCarts(Handle timer, int round)
+{
+    if (round == g_AotModeRounds)
+    {
+        CheckAotMapModeRound();
+    }
     return Plugin_Stop;
 }
 
@@ -80,11 +99,11 @@ stock int GetAotMapStages()
     return g_AotRoundStages;
 }
 
-void CheckAotMapModeRound()
+// Reads the round being played; returns how many carts are on.
+int CheckAotMapModeRound()
 {
     GetAotMapMode();
     int mapMode = g_AotMapMode;
-    g_AotModeRounds++;
     int redCarts;
     int bluCarts;
     int otherCarts;
@@ -137,6 +156,7 @@ void CheckAotMapModeRound()
         LogMessage("AOT: %s round %d: %s", g_AotMap, g_AotModeRounds, line);
     }
     UpdateAotObjective();
+    return redCarts + bluCarts + otherCarts;
 }
 
 // The control points of the round being played (all of them on a map without
