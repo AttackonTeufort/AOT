@@ -116,6 +116,14 @@ bool FindAotSpawnRoomNear(int entity, const float origin[3], float place[3])
     return found;
 }
 
+// TF2 works a moved entity's m_vecAbsOrigin out only when something asks for
+// it: until then the field holds the place it came from, and payload_spawns.inc
+// has just moved the points.
+void GetAotSpawnOrigin(int entity, float origin[3])
+{
+    GetEntPropVector(entity, Prop_Data, GetEntPropEnt(entity, Prop_Data, "m_hMoveParent") == -1 ? "m_vecOrigin" : "m_vecAbsOrigin", origin);
+}
+
 bool IsAotSpawnPlace(ArrayList places, int place, const float origin[3])
 {
     float at[3];
@@ -145,7 +153,7 @@ void CheckAotSpawnRoom()
         {
             continue;
         }
-        GetEntPropVector(entity, Prop_Data, "m_vecAbsOrigin", origin);
+        GetAotSpawnOrigin(entity, origin);
         int place = 0;
         while (place < places.Length && !IsAotSpawnPlace(places, place, origin))
         {

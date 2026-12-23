@@ -21,6 +21,11 @@
 // side the robots were on. On a map whose bases have no way between them
 // (ctf_hellfire) the mesh covers that side's base only, so it is made again
 // when the robots start in the other one.
+// On a map played in stages the gates between them are shut too, some of them
+// locked, and open only as the humans take a stage. The mesh of ctf_haarp
+// ended at the first of them, and no robot came in its second stage. So every
+// door of such a map stands open while the mesh is made, and a mesh that
+// misses a later stage's robot spawns is made again, once.
 // A mesh AOT made wins over the map's own, as TF2 reads the one in maps/ first.
 // Included from nav.inc.
 
@@ -31,9 +36,13 @@
 #define AOT_NAV_START_NEAR 600.0
 #define AOT_NAV_START_BELOW 160.0
 
+// The mark of a mesh made with the doors between the stages open.
+#define AOT_NAV_MARK_STAGES "stages=open"
+
 // Where each team starts: 0 the robots, 1 the humans. False when the map's
-// entity list has no spawn point to tell from.
-bool CollectAotStarts(bool robotsRed, ArrayList starts[2])
+// entity list has no spawn point to tell from. stages: the robots' spawns of
+// every round of the map (0) and the round each is for (1).
+bool CollectAotStarts(bool robotsRed, ArrayList starts[2], ArrayList stages[2])
 {
     ArrayList rounds[2];
     ArrayList roundNames[2];
@@ -99,9 +108,11 @@ bool CollectAotStarts(bool robotsRed, ArrayList starts[2])
     for (int side = 0; side < 2; side++)
     {
         KeepAotFirstRoundStarts(rounds[side], roundNames[side], priorities, starts[side]);
-        delete rounds[side];
-        delete roundNames[side];
     }
+    stages[0] = rounds[0];
+    stages[1] = roundNames[0];
+    delete rounds[1];
+    delete roundNames[1];
     delete priorities;
     // Robot spawns of the map's own come before BLU's.
     if (own.Length > 0)
@@ -161,6 +172,44 @@ void KeepAotFirstRoundStarts(ArrayList rounds, ArrayList names, StringMap priori
             starts.PushArray(at, 3);
         }
     }
+}
+
+// The round whose robots start where the mesh has no area; false when the mesh
+// has one in every round.
+bool FindAotNavStageMissed(ArrayList areas, ArrayList stages[2], char[] missed, int maxlen)
+{
+    StringMap seen = new StringMap();
+    ArrayList starts = new ArrayList(3);
+    char name[64];
+    char other[64];
+    float at[3];
+    bool found;
+    for (int first = 0; first < stages[1].Length && !found; first++)
+    {
+        stages[1].GetString(first, name, sizeof(name));
+        if (!seen.SetValue(name, 1, false))
+        {
+            continue;
+        }
+        starts.Clear();
+        for (int index = first; index < stages[1].Length; index++)
+        {
+            stages[1].GetString(index, other, sizeof(other));
+            if (StrEqual(name, other))
+            {
+                stages[0].GetArray(index, at, 3);
+                starts.PushArray(at, 3);
+            }
+        }
+        found = !IsAotNavAtStarts(areas, starts);
+    }
+    if (found)
+    {
+        strcopy(missed, maxlen, name);
+    }
+    delete starts;
+    delete seen;
+    return found;
 }
 
 // Whether the mesh has an area at one of these places, or there are none.
@@ -261,6 +310,11 @@ bool WasAotNavMade(const char[] raw)
 // mark from before 1.5.8 names no side.
 bool WasAotNavMadeFor(const char[] raw, bool robotsRed)
 {
+    return HasAotNavMark(raw, robotsRed ? "robots=red" : "robots=blu");
+}
+
+bool HasAotNavMark(const char[] raw, const char[] mark)
+{
     char path[PLATFORM_MAX_PATH];
     FormatEx(path, sizeof(path), "maps/%s.aotnav", raw);
     File file = OpenFile(path, "r");
@@ -273,7 +327,7 @@ bool WasAotNavMadeFor(const char[] raw, bool robotsRed)
     while (!found && file.ReadLine(line, sizeof(line)))
     {
         TrimString(line);
-        found = StrEqual(line, robotsRed ? "robots=red" : "robots=blu");
+        found = StrEqual(line, mark);
     }
     delete file;
     return found;
@@ -291,6 +345,10 @@ void MarkAotNavMade(const char[] raw, bool robotsRed)
     }
     file.WriteLine("AOT made this map's navigation mesh from the robots' spawn. Delete this file to have it made again.");
     file.WriteLine(robotsRed ? "robots=red" : "robots=blu");
+    if (IsAotNavMapStaged())
+    {
+        file.WriteLine(AOT_NAV_MARK_STAGES);
+    }
     delete file;
 }
 
@@ -305,9 +363,40 @@ void MoveAotNavSeed(const float seed[3])
     }
 }
 
-// The setup gates open as after a normal setup, or the mesh ends at them.
+// The map is played in stages, one after the other.
+bool IsAotNavMapStaged()
+{
+    int first = FindEntityByClassname(-1, "team_control_point_round");
+    return first != -1 && FindEntityByClassname(first, "team_control_point_round") != -1;
+}
+
+// The doors stay open: the map loads again once the mesh is made.
+int OpenAotNavDoors(const char[] classname)
+{
+    int opened;
+    int door = -1;
+    while ((door = FindEntityByClassname(door, classname)) != -1)
+    {
+        if (HasEntProp(door, Prop_Data, "m_flWait"))
+        {
+            SetEntPropFloat(door, Prop_Data, "m_flWait", -1.0);
+        }
+        AcceptEntityInput(door, "Unlock");
+        AcceptEntityInput(door, "Open");
+        opened++;
+    }
+    return opened;
+}
+
+// The setup gates open as after a normal setup, or the mesh ends at them, and
+// so do the doors between the stages of a map that has them.
 void OpenAotNavGates()
 {
+    if (IsAotNavMapStaged())
+    {
+        int opened = OpenAotNavDoors("func_door") + OpenAotNavDoors("func_door_rotating");
+        AotTrace("nav_doors", "map=%s opened=%d", g_AotMap, opened);
+    }
     int timer = -1;
     while ((timer = FindEntityByClassname(timer, "team_round_timer")) != -1)
     {

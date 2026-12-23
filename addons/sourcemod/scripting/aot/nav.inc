@@ -23,7 +23,8 @@
 // waits until they have left. A mesh made once stays in maps/.
 //
 // A mesh that misses the robots' spawns is no better than none, and one that
-// misses the humans' spawns is poor: both are made again (nav_reach.inc).
+// misses the humans' spawns, or a later stage, is poor: they are made again
+// (nav_reach.inc).
 //
 // TF2 ends nav_generate with a change to the same map, and SourceMod turns
 // every such change into one to sm_nextmap when that is set (as nextmap.smx
@@ -161,7 +162,8 @@ bool CheckAotNavMesh(const char[] raw, const char[] mapName, bool robotsRed)
     g_AotNavWanted = false;
     g_AotNavRobotsRed = robotsRed;
     ArrayList starts[2];
-    bool known = CollectAotStarts(robotsRed, starts);
+    ArrayList stages[2];
+    bool known = CollectAotStarts(robotsRed, starts, stages);
     KeepAotNavSeed(robotsRed, starts[0], UseAotMapStarts(mapName, robotsRed, starts[0]) || known);
     ArrayList other = starts[1].Clone();
     KeepAotNavSeed(!robotsRed, other, UseAotMapStarts(mapName, !robotsRed, other) || other.Length > 0);
@@ -175,10 +177,13 @@ bool CheckAotNavMesh(const char[] raw, const char[] mapName, bool robotsRed)
     }
     else
     {
-        usable = CheckAotNavStarts(raw, mapName, robotsRed, starts);
+        usable = CheckAotNavStarts(raw, mapName, robotsRed, starts, stages);
     }
-    delete starts[0];
-    delete starts[1];
+    for (int index = 0; index < 2; index++)
+    {
+        delete starts[index];
+        delete stages[index];
+    }
     return usable;
 }
 
@@ -201,7 +206,7 @@ bool IsAotNavForOtherSide()
 }
 
 // The mesh is there: false when it has no area where the robots start.
-bool CheckAotNavStarts(const char[] raw, const char[] mapName, bool robotsRed, ArrayList starts[2])
+bool CheckAotNavStarts(const char[] raw, const char[] mapName, bool robotsRed, ArrayList starts[2], ArrayList stages[2])
 {
     ArrayList areas = null;
     ArrayList links = null;
@@ -221,10 +226,19 @@ bool CheckAotNavStarts(const char[] raw, const char[] mapName, bool robotsRed, A
     ArrayList other = new ArrayList(3);
     g_AotNavOtherSide = UseAotMapStarts(mapName, !robotsRed, other) ? IsAotNavAtStarts(areas, other) : (humans || (robotsRed && HasAotMapFileSpawns(mapName)));
     delete other;
+    // The humans go through the stages only when they attack.
+    char missed[64];
+    bool stageMissed = robotsRed && !HasAotMapFileSpawns(mapName) && FindAotNavStageMissed(areas, stages, missed, sizeof(missed));
     delete areas;
     delete links;
     if (robots && humans)
     {
+        if (stageMissed)
+        {
+            g_AotNavWanted = !HasAotNavMark(raw, AOT_NAV_MARK_STAGES);
+            LogMessage("AOT: the navigation mesh of %s does not reach the robots' spawn of its round \"%s\". %s", mapName, missed,
+                !g_AotNavWanted ? "AOT already made it once; a better one must be made by hand" : (g_CvarAotNavGenerate.BoolValue ? "AOT makes a new one once the server is empty" : "aot_nav_generate 1 lets AOT make a new one"));
+        }
         return true;
     }
     g_AotNavWanted = robots ? !WasAotNavMade(raw) : !WasAotNavMadeFor(raw, robotsRed);

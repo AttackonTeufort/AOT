@@ -108,7 +108,10 @@ bool IsBehindGround(int tank, const float start[3], const float target[3], float
     }
     float end[3];
     TR_GetEndPosition(end);
-    return GetVectorDistance(end, target) > GROUND_NEAR + (body < PIPE_TOUCH ? body : PIPE_TOUCH);
+    // A pipe flies 18 units in one tick, and TF2 tells it of the ground it met in
+    // that tick before it tells it of the Tank: it only bounces then. So its way is
+    // free up to its point, or it starts higher (pl_badwater, the foot of the left side).
+    return body > PIPE_TOUCH || GetVectorDistance(end, target) > GROUND_NEAR + body;
 }
 
 // Whether a shot that starts here starts in a wall. TF2 lets it fly for one
