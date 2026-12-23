@@ -6,6 +6,8 @@
 // fields of AOT's trace lines. Included from aot_cp_test.sp after its globals.
 
 #define MAX_POINTS 8
+// Points the map may want before one (TF2's MAX_PREVIOUS_POINTS).
+#define MAX_PREVIOUS 3
 
 int Resource()
 {
@@ -23,6 +25,30 @@ int PointCount()
     int resource = Resource();
     int count = resource == -1 ? 0 : GetEntProp(resource, Prop_Send, "m_iNumControlPoints");
     return count > MAX_POINTS ? MAX_POINTS : count;
+}
+
+// The humans own every point the map wants before this one (a point that names
+// itself needs none).
+bool IsNextPoint(int index)
+{
+    if (index < 0 || index >= MAX_POINTS)
+    {
+        return false;
+    }
+    int base = (index + g_HumanTeam * MAX_POINTS) * MAX_PREVIOUS;
+    if (PointArray("m_iPreviousPoints", base) == index)
+    {
+        return true;
+    }
+    for (int slot = 0; slot < MAX_PREVIOUS; slot++)
+    {
+        int previous = PointArray("m_iPreviousPoints", base + slot);
+        if (previous >= 0 && previous < MAX_POINTS && PointArray("m_iOwner", previous) != g_HumanTeam)
+        {
+            return false;
+        }
+    }
+    return true;
 }
 
 // The point index of a capture area, or -1.

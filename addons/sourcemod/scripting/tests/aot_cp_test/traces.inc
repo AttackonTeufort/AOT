@@ -47,8 +47,10 @@ public void AOT_OnTrace(const char[] kind, const char[] detail)
     }
     else if (StrEqual(kind, "cp_cap_time"))
     {
-        // No gate names the humans' next point: it is the first one AOT slows.
-        if (g_Mode == MODE_RULES && g_Target == -1 && g_Step == STEP_PLAY && FieldFloat(detail, "scale") > 1.0)
+        // No gate names the humans' next point: it is the first one AOT slows
+        // that is open to them. AOT slows all of a 5CP map's, last one first.
+        if (g_Mode == MODE_RULES && g_Target == -1 && g_Step == STEP_PLAY && FieldFloat(detail, "scale") > 1.0
+            && IsNextPoint(FieldInt(detail, "index", -1)))
         {
             PickTarget(FieldInt(detail, "index", -1));
             NextPhase(PHASE_CAPTURE);
