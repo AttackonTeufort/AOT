@@ -15,6 +15,10 @@
 //     so the robots pick it up, else on the defenders' robot the robots go
 //     for: one that is not shielded (a group of the map's robots stays
 //     shielded until the one before it falls), kept until it falls;
+//   - in Mann vs. Machine no invader may take any pack (CTFPowerup::
+//     ValidTouch), so BLU could never pick a core up. For the one touch of a
+//     BLU player AOT switches the game's Mann vs. Machine flag off, as for a
+//     health kit (blu_pickups.inc);
 //   - the attackers' score (BLU's, RED's when reversed) is the objective: when
 //     it reaches the map's win score in a wave, the wave is lost
 //     (AotAttackersReachedObjective, "cores"). Each wave starts at zero;
@@ -46,6 +50,9 @@ int g_AotRdTracedScore = -1;
 float g_NextAotRdTraceAt;
 // What the robots' goal was last put on: "core" or "robot".
 char g_AotRdGoalWhat[8];
+
+// The core whose touch runs with Mann vs. Machine off right now.
+int g_AotRdTouched = INVALID_ENT_REFERENCE;
 
 int FindAotRdLogic()
 {
@@ -213,6 +220,60 @@ int FindAotRdTarget()
     return open != -1 ? open : shielded;
 }
 
+// ---- Picking a core up -----------------------------------------------------------
+
+// Every core as it is made (modes.inc).
+void HandleAotRdEntity(int entity, const char[] classname)
+{
+    if (StrEqual(classname, AOT_RD_CORE))
+    {
+        SDKHook(entity, SDKHook_Touch, OnAotRdCoreTouch);
+        SDKHook(entity, SDKHook_TouchPost, OnAotRdCoreTouchPost);
+    }
+}
+
+public Action OnAotRdCoreTouch(int core, int other)
+{
+    if (IsAotClient(other) && g_AotRdTouched == INVALID_ENT_REFERENCE && g_AotRuntime && IsAotMvmGame()
+        && GetClientTeam(other) == view_as<int>(TFTeam_Blue) && GetAotAttackSide() == view_as<int>(TFTeam_Blue))
+    {
+        g_AotRdTouched = AotEntRef(core);
+        GameRules_SetProp("m_bPlayingMannVsMachine", 0);
+        RequestFrame(Frame_AotRdCoreTouch);
+    }
+    return Plugin_Continue;
+}
+
+public void OnAotRdCoreTouchPost(int core, int other)
+{
+    EndAotRdTouch();
+}
+
+// A core that was taken is gone within the touch (OnEntityDestroyed, aot.sp),
+// and then the touch may have no post hook.
+void OnAotRdCoreDestroyed(int entity)
+{
+    if (g_AotRdTouched != INVALID_ENT_REFERENCE && EntRefToEntIndex(g_AotRdTouched) == entity)
+    {
+        EndAotRdTouch();
+    }
+}
+
+// The flag is never left off past the frame.
+public void Frame_AotRdCoreTouch()
+{
+    EndAotRdTouch();
+}
+
+void EndAotRdTouch()
+{
+    if (g_AotRdTouched != INVALID_ENT_REFERENCE)
+    {
+        g_AotRdTouched = INVALID_ENT_REFERENCE;
+        GameRules_SetProp("m_bPlayingMannVsMachine", 1);
+    }
+}
+
 // ---- The goal ---------------------------------------------------------------------
 
 // Where the robots' marker goes on this mode and what it is. False hands the
@@ -338,6 +399,7 @@ void TraceAotRd(int score, int win)
 // Map end: forget everything this mode kept.
 void ResetAotRd()
 {
+    g_AotRdTouched = INVALID_ENT_REFERENCE;
     g_AotRdTarget = INVALID_ENT_REFERENCE;
     g_AotRdWaveRan = false;
     g_AotRdTracedScore = -1;

@@ -68,6 +68,7 @@ void OnAotModesEntityCreated(int entity, const char[] classname)
     HandleAotBombFlagEntity(entity, classname);
     HandleAotCaptureZoneEntity(entity, classname);
     HandleAotPortraitEntity(entity, classname);
+    HandleAotRdEntity(entity, classname);
 }
 
 // The map ends (aot.sp's OnMapEnd), or the plugin unloads.
@@ -81,6 +82,7 @@ public void OnPluginEnd()
 {
     OnAotModesMapEnd();
     GiveBackAotSteps();
+    ResetAotPdZones();
     SetAotNestRange(false);
     // A mesh build left behind would keep sv_cheats on with nobody refused (nav.inc).
     FinishAotNavGenerate();

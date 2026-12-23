@@ -21,15 +21,7 @@
 //     nearer to for AOT_PD_GIVE_UP seconds (out of their reach) is left;
 //   - while the zone is open and a robot carries points, the marker goes on
 //     the zone instead, so the other robots come to guard the banking;
-//   - the capture zones are the robots' side's: TF2's robot carrying a flag
-//     walks to its own team's zone (CTFBot::GetFlagCaptureZone), and a pd_
-//     zone belongs to no team;
-//   - in Mann vs. Machine a zone never captures on a touch (CCaptureZone::
-//     ShimTouch), so a carrier would bank nothing. For the one touch of an
-//     open zone by a carrier of the attacking side the mode is off, as for a
-//     BLU human's deploy (bomb_capture.inc), and TF2 banks as on any pd_ map:
-//     the zone's own delay between points, the score outputs, the HUD. A
-//     banked point is no captured bomb, so its flag event is not passed on;
+//   - the capture zones and the banking are goal_pd_zone.inc's;
 //   - the attackers' score reaching the win score is the attackers' objective
 //     (AotAttackersReachedObjective, "pd"): the wave is lost. Every wave
 //     starts from zero, and the defenders' score stays at zero: RED never wins
@@ -42,15 +34,9 @@
 // this mode. Included from aot.sp, after outcome.inc.
 
 #define AOT_PD_LOGIC "tf_logic_player_destruction"
-#define AOT_PD_MAX_ZONES 8
 // The objective's name for outcome.inc.
 #define AOT_PD_OBJECTIVE "pd"
 
-// Capture zones whose touch is hooked, as entity references.
-int g_AotPdZones[AOT_PD_MAX_ZONES] = {INVALID_ENT_REFERENCE, ...};
-// The carrier whose zone touch runs with Mann vs. Machine off right now.
-int g_AotPdBanker = -1;
-bool g_AotPdEventHooked;
 // A wave ran at the last tick: the next wave start sets the scores to zero.
 bool g_AotPdWaveRan;
 int g_AotPdTracedScore = -1;
@@ -92,138 +78,6 @@ void SetAotPdScore(int logic, int team, int score)
     bool red = team == view_as<int>(TFTeam_Red);
     SetAotPdLogicInt(logic, red ? "m_nRedScore" : "m_nBlueScore", score);
     SetAotPdLogicInt(logic, red ? "m_nRedTargetPoints" : "m_nBlueTargetPoints", score);
-}
-
-// ---- Capture zones -----------------------------------------------------------------
-
-bool IsAotPdZoneOpen(int zone, int team)
-{
-    int zoneTeam = GetEntProp(zone, Prop_Send, "m_iTeamNum");
-    return !GetEntProp(zone, Prop_Data, "m_bDisabled") && (zoneTeam == 0 || zoneTeam == team);
-}
-
-// The open zone nearest to a carrier of the team (else to a robot), on the
-// floor, or -1.
-int FindAotPdOpenZone(int team, float origin[3])
-{
-    int best = -1;
-    float bestGap = -1.0;
-    float center[3];
-    int zone = -1;
-    while ((zone = FindEntityByClassname(zone, "func_capturezone")) != -1)
-    {
-        if (!IsAotPdZoneOpen(zone, team))
-        {
-            continue;
-        }
-        GetAotEntityCenter(zone, center);
-        float gap = GetAotPdCarrierGap(team, center);
-        if (gap < 0.0)
-        {
-            gap = GetAotPdRobotGap(center, true);
-        }
-        if (best == -1 || (gap >= 0.0 && (bestGap < 0.0 || gap < bestGap)))
-        {
-            best = zone;
-            bestGap = gap;
-            origin = center;
-        }
-    }
-    if (best != -1)
-    {
-        DropAotGoalToGround(origin);
-    }
-    return best;
-}
-
-// Every zone becomes the attacking side's, and its touch is hooked once.
-void KeepAotPdZones()
-{
-    int side = GetAotAttackSide();
-    int zone = -1;
-    while ((zone = FindEntityByClassname(zone, "func_capturezone")) != -1)
-    {
-        int team = GetEntProp(zone, Prop_Send, "m_iTeamNum");
-        if (team != side)
-        {
-            SetEntProp(zone, Prop_Send, "m_iTeamNum", side);
-            AotTrace("aot_pd_zone", "zone=%d team=%d now=%d open=%d", zone, team, side, !GetEntProp(zone, Prop_Data, "m_bDisabled"));
-        }
-        HookAotPdZone(zone);
-    }
-}
-
-void HookAotPdZone(int zone)
-{
-    int ref = AotEntRef(zone);
-    int slot = -1;
-    for (int index = 0; index < AOT_PD_MAX_ZONES; index++)
-    {
-        if (g_AotPdZones[index] == ref)
-        {
-            return;
-        }
-        if (slot == -1 && EntRefToEntIndex(g_AotPdZones[index]) == INVALID_ENT_REFERENCE)
-        {
-            slot = index;
-        }
-    }
-    if (slot == -1)
-    {
-        return;
-    }
-    g_AotPdZones[slot] = ref;
-    SDKHook(zone, SDKHook_Touch, OnAotPdZoneTouch);
-    SDKHook(zone, SDKHook_TouchPost, OnAotPdZoneTouchPost);
-}
-
-// Before the zone's own touch: a carrier of the attacking side in an open zone
-// during a wave banks, with Mann vs. Machine off for this touch.
-public Action OnAotPdZoneTouch(int zone, int other)
-{
-    if (!IsAotClient(other) || g_AotPdBanker != -1 || !g_AotRuntime || GetClientTeam(other) != GetAotAttackSide()
-        || GetAotPdCarried(other) == -1 || !IsAotPdZoneOpen(zone, GetAotAttackSide()) || !IsAotWaveRunning())
-    {
-        return Plugin_Continue;
-    }
-    g_AotPdBanker = other;
-    GameRules_SetProp("m_bPlayingMannVsMachine", 0);
-    return Plugin_Continue;
-}
-
-public void OnAotPdZoneTouchPost(int zone, int other)
-{
-    if (g_AotPdBanker != -1 && other == g_AotPdBanker)
-    {
-        GuardAotPdMode();
-    }
-}
-
-// The mode is never left off past a touch.
-void GuardAotPdMode()
-{
-    if (g_AotPdBanker != -1)
-    {
-        g_AotPdBanker = -1;
-        GameRules_SetProp("m_bPlayingMannVsMachine", 1);
-    }
-}
-
-// A banked point is no flag capture: outcome.inc would read it as a deployed
-// bomb and lose the wave at the first point.
-public Action OnAotPdFlagEvent(Event event, const char[] name, bool dontBroadcast)
-{
-    if (event.GetInt("eventtype") != AOT_FLAGEVENT_CAPTURE || GetAotMapMode() != AOT_MAPMODE_PD)
-    {
-        return Plugin_Continue;
-    }
-    int client = event.GetInt("player");
-    if (!IsAotClient(client) || GetAotPdCarried(client) == -1)
-    {
-        return Plugin_Continue;
-    }
-    AotTrace("aot_pd_bank_event", "client=%d banking=%d", client, g_AotPdBanker == client);
-    return Plugin_Handled;
 }
 
 // ---- The goal ----------------------------------------------------------------------
@@ -271,7 +125,6 @@ void SetAotPdGoalWhat(const char[] what)
 // Every AOT tick (0.5 s) while this mode's map runs: objective state, wave loss.
 void TickAotPd()
 {
-    GuardAotPdMode();
     if (!g_AotRuntime || !IsAotMvmGame())
     {
         return;
@@ -281,12 +134,8 @@ void TickAotPd()
     {
         return;
     }
-    if (!g_AotPdEventHooked)
-    {
-        g_AotPdEventHooked = true;
-        HookEvent("teamplay_flag_event", OnAotPdFlagEvent, EventHookMode_Pre);
-    }
     KeepAotPdZones();
+    KeepAotPdRobots();
     // The defenders' points never count: their win would only lose the wave.
     SetAotPdScore(logic, GetAotDefendTeam(), 0);
     bool running = IsAotWaveRunning();
@@ -343,10 +192,9 @@ void TraceAotPd(int score, int win)
         }
     }
     int open;
-    int zone = -1;
-    while ((zone = FindEntityByClassname(zone, "func_capturezone")) != -1)
+    for (int slot = 0; slot < AOT_PD_MAX_ZONES; slot++)
     {
-        if (IsAotPdZoneOpen(zone, side))
+        if (IsAotPdZoneOpen(slot, side))
         {
             open++;
         }
@@ -358,7 +206,7 @@ void TraceAotPd(int score, int win)
 // Map end: forget everything this mode kept.
 void ResetAotPd()
 {
-    GuardAotPdMode();
+    ResetAotPdZones();
     g_AotPdTarget = INVALID_ENT_REFERENCE;
     g_AotPdWaveRan = false;
     g_AotPdTracedScore = -1;
@@ -368,9 +216,5 @@ void ResetAotPd()
     for (int index = 0; index < AOT_PD_MAX_SKIPPED; index++)
     {
         g_AotPdSkipped[index] = INVALID_ENT_REFERENCE;
-    }
-    for (int index = 0; index < AOT_PD_MAX_ZONES; index++)
-    {
-        g_AotPdZones[index] = INVALID_ENT_REFERENCE;
     }
 }

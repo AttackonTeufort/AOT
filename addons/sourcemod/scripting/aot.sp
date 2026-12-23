@@ -91,6 +91,7 @@
 #include "aot/payload_cart.inc"
 #include "aot/goal_rd.inc"
 #include "aot/goal_pd_pickup.inc"
+#include "aot/goal_pd_zone.inc"
 #include "aot/goal_pd.inc"
 #include "aot/goal_sd.inc"
 #include "aot/goal_pass.inc"
@@ -258,6 +259,7 @@ public void OnEntityCreated(int entity, const char[] classname)
 public void OnEntityDestroyed(int entity)
 {
     OnAotCashPackDestroyed(entity);
+    OnAotRdCoreDestroyed(entity);
 }
 
 void ResetAotMap()

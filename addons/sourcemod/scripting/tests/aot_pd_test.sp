@@ -75,6 +75,8 @@ public void OnPluginStart()
     HookEvent("teamplay_flag_event", Event_Flag);
     HookEvent("player_spawn", Event_Spawn);
     HookEntityOutput("func_capturezone", "OnCapture", OnZoneCapture);
+    HookEntityOutput("func_capturezone", "OnCapTeam1_PD", OnZoneCapture);
+    HookEntityOutput("func_capturezone", "OnCapTeam2_PD", OnZoneCapture);
 }
 
 public void OnMapStart()
