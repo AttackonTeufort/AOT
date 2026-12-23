@@ -138,6 +138,9 @@ public Action Timer_AotBluGatesLook(Handle timer)
 public void OnAotBluGatesWaveBegin(Event event, const char[] name, bool dontBroadcast)
 {
     g_AotBluGatesSerial++;
+    // Counted before AOT opens the first one.
+    int shut;
+    CountAotBluGates(shut);
     int opened = OpenAotBluGatesClosed();
     if (IsAotBluAttack() && AreAotMapRulesWanted())
     {
@@ -149,8 +152,7 @@ public void OnAotBluGatesWaveBegin(Event event, const char[] name, bool dontBroa
     {
         ForgetAotBluHold(client);
     }
-    int shut;
-    if (IsAotBluAttack() && AreAotMapRulesWanted() && CountAotBluGates(shut) > 0)
+    if (IsAotBluAttack() && AreAotMapRulesWanted() && shut > 0)
     {
         g_AotBluGatesShut = shut;
         CreateTimer(AOT_BLU_GATES_OPEN_DELAY, Timer_AotBluGatesOpen, g_AotBluGatesSerial, TIMER_FLAG_NO_MAPCHANGE);
