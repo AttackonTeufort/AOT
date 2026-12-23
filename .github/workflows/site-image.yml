@@ -26,10 +26,10 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 20
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-      - uses: oven-sh/setup-bun@v2
+      - uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2.2.0
         with:
           bun-version: 1.4.5 # same Bun as the old Azure build (pool-bun:1.4.5)
       - name: Build the web (landing and docs)
@@ -53,7 +53,7 @@ jobs:
           tar -C "$W" --owner=0 --group=0 --numeric-owner -czf "$P/web.tar.gz" .
           echo "S7=${GITHUB_SHA::7}" >> "$GITHUB_ENV"
           echo "aot-site-${GITHUB_SHA::7}: $(du -m "$P/web.tar.gz" | cut -f1) MB" | tee -a "$GITHUB_STEP_SUMMARY"
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: aot-site-${{ env.S7 }}
           path: ${{ runner.temp }}/out/web.tar.gz
