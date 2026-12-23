@@ -111,7 +111,12 @@ void ShowAotEndHidden()
 
 public MRESReturn OnAotCommitSuicide(int client, DHookParam params)
 {
-    if (!g_AotPopulating || !IsAotBluHuman(client))
+    if (!IsAotBluHuman(client))
+    {
+        return MRES_Ignored;
+    }
+    AotTrace("aot_suicide", "client=%d tick=%d thinking=%d alive=%d explode=%d force=%d", client, GetGameTickCount(), g_AotPopulating, IsPlayerAlive(client), params.Get(1), params.Get(2));
+    if (!g_AotPopulating)
     {
         return MRES_Ignored;
     }
@@ -121,7 +126,16 @@ public MRESReturn OnAotCommitSuicide(int client, DHookParam params)
 
 public void OnAotWaveEndDeath(Event event, const char[] name, bool dontBroadcast)
 {
-    if (g_AotPopulating && IsAotBluHuman(GetClientOfUserId(event.GetInt("userid"))))
+    int client = GetClientOfUserId(event.GetInt("userid"));
+    if (!IsAotBluHuman(client))
+    {
+        return;
+    }
+    char weapon[32];
+    event.GetString("weapon_logclassname", weapon, sizeof(weapon));
+    AotTrace("aot_human_death", "client=%d tick=%d thinking=%d attacker=%d inflictor=%d weapon=%s custom=%d bits=%d", client, GetGameTickCount(), g_AotPopulating,
+        GetClientOfUserId(event.GetInt("attacker")), event.GetInt("inflictor_entindex"), weapon, event.GetInt("customkill"), event.GetInt("damagebits"));
+    if (g_AotPopulating)
     {
         NoteAotEndKill("seen");
     }
