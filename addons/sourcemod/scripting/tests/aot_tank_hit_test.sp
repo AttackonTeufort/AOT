@@ -459,8 +459,8 @@ Action Finish(const char[] stopped)
     char map[PLATFORM_MAX_PATH];
     GetCurrentMap(map, sizeof(map));
     int missed = PrintShots();
-    PrintToServer("[TANKHIT] RESULT map=%s tanks=%d stops=%d missed=%d players_through=%d stopped=\"%s\" pass=%d",
-        map, g_Size + 1, g_AllStops, missed, g_PlayersThrough, stopped, missed == 0 && g_PlayersThrough == 0 && stopped[0] == '\0' ? 1 : 0);
+    PrintToServer("[TANKHIT] RESULT map=%s tanks=%d stops=%d missed=%d players_through=%d bar_smooth=%d stopped=\"%s\" pass=%d",
+        map, g_Size + 1, g_AllStops, missed, g_PlayersThrough, IsBarSmooth(), stopped, missed == 0 && g_PlayersThrough == 0 && IsBarSmooth() && stopped[0] == '\0' ? 1 : 0);
     CreateTimer(3.0, Timer_Quit);
     return Plugin_Stop;
 }

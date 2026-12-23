@@ -5,6 +5,8 @@
 // Included from tests/aot_tank_hit_test.sp.
 
 #define TIMER_CALLS 2000
+// Seconds the bar may stand still while the Tank drives.
+#define BAR_STILL_MOST 0.35
 
 int g_BarLooks;
 int g_BarSteps;
@@ -72,6 +74,11 @@ void LookAtBar(int tank)
         g_BarLast = progress;
         g_BarChangedAt = now;
     }
+}
+
+bool IsBarSmooth()
+{
+    return g_BarLooks > 1 && g_BarStill <= BAR_STILL_MOST;
 }
 
 void EndBar()

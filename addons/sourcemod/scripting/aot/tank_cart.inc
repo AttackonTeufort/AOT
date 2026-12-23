@@ -144,6 +144,28 @@ public Action Timer_AotTankCart(Handle timer)
     return Plugin_Continue;
 }
 
+// How far along the cart's track from one of its nodes to the next a place is:
+// 0 at the node, 1 at the next one, less or more before and past them. False
+// with either of them gone.
+bool GetAotTankCartShare(int segment, const float origin[3], float from[3], float along[3], float &share)
+{
+    int node = EntRefToEntIndex(g_AotTankCartTrack.Get(segment, 0));
+    int next = EntRefToEntIndex(g_AotTankCartTrack.Get(segment + 1, 0));
+    if (node == INVALID_ENT_REFERENCE || next == INVALID_ENT_REFERENCE)
+    {
+        return false;
+    }
+    float to[3];
+    float offset[3];
+    GetEntPropVector(node, Prop_Data, "m_vecAbsOrigin", from);
+    GetEntPropVector(next, Prop_Data, "m_vecAbsOrigin", to);
+    SubtractVectors(to, from, along);
+    SubtractVectors(origin, from, offset);
+    float span = GetVectorDotProduct(along, along);
+    share = span > 0.0 ? GetVectorDotProduct(offset, along) / span : 1.0;
+    return true;
+}
+
 void FollowAotTankCart()
 {
     int cart = EntRefToEntIndex(g_AotTankCartRef);
@@ -181,27 +203,32 @@ void FollowAotTankCart()
         {
             break;
         }
-        segment = index;
+        if (segment == -1 || node != g_AotTankCartTrack.Get(segment, 1))
+        {
+            segment = index;
+        }
     }
-    int from = segment != -1 ? EntRefToEntIndex(g_AotTankCartTrack.Get(segment, 0)) : INVALID_ENT_REFERENCE;
-    int to = segment != -1 ? EntRefToEntIndex(g_AotTankCartTrack.Get(segment + 1, 0)) : INVALID_ENT_REFERENCE;
-    if (from == INVALID_ENT_REFERENCE || to == INVALID_ENT_REFERENCE)
+    // The Tank's place on the cart's stretch of track. The Tank's route leaves
+    // out cart nodes close to the one before (tank_route.inc): those come one
+    // after the other as the Tank gets past them. Put on the last of them at
+    // once, the bar jumped ahead and stood still until the Tank was there (#98).
+    float origin[3];
+    float a[3];
+    float along[3];
+    float share;
+    GetEntPropVector(lead, Prop_Data, "m_vecAbsOrigin", origin);
+    if (segment == -1 || !GetAotTankCartShare(segment, origin, a, along, share))
     {
         return;
     }
-    // The Tank's place on the cart's stretch of track.
-    float origin[3];
-    float a[3];
-    float b[3];
-    GetEntPropVector(lead, Prop_Data, "m_vecAbsOrigin", origin);
-    GetEntPropVector(from, Prop_Data, "m_vecAbsOrigin", a);
-    GetEntPropVector(to, Prop_Data, "m_vecAbsOrigin", b);
-    float along[3];
-    float offset[3];
-    SubtractVectors(b, a, along);
-    SubtractVectors(origin, a, offset);
-    float span = GetVectorDotProduct(along, along);
-    float share = span > 0.0 ? GetVectorDotProduct(offset, along) / span : 0.0;
+    while (share >= 1.0 && segment < last && g_AotTankCartTrack.Get(segment + 1, 1) == g_AotTankCartTrack.Get(segment, 1))
+    {
+        segment++;
+        if (!GetAotTankCartShare(segment, origin, a, along, share))
+        {
+            return;
+        }
+    }
     share = share < 0.0 ? 0.0 : (share > 1.0 ? 1.0 : share);
     if (limit != -1 && segment == limit - 1 && share > 0.9)
     {
@@ -233,7 +260,7 @@ void FollowAotTankCart()
             SetEntPropFloat(cart, Prop_Data, "m_dir", 1.0);
         }
         char name[128];
-        GetEntPropString(from, Prop_Data, "m_iName", name, sizeof(name));
+        GetEntPropString(EntRefToEntIndex(g_AotTankCartTrack.Get(segment, 0)), Prop_Data, "m_iName", name, sizeof(name));
         SetVariantString(name);
         AcceptEntityInput(cart, "TeleportToPathTrack");
         g_AotTankCartSegment = segment;
