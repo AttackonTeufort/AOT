@@ -8,7 +8,8 @@
 // The AOT host check: no control point can be captured until the wave begins
 // (aot/point_lock.inc, #107). Every second without a wave the points that do
 // not show as locked are counted. Before wave 1 the stand-in is put on a point
-// its team could take, LOCKED_TRIES times, and nothing may be captured. And
+// its team could take, LOCKED_TRIES times, and nothing may be captured. AOT keeps
+// BLU in its spawn room then (aot_blu_spawn_hold), so that is off for each try. And
 // LOCKED_SETTLE seconds into each wave every point must show its own lock again.
 //   [HOSTCHECK] LOCKED map=<map> points=<count> first=<open before wave 1>
 //               between=<open before a later wave> stood=<times on the point>
@@ -37,8 +38,19 @@ int g_LockedLast;
 int g_LockedPlayed;
 int g_LockedArea;
 
+// Off, AOT lets go of a BLU player outside its room until that player's next spawn.
+void HoldLockedSpawn(bool hold)
+{
+    ConVar spawnHold = FindConVar("aot_blu_spawn_hold");
+    if (spawnHold != null)
+    {
+        spawnHold.BoolValue = hold;
+    }
+}
+
 void ResetLocked()
 {
+    HoldLockedSpawn(true);
     g_LockedPoints = 0;
     g_LockedFirst = -1;
     g_LockedBetween = -1;
@@ -144,6 +156,7 @@ bool LockedTries(int standIn)
     {
         at[axis] = (mins[axis] + maxs[axis]) / 2.0;
     }
+    HoldLockedSpawn(false);
     TeleportEntity(standIn, at, NULL_VECTOR, {0.0, 0.0, 0.0});
     CreateTimer(LOCKED_LOOK, Timer_LockedLook, _, TIMER_FLAG_NO_MAPCHANGE);
     return true;
@@ -151,6 +164,7 @@ bool LockedTries(int standIn)
 
 public Action Timer_LockedLook(Handle timer)
 {
+    HoldLockedSpawn(true);
     int standIn = StandIn();
     int area = EntRefToEntIndex(g_LockedArea);
     int resource = FindEntityByClassname(-1, "tf_objective_resource");
