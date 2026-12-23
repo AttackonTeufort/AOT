@@ -18,7 +18,7 @@
 //   - in Mann vs. Machine no invader may take any pack (CTFPowerup::
 //     ValidTouch), so BLU could never pick a core up. For the one touch of a
 //     BLU player AOT switches the game's Mann vs. Machine flag off, as for a
-//     health kit (blu_pickups.inc);
+//     health kit (blu_pickups.inc). Only with aot_pd_rd_scoring 1;
 //   - the attackers' score (BLU's, RED's when reversed) is the objective: when
 //     it reaches the map's win score in a wave, the wave is lost
 //     (AotAttackersReachedObjective, "cores"). Each wave starts at zero;
@@ -51,6 +51,8 @@ float g_NextAotRdTraceAt;
 // What the robots' goal was last put on: "core" or "robot".
 char g_AotRdGoalWhat[8];
 
+// 1: the banking of goal_pd_zone.inc and BLU's touch of a core (#71).
+ConVar g_CvarAotPdRdScoring;
 // The core whose touch runs with Mann vs. Machine off right now.
 int g_AotRdTouched = INVALID_ENT_REFERENCE;
 
@@ -234,7 +236,7 @@ void HandleAotRdEntity(int entity, const char[] classname)
 
 public Action OnAotRdCoreTouch(int core, int other)
 {
-    if (IsAotClient(other) && g_AotRdTouched == INVALID_ENT_REFERENCE && g_AotRuntime && IsAotMvmGame()
+    if (g_CvarAotPdRdScoring.BoolValue && IsAotClient(other) && g_AotRdTouched == INVALID_ENT_REFERENCE && g_AotRuntime && IsAotMvmGame()
         && GetClientTeam(other) == view_as<int>(TFTeam_Blue) && GetAotAttackSide() == view_as<int>(TFTeam_Blue))
     {
         g_AotRdTouched = AotEntRef(core);

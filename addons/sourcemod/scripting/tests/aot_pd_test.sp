@@ -79,6 +79,17 @@ public void OnPluginStart()
     HookEntityOutput("func_capturezone", "OnCapTeam2_PD", OnZoneCapture);
 }
 
+// Off by default; what this test is for.
+public void OnConfigsExecuted()
+{
+    ConVar cvar = FindConVar("aot_pd_rd_scoring");
+    if (cvar != null)
+    {
+        cvar.IntValue = 1;
+    }
+    PrintToServer("[PDTEST] aot_pd_rd_scoring=%d", cvar != null ? cvar.IntValue : -1);
+}
+
 public void OnMapStart()
 {
     g_StandIn = 0;

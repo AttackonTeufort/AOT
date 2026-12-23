@@ -24,6 +24,7 @@
 //     A robot with a pickup does not feel the zone; the zone still feels it.
 //   - A robot with a pickup is no bomb carrier either: its three upgrades
 //     (taunt, warning sound, buffs) are put off for the length of the map.
+// All of it only with aot_pd_rd_scoring 1; at 0 goal_pd_zone_old.inc runs.
 // Included from aot.sp, before goal_pd.inc.
 
 #define AOT_PD_MAX_ZONES 8
@@ -45,6 +46,20 @@ ArrayList g_AotPdScoringIds;
 int g_AotPdRobotHook[MAXPLAYERS + 1];
 bool g_AotPdUpgradesOff;
 float g_AotPdUpgradeWas[AOT_CARRIER_MAX_LEVEL];
+// aot_pd_rd_scoring as this map started with it, and whether it was read.
+bool g_AotPdScoring;
+bool g_AotPdScoringRead;
+
+// The setting holds for the whole map: the two ways to bank do not mix.
+bool UseAotPdScoring()
+{
+    if (!g_AotPdScoringRead)
+    {
+        g_AotPdScoringRead = true;
+        g_AotPdScoring = g_CvarAotPdRdScoring.BoolValue;
+    }
+    return g_AotPdScoring;
+}
 
 // ---- The zones of the map -------------------------------------------------------
 
@@ -201,6 +216,16 @@ int FindAotPdOpenZone(int team, float origin[3])
     GetAotEntityCenter(zone, origin);
     DropAotGoalToGround(origin);
     return zone;
+}
+
+int CountAotPdOpenZones(int team)
+{
+    int open;
+    for (int slot = 0; slot < AOT_PD_MAX_ZONES; slot++)
+    {
+        open += IsAotPdZoneOpen(slot, team) ? 1 : 0;
+    }
+    return open;
 }
 
 // Every zone banks, and the robots own the one they go to.

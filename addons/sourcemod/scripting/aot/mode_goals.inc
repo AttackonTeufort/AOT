@@ -87,5 +87,6 @@ public Action Timer_AotModeGoals(Handle timer)
 
 void InitAotModeGoals()
 {
+    g_CvarAotPdRdScoring = CreateConVar("aot_pd_rd_scoring", "0", "Player Destruction and Robot Destruction maps: pickups are banked TF2's own way, and BLU can take cores. In testing; read as a map starts (0: as in 1.5.10)", _, true, 0.0, true, 1.0);
     CreateTimer(AOT_TICK, Timer_AotModeGoals, _, TIMER_REPEAT);
 }

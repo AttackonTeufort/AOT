@@ -69,6 +69,17 @@ public void OnPluginStart()
     HookEvent("teamplay_flag_event", Event_Flag);
 }
 
+// Off by default; what this test is for.
+public void OnConfigsExecuted()
+{
+    ConVar cvar = FindConVar("aot_pd_rd_scoring");
+    if (cvar != null)
+    {
+        cvar.IntValue = 1;
+    }
+    PrintToServer("[RDTEST] aot_pd_rd_scoring=%d", cvar != null ? cvar.IntValue : -1);
+}
+
 public void OnMapStart()
 {
     g_StandIn = 0;

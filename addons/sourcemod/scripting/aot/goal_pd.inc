@@ -21,7 +21,8 @@
 //     nearer to for AOT_PD_GIVE_UP seconds (out of their reach) is left;
 //   - while the zone is open and a robot carries points, the marker goes on
 //     the zone instead, so the other robots come to guard the banking;
-//   - the capture zones and the banking are goal_pd_zone.inc's;
+//   - the capture zones and the banking are goal_pd_zone.inc's, or with
+//     aot_pd_rd_scoring 0 goal_pd_zone_old.inc's;
 //   - the attackers' score reaching the win score is the attackers' objective
 //     (AotAttackersReachedObjective, "pd"): the wave is lost. Every wave
 //     starts from zero, and the defenders' score stays at zero: RED never wins
@@ -82,6 +83,12 @@ void SetAotPdScore(int logic, int team, int score)
 
 // ---- The goal ----------------------------------------------------------------------
 
+// The open zone the team banks at, with its place on the floor, or -1.
+int FindAotPdBankZone(int team, float origin[3])
+{
+    return UseAotPdScoring() ? FindAotPdOpenZone(team, origin) : FindAotPdOldOpenZone(team, origin);
+}
+
 // Where the robots' marker goes on this mode and what it is. False hands the
 // robots back to the usual goal (robot_goal.inc): a RED player, whose death
 // drops more pickups.
@@ -93,7 +100,7 @@ bool FindAotPdGoal(float origin[3], char[] kind, int maxlen)
     }
     int side = GetAotAttackSide();
     bool zoneFirst = IsAotBluAttack() || CountAotPdCarriers(side) > 0;
-    if (zoneFirst && FindAotPdOpenZone(side, origin) != -1)
+    if (zoneFirst && FindAotPdBankZone(side, origin) != -1)
     {
         strcopy(kind, maxlen, "zone");
         SetAotPdGoalWhat("zone");
@@ -125,6 +132,7 @@ void SetAotPdGoalWhat(const char[] what)
 // Every AOT tick (0.5 s) while this mode's map runs: objective state, wave loss.
 void TickAotPd()
 {
+    GuardAotPdOldMode();
     if (!g_AotRuntime || !IsAotMvmGame())
     {
         return;
@@ -134,8 +142,15 @@ void TickAotPd()
     {
         return;
     }
-    KeepAotPdZones();
-    KeepAotPdRobots();
+    if (UseAotPdScoring())
+    {
+        KeepAotPdZones();
+        KeepAotPdRobots();
+    }
+    else
+    {
+        TickAotPdOldZones();
+    }
     // The defenders' points never count: their win would only lose the wave.
     SetAotPdScore(logic, GetAotDefendTeam(), 0);
     bool running = IsAotWaveRunning();
@@ -158,7 +173,7 @@ void TickAotPd()
     }
     LogMessage("AOT: %s banked %d of %d Player Destruction points on %s in wave %d", side == view_as<int>(TFTeam_Red) ? "RED" : "BLU", score, win, g_AotMap, GetAotWave());
     float origin[3];
-    AotAttackersReachedObjective(-1, FindAotPdOpenZone(side, origin), AOT_PD_OBJECTIVE);
+    AotAttackersReachedObjective(-1, FindAotPdBankZone(side, origin), AOT_PD_OBJECTIVE);
 }
 
 // A wave starts: both scores from zero, as the round's own start has them.
@@ -191,14 +206,7 @@ void TraceAotPd(int score, int win)
             loose++;
         }
     }
-    int open;
-    for (int slot = 0; slot < AOT_PD_MAX_ZONES; slot++)
-    {
-        if (IsAotPdZoneOpen(slot, side))
-        {
-            open++;
-        }
-    }
+    int open = UseAotPdScoring() ? CountAotPdOpenZones(side) : CountAotPdOldOpenZones(side);
     AotTrace("aot_pd", "wave=%d score=%d max=%d loose=%d carriers=%d open_zones=%d goal=%s", GetAotWave(), score, win, loose,
         CountAotPdCarriers(side), open, g_AotPdGoalWhat[0] != '\0' ? g_AotPdGoalWhat : "player");
 }
@@ -207,6 +215,8 @@ void TraceAotPd(int score, int win)
 void ResetAotPd()
 {
     ResetAotPdZones();
+    ResetAotPdOldZones();
+    g_AotPdScoringRead = false;
     g_AotPdTarget = INVALID_ENT_REFERENCE;
     g_AotPdWaveRan = false;
     g_AotPdTracedScore = -1;
