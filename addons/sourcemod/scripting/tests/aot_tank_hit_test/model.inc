@@ -17,6 +17,9 @@ enum
     SIDES
 }
 
+#define SLANT_UP 0.0175
+#define SLANT_ALONG 0.0105
+
 char g_SideNames[SIDES][] = { "front", "back", "left", "right", "top" };
 
 // [side, part, x, y, z]
@@ -103,6 +106,30 @@ void SideOut(int tank, int side, float away[3])
     }
 }
 
+// The way out along which a shot at a side comes: 1 degree from above and 0.6
+// along the side. TF2's trace against a turned box (IntersectRayWithOBB) has no
+// tolerance: exactly along the box's own axis both sides of its test are 0 but
+// for the rounding, and it passes over some true hits. Nobody aims that exactly.
+// tools/tank-models.ts has the same slant.
+void AimOut(int tank, int side, float away[3])
+{
+    float axes[3][3];
+    TankAxes(tank, axes);
+    SideOut(tank, side, away);
+    for (int axis = 0; axis < 3; axis++)
+    {
+        if (axis == side / 2)
+        {
+            continue;
+        }
+        for (int part = 0; part < 3; part++)
+        {
+            away[part] += axes[axis][part] * (axis == 2 ? SLANT_UP : SLANT_ALONG);
+        }
+    }
+    NormalizeVector(away, away);
+}
+
 // The models' extents in the world, around the Tank's origin.
 void SeenBox(int tank, float mins[3], float maxs[3])
 {
@@ -151,19 +178,22 @@ float SeenGap(int tank, const float place[3])
     return GetVectorLength(gap);
 }
 
-// How far a place is from the collision box, which never turns.
+// How far a place is from the collision box, which turns with the Tank.
 float BoxGap(int tank, const float place[3])
 {
-    float origin[3];
+    float axes[3][3];
+    float offset[3];
     float mins[3];
     float maxs[3];
-    GetEntPropVector(tank, Prop_Data, "m_vecAbsOrigin", origin);
+    TankAxes(tank, axes);
+    GetEntPropVector(tank, Prop_Data, "m_vecAbsOrigin", offset);
+    SubtractVectors(place, offset, offset);
     GetEntPropVector(tank, Prop_Send, "m_vecMins", mins);
     GetEntPropVector(tank, Prop_Send, "m_vecMaxs", maxs);
     float gap[3];
     for (int axis = 0; axis < 3; axis++)
     {
-        gap[axis] = Beyond(place[axis] - origin[axis], mins[axis], maxs[axis]);
+        gap[axis] = Beyond(GetVectorDotProduct(offset, axes[axis]), mins[axis], maxs[axis]);
     }
     return GetVectorLength(gap);
 }

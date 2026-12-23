@@ -4,9 +4,10 @@
 // The Tank hit test's counts: which shots the Tank took, where, and what the
 // rockets beside it did. Included from tests/aot_tank_hit_test.sp.
 
-#define MISSES_PRINTED 60
+// Of each weapon.
+#define MISSES_PRINTED 25
 
-int g_MissesPrinted;
+int g_MissesPrinted[WEAPONS];
 
 void CountTrace(int index, int side, int weapon, bool hit, float room, const float start[3])
 {
@@ -33,7 +34,7 @@ void CountTrace(int index, int side, int weapon, bool hit, float room, const flo
 
 void PrintMiss(const char[] kind, int weapon, int side, int index, int other)
 {
-    if (g_MissesPrinted++ >= MISSES_PRINTED)
+    if (g_MissesPrinted[weapon]++ >= MISSES_PRINTED)
     {
         return;
     }
@@ -44,6 +45,22 @@ void PrintMiss(const char[] kind, int weapon, int side, int index, int other)
     }
     PrintToServer("[TANKHIT] MISS %s size=%.2f stop=%d weapon=%s side=%s part=%d at=%.0f,%.0f,%.0f went_off_on=%s", kind, g_Tanks[g_Size], g_Stop + 1, g_WeaponNames[weapon], g_SideNames[side],
         g_Points.Get(index, 1), g_Points.Get(index, 2), g_Points.Get(index, 3), g_Points.Get(index, 4), class);
+}
+
+// Takes the shots in the air away uncounted: AOT put the Tank somewhere else
+// after they were aimed. They are fired again where it is now.
+void DropShots()
+{
+    for (int row = 0; row < g_Shots.Length; row++)
+    {
+        int entity = EntRefToEntIndex(g_Shots.Get(row, Shot::ref));
+        if (entity != INVALID_ENT_REFERENCE)
+        {
+            RemoveEntity(entity);
+        }
+    }
+    g_Shots.Clear();
+    g_Plan.Clear();
 }
 
 void CountShots()
@@ -112,6 +129,7 @@ void PrintBeside(const char[] kind, int size, int launcher, float distance, cons
 int PrintShots()
 {
     int missed = 0;
+    PrintToServer("[TANKHIT] STRAIGHT box=%d/%d", g_Straight[1], g_Straight[0]);
     for (int size = 0; size <= g_Size && size < SIZES; size++)
     {
         for (int drive = 0; drive < 2; drive++)

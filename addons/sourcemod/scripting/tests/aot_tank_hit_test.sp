@@ -15,7 +15,9 @@
 //      trace against the collision box, and a real projectile, another one at
 //      each stop (rocket, Direct Hit rocket, the same x2.6, pipe, arrow). Then
 //      rockets that land beside the Tank and rockets that fly past its edge:
-//      where they went off and what they did. While it drives: a volley more;
+//      where they went off and what they did. While it drives: a volley more.
+//      When AOT puts the Tank back on its track in the middle of that, the stop
+//      is taken again where the Tank is then;
 //   4. the first Tank drives freely for a while: how smoothly the payload bar
 //      follows it, and what AOT's timer for that costs;
 //   5. one line per size, side and weapon, then
@@ -50,6 +52,13 @@
 #define DRIVE_LEAST 5.0
 #define DRIVE_MOST 12.0
 #define DRIVE_VOLLEY 2.5
+// On a short track a drive ends sooner, but not before its volley has landed:
+// this much of the track is shared out over all the drives still to come.
+#define DRIVE_SHORT 3.5
+#define TRACK_USED 0.9
+// Units: further than this at a stop, or in a tick of a drive, AOT moved the Tank.
+#define MOVED_AT_STOP 8.0
+#define MOVED_ON_DRIVE 40.0
 #define FREE_DRIVE 25.0
 
 enum
@@ -79,6 +88,9 @@ float g_LastShotAt;
 int g_Stop;
 int g_AllStops;
 bool g_Volley;
+// The track done as a drive began (-1: not known), and what the drive may take of it.
+float g_DriveFrom;
+float g_DriveShare;
 bool g_Killing;
 float g_Speed;
 float g_StopAt[3];
@@ -104,9 +116,11 @@ public Plugin myinfo =
 #include "aot_tank_hit_test/setup.inc"
 #include "aot_tank_hit_test/model.inc"
 #include "aot_tank_hit_test/shots.inc"
+#include "aot_tank_hit_test/launch.inc"
 #include "aot_tank_hit_test/count.inc"
 #include "aot_tank_hit_test/players.inc"
 #include "aot_tank_hit_test/bar.inc"
+#include "aot_tank_hit_test/drive.inc"
 
 public void OnPluginStart()
 {
@@ -296,7 +310,14 @@ public Action Timer_Tick(Handle timer)
         }
         case PHASE_FIRE:
         {
-            if (FireNext(tank, standIn))
+            float off = GetVectorDistance(origin, g_StopAt);
+            if (off > MOVED_AT_STOP)
+            {
+                PrintToServer("[TANKHIT] the Tank was moved %.0f units in stop %d: the stop is taken again here", off, g_Stop + 1);
+                DropShots();
+                StopTank(tank);
+            }
+            else if (FireNext(tank, standIn))
             {
                 g_LastShotAt = now;
             }
@@ -318,19 +339,26 @@ public Action Timer_Tick(Handle timer)
             {
                 EndBar();
                 TimeBarTimer();
-                SetPhase(PHASE_DRIVE);
-                g_Volley = false;
+                StartDrive();
             }
         }
         case PHASE_DRIVE:
         {
+            if (GetVectorLength(g_Velocity) * TICK > MOVED_ON_DRIVE)
+            {
+                PrintToServer("[TANKHIT] the Tank was moved %.0f units on its drive: the drive starts again here", GetVectorLength(g_Velocity) * TICK);
+                DropShots();
+                StartDrive();
+                return Plugin_Continue;
+            }
             if (!g_Volley && passed >= DRIVE_VOLLEY)
             {
                 g_Volley = true;
                 PlanVolley();
             }
             FireNext(tank, standIn);
-            if (passed >= DRIVE_LEAST && (passed >= DRIVE_MOST || IsNewPose(tank)))
+            bool far = g_DriveFrom >= 0.0 && TrackDone() - g_DriveFrom >= g_DriveShare;
+            if (passed >= DRIVE_SHORT && (far || passed >= DRIVE_MOST || (passed >= DRIVE_LEAST && IsNewPose(tank))))
             {
                 CountShots();
                 StopTank(tank);
@@ -370,8 +398,14 @@ Action EndStop(int standIn, int tank)
         return NextTank();
     }
     SetTankSpeed(tank, g_Speed);
-    g_Volley = false;
-    SetPhase(g_Size == 0 && g_Stop == 1 ? PHASE_FREE : PHASE_DRIVE);
+    if (g_Size == 0 && g_Stop == 1)
+    {
+        SetPhase(PHASE_FREE);
+    }
+    else
+    {
+        StartDrive();
+    }
     return Plugin_Continue;
 }
 
@@ -387,44 +421,6 @@ Action NextTank()
     SetNextSize(g_Size + 1);
     SetPhase(PHASE_NONE);
     return Plugin_Continue;
-}
-
-// Within a quarter turn: the box is the same at 0 and 90 degrees.
-float QuarterYaw(float yaw)
-{
-    while (yaw < 0.0)
-    {
-        yaw += 90.0;
-    }
-    while (yaw >= 90.0)
-    {
-        yaw -= 90.0;
-    }
-    return yaw;
-}
-
-// Whether the Tank stands turned or tilted as at none of its stops yet.
-bool IsNewPose(int tank)
-{
-    float angles[3];
-    GetEntPropVector(tank, Prop_Data, "m_angAbsRotation", angles);
-    float yaw = QuarterYaw(angles[1]);
-    float pitch = AngleOf(angles[0]);
-    for (int stop = 0; stop < g_Stop; stop++)
-    {
-        float turned = FloatAbs(yaw - g_StopYaw[stop]);
-        turned = turned > 45.0 ? 90.0 - turned : turned;
-        if (turned < 15.0 && FloatAbs(pitch - g_StopPitch[stop]) < 5.0)
-        {
-            return false;
-        }
-    }
-    return true;
-}
-
-float AngleOf(float angle)
-{
-    return angle > 180.0 ? angle - 360.0 : angle;
 }
 
 void PrintStop(int tank)

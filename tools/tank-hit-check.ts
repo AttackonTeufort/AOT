@@ -24,7 +24,7 @@ import { join, resolve } from "node:path";
 import type { AotFile } from "./aot-files";
 import { installForCheck, restoreServer } from "./host-check-install";
 import { COMPILERS, compilePlugin, run } from "./sourcemod";
-import { boxCorners, extents, type Model, onTank, outsidePoints, placedBones, readTankModels, SIDES, TANK_PARTS, type Vec } from "./tank-models";
+import { boxCorners, extents, type Model, onTank, outsideHitBoxes, outsidePoints, placedBones, readTankModels, SIDES, TANK_PARTS, type Vec } from "./tank-models";
 import { releaseFiles } from "./win-check";
 
 /** Seconds a run gets: the server's start and map, a mesh if the map has none, three Tanks. */
@@ -151,6 +151,11 @@ async function main(argv: readonly string[]): Promise<void> {
 	console.log(`[TANKHIT] MODEL hull=${show(tank.hull)} hit_boxes=${tank.boxes.length} ${show(extents(boxCorners(tank)))} all_seen=${show(extents(parts.flat()))}`);
 	const points = outsidePoints(parts, POINTS);
 	console.log(`[TANKHIT] MODEL points=${points.length} ${SIDES.map((side, index) => `${side}=${points.filter((point) => point.side === index).length}`).join(" ")}`);
+	for (const box of tank.boxes) {
+		console.log(`[TANKHIT] MODEL hit_box bone=${tank.bones[box.bone]?.name} ${show(extents(boxCorners({ bones: tank.bones, boxes: [box] })))}`);
+	}
+	const bare = outsideHitBoxes(tank, points);
+	console.log(`[TANKHIT] MODEL points_without_hit_box=${bare.length} ${bare.map(({ at, side }) => `${SIDES[side]}=${at.map((value) => value.toFixed(0)).join(",")}`).join(" ")}`);
 	const { max, min } = extents(parts.flat());
 	const lines = [[...min, ...max], ...points.map(({ at, part, side }) => [side, part, ...at])].map((row) => row.map((value) => Number(value.toFixed(2))).join(" "));
 	await writeFile(join(out, "points.txt"), `${lines.join("\n")}\n`);

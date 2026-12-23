@@ -31,6 +31,13 @@ int RobotWatcher()
     return found;
 }
 
+// How much of the track is done, 0 to 1, or -1 when the map does not say.
+float TrackDone()
+{
+    int watcher = RobotWatcher();
+    return watcher != -1 ? GetEntPropFloat(watcher, Prop_Send, "m_flTotalProgress") : -1.0;
+}
+
 void LookAtBar(int tank)
 {
     int watcher = RobotWatcher();

@@ -48,6 +48,10 @@ char g_WeaponNames[WEAPONS][] = { "bullet", "box", "rocket", "direct", "direct_x
 char g_LauncherNames[LAUNCHERS][] = { "rocket", "direct", "direct_x1000" };
 float g_Speeds[WEAPONS] = { 0.0, 0.0, 1100.0, 1980.0, 5148.0, 1200.0, 2600.0 };
 float g_Reach[WEAPONS] = { 250.0, 250.0, 250.0, 250.0, 250.0, 90.0, 200.0 };
+// How far a weapon's projectile reaches around its middle however it is turned,
+// and the share of the map's gravity that pulls it down.
+float g_Bodies[WEAPONS] = { 0.0, 0.0, 0.0, 0.0, 0.0, 3.5, 1.8 };
+float g_Falls[WEAPONS] = { 0.0, 0.0, 0.0, 0.0, 0.0, 1.0, 0.1 };
 float g_Distances[DISTANCES] = { 1.0, 3.0, 6.0, 12.0, 25.0, 50.0, 100.0, 140.0 };
 float g_Pasts[PASTS] = { 6.0, 20.0 };
 
@@ -74,6 +78,10 @@ ArrayList g_Shots;
 ArrayList g_Plan;
 int g_Launchers[LAUNCHERS] = { INVALID_ENT_REFERENCE, ... };
 int g_RocketDamage;
+int g_StrayBlows;
+// Traces at the box exactly along the Tank's axes: how many, and how many hit.
+// They do not count for the result (AimOut).
+int g_Straight[2];
 
 // [drive or not][size][side][weapon]
 int g_Fired[2][SIZES][SIDES][WEAPONS];
@@ -219,7 +227,7 @@ void TraceAll(int tank)
         float start[3];
         float room;
         PointInWorld(tank, index, target);
-        SideOut(tank, side, away);
+        AimOut(tank, side, away);
         if (!ShotStart(tank, target, away, g_Reach[WEAPON_BULLET], start, room))
         {
             g_Covered[g_Size][side]++;
@@ -233,6 +241,15 @@ void TraceAll(int tank)
         CountTrace(index, side, WEAPON_BULLET, TR_GetEntityIndex() == tank, room, start);
         TR_ClipRayToEntity(start, end, MASK_SOLID, RayType_EndPoint, tank);
         CountTrace(index, side, WEAPON_BOX, TR_DidHit(), room, start);
+        SideOut(tank, side, away);
+        for (int axis = 0; axis < 3; axis++)
+        {
+            start[axis] = target[axis] + away[axis] * room;
+            end[axis] = target[axis] - away[axis] * TRACE_ON * scale;
+        }
+        TR_ClipRayToEntity(start, end, MASK_SOLID, RayType_EndPoint, tank);
+        g_Straight[0]++;
+        g_Straight[1] += TR_DidHit() ? 1 : 0;
     }
 }
 
@@ -243,10 +260,17 @@ void FireAt(int tank, int standIn, int kind, int weapon, int side, int index)
     float start[3];
     float room;
     PointInWorld(tank, index, target);
-    SideOut(tank, side, away);
+    AimOut(tank, side, away);
     if (!ShotStart(tank, target, away, g_Reach[weapon], start, room))
     {
         return;
+    }
+    if (g_Bodies[weapon] > 0.0 && side != SIDE_TOP)
+    {
+        start[2] += LiftOver(tank, target, start, away, g_Bodies[weapon]);
+        // It falls on its way: it comes down to the point.
+        float time = room / g_Speeds[weapon];
+        start[2] += 0.5 * FindConVar("sv_gravity").FloatValue * g_Falls[weapon] * time * time;
     }
     if (kind == KIND_DRIVE)
     {
@@ -260,13 +284,7 @@ void FireAt(int tank, int standIn, int kind, int weapon, int side, int index)
     velocity = away;
     ScaleVector(velocity, -g_Speeds[weapon]);
     int launcher = weapon == WEAPON_ROCKET ? LAUNCHER_ROCKET : LAUNCHER_DIRECT;
-    int entity;
-    switch (weapon)
-    {
-        case WEAPON_PIPE: entity = MakeProjectile("tf_projectile_pipe", standIn, LAUNCHER_ROCKET, start, velocity);
-        case WEAPON_ARROW: entity = MakeProjectile("tf_projectile_arrow", standIn, LAUNCHER_ROCKET, start, velocity);
-        default: entity = MakeProjectile("tf_projectile_rocket", standIn, launcher, start, velocity);
-    }
+    int entity = weapon == WEAPON_PIPE || weapon == WEAPON_ARROW ? LaunchByGame(weapon, standIn, start, velocity) : MakeRocket(standIn, launcher, start, velocity);
     Watch(entity, kind, weapon, side, index);
 }
 
@@ -319,7 +337,7 @@ void FireBeside(int tank, int standIn, int kind, int launcher, int side, int row
         NegateVector(velocity);
     }
     ScaleVector(velocity, launcher == LAUNCHER_ROCKET ? 1100.0 : (launcher == LAUNCHER_DIRECT ? 1980.0 : 5148.0));
-    Watch(MakeProjectile("tf_projectile_rocket", standIn, launcher, start, velocity), kind, launcher, side, row);
+    Watch(MakeRocket(standIn, launcher, start, velocity), kind, launcher, side, row);
 }
 
 bool IsInWall(int tank, const float place[3])
@@ -331,83 +349,20 @@ bool IsInWall(int tank, const float place[3])
     return TR_StartSolid() || !TR_DidHit();
 }
 
-// The weapon a rocket comes from: TF2 takes its blast radius from it. The
-// Direct Hit as TF2 has it, and once more with the x1000 server's radius.
-int Launcher(int standIn, int launcher)
-{
-    int weapon = EntRefToEntIndex(g_Launchers[launcher]);
-    if (weapon != INVALID_ENT_REFERENCE)
-    {
-        return weapon;
-    }
-    weapon = CreateEntityByName(launcher == LAUNCHER_ROCKET ? "tf_weapon_rocketlauncher" : "tf_weapon_rocketlauncher_directhit");
-    SetEntProp(weapon, Prop_Send, "m_iItemDefinitionIndex", launcher == LAUNCHER_ROCKET ? 18 : 127);
-    SetEntProp(weapon, Prop_Send, "m_iEntityLevel", 1);
-    SetEntProp(weapon, Prop_Send, "m_iEntityQuality", 6);
-    SetEntProp(weapon, Prop_Send, "m_bInitialized", 1);
-    SetEntPropEnt(weapon, Prop_Send, "m_hOwnerEntity", standIn);
-    SetEntProp(weapon, Prop_Send, "m_iTeamNum", HumanSide());
-    DispatchSpawn(weapon);
-    if (launcher == LAUNCHER_X1000)
-    {
-        SetVariantString("self.AddAttribute(\"Blast radius decreased\", 0.01, -1)");
-        AcceptEntityInput(weapon, "RunScriptCode");
-    }
-    SetVariantString("printl(\"[TANKHIT] LAUNCHER \" + self.GetClassname() + \" blast radius x\" + self.GetAttribute(\"Blast radius decreased\", 1.0))");
-    AcceptEntityInput(weapon, "RunScriptCode");
-    g_Launchers[launcher] = EntIndexToEntRef(weapon);
-    return weapon;
-}
-
-int MakeProjectile(const char[] class, int standIn, int launcher, const float start[3], const float velocity[3])
-{
-    int entity = CreateEntityByName(class);
-    int weapon = Launcher(standIn, launcher);
-    float angles[3];
-    GetVectorAngles(velocity, angles);
-    SetEntPropEnt(entity, Prop_Send, "m_hOwnerEntity", standIn);
-    SetEntProp(entity, Prop_Send, "m_iTeamNum", HumanSide());
-    if (HasEntProp(entity, Prop_Send, "m_hLauncher"))
-    {
-        SetEntPropEnt(entity, Prop_Send, "m_hLauncher", weapon);
-    }
-    if (HasEntProp(entity, Prop_Send, "m_hOriginalLauncher"))
-    {
-        SetEntPropEnt(entity, Prop_Send, "m_hOriginalLauncher", weapon);
-    }
-    if (StrEqual(class, "tf_projectile_pipe"))
-    {
-        SetEntPropEnt(entity, Prop_Send, "m_hThrower", standIn);
-    }
-    else if (StrEqual(class, "tf_projectile_arrow"))
-    {
-        SetEntProp(entity, Prop_Send, "m_iProjectileType", 8);
-    }
-    TeleportEntity(entity, start, angles, NULL_VECTOR);
-    DispatchSpawn(entity);
-    // An arrow is one of TF2's rockets too: its damage is in the same place.
-    if (!StrEqual(class, "tf_projectile_pipe"))
-    {
-        SetEntDataFloat(entity, g_RocketDamage, launcher == LAUNCHER_ROCKET ? 90.0 : 112.0, true);
-    }
-    else if (HasEntProp(entity, Prop_Send, "m_flDamage"))
-    {
-        SetEntPropFloat(entity, Prop_Send, "m_flDamage", 100.0);
-    }
-    TeleportEntity(entity, NULL_VECTOR, NULL_VECTOR, velocity);
-    return entity;
-}
-
 void Watch(int entity, int kind, int weapon, int side, int what)
 {
     Shot shot;
-    shot.ref = EntIndexToEntRef(entity);
+    shot.ref = entity != -1 ? EntIndexToEntRef(entity) : INVALID_ENT_REFERENCE;
     shot.kind = kind;
     shot.weapon = weapon;
     shot.side = side;
     shot.what = what;
     shot.other = -1;
     g_Shots.PushArray(shot);
+    if (entity == -1)
+    {
+        return;
+    }
     SDKHook(entity, SDKHook_StartTouch, OnShotTouch);
     SDKHook(entity, SDKHook_Touch, OnShotTouch);
 }
@@ -462,6 +417,15 @@ public Action OnTankDamage(int victim, int &attacker, int &inflictor, float &dam
         shot.hurt += damage;
         shot.blows++;
         g_Shots.SetArray(row, shot);
+    }
+    else if (g_StrayBlows++ < 10)
+    {
+        char class[64] = "nothing";
+        if (inflictor >= 0 && IsValidEntity(inflictor))
+        {
+            GetEntityClassname(inflictor, class, sizeof(class));
+        }
+        PrintToServer("[TANKHIT] a blow of no known shot: by=%s damage=%.0f", class, damage);
     }
     damage = 0.0;
     return Plugin_Handled;

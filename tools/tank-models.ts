@@ -32,6 +32,10 @@ const CELL = 12;
 const DEPTH = 8;
 /** How far a point is moved in from the model's outline, so a shot at it is not a shot past it. */
 const INSET = 2;
+/** The slant of the test's shots (AimOut in tests/aot_tank_hit_test/model.inc), along a side and from above. */
+const SLANT = [0.0105, 0.0105, 0.0175] as const;
+/** Where a shot starts before its point and how far behind it the test still looks. */
+const SHOT = [250, -60] as const;
 
 const text = (view: DataView, at: number) => {
 	let end = at;
@@ -191,6 +195,29 @@ export function outsidePoints(parts: Vec[][], each: number): Point[] {
 		}
 	}
 	return points;
+}
+
+/** Whether the way between two places meets a box. */
+function meets(from: Vec, to: Vec, { max, min }: Pick<HitBox, "max" | "min">): boolean {
+	let first = 0;
+	let last = 1;
+	for (const axis of [0, 1, 2] as const) {
+		const way = to[axis] - from[axis] || 1e-9;
+		const ends = [(min[axis] - from[axis]) / way, (max[axis] - from[axis]) / way];
+		first = Math.max(first, Math.min(...ends));
+		last = Math.min(last, Math.max(...ends));
+	}
+	return first <= last;
+}
+
+/** The points whose shot meets none of the hit boxes in the Tank's own file: TF2 lets a bullet there pass at any size. */
+export function outsideHitBoxes(tank: Model, points: Point[]): Point[] {
+	const boxes = tank.boxes.map((box) => ({ back: inverse((tank.bones[box.bone] as Bone).rest), box }));
+	return points.filter(({ at, side }) => {
+		const [axis, sign] = OUT[side] as [number, number];
+		const [from, to] = SHOT.map((far) => at.map((value, other) => value + far * (other === axis ? sign : (SLANT[other] as number))) as Vec) as [Vec, Vec];
+		return !boxes.some(({ back, box }) => meets(through(back, from), through(back, to), box));
+	});
 }
 
 const has = (vpk: Vpk, path: string) => vpk.entries.get(path);
