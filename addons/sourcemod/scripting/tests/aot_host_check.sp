@@ -57,6 +57,8 @@
 #include <tf2_stocks>
 #include <aot>
 int g_StandIn;
+bool g_Mission;
+bool g_Wave;
 #include "aot_host_check/map_state.inc"
 #include "aot_host_check/wave_icons.inc"
 #include "aot_host_check/sweep.inc"
@@ -101,8 +103,6 @@ int g_StandIn;
 int g_Ticks;
 int g_MissionTicks;
 int g_WaveTicks;
-bool g_Mission;
-bool g_Wave;
 bool g_Done;
 bool g_Forced;
 bool g_Listed;
