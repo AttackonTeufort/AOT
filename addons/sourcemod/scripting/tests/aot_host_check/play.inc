@@ -36,6 +36,8 @@
 #define PLAY_OBJECTIVE 180
 #define PLAY_WIN 300
 #define PLAY_WAVE2 90
+// RED holds out this long before the robots are killed (won.inc).
+#define HOLD_TIME 300
 // Between waves, the cabinets are tried this long after the win: a payload
 // map's round restarts first (payload.inc).
 #define PLAY_CLOSETS_AFTER 8

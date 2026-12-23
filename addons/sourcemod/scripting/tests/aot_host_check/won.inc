@@ -29,7 +29,6 @@
 //               tried> walked=<units>
 // Included from payload.inc.
 
-#define HOLD_TIME 300
 #define WON_SPAWNS 7.0
 #define WON_OBJECTIVE 180
 #define WON_ATTACK 270
