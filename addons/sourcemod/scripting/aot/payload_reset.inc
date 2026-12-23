@@ -22,7 +22,7 @@
 // Both happen:
 //   - not after the mission's last wave, not once the next wave has started,
 //     not when the next wave is on another stage of the map, and not when a
-//     payload map's cart never left its start;
+//     payload map's cart never left its start and no point changed hands;
 // The restart:
 //   - nothing of a lost wave reaches the players: nobody lost anything. Mann
 //     vs. Machine says "wave failed" four ways, and none is sent: the round
@@ -136,6 +136,7 @@ public Action Timer_AotCartReset(Handle timer)
 {
     float progress = GetAotCartProgress();
     char skip[24];
+    char why[96];
     if (!AreAotMapRulesWanted())
     {
         strcopy(skip, sizeof(skip), "not_aot");
@@ -162,7 +163,7 @@ public Action Timer_AotCartReset(Handle timer)
         // The next stage's own restart puts the cart there (attack_stages.inc).
         strcopy(skip, sizeof(skip), "next_stage");
     }
-    else if (IsAotCartRound() && progress < AOT_CART_MOVED)
+    else if (IsAotCartRound() && progress < AOT_CART_MOVED && CheckAotPointsBack(why, sizeof(why)))
     {
         strcopy(skip, sizeof(skip), "cart_at_start");
     }
@@ -171,7 +172,6 @@ public Action Timer_AotCartReset(Handle timer)
         AotTrace("aot_cart_reset", "wave=%d progress=%.3f result=skipped reason=%s", GetAotWave(), progress, skip);
         return Plugin_Stop;
     }
-    char why[96];
     if (!g_AotPutBackFailed && PutAotMapBack(why, sizeof(why)))
     {
         g_AotPutBackRound = g_AotPayloadRoundAt;

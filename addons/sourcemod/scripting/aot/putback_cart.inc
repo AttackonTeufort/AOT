@@ -34,6 +34,12 @@ bool CheckAotCartsBack(char[] why, int maxlen)
             return false;
         }
     }
+    return CheckAotPointsBack(why, maxlen);
+}
+
+// True when every control point has its owner of the round start.
+bool CheckAotPointsBack(char[] why, int maxlen)
+{
     int point = -1;
     while ((point = FindEntityByClassname(point, "team_control_point")) != -1)
     {
