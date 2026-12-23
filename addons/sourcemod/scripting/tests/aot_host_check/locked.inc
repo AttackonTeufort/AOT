@@ -135,6 +135,11 @@ bool LockedTries(int standIn)
         return false;
     }
     int resource = FindEntityByClassname(-1, "tf_objective_resource");
+    // AOT counts BLU's gates before wave 1 only while it holds BLU (freed.inc).
+    if (HasLockedPoints(resource) && IsAttackMode() && g_FreedFirst[0] == -1 && ++g_LockedWaited < LOCKED_WAIT)
+    {
+        return true;
+    }
     int area = HasLockedPoints(resource) ? FindLockedArea(resource, GetClientTeam(standIn)) : -1;
     if (area == -1)
     {
