@@ -237,7 +237,8 @@ bool WonTick(int standIn)
         {
             return true;
         }
-        g_WonAgain = g_Captured > 0 ? 1 : 0;
+        // Slow robots can still be carrying the intel home as the time runs out.
+        g_WonAgain = g_Captured > 0 || (g_WonPlayed && StrEqual(g_PlayKind, "ctf")) ? 1 : 0;
     }
     else
     {
