@@ -19,6 +19,12 @@
 //     ground the robots can walk to (robot_reach.inc), and the zone with it.
 // A zone they can walk to stays where the map has it, and so does one that
 // rides on something. Only with the robots attacking: humans know the way.
+// A zone that is moved gets a model that is no brush: TF2 looks for the players
+// in a brush model's own shape, whatever size and solid type the entity has,
+// and that shape can be thousands of units from the entity's origin.
+// pd_mannsylvania opens its underworld in turns that start when its 30 s round
+// timer is over. AOT switches the map's timers off (map_rules.inc), so it
+// starts the turns itself as a wave begins.
 // The map's win is held back as well: with a finale of no length
 // (pd_snowville_event) TF2 ends the round on the last point before AOT sees
 // it, so AOT loses the wave on that point itself.
@@ -34,12 +40,15 @@
 #define AOT_PD_WAY_FOLLOW 96.0
 // A zone without a teleporter is not moved further than this.
 #define AOT_PD_ZONE_REACH 800.0
+// The model of a moved zone, which TF2 does not draw.
+#define AOT_PD_ZONE_MODEL "models/error.mdl"
 
 // The zone these are about, as an entity reference, and how the map had it.
 int g_AotPdWayZone = INVALID_ENT_REFERENCE;
 float g_AotPdZoneHome[3];
 float g_AotPdZoneMins[3];
 float g_AotPdZoneMaxs[3];
+char g_AotPdZoneModel[PLATFORM_MAX_PATH];
 // It is away from its place, and where; AOT turned it off.
 bool g_AotPdZonePut;
 float g_AotPdZoneAt[3];
@@ -51,6 +60,8 @@ int g_AotPdWay = INVALID_ENT_REFERENCE;
 float g_AotPdWayMiddle[3];
 float g_AotPdWayAt[3];
 bool g_AotPdBankHooked;
+// The map's timer that AOT ended, as an entity reference.
+int g_AotPdEndedTimer = INVALID_ENT_REFERENCE;
 
 // ---- The teleporters ---------------------------------------------------------------
 
@@ -254,7 +265,11 @@ void PutAotPdZone(int zone, const float spot[3])
     }
     if (!g_AotPdZonePut)
     {
-        RunAotScript(zone, "self.SetSolid(2);self.SetSize(Vector(-160,-160,-32),Vector(160,160,144))");
+        // Off the brush's solid type before the model that has no brush.
+        RunAotScript(zone, "self.SetSolid(2)");
+        PrecacheModel(AOT_PD_ZONE_MODEL);
+        SetEntityModel(zone, AOT_PD_ZONE_MODEL);
+        RunAotScript(zone, "self.SetSize(Vector(-160,-160,-32),Vector(160,160,144))");
     }
     g_AotPdZonePut = true;
     g_AotPdZoneAt = spot;
@@ -270,6 +285,7 @@ void ReturnAotPdZone()
     {
         if (g_AotPdZonePut)
         {
+            SetEntityModel(zone, g_AotPdZoneModel);
             RunAotScript(zone, "self.SetSolid(1);self.SetSize(Vector(%f,%f,%f),Vector(%f,%f,%f))", g_AotPdZoneMins[0], g_AotPdZoneMins[1], g_AotPdZoneMins[2],
                 g_AotPdZoneMaxs[0], g_AotPdZoneMaxs[1], g_AotPdZoneMaxs[2]);
             TeleportEntity(zone, g_AotPdZoneHome, NULL_VECTOR, NULL_VECTOR);
@@ -309,6 +325,7 @@ void KeepAotPdZoneInReach(int zone, int team)
         GetEntPropVector(zone, Prop_Data, "m_vecAbsOrigin", g_AotPdZoneHome);
         GetEntPropVector(zone, Prop_Data, "m_vecMins", g_AotPdZoneMins);
         GetEntPropVector(zone, Prop_Data, "m_vecMaxs", g_AotPdZoneMaxs);
+        GetEntPropString(zone, Prop_Data, "m_ModelName", g_AotPdZoneModel, sizeof(g_AotPdZoneModel));
         float middle[3];
         GetAotEntityCenter(zone, middle);
         FindAotPdWays(middle, team);
@@ -366,6 +383,34 @@ void ResetAotPdWays()
     g_AotPdWayCount = 0;
     g_AotPdWay = INVALID_ENT_REFERENCE;
     g_AotPdWayZone = INVALID_ENT_REFERENCE;
+}
+
+// ---- The map's turns ---------------------------------------------------------------
+
+// A wave starts with the robots attacking: what the map does when its round
+// timer is over. Only a timer without a setup (setup_gates.inc has the others),
+// and once in a round: the map's turns go on by themselves.
+void EndAotPdMapTimer()
+{
+    if (IsAotBluAttack())
+    {
+        return;
+    }
+    int timer = -1;
+    while ((timer = FindEntityByClassname(timer, "team_round_timer")) != -1)
+    {
+        if (GetEntProp(timer, Prop_Data, "m_iHammerID") == 0 || GetEntProp(timer, Prop_Send, "m_nSetupTimeLength") > 0)
+        {
+            continue;
+        }
+        if (AotEntRef(timer) != g_AotPdEndedTimer)
+        {
+            g_AotPdEndedTimer = AotEntRef(timer);
+            AotTrace("aot_pd_timer", "timer=%d ended=1", timer);
+            FireEntityOutput(timer, "OnFinished", timer);
+        }
+        return;
+    }
 }
 
 // ---- The last point ----------------------------------------------------------------

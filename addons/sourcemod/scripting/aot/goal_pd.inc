@@ -192,6 +192,10 @@ void StartAotPdWave(int logic)
     SetAotPdScore(logic, side, 0);
     g_AotPdTarget = INVALID_ENT_REFERENCE;
     g_AotPdTracedScore = -1;
+    if (UseAotPdScoring())
+    {
+        EndAotPdMapTimer();
+    }
     AotTrace("aot_pd_wave", "wave=%d had=%d max=%d", GetAotWave(), had, GetAotPdLogicInt(logic, "m_nMaxPoints"));
 }
 
