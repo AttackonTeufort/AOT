@@ -191,11 +191,11 @@ public Action OnAotHumanSound(int clients[MAXPLAYERS], int &numClients, char sam
     {
         entry = "Player.FallDamage";
     }
-    else if (StrContains(sample, "pl_fallpain", false) != -1 && IsAotRedRobot(entity))
+    else if (StrContains(sample, "pl_fallpain", false) != -1 && IsAotSoundRobot(entity))
     {
         entry = "MVM.FallDamageBots";
     }
-    else if (StrContains(sample, "mvm_player_died", false) != -1 && IsAotRedRobot(entity))
+    else if (StrContains(sample, "mvm_player_died", false) != -1 && IsAotSoundRobot(entity))
     {
         FormatEx(entry, sizeof(entry), "%s.MVM_Death", g_AotSoundClasses[view_as<int>(TF2_GetPlayerClass(entity))]);
     }
@@ -207,7 +207,7 @@ public Action OnAotHumanSound(int clients[MAXPLAYERS], int &numClients, char sam
 }
 
 // A robot of the mission's while the robots play RED.
-bool IsAotRedRobot(int client)
+bool IsAotSoundRobot(int client)
 {
     return IsAotRobotsRed() && IsAotMissionBot(client) && GetClientTeam(client) == view_as<int>(TFTeam_Red);
 }
@@ -251,7 +251,7 @@ bool SwapAotStep(int walker, char sample[PLATFORM_MAX_PATH], float &volume, int 
         int water = GetEntProp(walker, Prop_Data, "m_nWaterLevel");
         FormatEx(entry, sizeof(entry), "%s.Step%s", water >= 2 ? "Wade" : (water == 1 ? "Water" : "Concrete"), g_AotStepLeft[walker] ? "Left" : "Right");
     }
-    else if (!robotStep && IsAotRedRobot(walker) && !GetEntProp(walker, Prop_Send, "m_bIsMiniBoss") && !TF2_IsPlayerInCondition(walker, TFCond_Disguised))
+    else if (!robotStep && IsAotSoundRobot(walker) && !GetEntProp(walker, Prop_Send, "m_bIsMiniBoss") && !TF2_IsPlayerInCondition(walker, TFCond_Disguised))
     {
         entry = "MVM.BotStep";
     }
@@ -302,7 +302,7 @@ bool SwapAotVoice(int speaker, char sample[PLATFORM_MAX_PATH])
     {
         found = FindAotHumanLine(sample, line);
     }
-    else if (!robotLine && IsAotRedRobot(speaker))
+    else if (!robotLine && IsAotSoundRobot(speaker))
     {
         found = (GetEntProp(speaker, Prop_Send, "m_bIsMiniBoss") && FindAotRobotLine(sample, "mght", "_mvm_m_", line)) || FindAotRobotLine(sample, "norm", "_mvm_", line);
     }
