@@ -12,7 +12,10 @@
 // the stand-in kills every robot but the support ones, up to REQUIRED_KILL
 // seconds, until AOT's aot_wave_kill trace or a death of the stand-in by the
 // world says that TF2 has come to it. Then it lives, or not, for
-// REQUIRED_WATCH seconds, and takes the objective as always.
+// REQUIRED_WATCH seconds, and takes the objective as always. When no robot the
+// wave waits for has come for REQUIRED_STALL seconds, the support robots die
+// too, as in a real fight, and TF2 says for a moment why its next group waits.
+// When no support robot is left at the end, the wave is won at once (watch=0).
 // With the humans on RED the world must not kill the stand-in in the whole
 // play either.
 //   [HOSTCHECK] SPARED map=<map> support=<0|1: wave 1 has support robots>
@@ -24,6 +27,8 @@
 
 #define REQUIRED_KILL 240
 #define REQUIRED_WATCH 20
+#define REQUIRED_STALL 15
+#define REQUIRED_STALL_SAY 3
 #define REQUIRED_ICON_NORMAL 1
 #define REQUIRED_ICON_SUPPORT 2
 
@@ -32,6 +37,7 @@ bool g_RequiredSupport;
 bool g_RequiredSeen;
 bool g_RequiredCounting;
 int g_RequiredTicks;
+int g_RequiredIdle;
 int g_RequiredWatched;
 int g_RequiredAlive;
 int g_RequiredDied;
@@ -48,6 +54,7 @@ void ResetRequired()
     g_RequiredSeen = false;
     g_RequiredCounting = false;
     g_RequiredTicks = 0;
+    g_RequiredIdle = 0;
     g_RequiredWatched = 0;
     g_RequiredAlive = 0;
     g_RequiredDied = 0;
@@ -102,7 +109,7 @@ bool RequiredTick(int standIn)
         {
             TF2_RespawnPlayer(standIn);
         }
-        KillRobots(standIn, true);
+        KillRequired(standIn);
         return true;
     }
     if (g_RequiredWatched == 0)
@@ -124,6 +131,25 @@ bool RequiredTick(int standIn)
         return false;
     }
     return true;
+}
+
+// One second of killing the robots the wave waits for.
+void KillRequired(int standIn)
+{
+    int killed = g_Killed;
+    KillRobots(standIn, true);
+    g_RequiredIdle = g_Killed > killed ? 0 : g_RequiredIdle + 1;
+    if (g_RequiredIdle == REQUIRED_STALL)
+    {
+        ServerCommand("developer 1; tf_populator_debug 1");
+    }
+    else if (g_RequiredIdle == REQUIRED_STALL + REQUIRED_STALL_SAY)
+    {
+        ServerCommand("developer 0; tf_populator_debug 0");
+        PrintToServer("[HOSTCHECK] STALL killed=%d support=%d", g_Killed, CountRequiredLeft());
+        KillRobots(standIn);
+        g_RequiredIdle = 0;
+    }
 }
 
 int CountRequiredLeft()

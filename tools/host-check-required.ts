@@ -23,13 +23,14 @@ export function sparedProblems(report: Spared): string[] {
 	const problems: string[] = [];
 	if (died !== 0) problems.push(`the world killed the human ${died} times once the robots the wave needs were gone`);
 	if (number("seen") === 0) problems.push("the robots the wave needs were never all gone, so nothing was checked");
-	else if (!(number("alive") > 0)) problems.push("the human was never alive in the watch");
+	else if (number("watch") > 0 && !(number("alive") > 0)) problems.push("the human was never alive in the watch");
 	return problems;
 }
 
 export function sparedSummary(report: Spared): string {
 	if (report.get("attack") === "0") return "the world never killed the human";
 	if (report.get("support") === "0") return "wave 1 has no support robots, so nothing to check";
+	if (report.get("watch") === "0") return "no support robot was left, so the wave ended at once and the human lived";
 	return `the human lived on with ${report.get("left")} robots left (alive ${report.get("alive")} of ${report.get("watch")} seconds)`;
 }
 

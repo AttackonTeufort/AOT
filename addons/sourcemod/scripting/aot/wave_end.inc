@@ -15,9 +15,13 @@
 // until BLU's time ran out (cp_outpost, exp_treacherous_waters, #101).
 // TF2 does it in the think of its population manager (info_populator), by
 // CTFPlayer::CommitSuicide. While that entity thinks, AOT drops the call for a
-// human on BLU. A human's own "kill" or "explode" and a team change come at
-// other times and work as always. The wave goes on as before: destroying the
-// support robots that are left wins it, and so does the objective.
+// human on BLU. Seen on servers: with no support robot left, the same kill
+// comes once more on the next tick, outside that think, and then the wave ends.
+// So from the first such kill until the wave is over AOT drops every suicide
+// with TF2's arguments (explode, not forced) that the human did not ask for. A
+// human's own "kill" or "explode" and a team change work as always. The wave
+// goes on as before: destroying the support robots that are left wins it, and
+// so does the objective.
 // The function is found by its name in the server's library
 // (gamedata/aot.games.txt). Where that is not possible (Windows) AOT sees the
 // first such kill, and from then on, until the wave ends, BLU's humans count
@@ -30,8 +34,13 @@
 DynamicDetour g_AotSuicideDetour;
 // TF2's population manager is thinking right now.
 bool g_AotPopulating;
+// The ticks its last think began and ended on, for the trace.
+int g_AotPopulateTick;
+int g_AotPopulatedTick;
 // This wave's kill was seen, and is in the log.
 bool g_AotEndKillSeen;
+// The tick a human asked for their own "explode" on.
+int g_AotOwnExplodeTick[MAXPLAYERS + 1];
 // The humans that count as dead for the running think.
 int g_AotEndHidden[MAXPLAYERS];
 int g_AotEndHiddenCount;
@@ -39,6 +48,7 @@ int g_AotEndHiddenCount;
 void InitAotWaveEnd()
 {
     HookEvent("player_death", OnAotWaveEndDeath);
+    AddCommandListener(OnAotOwnExplode, "explode");
     HookEvent("mvm_begin_wave", OnAotWaveEndReset, EventHookMode_PostNoCopy);
     HookEvent("mvm_wave_failed", OnAotWaveEndReset, EventHookMode_PostNoCopy);
     // Before every other handler of the won wave: it fires in the think.
@@ -77,6 +87,7 @@ void HandleAotWaveEndEntity(int entity, const char[] classname)
 public void OnAotPopulatorThink(int entity)
 {
     g_AotPopulating = true;
+    g_AotPopulateTick = GetGameTickCount();
     if (g_AotSuicideDetour != null || !g_AotEndKillSeen)
     {
         return;
@@ -94,6 +105,7 @@ public void OnAotPopulatorThink(int entity)
 public void OnAotPopulatorThinkPost(int entity)
 {
     g_AotPopulating = false;
+    g_AotPopulatedTick = GetGameTickCount();
     ShowAotEndHidden();
 }
 
@@ -109,14 +121,32 @@ void ShowAotEndHidden()
     g_AotEndHiddenCount = 0;
 }
 
+public Action OnAotOwnExplode(int client, const char[] command, int argc)
+{
+    if (client > 0)
+    {
+        g_AotOwnExplodeTick[client] = GetGameTickCount();
+    }
+    return Plugin_Continue;
+}
+
 public MRESReturn OnAotCommitSuicide(int client, DHookParam params)
 {
     if (!IsAotBluHuman(client))
     {
         return MRES_Ignored;
     }
-    AotTrace("aot_suicide", "client=%d tick=%d thinking=%d alive=%d explode=%d force=%d", client, GetGameTickCount(), g_AotPopulating, IsPlayerAlive(client), params.Get(1), params.Get(2));
-    if (!g_AotPopulating)
+    int tick = GetGameTickCount();
+    bool explode = params.Get(1);
+    bool force = params.Get(2);
+    bool own = g_AotOwnExplodeTick[client] == tick;
+    bool drop = !own && (g_AotPopulating || (g_AotEndKillSeen && explode && !force));
+    if (!g_AotEndKillSeen || !g_AotPopulating)
+    {
+        AotTrace("aot_suicide", "client=%d tick=%d thinking=%d began=%d ended=%d alive=%d explode=%d force=%d own=%d drop=%d", client, tick, g_AotPopulating,
+            g_AotPopulateTick, g_AotPopulatedTick, IsPlayerAlive(client), explode, force, own, drop);
+    }
+    if (!drop)
     {
         return MRES_Ignored;
     }
