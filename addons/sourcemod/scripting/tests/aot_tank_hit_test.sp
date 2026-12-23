@@ -16,6 +16,8 @@
 //      each stop (rocket, Direct Hit rocket, the same x2.6, pipe, arrow). Then
 //      rockets that land beside the Tank and rockets that fly past its edge:
 //      where they went off and what they did. While it drives: a volley more.
+//      A shot at a stopped Tank that missed is fired once more: only a point
+//      that misses twice counts.
 //      When AOT puts the Tank back on its track in the middle of that, the stop
 //      is taken again where the Tank is then;
 //   4. the first Tank drives freely for a while: how smoothly the payload bar
@@ -325,6 +327,11 @@ public Action Timer_Tick(Handle timer)
             else if (now - g_LastShotAt >= FLY)
             {
                 CountShots();
+                if (PlanAgain())
+                {
+                    g_LastShotAt = now;
+                    return Plugin_Continue;
+                }
                 float moved = GetVectorDistance(origin, g_StopAt);
                 if (moved > 1.0)
                 {

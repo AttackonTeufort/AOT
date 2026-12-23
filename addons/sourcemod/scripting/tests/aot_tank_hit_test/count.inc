@@ -85,6 +85,7 @@ void DropShots()
     }
     g_Shots.Clear();
     g_Plan.Clear();
+    g_Again.Clear();
 }
 
 void CountShots()
@@ -101,9 +102,18 @@ void CountShots()
         if (shot.kind == KIND_STOP || shot.kind == KIND_DRIVE)
         {
             int drive = shot.kind == KIND_DRIVE ? 1 : 0;
-            g_Fired[drive][g_Size][shot.side][shot.weapon]++;
             // A rocket that touched it went off on it; an arrow and a pipe have to have hurt it too.
-            if (shot.touched && (shot.weapon <= WEAPON_FAST || shot.blows > 0))
+            bool hit = shot.touched && (shot.weapon <= WEAPON_FAST || shot.blows > 0);
+            if (!hit && drive == 0 && !g_SecondTry)
+            {
+                int again = g_Again.Push(shot.kind);
+                g_Again.Set(again, shot.weapon, 1);
+                g_Again.Set(again, shot.side, 2);
+                g_Again.Set(again, shot.what, 3);
+                continue;
+            }
+            g_Fired[drive][g_Size][shot.side][shot.weapon]++;
+            if (hit)
             {
                 g_Hits[drive][g_Size][shot.side][shot.weapon]++;
             }
@@ -157,6 +167,7 @@ int PrintShots()
     int missed = 0;
     PrintToServer("[TANKHIT] STRAIGHT box=%d/%d", g_Straight[1], g_Straight[0]);
     PrintToServer("[TANKHIT] NO_HIT_BOX bullets=%d through=%d", g_Bare[0], g_Bare[1]);
+    PrintToServer("[TANKHIT] SECOND_TRY shots=%d", g_AgainAll);
     PrintToServer("[TANKHIT] BEHIND_GROUND shots_not_fired=%d", g_BehindGround);
     for (int size = 0; size <= g_Size && size < SIZES; size++)
     {

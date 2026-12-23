@@ -11,6 +11,9 @@
 // How far behind the seen surface a trace still looks for the Tank, at TF2's own size.
 #define TRACE_ON 60.0
 #define ROOM_LEAST 40.0
+// A bullet at the very edge of a hit box may pass it: it is tried this much
+// further up, down and to the sides too, in units.
+#define EDGE 2.0
 #define FLOOR_DEEP 400.0
 
 enum
@@ -84,6 +87,11 @@ enum struct Shot
 ArrayList g_Shots;
 // [kind, weapon, side, what], fired from the end.
 ArrayList g_Plan;
+// Shots at a stopped Tank that it did not take, as rows of g_Plan: now and then
+// one meets another shot or a robot. Each is fired once more, and counts then.
+ArrayList g_Again;
+bool g_SecondTry;
+int g_AgainAll;
 int g_Launchers[LAUNCHERS] = { INVALID_ENT_REFERENCE, ... };
 int g_RocketDamage;
 int g_StrayBlows;
@@ -112,6 +120,7 @@ void InitShots()
 {
     g_Shots = new ArrayList(sizeof(Shot));
     g_Plan = new ArrayList(4);
+    g_Again = new ArrayList(4);
     // The damage is the field after m_iDeflected.
     g_RocketDamage = FindSendPropInfo("CTFProjectile_Rocket", "m_iDeflected") + 4;
 }
@@ -129,6 +138,8 @@ void Plan(int kind, int weapon, int side, int what)
 void PlanStop()
 {
     g_Plan.Clear();
+    g_Again.Clear();
+    g_SecondTry = false;
     for (int launcher = 0; launcher < LAUNCHERS; launcher++)
     {
         for (int side = 0; side < SIDE_TOP; side++)
@@ -147,6 +158,23 @@ void PlanStop()
     {
         Plan(KIND_STOP, WEAPON_ROCKET + (index + g_Stop) % (WEAPONS - WEAPON_ROCKET), g_Points.Get(index, 0), index);
     }
+}
+
+// The stop's missed shots once more. False when there are none or they had their second try.
+bool PlanAgain()
+{
+    if (g_SecondTry || g_Again.Length == 0)
+    {
+        return false;
+    }
+    g_SecondTry = true;
+    for (int row = 0; row < g_Again.Length; row++)
+    {
+        Plan(g_Again.Get(row, 0), g_Again.Get(row, 1), g_Again.Get(row, 2), g_Again.Get(row, 3));
+    }
+    g_AgainAll += g_Again.Length;
+    g_Again.Clear();
+    return true;
 }
 
 void PlanVolley()
@@ -253,7 +281,7 @@ void TraceAll(int tank)
         ScaleVector(end, -TRACE_ON * scale);
         AddVectors(target, end, end);
         TR_TraceRayFilter(start, end, MASK_SHOT, RayType_EndPoint, Filter_Tank, tank);
-        CountTrace(index, side, WEAPON_BULLET, TR_GetEntityIndex() == tank, room, start);
+        CountTrace(index, side, WEAPON_BULLET, TR_GetEntityIndex() == tank || BulletBeside(tank, start, end), room, start);
         TR_ClipRayToEntity(start, end, MASK_SOLID, RayType_EndPoint, tank);
         CountTrace(index, side, WEAPON_BOX, TR_DidHit(), room, start);
         SideOut(tank, side, away);
@@ -266,6 +294,28 @@ void TraceAll(int tank)
         g_Straight[0]++;
         g_Straight[1] += TR_DidHit() ? 1 : 0;
     }
+}
+
+// Whether a bullet that passed the Tank hits it a little beside its way. The
+// trace that hit, or the last one, is the one to read afterwards.
+bool BulletBeside(int tank, const float start[3], const float end[3])
+{
+    for (int look = 0; look < 6; look++)
+    {
+        float from[3];
+        float to[3];
+        from = start;
+        to = end;
+        float off = look % 2 == 0 ? EDGE : -EDGE;
+        from[2 - look / 2] += off;
+        to[2 - look / 2] += off;
+        TR_TraceRayFilter(from, to, MASK_SHOT, RayType_EndPoint, Filter_Tank, tank);
+        if (TR_GetEntityIndex() == tank)
+        {
+            return true;
+        }
+    }
+    return false;
 }
 
 void FireAt(int tank, int standIn, int kind, int weapon, int side, int index)
