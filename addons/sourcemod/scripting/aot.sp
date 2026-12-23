@@ -76,6 +76,7 @@
 #include "aot/map_rules.inc"
 #include "aot/setup_gates.inc"
 #include "aot/blu_gates.inc"
+#include "aot/blu_barrier.inc"
 #include "aot/nav_distance.inc"
 #include "aot/engineer_nests.inc"
 #include "aot/spawn_room.inc"
@@ -125,6 +126,8 @@
 #include "aot/putback_money.inc"
 #include "aot/blu_upgrades.inc"
 #include "aot/spawn_station.inc"
+#include "aot/blu_free.inc"
+#include "aot/blu_free_hold.inc"
 #include "aot/blu_hud.inc"
 #include "aot/payload_hud.inc"
 #include "aot/blu_attack.inc"
@@ -222,6 +225,7 @@ public void OnMapStart()
 {
     PrecacheSound(AOT_MARKER_SOUND, true);
     OnAotMarkerHideMapStart();
+    StartAotBluBarrier();
 }
 
 public void OnConfigsExecuted()

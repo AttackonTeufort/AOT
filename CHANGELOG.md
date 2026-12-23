@@ -2,27 +2,27 @@
 
 What changed in each Attack on Teufort release, for server owners. Each section is that release's notes on GitHub.
 
-## 1.5.12
+## 1.5.11
 
-Humans attacking as BLU take points on attack/defend maps faster, maps with a point part and a cart part run both, and humans on BLU sound like humans.
+Humans attacking as BLU no longer die at every respawn once the robots a wave needs are destroyed, a won wave no longer restarts the round in any mode, and BLU's spawn gates shut again before the next wave.
 
 ### Changed
 
 - **Attack/defend points take twice the map's own time, not up to five times.** Humans attacking as BLU on maps such as cp_outpost, cp_dustbowl and cp_gravelpit race the clock, but their captures were slowed as much as on 5CP maps: with two players on a tf2x1000 server a 14 second point took 85 seconds. It takes about 37 now, every player on the point speeds it up, and it falls back at the map's own speed. Maps where the humans defend and 5CP maps such as cp_badlands stay as they were. New settings: `aot_cp_ad_cap_time` (2.0), `aot_cp_ad_cappers` (0: all) and `aot_cp_ad_decay` (0: the map's own). A server's own `aot.cfg` needs no change.
 
-### Fixed
-
-- **Maps with a point part and a cart part play both.** cppl_gavle starts with control points and goes on with a payload cart. AOT took it for a payload map in both, also in the first, which has no cart. It now looks at each part as its round starts: points in the first, the cart and its Tanks in the second. With humans defending, every wave is the map's first part. With humans attacking as BLU, the waves go through all parts.
-
-- **Humans on BLU no longer sound like robots.** TF2 gives everyone on BLU robot footsteps, a robot voice and robot fall and death sounds in Mann vs. Machine. Humans on BLU get their normal ones now. As a server cannot see what floor a player walks on, their steps sound like concrete everywhere, or like water in water. Turn it off with `aot_blu_human_sounds 0`.
-
-## 1.5.11
-
-Humans attacking as BLU no longer die at every respawn once the robots a wave needs are destroyed.
+- **A won wave restarts nothing, in every mode.** On King of the Hill, Capture the Flag, Arena, Player Destruction, Robot Destruction, Special Delivery, PASS Time, VSH, Zombie Infection and payload race maps the wave used to end with a round win, which put everybody back in spawn. The wave ends as in Mann vs. Machine now, on control point and payload maps too: players keep their place, buildings, money and upgrades, and AOT puts the points, clocks, doors, carts and intel back for the next wave. A lost wave still restarts the round. So does a map that goes on to its next stage, and pl_frontier_final, whose cart cannot be put back. Where AOT cannot end a wave this way it restarts the round as before and says why in the log.
 
 ### Fixed
 
 - **BLU's humans live on after the last robot a wave needs.** Once only support robots were left, TF2 killed every player on BLU, again at every respawn, until the time ran out. It does this to clear out the robots, which play RED when the humans attack. AOT keeps the humans alive now: they can destroy the robots that are left or take the objective until the clock runs out. A player's own `kill` and `explode` work as before. The release has a new file for this, `addons/sourcemod/gamedata/aot.games.txt`: copy it with the plugin.
+
+- **BLU's spawn gates are shut again before every wave.** Some maps, such as cp_outpost, delete their setup gates once they have opened. After a won wave the gates were gone, and players were held in the spawn by something they could not see. AOT makes the gates again, shut, and they open as the next wave begins. A gate that shuts on a player moves the player out of it. Where a spawn has no gate of its own, players see blue beams across the exit until the wave begins.
+
+- **BLU players who cannot move are freed.** A second after a wave begins, and after each respawn, AOT checks every human on BLU: one that is frozen or wedged in the map is freed at once. During the wave it frees one who tries to walk with nothing in the way and gets nowhere. The server log says for every wave how many can move, and for each player it frees what held them.
+
+- **Maps with a point part and a cart part play both.** cppl_gavle starts with control points and goes on with a payload cart. AOT took it for a payload map in both, also in the first, which has no cart. It now looks at each part as its round starts: points in the first, the cart and its Tanks in the second. With humans defending, every wave is the map's first part. With humans attacking as BLU, the waves go through all parts.
+
+- **Humans on BLU no longer sound like robots.** TF2 gives everyone on BLU robot footsteps, a robot voice and robot fall and death sounds in Mann vs. Machine. Humans on BLU get their normal ones now. As a server cannot see what floor a player walks on, their steps sound like concrete everywhere, or like water in water. Turn it off with `aot_blu_human_sounds 0`.
 
 ## 1.5.10
 

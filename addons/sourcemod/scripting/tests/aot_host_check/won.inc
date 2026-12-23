@@ -19,7 +19,7 @@
 //  4. Wave 2: attacking, the stand-in completes the objective once more and
 //     wins, when the mission has a third wave. Defending, the robots take a
 //     point or the intel again if they did in wave 1; else one must walk
-//     WON_WALK units.
+//     WON_WALK units, take the intel or move a cart WON_CART of its way.
 // One line a map:
 //   [HOSTCHECK] WON map=<map> by=<objective|robots> did=<...> finish=<done|
 //               restart|next_stage|robots> how=<put_back|restart|skipped|none>
@@ -29,11 +29,14 @@
 //               tried> walked=<units>
 // Included from payload.inc.
 
+#include "freed.inc"
+
 #define WON_SPAWNS 7.0
 #define WON_OBJECTIVE 180
 #define WON_ATTACK 270
 #define WON_WALK_TIME 90
 #define WON_WALK 400.0
+#define WON_CART 0.03
 
 float g_WonAt;
 bool g_WonAlive;
@@ -52,6 +55,9 @@ int g_WonTicks;
 int g_WonAgain;
 int g_WonCaptured;
 float g_WonWalked;
+// The robots took the intel or moved a cart; each cart's place before (-1).
+bool g_WonPlayed;
+float g_WonCart[4];
 float g_WonFrom[MAXPLAYERS + 1][3];
 bool g_WonSeen[MAXPLAYERS + 1];
 bool g_WonHooked;
@@ -80,7 +86,9 @@ void ResetWon()
     g_WonAgain = -1;
     g_WonCaptured = 0;
     g_WonWalked = 0.0;
+    g_WonPlayed = false;
     g_HoldLocked = false;
+    ResetFreed();
     for (int kind = 0; kind < 3; kind++)
     {
         g_WonDiffs[kind] = 0;
@@ -109,6 +117,7 @@ public void Event_WonSpawn(Event event, const char[] name, bool dontBroadcast)
 
 void WonSawTrace(const char[] kind, const char[] detail)
 {
+    FreedSawTrace(kind, detail);
     if (g_WonStep != 0)
     {
         return;
@@ -218,6 +227,7 @@ bool WonTick(int standIn)
         return WonAttackTick(standIn);
     }
     WonWalkTick();
+    WonPlayedTick();
     bool running = GameRules_GetRoundState() == RoundState_RoundRunning;
     if (g_PutbackStep == 0 && g_WonCaptured > 0)
     {
@@ -229,11 +239,11 @@ bool WonTick(int standIn)
     }
     else
     {
-        if (g_WonWalked < WON_WALK && running && g_WonTicks < WON_WALK_TIME)
+        if (g_WonWalked < WON_WALK && !g_WonPlayed && running && g_WonTicks < WON_WALK_TIME)
         {
             return true;
         }
-        g_WonAgain = g_WonWalked >= WON_WALK ? 1 : 0;
+        g_WonAgain = g_WonWalked >= WON_WALK || g_WonPlayed ? 1 : 0;
     }
     if (g_PutbackStep == 0)
     {
@@ -266,6 +276,26 @@ bool WonAttackTick(int standIn)
     g_Wave2 = 0;
     g_PlayTicks = PLAY_CLOSETS_AFTER;
     return true;
+}
+
+// The intel is not at home, or a cart is WON_CART of its track further.
+void WonPlayedTick()
+{
+    int flag = -1;
+    while ((flag = FindEntityByClassname(flag, "item_teamflag")) != -1)
+    {
+        g_WonPlayed = g_WonPlayed || GetEntProp(flag, Prop_Send, "m_nFlagStatus") != 0;
+    }
+    int watcher = -1;
+    for (int slot = 0; slot < sizeof(g_WonCart) && (watcher = FindEntityByClassname(watcher, "team_train_watcher")) != -1; slot++)
+    {
+        float progress = GetEntPropFloat(watcher, Prop_Send, "m_flTotalProgress");
+        if (g_WonTicks == 1)
+        {
+            g_WonCart[slot] = progress;
+        }
+        g_WonPlayed = g_WonPlayed || progress - g_WonCart[slot] >= WON_CART;
+    }
 }
 
 // The farthest a robot is from where it was first seen in wave 2.
@@ -335,6 +365,7 @@ void SetHillCapture(int team, bool allowed)
 
 void PrintWon(const char[] map)
 {
+    PrintFreed(map);
     if (!g_WaveWon || g_Wave2 == -1)
     {
         return;

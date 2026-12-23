@@ -80,6 +80,9 @@ ArrayList g_AotKeptKeys;
 ArrayList g_AotThings;
 // The names of the doors the map's triggers open.
 StringMap g_AotTriggerDoors;
+// The names of the doors that open again by themselves each time they shut
+// (rd_asteroid's vault doors): they never stand still, so nothing to put back.
+StringMap g_AotCyclingDoors;
 float g_AotRecordAt;
 float g_AotRecordProgress;
 // Each team's respawn wave time: maps change them at their checkpoints.
@@ -93,6 +96,7 @@ void ResetAotRecord()
     delete g_AotKeptKeys;
     delete g_AotThings;
     delete g_AotTriggerDoors;
+    delete g_AotCyclingDoors;
     g_AotRecordAt = 0.0;
 }
 
@@ -167,6 +171,10 @@ void RecordAotMap()
         ReadAotThing(entity, state);
         GetEntPropString(entity, Prop_Data, "m_iName", name, sizeof(name));
         state.automatic = name[0] != '\0' && strncmp(classname, "func_door", 9) == 0 && IsAotNameListed(g_AotTriggerDoors, name);
+        if (state.toggle != AOT_NO_STATE && IsAotNameListed(g_AotCyclingDoors, name))
+        {
+            state.toggle = AOT_NO_STATE;
+        }
         g_AotThings.PushArray(state);
         WatchAotOnceOutputs(entity, hammer);
     }
@@ -196,7 +204,7 @@ void RefreshAotRecord()
         }
         ReadAotThing(entity, now);
         now.automatic = was.automatic;
-        if (was.automatic)
+        if (was.automatic || was.toggle == AOT_NO_STATE)
         {
             now.toggle = was.toggle;
         }

@@ -14,18 +14,22 @@
 //     about 15 seconds before the wave. Between waves AOT holds that output
 //     back. At the wave's start the map's timer ends its setup for real
 //     (attack_timer.inc), and the map opens its gates itself, with its own
-//     sounds and relays. A lost wave
-//     restarts the round, which shuts the gates again.
-//   - A won wave restarts nothing (wave_finish.inc), and the gates stay open. A moment after it AOT closes them (blu_gates_lump.inc says
-//     which doors they are); a gate with a player in it waits until it is
-//     free. When the next wave begins AOT opens what it closed: the map's
-//     timer is out of its setup then and would not open them again.
-//   - A map without such gates (a door that opens for any BLU player, or no
-//     door at all): a BLU human who spawned between waves and walks out of
+//     sounds and relays. A lost wave restarts the round, which shuts the
+//     gates again.
+//   - A won wave restarts nothing (wave_finish.inc), and the gates stay open.
+//     A moment after it AOT closes them (blu_gates_lump.inc says which doors
+//     they are); a gate with a player in it waits until it is free. A gate
+//     that killed itself as it opened (cp_outpost, #104) was made again,
+//     shut, by the put back a moment earlier. When the next wave begins AOT
+//     opens what it closed: the map's timer is out of its setup then and
+//     would not open them again.
+//   - An exit without such a gate (a door that opens for any BLU player, or
+//     no door at all): a BLU human who spawned between waves and walks out of
 //     BLU's respawn room is put back inside, where it last stood, until the
-//     wave starts. A human respawned as a wave is won spawned with the wave
-//     still running: when AOT closes the gates it is held too, if it stands
-//     in the room. A living human who kept its place after a wave (it is out
+//     wave starts, and sees a barrier there (blu_barrier.inc). A human
+//     respawned as a wave is won spawned with the wave still running: when
+//     AOT closes the gates it is held too, if it stands in the room. A living
+//     human who kept its place after a wave (it is out
 //     of the room then) walks where it likes.
 // aot_blu_spawn_hold 0 switches both off. Included from aot.sp.
 
@@ -37,11 +41,12 @@
 // payload_reset.inc), and a gate in use is tried again this often.
 #define AOT_BLU_GATES_CLOSE_DELAY 3.0
 #define AOT_BLU_GATES_CLOSE_AGAIN 1.0
-// func_door's m_toggle_state (TS_AT_TOP, TS_AT_BOTTOM, TS_GOING_UP,
-// TS_GOING_DOWN in the SDK): open, closed, opening, closing.
-#define AOT_BLU_GATE_OPEN 0
+// After a round start: the map has set its gates up, and AOT says what they are.
+#define AOT_BLU_GATES_LOOK_DELAY 3.0
+// A shut gate this near a human out of the room keeps it in by itself.
+#define AOT_BLU_GATE_NEAR 768.0
+// func_door's m_toggle_state (TS_AT_BOTTOM, TS_GOING_DOWN in the SDK).
 #define AOT_BLU_GATE_CLOSED 1
-#define AOT_BLU_GATE_OPENING 2
 #define AOT_BLU_GATE_CLOSING 3
 
 ConVar g_CvarAotBluSpawnHold;
@@ -53,7 +58,8 @@ float g_AotBluHeldAt[MAXPLAYERS + 1][3];
 float g_AotBluHeldHintAt[MAXPLAYERS + 1];
 // Put back since it spawned: traced once, not at every touch or tick.
 bool g_AotBluHeldTraced[MAXPLAYERS + 1];
-// The map's setup outputs held back this round, and humans put back.
+// The map's setup outputs held back this round, and the humans put back since
+// the last wave began, each counted once.
 int g_AotBluGatesHeld;
 int g_AotBluHeldBack;
 // The gate doors AOT closed after a won wave (entity references), for the
@@ -62,6 +68,7 @@ ArrayList g_AotBluGatesClosed;
 int g_AotBluGatesSerial;
 // The humans in the room are held once per won wave, not at each try again.
 bool g_AotBluGatesHoldDone;
+bool g_AotBluGatesLookDue;
 
 void InitAotBluGates()
 {
@@ -105,17 +112,34 @@ public void OnAotBluGatesRoundStart(Event event, const char[] name, bool dontBro
     g_AotBluHeldBack = 0;
     // The restart made the gates again, shut.
     g_AotBluGatesClosed.Clear();
+    if (!g_AotBluGatesLookDue)
+    {
+        g_AotBluGatesLookDue = true;
+        CreateTimer(AOT_BLU_GATES_LOOK_DELAY, Timer_AotBluGatesLook);
+    }
+}
+
+// Before wave 1 and after a lost wave: for the log only.
+public Action Timer_AotBluGatesLook(Handle timer)
+{
+    g_AotBluGatesLookDue = false;
+    if (!g_AotNavGatesOpen && IsAotBluSpawnHeld())
+    {
+        SayAotBluGates("round", 0, 0);
+    }
+    return Plugin_Stop;
 }
 
 public void OnAotBluGatesWaveBegin(Event event, const char[] name, bool dontBroadcast)
 {
     g_AotBluGatesSerial++;
     int opened = OpenAotBluGatesClosed();
-    if (IsAotBluAttack() && (g_AotBluGatesHeld > 0 || g_AotBluHeldBack > 0 || opened > 0))
+    if (IsAotBluAttack() && AreAotMapRulesWanted())
     {
         LogMessage("AOT: wave %d begins on %s: BLU's spawn opens (setup outputs held back: %d, humans kept inside: %d, gates AOT opens again: %d)", GetAotWave(), g_AotMap, g_AotBluGatesHeld, g_AotBluHeldBack, opened);
         AotTrace("aot_blu_gates", "open=wave held=%d kept=%d reopened=%d", g_AotBluGatesHeld, g_AotBluHeldBack, opened);
     }
+    g_AotBluHeldBack = 0;
     for (int client = 1; client <= MaxClients; client++)
     {
         ForgetAotBluHold(client);
@@ -140,7 +164,8 @@ public Action Timer_AotBluGatesClose(Handle timer, any serial)
     {
         return Plugin_Stop;
     }
-    if (!g_AotBluGatesHoldDone)
+    bool first = !g_AotBluGatesHoldDone;
+    if (first)
     {
         g_AotBluGatesHoldDone = true;
         // HoldAotBluSpawnExit lets go at once of whoever stands out of the room.
@@ -153,51 +178,96 @@ public Action Timer_AotBluGatesClose(Handle timer, any serial)
             }
         }
     }
-    static const char classes[][] = { "func_door", "func_door_rotating" };
-    int gates;
     int closed;
     int waiting;
-    for (int kind = 0; kind < sizeof(classes); kind++)
+    int door = -1;
+    while ((door = FindEntityByClassname(door, "func_door*")) != -1)
     {
-        int door = -1;
-        while ((door = FindEntityByClassname(door, classes[kind])) != -1)
+        if (!IsAotBluGate(door) || IsAotBluGateShut(door))
         {
-            if (!IsAotBluGate(door))
-            {
-                continue;
-            }
-            gates++;
-            int state = GetEntProp(door, Prop_Data, "m_toggle_state");
-            if (state != AOT_BLU_GATE_OPEN && state != AOT_BLU_GATE_OPENING)
-            {
-                continue;
-            }
-            // A door closing on a player blocks or hurts it.
-            if (IsAotPlayerNear(door))
-            {
-                waiting++;
-                continue;
-            }
-            AcceptEntityInput(door, "Close");
-            int ref = EntIndexToEntRef(door);
-            if (g_AotBluGatesClosed.FindValue(ref) == -1)
-            {
-                g_AotBluGatesClosed.Push(ref);
-            }
-            closed++;
+            continue;
         }
+        // A door closing on a player blocks or hurts it.
+        if (IsAotPlayerNear(door))
+        {
+            waiting++;
+            continue;
+        }
+        AcceptEntityInput(door, "Close");
+        int ref = EntIndexToEntRef(door);
+        if (g_AotBluGatesClosed.FindValue(ref) == -1)
+        {
+            g_AotBluGatesClosed.Push(ref);
+        }
+        closed++;
     }
-    if (closed > 0)
+    if (first || closed > 0)
     {
-        // TF2 already counts the next wave here.
-        LogMessage("AOT: BLU's gates on %s close until wave %d begins (%d of %d gate doors closed now, %d wait for a player in the way)", g_AotMap, GetAotWave(), closed, gates, waiting);
-        AotTrace("aot_blu_gates", "closed=%d gates=%d waiting=%d", closed, gates, waiting);
+        SayAotBluGates("won", closed, waiting);
     }
     if (waiting > 0)
     {
         CreateTimer(AOT_BLU_GATES_CLOSE_AGAIN, Timer_AotBluGatesClose, serial, TIMER_FLAG_NO_MAPCHANGE);
     }
     return Plugin_Stop;
+}
+
+bool IsAotBluGateShut(int door)
+{
+    int state = GetEntProp(door, Prop_Data, "m_toggle_state");
+    return state == AOT_BLU_GATE_CLOSED || state == AOT_BLU_GATE_CLOSING;
+}
+
+// How many gate doors there are now, and how many of them are shut.
+int CountAotBluGates(int &shut)
+{
+    int gates;
+    int door = -1;
+    shut = 0;
+    while ((door = FindEntityByClassname(door, "func_door*")) != -1)
+    {
+        if (IsAotBluGate(door))
+        {
+            gates++;
+            shut += IsAotBluGateShut(door) ? 1 : 0;
+        }
+    }
+    return gates;
+}
+
+// TF2 already counts the next wave here.
+void SayAotBluGates(const char[] when, int closed, int waiting)
+{
+    int shut;
+    int gates = CountAotBluGates(shut);
+    if (gates == 0)
+    {
+        LogMessage("AOT: %s has no gates on BLU's spawn that its setup opens; AOT keeps BLU inside until wave %d begins", g_AotMap, GetAotWave());
+    }
+    else
+    {
+        LogMessage("AOT: BLU's gates on %s before wave %d: %d of %d gate doors are shut (%d closed by AOT now, %d wait for a player in the way)", g_AotMap, GetAotWave(), shut, gates, closed, waiting);
+    }
+    AotTrace("aot_blu_gates", "when=%s wave=%d shut=%d gates=%d closed=%d waiting=%d", when, GetAotWave(), shut, gates, closed, waiting);
+}
+
+// A gate that keeps BLU in stands shut near this place.
+bool IsAotShutGateNear(const float at[3])
+{
+    float middle[3];
+    int door = -1;
+    while ((door = FindEntityByClassname(door, "func_door*")) != -1)
+    {
+        if (IsAotBluGate(door) && IsAotBluGateShut(door))
+        {
+            GetAotEntityCenter(door, middle);
+            if (GetVectorDistance(at, middle) < AOT_BLU_GATE_NEAR)
+            {
+                return true;
+            }
+        }
+    }
+    return false;
 }
 
 // The gates AOT closed, opened again; how many it opened.
@@ -211,8 +281,7 @@ int OpenAotBluGatesClosed()
         {
             continue;
         }
-        int state = GetEntProp(door, Prop_Data, "m_toggle_state");
-        if (state != AOT_BLU_GATE_CLOSED && state != AOT_BLU_GATE_CLOSING)
+        if (!IsAotBluGateShut(door))
         {
             continue;
         }
@@ -267,10 +336,17 @@ void HoldAotBluSpawnExit(int client, bool inside)
         return;
     }
     float still[3];
+    float outside[3];
+    GetClientAbsOrigin(client, outside);
+    if (IsAotShutGateNear(outside))
+    {
+        return;
+    }
+    AddAotBluBarrier(g_AotBluHeldAt[client], outside);
     TeleportEntity(client, g_AotBluHeldAt[client], NULL_VECTOR, still);
-    g_AotBluHeldBack++;
     if (!g_AotBluHeldTraced[client])
     {
+        g_AotBluHeldBack++;
         g_AotBluHeldTraced[client] = true;
         AotTrace("aot_blu_gates", "kept=%N x=%.0f y=%.0f z=%.0f", client, g_AotBluHeldAt[client][0], g_AotBluHeldAt[client][1], g_AotBluHeldAt[client][2]);
     }

@@ -156,8 +156,8 @@ void GetAotEntityCenter(int entity, float center[3])
     float mins[3];
     float maxs[3];
     GetEntPropVector(entity, Prop_Data, "m_vecAbsOrigin", center);
-    GetEntPropVector(entity, Prop_Send, "m_vecMins", mins);
-    GetEntPropVector(entity, Prop_Send, "m_vecMaxs", maxs);
+    GetEntPropVector(entity, Prop_Data, "m_vecMins", mins);
+    GetEntPropVector(entity, Prop_Data, "m_vecMaxs", maxs);
     for (int axis = 0; axis < 3; axis++)
     {
         center[axis] += (mins[axis] + maxs[axis]) * 0.5;

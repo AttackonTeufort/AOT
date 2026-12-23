@@ -15,13 +15,14 @@
 // until BLU's time ran out (cp_outpost, exp_treacherous_waters, #101).
 // TF2 does it in the think of its population manager (info_populator), by
 // CTFPlayer::CommitSuicide. While that entity thinks, AOT drops the call for a
-// human on BLU. Seen on servers: with no support robot left, the same kill
-// comes once more on the next tick, outside that think, and then the wave ends.
-// So from the first such kill until the wave is over AOT drops every suicide
-// with TF2's arguments (explode, not forced) that the human did not ask for. A
-// human's own "kill" or "explode" and a team change work as always. The wave
-// goes on as before: destroying the support robots that are left wins it, and
-// so does the objective.
+// human on BLU. Seen on servers: the same kill also comes outside that think,
+// when no support robot is left and when a wave is won on the objective
+// (wave_finish.inc), sometimes with none in the think before it (cp_outpost's
+// host check). So AOT drops every suicide with TF2's arguments (explode, not
+// forced) that the human did not ask for. A human's own "kill" or "explode",
+// sm_slay and a team change work as always. The wave goes on as before:
+// destroying the support robots that are left wins it, and so does the
+// objective.
 // The function is found by its name in the server's library
 // (gamedata/aot.games.txt). Where that is not possible (Windows) AOT sees the
 // first such kill, and from then on, until the wave ends, BLU's humans count
@@ -140,7 +141,7 @@ public MRESReturn OnAotCommitSuicide(int client, DHookParam params)
     bool explode = params.Get(1);
     bool force = params.Get(2);
     bool own = g_AotOwnExplodeTick[client] == tick;
-    bool drop = !own && (g_AotPopulating || (g_AotEndKillSeen && explode && !force));
+    bool drop = !own && IsAotMvmGame() && (g_AotPopulating || (explode && !force));
     if (!g_AotEndKillSeen || !g_AotPopulating)
     {
         AotTrace("aot_suicide", "client=%d tick=%d thinking=%d began=%d ended=%d alive=%d explode=%d force=%d own=%d drop=%d", client, tick, g_AotPopulating,

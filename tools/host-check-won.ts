@@ -35,7 +35,8 @@ export function wonProblems(report: Won, map = ""): string[] {
 		if (number("respawns") !== 0) problems.push("a living player was respawned");
 		if (number("building") !== 1) problems.push("a building was lost");
 	}
-	for (const [name, what] of [["doors", "doors"], ["rooms", "spawn rooms"], ["points", "points"]] as const) {
+	// Another stage has other doors, rooms and points.
+	if (report.get("stage") !== "1") for (const [name, what] of [["doors", "doors"], ["rooms", "spawn rooms"], ["points", "points"]] as const) {
 		if (number(name) !== 0) problems.push(`${number(name)} ${what} were not as in wave 1`);
 	}
 	if (number("again") === 0) problems.push("the objective could not be played again in wave 2");

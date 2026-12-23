@@ -79,6 +79,7 @@ int g_AotFieldHops[MAXPLAYERS + 1];
 public void OnPlayerRunCmdPost(int client, int buttons, int impulse, const float vel[3], const float angles[3], int weapon,
     int subtype, int cmdnum, int tickcount, int seed, const int mouse[2])
 {
+    NoteAotHumanKeys(client, buttons, vel, angles);
     if (!g_AotRuntime || g_AotFieldUser[client] == 0 || !IsFakeClient(client))
     {
         return;

@@ -190,14 +190,16 @@ void OnAotBluSpawnWaveEnd(const char[] eventName)
 }
 
 // Attacking, the dead come back and a living human in the robots' spawn room
-// goes home; everybody else keeps its place. With the robots (mixed mode) every
-// BLU human starts from the spawn, as the robots do.
+// goes home, and so does one in a BLU room out of use as the wave begins
+// (IsAotInIdleBluRoom, blu_free.inc); everybody else keeps its place. With the
+// robots (mixed mode) every BLU human starts from the spawn, as the robots do.
 void RespawnAotBluHumans(const char[] why)
 {
     int dead;
     int moved;
     int stayed;
     bool attack = IsAotBluAttack();
+    bool begin = StrEqual(why, "wave_begin");
     int robots = GetAotDefendTeam();
     for (int client = 1; client <= MaxClients; client++)
     {
@@ -209,7 +211,7 @@ void RespawnAotBluHumans(const char[] why)
         {
             dead++;
         }
-        else if (!attack || IsAotInSpawnRoomOf(client, robots))
+        else if (!attack || IsAotInSpawnRoomOf(client, robots) || (begin && IsAotInIdleBluRoom(client)))
         {
             moved++;
         }
@@ -222,7 +224,7 @@ void RespawnAotBluHumans(const char[] why)
     }
     if (dead + moved + stayed > 0)
     {
-        LogMessage("AOT: wave %d %s on %s: %d BLU humans keep their place, %d dead respawn, %d sent out of the robots' spawn", GetAotWave(), StrEqual(why, "wave_begin") ? "begins" : "ends", g_AotMap, stayed, dead, moved);
+        LogMessage("AOT: wave %d %s on %s: %d BLU humans keep their place, %d dead respawn, %d sent out of a spawn room that is not theirs now", GetAotWave(), begin ? "begins" : "ends", g_AotMap, stayed, dead, moved);
         AotTrace("blu_respawn_wave", "why=%s stayed=%d dead=%d moved=%d", why, stayed, dead, moved);
     }
 }

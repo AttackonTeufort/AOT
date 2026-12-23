@@ -34,6 +34,7 @@ void InitAotPlayModes()
     InitAotBluSlots();
     InitAotBluSpawn();
     InitAotBluGates();
+    InitAotBluFree();
     InitAotBotAttributesGuard();
     InitAotWaveEnd();
     InitAotWaveFinish();
@@ -109,6 +110,7 @@ void OnAotModesClientDisconnect(int client)
     ForgetAotBluRulesClient(client);
     ForgetAotBluSpawnClient(client);
     ForgetAotBluHold(client);
+    ForgetAotBluFree(client);
     ForgetAotTeamsClient(client);
     ForgetAotTeamSideClient(client);
     ForgetAotPortraitClient(client);
@@ -134,6 +136,7 @@ public void OnAotModesPlayerSpawn(Event event, const char[] name, bool dontBroad
         OnAotBluRulesPlayerSpawn(client);
         OnAotBluGatesPlayerSpawn(client);
         OnAotBluSpawnPlayerSpawn(client);
+        OnAotBluFreePlayerSpawn(client);
         HintAotBluJoin(client);
         AnnounceAotHumanSide(client);
     }
@@ -164,6 +167,8 @@ void TickAotPlayModes()
     TickAotHumanSounds();
     UpdateAotRobotSlots();
     TickAotBluSpawn();
+    TickAotBluBarrier();
+    TickAotBluFree();
     SyncAotBluCash();
     TickAotBluHud();
     TickAotStages();

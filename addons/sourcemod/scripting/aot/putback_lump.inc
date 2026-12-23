@@ -102,6 +102,7 @@ void ReadAotPutBackMap()
     g_AotOnceOutputs = new ArrayList(sizeof(AotOnceOutput));
     g_AotKeptKeys = new ArrayList(sizeof(AotKeptKey));
     g_AotTriggerDoors = new StringMap();
+    g_AotCyclingDoors = new StringMap();
     StringMap killed = new StringMap();
     ArrayList carried = new ArrayList(sizeof(AotCarried));
     ReadAotPutBackOutputs(killed, carried);
@@ -162,6 +163,7 @@ void ReadAotPutBackOutputs(StringMap killed, ArrayList carried)
         GetAotLumpKey(entry, "hammerid", hammer, sizeof(hammer));
         GetAotLumpKey(entry, "targetname", name, sizeof(name));
         bool trigger = StrContains(classname, "trigger_", false) == 0;
+        bool door = strncmp(classname, "func_door", 9, false) == 0;
         for (int key = 0; key < entry.Length; key++)
         {
             int uses;
@@ -184,6 +186,11 @@ void ReadAotPutBackOutputs(StringMap killed, ArrayList carried)
             if (trigger && StrEqual(input, "Open", false))
             {
                 g_AotTriggerDoors.SetValue(target, true);
+            }
+            if (door && name[0] != '\0' && StrEqual(once.output, "OnFullyClosed", false) && (StrEqual(input, "Open", false) || StrEqual(input, "Toggle", false))
+                && (StrEqual(target, "!self", false) || StrEqual(target, name, false)))
+            {
+                g_AotCyclingDoors.SetValue(name, true);
             }
             if (uses > 0 && hammer[0] != '\0')
             {

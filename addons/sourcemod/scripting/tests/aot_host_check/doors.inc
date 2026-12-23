@@ -13,10 +13,13 @@
 //  DOOR_PASSING a path_track opens it and shuts it again seconds later, each
 //               time something on it goes by (pl_moonbase_rc3: the robot toy's
 //               red_robot_door_main_silta, all wave long).
+//  DOOR_CYCLE   opens itself again each time it has shut (rd_asteroid's
+//               vault doors).
 // Included from payload.inc.
 
 #define DOOR_TOUCH 1
 #define DOOR_PASSING 2
+#define DOOR_CYCLE 3
 
 StringMap g_SelfDoors;
 
@@ -44,7 +47,32 @@ public void OnMapInit(const char[] mapName)
         {
             NoteSelfDoors(entry, DOOR_PASSING);
         }
+        else if (strncmp(classname, "func_door", 9, false) == 0)
+        {
+            NoteCycleDoor(entry);
+        }
         delete entry;
+    }
+}
+
+// OnFullyClosed opens the door itself, by !self or by its own name.
+void NoteCycleDoor(EntityLumpEntry entry)
+{
+    char name[128];
+    char value[256];
+    char fields[5][128];
+    if (entry.GetNextKey("targetname", name, sizeof(name)) == -1)
+    {
+        return;
+    }
+    int slot = -1;
+    while ((slot = entry.GetNextKey("OnFullyClosed", value, sizeof(value), slot)) != -1)
+    {
+        if (ExplodeString(value, FindCharInString(value, '\x1b') != -1 ? "\x1b" : ",", fields, sizeof(fields), sizeof(fields[]), true) >= 2
+            && (StrEqual(fields[0], "!self", false) || StrEqual(fields[0], name, false)) && (StrEqual(fields[1], "Open", false) || StrEqual(fields[1], "Toggle", false)))
+        {
+            g_SelfDoors.SetValue(name, DOOR_CYCLE);
+        }
     }
 }
 
@@ -90,7 +118,7 @@ bool ReadDoorOutput(EntityLumpEntry entry, int slot, const char[] input, char[] 
     return true;
 }
 
-// 0, DOOR_TOUCH or DOOR_PASSING.
+// 0, DOOR_TOUCH, DOOR_PASSING or DOOR_CYCLE.
 int GetSelfDoor(int door)
 {
     char name[128];
@@ -107,7 +135,7 @@ int GetSelfDoor(int door)
 bool IsDoorPassing(int door)
 {
     int kind = GetSelfDoor(door);
-    return kind == DOOR_PASSING || (kind == DOOR_TOUCH && IsDoorInUse(door, 250.0));
+    return kind == DOOR_PASSING || kind == DOOR_CYCLE || (kind == DOOR_TOUCH && IsDoorInUse(door, 250.0));
 }
 
 // Somebody alive within range units of the door's middle.

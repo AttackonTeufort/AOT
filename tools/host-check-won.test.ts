@@ -37,6 +37,7 @@ test("the next wave has to begin, on the same map, with its objective", () => {
 test("another stage and a listed map may restart", () => {
 	const restart = good.replace("rounds=0", "rounds=1").replace("building=1", "building=0").replace("how=put_back", "how=restart");
 	expect(wonProblems(read(restart.replace("stage=0", "stage=1")))).toEqual([]);
+	expect(wonProblems(read(good.replace("stage=0", "stage=1").replace("doors=0 rooms=0", "doors=5 rooms=2")))).toEqual([]);
 	expect(wonProblems(read(restart), "pl_frontier_final")).toEqual([]);
 	expect(wonSummary(read(restart), "pl_frontier_final")).toContain("this map keeps the round restart");
 });

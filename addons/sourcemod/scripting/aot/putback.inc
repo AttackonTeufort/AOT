@@ -28,6 +28,7 @@
 // Included from aot.sp.
 
 #define AOT_PUTBACK_CHECK_DELAY 1.5
+#define AOT_FREE_DOOR_DELAY 0.2
 #define AOT_PUTBACK_LAST_DELAY 17.0
 // A door with a player this close is in use.
 #define AOT_PUTBACK_DOOR_RANGE 250.0
@@ -71,6 +72,8 @@ bool PutAotMapBack(char[] why, int maxlen)
         AcceptEntityInput(watcher, "RoundActivate");
     }
     ReplanAotTankRoute();
+    // A door made again, shut, can be where somebody stands (blu_free.inc).
+    CreateTimer(AOT_FREE_DOOR_DELAY, Timer_AotFreeWedged, _, TIMER_FLAG_NO_MAPCHANGE);
     AotTrace("aot_putback", "points=%d made=%d things=%d outputs=%d flags=%d", points, made, things, outputs, flags);
     return true;
 }
@@ -304,16 +307,8 @@ int PutAotSlideBack(int entity, AotThingState want, AotThingState now)
 bool IsAotPlayerNear(int entity)
 {
     float middle[3];
-    float mins[3];
-    float maxs[3];
     float at[3];
-    GetEntPropVector(entity, Prop_Data, "m_vecAbsOrigin", middle);
-    GetEntPropVector(entity, Prop_Data, "m_vecMins", mins);
-    GetEntPropVector(entity, Prop_Data, "m_vecMaxs", maxs);
-    for (int axis = 0; axis < 3; axis++)
-    {
-        middle[axis] += (mins[axis] + maxs[axis]) * 0.5;
-    }
+    GetAotEntityCenter(entity, middle);
     for (int client = 1; client <= MaxClients; client++)
     {
         if (!IsClientInGame(client) || !IsPlayerAlive(client))
