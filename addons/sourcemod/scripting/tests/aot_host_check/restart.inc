@@ -36,6 +36,8 @@
 int g_RestartStep;
 int g_RestartTicks;
 int g_RestartWaited;
+// The wave to restart was lost before that once already.
+bool g_RestartLost;
 int g_RestartEarly;
 int g_RestartCalled;
 int g_RestartAgain;
@@ -63,6 +65,7 @@ void ResetRestart()
     }
     g_RestartStep = 0;
     g_RestartWaited = 0;
+    g_RestartLost = false;
     g_RestartFailed = 0;
     g_RestartWon = 0;
     g_RestartCalled = -1;
@@ -339,6 +342,15 @@ bool RestartTick(int standIn, bool ready, bool wave2)
     }
     if (g_RestartStep == 2)
     {
+        // The robots stood on the next point when one changed hands, and took
+        // it: that wave is over before the restart, so the next one is used.
+        if (g_RestartFailed + g_RestartWon > 0 && !g_RestartLost)
+        {
+            g_RestartLost = true;
+            g_RestartStep = 1;
+            g_RestartWaited = 0;
+            return true;
+        }
         if (g_RestartTicks == RESTART_MESS - 1)
         {
             CarryRestartFlags();

@@ -17,6 +17,9 @@
 // -1: that moment did not come. Included from won.inc.
 
 #define LOCKED_TRIES 5
+// Seconds for the round to say who may capture what: on a map that has just
+// loaded no team may capture anything until its first round start.
+#define LOCKED_WAIT 20
 #define LOCKED_LOOK 0.4
 #define LOCKED_SETTLE 3
 
@@ -24,6 +27,7 @@ int g_LockedPoints;
 int g_LockedFirst;
 int g_LockedBetween;
 int g_LockedTried;
+int g_LockedWaited;
 int g_LockedStood;
 int g_LockedTook;
 int g_LockedWrong;
@@ -39,6 +43,7 @@ void ResetLocked()
     g_LockedFirst = -1;
     g_LockedBetween = -1;
     g_LockedTried = 0;
+    g_LockedWaited = 0;
     g_LockedStood = 0;
     g_LockedTook = 0;
     g_LockedWrong = -1;
@@ -121,7 +126,11 @@ bool LockedTries(int standIn)
     int area = HasLockedPoints(resource) ? FindLockedArea(resource, GetClientTeam(standIn)) : -1;
     if (area == -1)
     {
-        PrintToServer("[HOSTCHECK] LOCKTRY try=%d area=-1", g_LockedTried);
+        if (HasLockedPoints(resource) && ++g_LockedWaited < LOCKED_WAIT)
+        {
+            return true;
+        }
+        PrintToServer("[HOSTCHECK] LOCKTRY try=%d area=-1 waited=%d", g_LockedTried, g_LockedWaited);
         g_LockedTried = LOCKED_TRIES;
         return false;
     }
