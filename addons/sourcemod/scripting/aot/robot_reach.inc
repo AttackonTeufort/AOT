@@ -117,6 +117,11 @@ void TickAotMarkerReach()
     {
         return;
     }
+    // One walk at a time: the script keeps one.
+    if (StepAotSpreadReach(client))
+    {
+        return;
+    }
     float place[3];
     place = g_AotMarkerPlaceAt;
     int now = GetEntProp(flag, Prop_Data, "m_iHealth");
@@ -132,6 +137,10 @@ void TickAotMarkerReach()
             g_AotReachSteps = 0;
             LoadAotReachScript(client);
             RunAotScript(client, "AotStart(self,EntIndexToHScript(%d),Vector(%f,%f,%f))", flag, place[0], place[1], place[2]);
+        }
+        else
+        {
+            StartAotSpreadReach(client);
         }
         return;
     }

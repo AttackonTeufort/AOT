@@ -345,11 +345,15 @@ bool HoldTick(int standIn, int ticks)
         g_HoldLocked = true;
         SetHillCapture(RobotSide(), false);
     }
-    int point = FindEntityByClassname(-1, "team_control_point");
-    if (point != -1 && GetEntProp(point, Prop_Send, "m_iTeamNum") != HumanSide())
+    // Every hill: RED's clock runs only while it holds them all (2koth_abbey).
+    int point = -1;
+    while ((point = FindEntityByClassname(point, "team_control_point")) != -1)
     {
-        SetVariantInt(HumanSide());
-        AcceptEntityInput(point, "SetOwner", standIn, standIn);
+        if (GetEntProp(point, Prop_Send, "m_iTeamNum") != HumanSide())
+        {
+            SetVariantInt(HumanSide());
+            AcceptEntityInput(point, "SetOwner", standIn, standIn);
+        }
     }
     return true;
 }

@@ -17,12 +17,15 @@
 // to the points that want more, and the robots following one re-route with it.
 // With one open point there is only the main marker, as before. On a King of
 // the Hill map with more than one hill, a hill the robots hold keeps one
-// marker, so some of them stay on it. On a control point map with AOT's
-// control point rules (cp_rules.inc), one marker more each on the points a
-// few robots keep while the others attack: attacking, the humans' next point
-// when the robots own it (a squad holds it); defending (humans attack as
-// BLU), a point the robots may take back. Included from aot.sp, after
-// robot_goal.inc.
+// marker, so some of them stay on it. The robots' way to each point is walked
+// as it is for the main marker (robot_reach.inc), and a marker they cannot walk
+// to goes to the nearest ground they can: every robot that followed one on the
+// second hill of 2koth_abbey stood in its spawn room (#15,
+// robot_spread_reach.inc). On a control point map with AOT's control point
+// rules (cp_rules.inc), one marker more each on the points a few robots keep
+// while the others attack: attacking, the humans' next point when the robots
+// own it (a squad holds it); defending (humans attack as BLU), a point the
+// robots may take back. Included from aot.sp, after robot_goal.inc.
 
 #define AOT_SPREAD_MAX 12
 // How much better another point must be before the extra marker moves there.
@@ -38,6 +41,15 @@ int g_AotSpreadWant[AOT_MAX_POINTS];
 int g_AotSpreadOpen;
 int g_AotSpreadPriority = -1;
 char g_AotSpreadPlan[96];
+// The points whose markers stand on the nearest ground the robots can reach,
+// and where; when each point's way is walked again.
+bool g_AotSpreadMoved[AOT_MAX_POINTS];
+float g_AotSpreadMovedTo[AOT_MAX_POINTS][3];
+float g_NextAotSpreadReachAt[AOT_MAX_POINTS];
+// The marker whose way is walked now (-1: none), its point and place.
+int g_AotSpreadWalkSlot = -1;
+int g_AotSpreadWalkPoint;
+float g_AotSpreadWalkAt[3];
 
 int GetAotSpreadFlag(int slot)
 {
@@ -274,6 +286,12 @@ void StopAotSpread()
     g_AotSpreadOpen = 0;
     g_AotSpreadPriority = -1;
     g_AotSpreadPlan[0] = '\0';
+    g_AotSpreadWalkSlot = -1;
+    for (int point = 0; point < AOT_MAX_POINTS; point++)
+    {
+        g_AotSpreadMoved[point] = false;
+        g_NextAotSpreadReachAt[point] = 0.0;
+    }
     for (int slot = 0; slot < AOT_SPREAD_MAX; slot++)
     {
         int flag = GetAotSpreadFlag(slot);
@@ -367,7 +385,14 @@ bool MoveAotSpreadMarker(int point)
         }
         g_AotSpreadFlag[slot] = AotEntRef(flag);
     }
-    MoveAotPointOntoMesh(origin);
+    if (g_AotSpreadMoved[point])
+    {
+        origin = g_AotSpreadMovedTo[point];
+    }
+    else
+    {
+        MoveAotPointOntoMesh(origin);
+    }
     AcceptEntityInput(flag, "ForceDrop");
     TeleportEntity(flag, origin, NULL_VECTOR, NULL_VECTOR);
     SetEntityRenderMode(flag, RENDER_NONE);

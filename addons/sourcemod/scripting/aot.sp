@@ -104,6 +104,7 @@
 #include "aot/mode_goals.inc"
 #include "aot/robot_goal.inc"
 #include "aot/robot_spread.inc"
+#include "aot/robot_spread_reach.inc"
 #include "aot/cp_rules.inc"
 #include "aot/bomb_deploy.inc"
 #include "aot/bomb_deploy_copy.inc"

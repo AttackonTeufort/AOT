@@ -231,23 +231,17 @@ bool TakeAttackBasePoint(int standIn)
     return false;
 }
 
+// Every hill: BLU's clock runs only while it holds them all (2koth_abbey).
 void TakeAttackHill(int standIn)
 {
-    int point = FindEntityByClassname(-1, "team_control_point");
-    if (point == -1)
-    {
-        return;
-    }
     if (!g_AttackHillLocked)
     {
-        char pointName[64];
         char areaPoint[64];
-        GetEntPropString(point, Prop_Data, "m_iName", pointName, sizeof(pointName));
         int area = -1;
         while ((area = FindEntityByClassname(area, "trigger_capture_area")) != -1)
         {
             GetEntPropString(area, Prop_Data, "m_iszCapPointName", areaPoint, sizeof(areaPoint));
-            if (StrEqual(areaPoint, pointName))
+            if (areaPoint[0] != '\0')
             {
                 SetVariantString("2 0");
                 AcceptEntityInput(area, "SetTeamCanCap");
@@ -255,7 +249,11 @@ void TakeAttackHill(int standIn)
             }
         }
     }
-    SetAttackPointBlu(point, standIn, "koth");
+    int point = -1;
+    while ((point = FindEntityByClassname(point, "team_control_point")) != -1)
+    {
+        SetAttackPointBlu(point, standIn, "koth");
+    }
 }
 
 // RED's intel picked up, then brought to where BLU's own intel stands, in
