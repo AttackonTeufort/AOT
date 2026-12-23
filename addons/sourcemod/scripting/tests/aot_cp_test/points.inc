@@ -40,6 +40,14 @@ bool IsNextPoint(int index)
     {
         return true;
     }
+    int first = PointArray("m_iPreviousPoints", base);
+    if (first < 0 || first >= MAX_POINTS)
+    {
+        // The map names none (cp_badlands, cp_granary): TF2 opens only the
+        // point beside the humans' farthest one.
+        return (index > 0 && PointArray("m_iOwner", index - 1) == g_HumanTeam)
+            || (index + 1 < PointCount() && PointArray("m_iOwner", index + 1) == g_HumanTeam);
+    }
     for (int slot = 0; slot < MAX_PREVIOUS; slot++)
     {
         int previous = PointArray("m_iPreviousPoints", base + slot);
