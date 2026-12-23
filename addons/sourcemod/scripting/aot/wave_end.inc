@@ -47,11 +47,11 @@ void InitAotWaveEnd()
     char path[PLATFORM_MAX_PATH];
     BuildPath(Path_SM, path, sizeof(path), "gamedata/%s.txt", AOT_GAMEDATA);
     GameData data = FileExists(path) ? new GameData(AOT_GAMEDATA) : null;
-    Address function = data != null ? data.GetMemSig(AOT_SUICIDE_FUNCTION) : Address_Null;
+    Address suicide = data != null ? data.GetMemSig(AOT_SUICIDE_FUNCTION) : Address_Null;
     delete data;
-    if (function != Address_Null)
+    if (suicide != Address_Null)
     {
-        g_AotSuicideDetour = new DynamicDetour(function, CallConv_THISCALL, ReturnType_Void, ThisPointer_CBaseEntity);
+        g_AotSuicideDetour = new DynamicDetour(suicide, CallConv_THISCALL, ReturnType_Void, ThisPointer_CBaseEntity);
         g_AotSuicideDetour.AddParam(HookParamType_Bool);
         g_AotSuicideDetour.AddParam(HookParamType_Bool);
         if (!g_AotSuicideDetour.Enable(Hook_Pre, OnAotCommitSuicide))
