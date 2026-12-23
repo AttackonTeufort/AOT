@@ -1,0 +1,99 @@
+name: Goal test
+
+# Whether the robots play a mode's own objective and the wave is lost to it
+# (#71), on free GitHub-hosted runners: each Player Destruction or Robot
+# Destruction map is a job that installs a TF2 dedicated server and runs
+# tools/goal-check.ts on it (through tools/map-sweep-lane.sh), bots only.
+#
+# Run by hand only (Actions > Goal test > Run workflow, or
+# gh workflow run goal-test.yml -f maps=pd_watergate,rd_asteroid).
+# Every action is pinned by its full commit SHA, as in build.yml.
+
+on:
+  workflow_dispatch:
+    inputs:
+      maps:
+        description: pd_ and rd_ maps, comma separated
+        required: true
+        default: pd_watergate,rd_asteroid
+      versions:
+        description: AOT releases to test, comma separated; "code" is this branch's code
+        required: true
+        default: code
+      max:
+        description: "The win scores to test, comma separated; 0 is the map's own"
+        required: true
+        default: "0"
+      seconds:
+        description: Seconds of wave each server watches for a lost one
+        required: true
+        default: "900"
+
+permissions:
+  contents: read
+
+jobs:
+  plan:
+    if: ${{ !github.event.repository.private }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    outputs:
+      matrix: ${{ steps.plan.outputs.matrix }}
+    steps:
+      - id: plan
+        env:
+          MAPS: ${{ inputs.maps }}
+          VERSIONS: ${{ inputs.versions }}
+          SCORES: ${{ inputs.max }}
+        run: |
+          matrix=$(jq -cn --arg maps "$MAPS" --arg versions "$VERSIONS" --arg scores "$SCORES" '
+            [($maps | split(",") | map(gsub("\\s"; "")) | map(select(test("^(pd|rd)_[a-z0-9_]+$")))[]) as $map
+             | ($versions | split(",") | map(gsub("\\s"; "")) | map(select(test("^(code|[0-9]+\\.[0-9]+\\.[0-9]+)$")))[]) as $version
+             | ($scores | split(",") | map(gsub("\\s"; "")) | map(select(test("^[0-9]+$")))[]) as $max
+             | {map: $map, version: $version, max: $max}] | {include: .}')
+          echo "matrix=$matrix" >> "$GITHUB_OUTPUT"
+
+  goal:
+    needs: plan
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    strategy:
+      fail-fast: false
+      max-parallel: 20
+      matrix: ${{ fromJSON(needs.plan.outputs.matrix) }}
+    name: ${{ matrix.map }} ${{ matrix.version }} to ${{ matrix.max }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2.2.0
+        with:
+          bun-version: 1.3.14
+      - name: 32-bit libraries for SteamCMD and the server, and a disk for TF2
+        run: |
+          sudo dpkg --add-architecture i386
+          sudo apt-get update -qq && sudo DEBIAN_FRONTEND=noninteractive apt-get install -y -qq lib32gcc-s1 lib32stdc++6 lib32z1 libcurl3t64-gnutls:i386 > /dev/null
+          sudo mkdir -p /mnt/tf2 && sudo chown "$USER" /mnt/tf2
+      - name: Goal test on ${{ matrix.map }}
+        env:
+          MAP: ${{ matrix.map }}
+          AOT_VERSION: ${{ matrix.version != 'code' && matrix.version || '' }}
+          GOAL: 1
+          GOAL_MAX: ${{ matrix.max }}
+          GOAL_SECONDS: ${{ inputs.seconds }}
+          TF2: /mnt/tf2
+          OUT: dist/goal
+        run: bash tools/map-sweep-lane.sh
+      - if: always()
+        env:
+          TITLE: ${{ matrix.map }} ${{ matrix.version }} to ${{ matrix.max }}
+        run: |
+          { echo "## $TITLE"; echo '```'; grep -a -E "TEST\] (RESULT|WAVE-FAILED|robots. score)|AOT: (BLU|RED) |^(pass|FAIL)" dist/goal/tank-hit.txt | cut -c1-300; echo '```'; } >> "$GITHUB_STEP_SUMMARY" || true
+      - if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: goal-${{ matrix.map }}-${{ matrix.version }}-${{ matrix.max }}
+          path: |
+            dist/goal/tank-hit.txt
+            dist/goal/console.log
+          retention-days: 14

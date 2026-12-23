@@ -13,6 +13,8 @@
 # after round and the server has to stay up. A crash with AOT fails the map; win-check.txt holds both lines.
 # TANK_HIT=1 runs the Tank hit check (tools/tank-hit-check.ts, #98) in place of the host check: tank-hit.txt.
 # TANK_CART=1 runs the Tank cart check (tools/tank-cart-check.ts, #99) in its place: tank-hit.txt too.
+# GOAL=1 runs the goal check (tools/goal-check.ts, #71) in its place on a pd_ or rd_ map, with GOAL_MAX as the win
+# score (0: the map's own): tank-hit.txt too.
 # FASTDL=<url> is where a map comes from that is neither in TF2 nor on the Workshop list (<url>/maps/<map>.bsp.bz2).
 # The map passes when robots spawned and left their spawn room (the host check's RESULT line: wave 1 started and
 # robots moved out or took an objective), AOT did not have to move 5 or more of them out (host-check-stands.ts) and
@@ -113,9 +115,10 @@ elif [ -n "$AOT_VERSION" ]; then
 	note "AOT $AOT_VERSION sha256 ${sum:0:16}"
 fi
 
-if [ -n "${TANK_HIT:-}${TANK_CART:-}" ]; then
+if [ -n "${TANK_HIT:-}${TANK_CART:-}${GOAL:-}" ]; then
 	check=tank-hit; [ -z "${TANK_CART:-}" ] || check=tank-cart
-	timeout 2400 bun "tools/$check-check.ts" --server "$TF2" --map "$MAP" "${release[@]}" --out "$OUT" 2>&1 | tee "$OUT/tank-hit.txt"
+	goal=(); [ -z "${GOAL:-}" ] || { check=goal; goal=(--max "${GOAL_MAX:-0}" --seconds "${GOAL_SECONDS:-900}"); }
+	timeout 2700 bun "tools/$check-check.ts" --server "$TF2" --map "$MAP" "${goal[@]}" "${release[@]}" --out "$OUT" 2>&1 | tee "$OUT/tank-hit.txt"
 	exit "${PIPESTATUS[0]}"
 fi
 

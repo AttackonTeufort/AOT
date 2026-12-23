@@ -92,9 +92,9 @@ export async function buildRelease(out: string): Promise<string> {
 }
 
 /** A server on the map until the test plugin prints its result (tag) or the time is up; its console log. */
-export async function play(server: string, port: number, map: string, tag = "TANKHIT", seconds = RUN_SECONDS): Promise<string> {
+export async function play(server: string, port: number, map: string, tag = "TANKHIT", seconds = RUN_SECONDS, options: readonly string[] = []): Promise<string> {
 	const args = ["-game", "tf", "-console", "-condebug", "-nohltv", "-port", String(port), "+ip", "127.0.0.1", "+maxplayers", "32", "+sv_lan", "1"];
-	args.push("+tf_allow_server_hibernation", "0", "+map", map);
+	args.push("+tf_allow_server_hibernation", "0", ...options, "+map", map);
 	const child = spawn(join(server, "srcds_run_64"), args, { cwd: server, stdio: "ignore" });
 	let ended = "";
 	child.on("exit", (code, signal) => {
