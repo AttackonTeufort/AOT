@@ -17,6 +17,9 @@
 #define ROOM_TIGHT 25.0
 #define ROOM_AROUND 1.0
 #define RAISE_MOST 8.0
+// A bullet at the very edge of a hit box may pass it: it is tried this much
+// further up, down and to the sides too, in units.
+#define EDGE 2.0
 
 // Whether no other shot is on its way close to this one's. The rockets beside
 // the Tank wait for all that aim at it.
@@ -144,6 +147,28 @@ bool FindWay(int tank, float start[3], float target[3], const float away[3], flo
         }
         start[2] += 2.0;
         target[2] += 2.0;
+    }
+    return false;
+}
+
+// Whether a bullet that passed the Tank hits it a little beside its way. The
+// trace that hit, or the last one, is the one to read afterwards.
+bool BulletBeside(int tank, const float start[3], const float end[3])
+{
+    for (int look = 0; look < 6; look++)
+    {
+        float from[3];
+        float to[3];
+        from = start;
+        to = end;
+        float off = look % 2 == 0 ? EDGE : -EDGE;
+        from[2 - look / 2] += off;
+        to[2 - look / 2] += off;
+        TR_TraceRayFilter(from, to, MASK_SHOT, RayType_EndPoint, Filter_Tank, tank);
+        if (TR_GetEntityIndex() == tank)
+        {
+            return true;
+        }
     }
     return false;
 }

@@ -11,9 +11,6 @@
 // How far behind the seen surface a trace still looks for the Tank, at TF2's own size.
 #define TRACE_ON 60.0
 #define ROOM_LEAST 40.0
-// A bullet at the very edge of a hit box may pass it: it is tried this much
-// further up, down and to the sides too, in units.
-#define EDGE 2.0
 #define FLOOR_DEEP 400.0
 
 enum
@@ -294,28 +291,6 @@ void TraceAll(int tank)
         g_Straight[0]++;
         g_Straight[1] += TR_DidHit() ? 1 : 0;
     }
-}
-
-// Whether a bullet that passed the Tank hits it a little beside its way. The
-// trace that hit, or the last one, is the one to read afterwards.
-bool BulletBeside(int tank, const float start[3], const float end[3])
-{
-    for (int look = 0; look < 6; look++)
-    {
-        float from[3];
-        float to[3];
-        from = start;
-        to = end;
-        float off = look % 2 == 0 ? EDGE : -EDGE;
-        from[2 - look / 2] += off;
-        to[2 - look / 2] += off;
-        TR_TraceRayFilter(from, to, MASK_SHOT, RayType_EndPoint, Filter_Tank, tank);
-        if (TR_GetEntityIndex() == tank)
-        {
-            return true;
-        }
-    }
-    return false;
 }
 
 void FireAt(int tank, int standIn, int kind, int weapon, int side, int index)
