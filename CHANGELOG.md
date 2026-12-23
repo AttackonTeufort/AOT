@@ -14,7 +14,7 @@ Shots hit the whole Tank on payload maps, the payload cart is solid and faces th
 
 - **A cart the map turns on late counts in that round.** pl_chilly and pl_terror_event turn their cart on 1 to 1.2 seconds into the round. AOT looked half a second to a second in, took the round for one without a cart, and skipped its Tanks. It now looks once more 1.5 seconds later for both the round and the Tank route.
 
-- **The payload bar no longer stops and jumps with a Tank.** Since 1.5.9 it follows the Tank ten times a second, but where a map's track has points close together it jumped ahead and stood still for up to 0.9 seconds until the Tank caught up. It moves on evenly there now.
+- **The payload bar no longer stops and jumps with a Tank.** Since 1.5.9 it follows the Tank ten times a second, but where a map's track has points close together it jumped ahead and stood still for up to 0.9 seconds until the Tank caught up, and it waited up to 0.4 seconds at other points of the track. It moves on evenly now.
 
 - **`aot_version` shows the version that runs.** After an update at a map change it kept showing the old version until TF2 restarted.
 

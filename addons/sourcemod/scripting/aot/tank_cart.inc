@@ -221,6 +221,17 @@ void FollowAotTankCart()
     {
         return;
     }
+    // TF2 counts a node as passed a little before the Tank is on it: until then
+    // the Tank is still on the stretch before. Put on the node at once, the bar
+    // stood still at every node for up to 0.4 seconds (#98).
+    while (share < 0.0 && segment > 0 && g_AotTankCartTrack.Get(segment - 1, 1) >= best - 1)
+    {
+        segment--;
+        if (!GetAotTankCartShare(segment, origin, a, along, share))
+        {
+            return;
+        }
+    }
     while (share >= 1.0 && segment < last && g_AotTankCartTrack.Get(segment + 1, 1) == g_AotTankCartTrack.Get(segment, 1))
     {
         segment++;
