@@ -8,13 +8,23 @@
 #define MISSES_PRINTED 25
 
 int g_MissesPrinted[WEAPONS];
+// Bullets at points that TF2's own hit boxes leave out (the foot of the treads):
+// how many, and how many went through. A Tank of TF2's own size lets them
+// through as well, so they do not count for the result.
+int g_Bare[2];
 
 void CountTrace(int index, int side, int weapon, bool hit, float room, const float start[3])
 {
+    if (weapon == WEAPON_BULLET && g_Points.Get(index, 5) == 1)
+    {
+        g_Bare[0]++;
+        g_Bare[1] += hit ? 0 : 1;
+        return;
+    }
     g_Fired[0][g_Size][side][weapon]++;
     if (!hit)
     {
-        PrintMiss("stop", weapon, side, index, -1);
+        PrintMiss("stop", weapon, side, index, -1, "");
         return;
     }
     g_Hits[0][g_Size][side][weapon]++;
@@ -32,7 +42,7 @@ void CountTrace(int index, int side, int weapon, bool hit, float room, const flo
     }
 }
 
-void PrintMiss(const char[] kind, int weapon, int side, int index, int other)
+void PrintMiss(const char[] kind, int weapon, int side, int index, int other, const char[] how)
 {
     if (g_MissesPrinted[weapon]++ >= MISSES_PRINTED)
     {
@@ -43,8 +53,22 @@ void PrintMiss(const char[] kind, int weapon, int side, int index, int other)
     {
         GetEntityClassname(other, class, sizeof(class));
     }
-    PrintToServer("[TANKHIT] MISS %s size=%.2f stop=%d weapon=%s side=%s part=%d at=%.0f,%.0f,%.0f went_off_on=%s", kind, g_Tanks[g_Size], g_Stop + 1, g_WeaponNames[weapon], g_SideNames[side],
-        g_Points.Get(index, 1), g_Points.Get(index, 2), g_Points.Get(index, 3), g_Points.Get(index, 4), class);
+    PrintToServer("[TANKHIT] MISS %s size=%.2f stop=%d weapon=%s side=%s part=%d at=%.0f,%.0f,%.0f went_off_on=%s%s", kind, g_Tanks[g_Size], g_Stop + 1, g_WeaponNames[weapon], g_SideNames[side],
+        g_Points.Get(index, 1), g_Points.Get(index, 2), g_Points.Get(index, 3), g_Points.Get(index, 4), class, how);
+}
+
+// What became of a shot that missed: how far it flew of its way, how far from
+// the Tank it went off, and the last thing that is not solid it touched.
+void DescribeShot(Shot shot, bool alive, char[] how, int length)
+{
+    char passed[64] = "nothing";
+    int other = shot.passed == INVALID_ENT_REFERENCE ? -1 : EntRefToEntIndex(shot.passed);
+    if (other > 0 && IsValidEntity(other))
+    {
+        GetEntityClassname(other, passed, sizeof(passed));
+    }
+    FormatEx(how, length, " flew=%.0f/%.0f seen_gap=%.0f box_gap=%.0f passed=%s still_there=%d",
+        shot.flew, GetVectorDistance(shot.start, shot.target), shot.seenGap, shot.boxGap, passed, alive ? 1 : 0);
 }
 
 // Takes the shots in the air away uncounted: AOT put the Tank somewhere else
@@ -85,7 +109,9 @@ void CountShots()
             }
             else
             {
-                PrintMiss(shot.touched ? "touched-no-damage" : (drive == 1 ? "drive" : "stop"), shot.weapon, shot.side, shot.what, shot.other);
+                char how[160];
+                DescribeShot(shot, entity != INVALID_ENT_REFERENCE, how, sizeof(how));
+                PrintMiss(shot.touched ? "touched-no-damage" : (drive == 1 ? "drive" : "stop"), shot.weapon, shot.side, shot.what, shot.other, how);
             }
         }
         else if (shot.kind == KIND_FLOOR)
@@ -130,6 +156,8 @@ int PrintShots()
 {
     int missed = 0;
     PrintToServer("[TANKHIT] STRAIGHT box=%d/%d", g_Straight[1], g_Straight[0]);
+    PrintToServer("[TANKHIT] NO_HIT_BOX bullets=%d through=%d", g_Bare[0], g_Bare[1]);
+    PrintToServer("[TANKHIT] BEHIND_GROUND shots_not_fired=%d", g_BehindGround);
     for (int size = 0; size <= g_Size && size < SIZES; size++)
     {
         for (int drive = 0; drive < 2; drive++)

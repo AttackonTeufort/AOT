@@ -116,6 +116,7 @@ public Plugin myinfo =
 #include "aot_tank_hit_test/setup.inc"
 #include "aot_tank_hit_test/model.inc"
 #include "aot_tank_hit_test/shots.inc"
+#include "aot_tank_hit_test/aim.inc"
 #include "aot_tank_hit_test/launch.inc"
 #include "aot_tank_hit_test/count.inc"
 #include "aot_tank_hit_test/players.inc"

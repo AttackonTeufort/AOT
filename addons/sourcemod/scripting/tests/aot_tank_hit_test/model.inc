@@ -3,8 +3,9 @@
 //
 // The outside of the Tank's models, as tools/tank-models.ts read it out of
 // TF2's files (data/aot_tank_points.txt): the first line is the models' smallest
-// and largest x, y and z, each further line "<side> <part> <x> <y> <z>", in the
-// model's own units: x to the front, y to the left, z up.
+// and largest x, y and z, each further line "<side> <part> <x> <y> <z> <bare>",
+// in the model's own units: x to the front, y to the left, z up. bare is 1 where
+// TF2's own hit boxes of the Tank leave the point out.
 // Included from tests/aot_tank_hit_test.sp.
 
 enum
@@ -22,7 +23,7 @@ enum
 
 char g_SideNames[SIDES][] = { "front", "back", "left", "right", "top" };
 
-// [side, part, x, y, z]
+// [side, part, x, y, z, bare]
 ArrayList g_Points;
 float g_ModelMins[3];
 float g_ModelMaxs[3];
@@ -30,7 +31,7 @@ float g_ModelMaxs[3];
 bool ReadPoints()
 {
     delete g_Points;
-    g_Points = new ArrayList(5);
+    g_Points = new ArrayList(6);
     char path[PLATFORM_MAX_PATH];
     BuildPath(Path_SM, path, sizeof(path), "data/aot_tank_points.txt");
     File file = OpenFile(path, "r");
@@ -54,7 +55,7 @@ bool ReadPoints()
                 g_ModelMaxs[axis] = StringToFloat(words[axis + 3]);
             }
         }
-        else if (count == 5)
+        else if (count == 6)
         {
             int row = g_Points.Push(StringToInt(words[0]));
             g_Points.Set(row, StringToInt(words[1]), 1);
@@ -62,6 +63,7 @@ bool ReadPoints()
             {
                 g_Points.Set(row, StringToFloat(words[axis + 2]), axis + 2);
             }
+            g_Points.Set(row, StringToInt(words[5]), 5);
         }
     }
     delete file;

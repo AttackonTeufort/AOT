@@ -157,7 +157,7 @@ async function main(argv: readonly string[]): Promise<void> {
 	const bare = outsideHitBoxes(tank, points);
 	console.log(`[TANKHIT] MODEL points_without_hit_box=${bare.length} ${bare.map(({ at, side }) => `${SIDES[side]}=${at.map((value) => value.toFixed(0)).join(",")}`).join(" ")}`);
 	const { max, min } = extents(parts.flat());
-	const lines = [[...min, ...max], ...points.map(({ at, part, side }) => [side, part, ...at])].map((row) => row.map((value) => Number(value.toFixed(2))).join(" "));
+	const lines = [[...min, ...max], ...points.map((point) => [point.side, point.part, ...point.at, bare.includes(point) ? 1 : 0])].map((row) => row.map((value) => Number(value.toFixed(2))).join(" "));
 	await writeFile(join(out, "points.txt"), `${lines.join("\n")}\n`);
 	await writeFile(join(out, "bones.nut"), boneScript(models));
 

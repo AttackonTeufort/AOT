@@ -5,7 +5,7 @@
 // watched until they touch something, counted at the end of a stop (count.inc).
 // Included from tests/aot_tank_hit_test.sp.
 
-#define SHOTS_A_TICK 16
+#define SHOTS_A_TICK 24
 // Points a volley at the driving Tank takes of those a stop takes: one in this many.
 #define VOLLEY_SHARE 12
 // How far behind the seen surface a trace still looks for the Tank, at TF2's own size.
@@ -48,9 +48,10 @@ char g_WeaponNames[WEAPONS][] = { "bullet", "box", "rocket", "direct", "direct_x
 char g_LauncherNames[LAUNCHERS][] = { "rocket", "direct", "direct_x1000" };
 float g_Speeds[WEAPONS] = { 0.0, 0.0, 1100.0, 1980.0, 5148.0, 1200.0, 2600.0 };
 float g_Reach[WEAPONS] = { 250.0, 250.0, 250.0, 250.0, 250.0, 90.0, 200.0 };
-// How far a weapon's projectile reaches around its middle however it is turned,
+// How far a weapon's projectile reaches around its middle however it is turned
+// (a rocket is a point, and stays off the ground by this much),
 // and the share of the map's gravity that pulls it down.
-float g_Bodies[WEAPONS] = { 0.0, 0.0, 0.0, 0.0, 0.0, 3.5, 1.8 };
+float g_Bodies[WEAPONS] = { 0.0, 0.0, 0.5, 0.5, 0.5, 5.0, 1.8 };
 float g_Falls[WEAPONS] = { 0.0, 0.0, 0.0, 0.0, 0.0, 1.0, 0.1 };
 float g_Distances[DISTANCES] = { 1.0, 3.0, 6.0, 12.0, 25.0, 50.0, 100.0, 140.0 };
 float g_Pasts[PASTS] = { 6.0, 20.0 };
@@ -71,6 +72,13 @@ enum struct Shot
     int other;
     float seenGap;
     float boxGap;
+    // When and from where to where it was fired, and how far it came.
+    float firedAt;
+    float start[3];
+    float target[3];
+    float flew;
+    // The last thing it touched that is not solid.
+    int passed;
 }
 
 ArrayList g_Shots;
@@ -79,6 +87,8 @@ ArrayList g_Plan;
 int g_Launchers[LAUNCHERS] = { INVALID_ENT_REFERENCE, ... };
 int g_RocketDamage;
 int g_StrayBlows;
+// Shots not fired: the ground is in front of the point, so nobody sees it from there.
+int g_BehindGround;
 // Traces at the box exactly along the Tank's axes: how many, and how many hit.
 // They do not count for the result (AimOut).
 int g_Straight[2];
@@ -154,14 +164,19 @@ bool FireNext(int tank, int standIn)
     {
         return false;
     }
-    for (int shot = 0; shot < SHOTS_A_TICK && g_Plan.Length > 0; shot++)
+    int shots = 0;
+    for (int row = g_Plan.Length - 1; row >= 0 && shots < SHOTS_A_TICK; row--)
     {
-        int row = g_Plan.Length - 1;
         int kind = g_Plan.Get(row, 0);
         int weapon = g_Plan.Get(row, 1);
         int side = g_Plan.Get(row, 2);
         int what = g_Plan.Get(row, 3);
+        if (!IsWayFree(kind, what))
+        {
+            continue;
+        }
         g_Plan.Erase(row);
+        shots++;
         if (kind == KIND_FLOOR || kind == KIND_PAST)
         {
             FireBeside(tank, standIn, kind, weapon, side, what);
@@ -265,27 +280,36 @@ void FireAt(int tank, int standIn, int kind, int weapon, int side, int index)
     {
         return;
     }
-    if (g_Bodies[weapon] > 0.0 && side != SIDE_TOP)
+    float velocity[3];
+    float time = room / FlyIn(away, g_Speeds[weapon], velocity);
+    if (side != SIDE_TOP)
     {
-        start[2] += LiftOver(tank, target, start, away, g_Bodies[weapon]);
-        // It falls on its way: it comes down to the point.
-        float time = room / g_Speeds[weapon];
-        start[2] += 0.5 * FindConVar("sv_gravity").FloatValue * g_Falls[weapon] * time * time;
+        float lift = LiftOver(tank, target, start, away, g_Bodies[weapon]);
+        start[2] += lift;
+        target[2] += lift;
     }
     if (kind == KIND_DRIVE)
     {
         // Where the point will be when the shot gets there.
         float ahead[3];
         ahead = g_Velocity;
-        ScaleVector(ahead, room / g_Speeds[weapon]);
+        ScaleVector(ahead, time);
         AddVectors(start, ahead, start);
+        AddVectors(target, ahead, target);
     }
-    float velocity[3];
-    velocity = away;
-    ScaleVector(velocity, -g_Speeds[weapon]);
+    if (IsBehindGround(tank, start, target))
+    {
+        g_BehindGround++;
+        return;
+    }
+    if (side != SIDE_TOP)
+    {
+        // It falls on its way: it comes down to the point.
+        start[2] += 0.5 * FindConVar("sv_gravity").FloatValue * g_Falls[weapon] * time * time;
+    }
     int launcher = weapon == WEAPON_ROCKET ? LAUNCHER_ROCKET : LAUNCHER_DIRECT;
     int entity = weapon == WEAPON_PIPE || weapon == WEAPON_ARROW ? LaunchByGame(weapon, standIn, start, velocity) : MakeRocket(standIn, launcher, start, velocity);
-    Watch(entity, kind, weapon, side, index);
+    Watch(entity, kind, weapon, side, index, start, target);
 }
 
 // Rockets that do not aim at the Tank: down to the floor at a distance from its
@@ -305,7 +329,7 @@ void FireBeside(int tank, int standIn, int kind, int launcher, int side, int row
     int across = 1 - along;
     bool least = side == SIDE_BACK || side == SIDE_RIGHT;
     float start[3];
-    float velocity[3];
+    float away[3];
     if (kind == KIND_FLOOR)
     {
         model[along] = least ? g_ModelMins[along] - g_Distances[row] / scale : g_ModelMaxs[along] + g_Distances[row] / scale;
@@ -314,7 +338,7 @@ void FireBeside(int tank, int standIn, int kind, int launcher, int side, int row
         {
             return;
         }
-        velocity = view_as<float>({ 0.0, 0.0, -1.0 });
+        away = view_as<float>({ 0.0, 0.0, 1.0 });
     }
     else
     {
@@ -324,7 +348,6 @@ void FireBeside(int tank, int standIn, int kind, int launcher, int side, int row
         model[along] = least ? g_ModelMins[along] : g_ModelMaxs[along];
         float edge[3];
         ToWorld(tank, model, edge);
-        float away[3];
         SideOut(tank, side, away);
         float room;
         away[2] += 0.35;
@@ -333,11 +356,10 @@ void FireBeside(int tank, int standIn, int kind, int launcher, int side, int row
         {
             return;
         }
-        velocity = away;
-        NegateVector(velocity);
     }
-    ScaleVector(velocity, launcher == LAUNCHER_ROCKET ? 1100.0 : (launcher == LAUNCHER_DIRECT ? 1980.0 : 5148.0));
-    Watch(MakeRocket(standIn, launcher, start, velocity), kind, launcher, side, row);
+    float velocity[3];
+    FlyIn(away, launcher == LAUNCHER_ROCKET ? 1100.0 : (launcher == LAUNCHER_DIRECT ? 1980.0 : 5148.0), velocity);
+    Watch(MakeRocket(standIn, launcher, start, velocity), kind, launcher, side, row, start, start);
 }
 
 bool IsInWall(int tank, const float place[3])
@@ -349,7 +371,7 @@ bool IsInWall(int tank, const float place[3])
     return TR_StartSolid() || !TR_DidHit();
 }
 
-void Watch(int entity, int kind, int weapon, int side, int what)
+void Watch(int entity, int kind, int weapon, int side, int what, const float start[3], const float target[3])
 {
     Shot shot;
     shot.ref = entity != -1 ? EntIndexToEntRef(entity) : INVALID_ENT_REFERENCE;
@@ -358,6 +380,10 @@ void Watch(int entity, int kind, int weapon, int side, int what)
     shot.side = side;
     shot.what = what;
     shot.other = -1;
+    shot.firedAt = GetGameTime();
+    shot.start = start;
+    shot.target = target;
+    shot.passed = INVALID_ENT_REFERENCE;
     g_Shots.PushArray(shot);
     if (entity == -1)
     {
@@ -382,8 +408,13 @@ public Action OnShotTouch(int entity, int other)
 {
     int row = ShotRow(entity);
     int tank = EntRefToEntIndex(g_TankRef);
-    if (row == -1 || tank == INVALID_ENT_REFERENCE || other < 0 || (other > 0 && other != tank && !IsSolid(other)))
+    if (row == -1 || tank == INVALID_ENT_REFERENCE || other < 0)
     {
+        return Plugin_Continue;
+    }
+    if (other > 0 && other != tank && !IsSolid(other))
+    {
+        g_Shots.Set(row, EntIndexToEntRef(other), Shot::passed);
         return Plugin_Continue;
     }
     Shot shot;
@@ -398,6 +429,7 @@ public Action OnShotTouch(int entity, int other)
     shot.touched = other == tank;
     shot.seenGap = SeenGap(tank, place);
     shot.boxGap = BoxGap(tank, place);
+    shot.flew = GetVectorDistance(shot.start, place);
     g_Shots.SetArray(row, shot);
     return Plugin_Continue;
 }
