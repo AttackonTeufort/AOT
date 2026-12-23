@@ -375,7 +375,7 @@ public Action Timer_Tick(Handle timer)
 
 void WaitForWave(int standIn)
 {
-    if (standIn > 0 && g_MissionTicks % 5 == 0)
+    if (!LockedTries(standIn) && standIn > 0 && g_MissionTicks % 5 == 0)
     {
         if (!IsPlayerAlive(standIn))
         {

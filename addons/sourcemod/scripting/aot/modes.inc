@@ -38,6 +38,7 @@ void InitAotPlayModes()
     InitAotBotAttributesGuard();
     InitAotWaveEnd();
     InitAotWaveFinish();
+    InitAotPointLock();
     InitAotRobotTeam();
     InitAotHumanSounds();
     InitAotGiantGrow();
@@ -66,6 +67,7 @@ void OnAotModesEntityCreated(int entity, const char[] classname)
     HandleAotPickupEntity(entity, classname);
     HandleAotGuardEntity(entity, classname);
     HandleAotWaveEndEntity(entity, classname);
+    HandleAotPointLockEntity(entity, classname);
     HandleAotBombFlagEntity(entity, classname);
     HandleAotCaptureZoneEntity(entity, classname);
     HandleAotPortraitEntity(entity, classname);
@@ -83,6 +85,7 @@ public void OnPluginEnd()
 {
     OnAotModesMapEnd();
     GiveBackAotSteps();
+    OpenAotPoints();
     ResetAotPdZones();
     SetAotNestRange(false);
     // A mesh build left behind would keep sv_cheats on with nobody refused (nav.inc).
@@ -162,6 +165,7 @@ void TickAotPlayModes()
         return;
     }
     TickAotMapRules();
+    TickAotPointLock();
     TickAotTeams();
     TickAotRobotTeam();
     TickAotHumanSounds();

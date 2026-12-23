@@ -87,7 +87,7 @@ bool CanAotTeamTakePoint(int resource, int index, int team)
 // Locked by the map, not by AOT's gate on the humans' next point.
 bool IsAotPointMapLocked(int resource, int index)
 {
-    return GetAotPointArray(resource, "m_bCPLocked", index) && !IsAotCpLockedByAot(index);
+    return IsAotPointLocked(resource, index) && !IsAotCpLockedByAot(index);
 }
 
 // The index of the point the robots go for next, or -1.

@@ -30,6 +30,7 @@
 // Included from payload.inc.
 
 #include "freed.inc"
+#include "locked.inc"
 
 #define WON_SPAWNS 7.0
 #define WON_OBJECTIVE 180
@@ -89,6 +90,7 @@ void ResetWon()
     g_WonPlayed = false;
     g_HoldLocked = false;
     ResetFreed();
+    ResetLocked();
     for (int kind = 0; kind < 3; kind++)
     {
         g_WonDiffs[kind] = 0;
@@ -366,6 +368,7 @@ void SetHillCapture(int team, bool allowed)
 void PrintWon(const char[] map)
 {
     PrintFreed(map);
+    PrintLocked(map);
     if (!g_WaveWon || g_Wave2 == -1)
     {
         return;

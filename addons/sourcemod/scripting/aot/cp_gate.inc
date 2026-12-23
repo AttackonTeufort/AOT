@@ -215,7 +215,7 @@ void HoldAotCpPoint(int resource, int index)
         }
     }
     bool locked;
-    if (GetAotPointArray(resource, "m_iOwner", index) == GetAotRobotTeam() && !GetAotPointArray(resource, "m_bCPLocked", index))
+    if (GetAotPointArray(resource, "m_iOwner", index) == GetAotRobotTeam() && !IsAotPointLocked(resource, index))
     {
         SetVariantInt(1);
         AcceptEntityInput(point, "SetLocked");

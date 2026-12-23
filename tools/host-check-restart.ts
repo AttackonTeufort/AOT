@@ -5,11 +5,12 @@
 // with a mission of one wave, has no line; the play says so itself. A payload
 // map put back between its waves (host-check-putback.ts), a won wave on every
 // map (host-check-won.ts) and the humans at the end of a wave's robots
-// (host-check-required.ts) and at the start of a wave (host-check-freed.ts)
-// are reported with it.
+// (host-check-required.ts) and at the start of a wave (host-check-freed.ts),
+// and the points while no wave runs (host-check-locked.ts) are reported with it.
 
 import { reportPutbacks } from "./host-check-putback";
 import { reportFreed } from "./host-check-freed";
+import { reportLocked } from "./host-check-locked";
 import { reportSpared } from "./host-check-required";
 import { reportWons } from "./host-check-won";
 
@@ -94,7 +95,8 @@ export function reportRestarts(log: string, maps: readonly string[]): boolean {
 	const spared = reportSpared(log);
 	const won = reportWons(log);
 	const freed = reportFreed(log);
-	let fine = reportPutbacks(log) && spared && won && freed;
+	const locked = reportLocked(log);
+	let fine = reportPutbacks(log) && spared && won && freed && locked;
 	for (const map of maps) {
 		const problems = restartProblems(found.get(map), map);
 		fine &&= problems.length === 0;

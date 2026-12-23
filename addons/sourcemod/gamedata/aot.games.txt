@@ -1,7 +1,8 @@
 // Attack on Teufort: the TF2 functions AOT looks up by name. Without this
 // file, and on Windows, AOT keeps BLU's humans alive at the end of a wave
 // another way (scripting/aot/wave_end.inc), and a wave won on the objective
-// restarts the round (scripting/aot/wave_finish.inc).
+// restarts the round (scripting/aot/wave_finish.inc). Points are then only
+// locked before a wave as TF2 locks them (scripting/aot/point_lock.inc).
 "Games"
 {
 	"tf"
@@ -25,6 +26,12 @@
 			{
 				"library"	"server"
 				"linux"		"@_ZN5CWave11ForceFinishEv"
+			}
+			// bool CTFGameRules::PointsMayBeCaptured()
+			"CTFGameRules::PointsMayBeCaptured"
+			{
+				"library"	"server"
+				"linux"		"@_ZN12CTFGameRules19PointsMayBeCapturedEv"
 			}
 		}
 	}

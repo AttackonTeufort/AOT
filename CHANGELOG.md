@@ -20,6 +20,8 @@ Humans attacking as BLU no longer die at every respawn once the robots a wave ne
 
 - **BLU players who cannot move are freed.** A second after a wave begins, and after each respawn, AOT checks every human on BLU: one that is frozen or wedged in the map is freed at once. During the wave it frees one who tries to walk with nothing in the way and gets nowhere. The server log says for every wave how many can move, and for each player it frees what held them.
 
+- **No control point can be captured before a wave begins.** Mann vs. Machine never shuts the points, so on 5CP maps such as cp_sunshine a player could walk to the middle and take it before wave 1, and between waves. Every point is locked now until the wave begins, for both teams and on every map with control points, and the HUD shows the lock. The points then open in the map's own order. The server log says when they are locked and when they open.
+
 - **Maps with a point part and a cart part play both.** cppl_gavle starts with control points and goes on with a payload cart. AOT took it for a payload map in both, also in the first, which has no cart. It now looks at each part as its round starts: points in the first, the cart and its Tanks in the second. With humans defending, every wave is the map's first part. With humans attacking as BLU, the waves go through all parts.
 
 - **Humans on BLU no longer sound like robots.** TF2 gives everyone on BLU robot footsteps, a robot voice and robot fall and death sounds in Mann vs. Machine. Humans on BLU get their normal ones now. As a server cannot see what floor a player walks on, their steps sound like concrete everywhere, or like water in water. Turn it off with `aot_blu_human_sounds 0`.

@@ -75,7 +75,7 @@ int FindAotArenaPoint()
 
 bool IsAotArenaPointLocked(int resource, int index)
 {
-    return GetEntProp(resource, Prop_Send, "m_bCPLocked", _, index) != 0;
+    return IsAotPointLocked(resource, index);
 }
 
 // Seconds from the round start to the point's unlock, as TF2 counts them when

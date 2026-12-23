@@ -206,7 +206,7 @@ int GetAotGateForBlu()
         {
             continue;
         }
-        if (count > 1 && GetEntProp(resource, Prop_Send, "m_bCPLocked", _, index))
+        if (count > 1 && IsAotPointLocked(resource, index))
         {
             found = AOT_GATE_LOCKED;
             continue;

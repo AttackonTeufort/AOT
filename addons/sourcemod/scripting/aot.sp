@@ -141,6 +141,7 @@
 #include "aot/blu_guard.inc"
 #include "aot/wave_end.inc"
 #include "aot/wave_finish.inc"
+#include "aot/point_lock.inc"
 #include "aot/side_live.inc"
 #include "aot/modes.inc"
 #include "aot/natives.inc"
@@ -280,6 +281,7 @@ void ResetAotMap()
     ResetAotPayloadSpawns();
     ResetAotPayloadReset();
     ResetAotWaveFinish();
+    ResetAotPointLock();
     ResetAotRecord();
     ResetAotAttackStages();
 }
