@@ -35,6 +35,7 @@ void InitAotPlayModes()
     InitAotBluSpawn();
     InitAotBluGates();
     InitAotBotAttributesGuard();
+    InitAotWaveEnd();
     InitAotRobotTeam();
     InitAotGiantGrow();
     InitAotDefendSpawn();
@@ -61,6 +62,7 @@ void OnAotModesEntityCreated(int entity, const char[] classname)
     HandleAotBluRulesEntity(entity, classname);
     HandleAotPickupEntity(entity, classname);
     HandleAotGuardEntity(entity, classname);
+    HandleAotWaveEndEntity(entity, classname);
     HandleAotBombFlagEntity(entity, classname);
     HandleAotCaptureZoneEntity(entity, classname);
     HandleAotPortraitEntity(entity, classname);

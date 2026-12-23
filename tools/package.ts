@@ -10,6 +10,7 @@
 //
 // Layout, as on the server under tf/ (the file list is tools/aot-files.ts):
 //   addons/sourcemod/plugins/aot.smx
+//   addons/sourcemod/gamedata/aot.games.txt
 //   addons/sourcemod/configs/aot/maps/<map>.ini
 //   addons/sourcemod/configs/aot/missions.cfg (tools/mission-catalog.ts)
 //   addons/sourcemod/scripting/aot.sp, aot/*.inc, include/aot.inc, include/aot_popfiles.inc
@@ -18,8 +19,8 @@
 //   cfg/aot_workshop_maps.cfg, cfg/mapcycle_aot_workshop.txt
 //   scripts/population/<the missions and their #base files>
 //   README.md, LICENSE
-// AOT needs no gamedata and no extension beyond SourceMod's own (SDKTools,
-// SDKHooks, TF2 Tools, DHooks), so the release has none.
+// AOT needs no extension beyond SourceMod's own (SDKTools, SDKHooks, TF2 Tools,
+// DHooks), so the release has none.
 
 import { spawnSync } from "node:child_process";
 import { existsSync } from "node:fs";

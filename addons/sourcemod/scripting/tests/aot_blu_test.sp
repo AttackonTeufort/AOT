@@ -15,7 +15,7 @@
 //      stand-ins kill them until the wave is won, BLU's clock paused.
 //   3. Between the waves: the gates must be shut again. A second after the
 //      wave, before AOT holds BLU's humans in their room, "Keep" goes ahead
-//      again (the stand-ins die as a wave ends) and "Room" goes into the
+//      again and "Room" goes into the
 //      robots' spawn room. "Dead" dies just before wave 2.
 //   4. Wave 2 (#76): "Keep" must still stand where it stood, "Room" must be out
 //      of the robots' spawn room, "Dead" alive again. The gates must open.

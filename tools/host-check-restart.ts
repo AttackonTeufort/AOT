@@ -3,9 +3,11 @@
 // (tests/aot_host_check/restart.inc): wave 2 was failed on purpose, and must
 // come back as it was before it began. A map where wave 2 never began, or
 // with a mission of one wave, has no line; the play says so itself. A payload
-// map put back between its waves (host-check-putback.ts) is reported with it.
+// map put back between its waves (host-check-putback.ts) and the humans at the
+// end of a wave's robots (host-check-required.ts) are reported with it.
 
 import { reportPutbacks } from "./host-check-putback";
+import { reportSpared } from "./host-check-required";
 
 type Pair = readonly [before: number, after: number];
 type Triple = readonly [before: number, during: number, after: number];
@@ -85,7 +87,8 @@ export function restartSummary(report: Restart | undefined): string {
 /** Prints each map's line; whether every restarted wave came back as it was. */
 export function reportRestarts(log: string, maps: readonly string[]): boolean {
 	const found = readRestarts(log);
-	let fine = reportPutbacks(log);
+	const spared = reportSpared(log);
+	let fine = reportPutbacks(log) && spared;
 	for (const map of maps) {
 		const problems = restartProblems(found.get(map), map);
 		fine &&= problems.length === 0;

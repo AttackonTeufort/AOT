@@ -205,6 +205,7 @@ public void AOT_OnTrace(const char[] kind, const char[] detail)
 {
     PayloadSawTrace(kind, detail);
     AttackSawTrace(kind, detail);
+    RequiredSawTrace(kind);
     SawTankTrace(kind, detail);
     CashHudSawTrace(kind, detail, GetClientOfUserId(g_StandIn));
     if (StrEqual(kind, "aot_objective") && g_Wave && !g_Done)

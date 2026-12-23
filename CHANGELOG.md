@@ -2,6 +2,14 @@
 
 What changed in each Attack on Teufort release, for server owners. Each section is that release's notes on GitHub.
 
+## 1.5.11
+
+Humans attacking as BLU no longer die at every respawn once the robots a wave needs are destroyed.
+
+### Fixed
+
+- **BLU's humans live on after the last robot a wave needs.** Once only support robots were left, TF2 killed every player on BLU, again at every respawn, until the time ran out. It does this to clear out the robots, which play RED when the humans attack. AOT keeps the humans alive now: they can destroy the robots that are left or take the objective until the clock runs out. A player's own `kill` and `explode` work as before. The release has a new file for this, `addons/sourcemod/gamedata/aot.games.txt`: copy it with the plugin.
+
 ## 1.5.10
 
 Shots hit the whole Tank on payload maps, the payload cart is solid and faces the right way when it comes back after the last Tank, and carts that a map turns on late are found.

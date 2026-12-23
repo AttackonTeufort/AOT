@@ -23,7 +23,8 @@
 //               humans=<humans' team> killed=<robots the stand-in killed>
 //               (wave2=-1: the mission has one wave, so winning it ends it)
 //               attack= did= attack_won= next= (attack.inc)
-// With the humans attacking as BLU, steps 1 and 2 are attack.inc's.
+// With the humans attacking as BLU, steps 1 and 2 are attack.inc's, and the
+// robots the wave needs die first when it has support robots (required.inc).
 // Included from aot_host_check.sp, which gives HumanSide(), StandIn() and
 // StartWaveIcons(), and calls PlayWaveBegan(), PlaySawWaveBegin() and
 // PlayTick() from its own wave event and tick.
@@ -59,6 +60,8 @@ int g_Doors[PLAY_MAX_DOORS] = {INVALID_ENT_REFERENCE, ...};
 int g_DoorState[PLAY_MAX_DOORS];
 bool g_DoorCounted[PLAY_MAX_DOORS];
 
+#include "required.inc"
+
 void ResetPlay()
 {
     if (!g_PlayHooked)
@@ -78,6 +81,7 @@ void ResetPlay()
     g_Wave2 = 0;
     g_PlayArmed = false;
     ResetAttack();
+    ResetRequired();
     ResetRestart();
     ResetEnds();
     g_LastCapture = -1000.0;
@@ -287,6 +291,7 @@ void StartPlay(bool wave)
         g_PlayStep = 4;
     }
     g_PlayTicks = 0;
+    StartRequired();
     StartClosets("wave", StandIn());
     CreateTimer(1.0, Timer_Play, _, TIMER_REPEAT | TIMER_FLAG_NO_MAPCHANGE);
 }
@@ -320,6 +325,11 @@ public Action Timer_Play(Handle timer)
         else if (g_PlayStep == 4 && g_PlayTicks >= ATTACK_WATCH)
         {
             g_PlayStep = 5;
+            g_PlayTicks = 0;
+        }
+        else if (g_PlayStep == 5 && g_PlayTicks == 1 && RequiredTick(standIn))
+        {
+            // Not on to the objective yet.
             g_PlayTicks = 0;
         }
         else if (g_PlayStep == 5 && g_PlayTicks >= ATTACK_OBJECTIVE)
@@ -399,8 +409,9 @@ void ReadyStandIn(int standIn)
     }
 }
 
-// Every robot and Tank of the robots' side alive now, killed by the stand-in.
-void KillRobots(int standIn)
+// Every robot and Tank of the robots' side alive now, killed by the stand-in,
+// or only those the wave waits for.
+void KillRobots(int standIn, bool required = false)
 {
     if (standIn <= 0)
     {
@@ -409,7 +420,7 @@ void KillRobots(int standIn)
     int robots = RobotSide();
     for (int client = 1; client <= MaxClients; client++)
     {
-        if (client == standIn || !IsClientInGame(client) || !IsPlayerAlive(client) || !AOT_IsMissionBot(client) || GetClientTeam(client) != robots)
+        if (client == standIn || !IsClientInGame(client) || !IsPlayerAlive(client) || !AOT_IsMissionBot(client) || GetClientTeam(client) != robots || (required && IsSupportRobot(client)))
         {
             continue;
         }
@@ -435,6 +446,7 @@ Action EndPlay()
     PrintToServer("[HOSTCHECK] PLAY map=%s kind=%s captured=%d cart=%.0f gates=%d won=%d wave2=%d filler=%d robots=%d humans=%d killed=%d attack=%d did=%s attack_won=%d next=%d",
         map, g_PlayKind, g_Captured, g_CartFar, g_Gates, g_WaveWon, g_Wave2, g_Filler, RobotSide(), HumanSide(), g_Killed,
         IsAttackMode(), g_AttackDid, g_AttackWon, g_AttackNext);
+    PrintRequired(map);
     PrintPayload(map, g_Captured);
     PrintWaveCash(map);
     g_PlayStep = 0;

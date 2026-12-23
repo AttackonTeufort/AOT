@@ -1,0 +1,18 @@
+// Attack on Teufort: the one TF2 function AOT looks up by name
+// (scripting/aot/wave_end.inc). Without this file, and on Windows, AOT keeps
+// BLU's humans alive at the end of a wave another way.
+"Games"
+{
+	"tf"
+	{
+		"Signatures"
+		{
+			// void CTFPlayer::CommitSuicide(bool bExplode, bool bForce)
+			"CTFPlayer::CommitSuicide"
+			{
+				"library"	"server"
+				"linux"		"@_ZN9CTFPlayer13CommitSuicideEbb"
+			}
+		}
+	}
+}

@@ -69,9 +69,12 @@ export const STOCK_TEMPLATES = new Set([
 /** The mission list the plugin offers, written by tools/mission-catalog.ts. */
 export const MISSION_CATALOG = "addons/sourcemod/configs/aot/missions.cfg";
 
-/** What the server runs: the map files, the autoexec config, the Workshop map configs, the mission list and the missions. */
+/** The TF2 function AOT looks up by name (scripting/aot/wave_end.inc). */
+export const GAMEDATA = "addons/sourcemod/gamedata/aot.games.txt";
+
+/** What the server runs: the gamedata, the map files, the autoexec config, the Workshop map configs, the mission list and the missions. */
 export async function aotRuntimeFiles(): Promise<AotFile[]> {
-	const files = [file("cfg/sourcemod/aot.cfg"), file("cfg/aot_workshop_maps.cfg"), file("cfg/mapcycle_aot_workshop.txt"), file(MISSION_CATALOG)];
+	const files = [file(GAMEDATA), file("cfg/sourcemod/aot.cfg"), file("cfg/aot_workshop_maps.cfg"), file("cfg/mapcycle_aot_workshop.txt"), file(MISSION_CATALOG)];
 	for (const name of (await readdir(join(repoRoot, MAP_FILE_DIR))).sort()) {
 		if (name.endsWith(".ini")) {
 			files.push(file(`${MAP_FILE_DIR}/${name}`));

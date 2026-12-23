@@ -31,7 +31,7 @@
 #define AOT_PLUGIN
 #include <aot>
 
-#define AOT_VERSION "1.5.10"
+#define AOT_VERSION "1.5.11"
 
 #include "aot/core.inc"
 #include "aot/ini.inc"
@@ -132,6 +132,7 @@
 #include "aot/attack_stages.inc"
 #include "aot/attack_replay.inc"
 #include "aot/blu_guard.inc"
+#include "aot/wave_end.inc"
 #include "aot/side_live.inc"
 #include "aot/modes.inc"
 #include "aot/natives.inc"

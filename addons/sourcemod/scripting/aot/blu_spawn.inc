@@ -37,8 +37,8 @@
 //   - Reversed (robot_team.inc), BLU's humans defend, as RED's do: no spawn
 //     protection (the room still opens the upgrade station) and no respawn
 //     when a wave begins, so the setup they built stays. They still respawn
-//     when a wave ends: TF2 kills every BLU player once a wave's last robots
-//     are out (CWave::ActiveWaveUpdate).
+//     when a wave ends. TF2's own kill of every BLU player once a wave's last
+//     robots are out does not reach them (wave_end.inc).
 // Included from aot.sp.
 
 // BLU's respawn wave in seconds where the map's own does not count.
