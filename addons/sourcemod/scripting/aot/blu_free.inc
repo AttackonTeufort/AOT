@@ -168,10 +168,8 @@ public Action Timer_AotFreeWave(Handle timer)
     }
     if (living > 0)
     {
-        int shut;
-        int gates = CountAotBluGates(shut);
-        LogMessage("AOT: wave %d began on %s: BLU released, %d of %d living players can move (%d had to be freed, %d of %d gate doors still shut)", GetAotWave(), g_AotMap, free, living, freed, shut, gates);
-        AotTrace("aot_blu_free", "wave=%d free=%d living=%d freed=%d shut=%d gates=%d", GetAotWave(), free, living, freed, shut, gates);
+        LogMessage("AOT: wave %d began on %s: BLU released, %d of %d living players can move (%d had to be freed)", GetAotWave(), g_AotMap, free, living, freed);
+        AotTrace("aot_blu_free", "wave=%d free=%d living=%d freed=%d", GetAotWave(), free, living, freed);
     }
     return Plugin_Stop;
 }

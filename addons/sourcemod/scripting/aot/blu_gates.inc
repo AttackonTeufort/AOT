@@ -43,6 +43,9 @@
 #define AOT_BLU_GATES_CLOSE_AGAIN 1.0
 // After a round start: the map has set its gates up, and AOT says what they are.
 #define AOT_BLU_GATES_LOOK_DELAY 3.0
+// After a wave begins: its timer ends the setup a second in (attack_timer.inc)
+// and the doors take a moment.
+#define AOT_BLU_GATES_OPEN_DELAY 4.0
 // A shut gate this near a human out of the room keeps it in by itself.
 #define AOT_BLU_GATE_NEAR 768.0
 // func_door's m_toggle_state (TS_AT_BOTTOM, TS_GOING_DOWN in the SDK).
@@ -66,6 +69,8 @@ int g_AotBluHeldBack;
 // next wave's start; a new wave's end or start stops the closing.
 ArrayList g_AotBluGatesClosed;
 int g_AotBluGatesSerial;
+// The gate doors that were shut as the wave began.
+int g_AotBluGatesShut;
 // The humans in the room are held once per won wave, not at each try again.
 bool g_AotBluGatesHoldDone;
 bool g_AotBluGatesLookDue;
@@ -144,6 +149,28 @@ public void OnAotBluGatesWaveBegin(Event event, const char[] name, bool dontBroa
     {
         ForgetAotBluHold(client);
     }
+    int shut;
+    if (IsAotBluAttack() && AreAotMapRulesWanted() && CountAotBluGates(shut) > 0)
+    {
+        g_AotBluGatesShut = shut;
+        CreateTimer(AOT_BLU_GATES_OPEN_DELAY, Timer_AotBluGatesOpen, g_AotBluGatesSerial, TIMER_FLAG_NO_MAPCHANGE);
+    }
+}
+
+// A gate that deletes itself as it opens (cp_outpost) is open too. Gates of a
+// later part of the map stay shut.
+public Action Timer_AotBluGatesOpen(Handle timer, any serial)
+{
+    if (serial != g_AotBluGatesSerial || !IsAotWaveRunning())
+    {
+        return Plugin_Stop;
+    }
+    int shut;
+    CountAotBluGates(shut);
+    int opened = g_AotBluGatesShut - shut;
+    LogMessage("AOT: wave %d runs on %s: %d of BLU's %d shut gate doors have opened", GetAotWave(), g_AotMap, opened, g_AotBluGatesShut);
+    AotTrace("aot_blu_gates_open", "wave=%d opened=%d gates=%d", GetAotWave(), opened, g_AotBluGatesShut);
+    return Plugin_Stop;
 }
 
 // ---- Closed between waves ---------------------------------------------------------

@@ -31,6 +31,8 @@ export function freedProblems(report: Freed): string[] {
 			if (shut + waiting < gates) problems.push(`${gates - shut - waiting} of BLU's ${gates} gate doors stood open ${when}`);
 		}
 	}
+	const [opened, shutGates] = pair(report, "opened");
+	if (opened === 0 && shutGates > 0) problems.push(`none of BLU's ${shutGates} shut gate doors opened as a wave began`);
 	const [moving, living] = pair(report, "moving");
 	if (moving < living) problems.push(`${living - moving} of ${living} BLU humans could not move as a wave began`);
 	if (report.get("let") === "0") problems.push("a BLU human frozen as the wave began stayed frozen");
@@ -41,7 +43,9 @@ export function freedSummary(report: Freed): string {
 	const gates = (["first", "won", "lost"] as const).map((name) => pair(report, name)).map(([shut, all]) => (all < 0 ? "not seen" : all === 0 ? "none" : `${shut} of ${all} shut`));
 	const frozen = report.get("let") === "1" ? "; a frozen one was let go" : "";
 	const [moving, living] = pair(report, "moving");
-	return `BLU's gate doors before wave 1: ${gates[0]}, after a won wave: ${gates[1]}, after a lost one: ${gates[2]}; ${moving} of ${living} BLU humans could move${frozen}`;
+	const [opened, shutGates] = pair(report, "opened");
+	const open = opened > 0 ? `, ${opened} of ${shutGates} opened as a wave began` : "";
+	return `BLU's gate doors before wave 1: ${gates[0]}, after a won wave: ${gates[1]}, after a lost one: ${gates[2]}${open}; ${moving} of ${living} BLU humans could move${frozen}`;
 }
 
 /** Prints each map with humans on BLU; whether BLU's spawn held and let go as it should. */
