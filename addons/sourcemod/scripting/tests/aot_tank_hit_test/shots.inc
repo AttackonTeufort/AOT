@@ -87,7 +87,7 @@ ArrayList g_Plan;
 int g_Launchers[LAUNCHERS] = { INVALID_ENT_REFERENCE, ... };
 int g_RocketDamage;
 int g_StrayBlows;
-// Shots not fired: the ground is in front of the point, so nobody sees it from there.
+// Shots not fired: the ground or a wall is in front of the point, so nobody sees it from there.
 int g_BehindGround;
 // Traces at the box exactly along the Tank's axes: how many, and how many hit.
 // They do not count for the result (AimOut).
@@ -281,7 +281,8 @@ void FireAt(int tank, int standIn, int kind, int weapon, int side, int index)
         return;
     }
     float velocity[3];
-    float time = room / FlyIn(away, g_Speeds[weapon], velocity);
+    float speed = FlyIn(away, g_Speeds[weapon], velocity);
+    float time = room / speed;
     if (side != SIDE_TOP)
     {
         float lift = LiftOver(tank, target, start, away, g_Bodies[weapon]);
@@ -297,15 +298,17 @@ void FireAt(int tank, int standIn, int kind, int weapon, int side, int index)
         AddVectors(start, ahead, start);
         AddVectors(target, ahead, target);
     }
-    if (IsBehindGround(tank, start, target))
+    float pull = 0.5 * FindConVar("sv_gravity").FloatValue * g_Falls[weapon];
+    if (!FindWay(tank, start, target, away, g_Bodies[weapon], pull * time * time, side != SIDE_TOP))
     {
         g_BehindGround++;
         return;
     }
+    time = GetVectorDistance(start, target) / speed;
     if (side != SIDE_TOP)
     {
         // It falls on its way: it comes down to the point.
-        start[2] += 0.5 * FindConVar("sv_gravity").FloatValue * g_Falls[weapon] * time * time;
+        start[2] += pull * time * time;
     }
     int launcher = weapon == WEAPON_ROCKET ? LAUNCHER_ROCKET : LAUNCHER_DIRECT;
     int entity = weapon == WEAPON_PIPE || weapon == WEAPON_ARROW ? LaunchByGame(weapon, standIn, start, velocity) : MakeRocket(standIn, launcher, start, velocity);

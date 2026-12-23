@@ -36,6 +36,8 @@ const INSET = 2;
 const SLANT = [0.0105, 0.0105, 0.0175] as const;
 /** Where a shot starts before its point and how far behind it the test still looks. */
 const SHOT = [250, -60] as const;
+/** How far beside a point its shot may come in play: the ground's slope and the Tank's moving treads shift the hit boxes by less than that. */
+const BESIDE = 1;
 
 const text = (view: DataView, at: number) => {
 	let end = at;
@@ -210,13 +212,17 @@ function meets(from: Vec, to: Vec, { max, min }: Pick<HitBox, "max" | "min">): b
 	return first <= last;
 }
 
-/** The points whose shot meets none of the hit boxes in the Tank's own file: TF2 lets a bullet there pass at any size. */
+/** The points at the edge of the hit boxes in the Tank's own file or outside them, where a shot meets none: TF2 lets a bullet there pass at any size. */
 export function outsideHitBoxes(tank: Model, points: Point[]): Point[] {
 	const boxes = tank.boxes.map((box) => ({ back: inverse((tank.bones[box.bone] as Bone).rest), box }));
 	return points.filter(({ at, side }) => {
 		const [axis, sign] = OUT[side] as [number, number];
-		const [from, to] = SHOT.map((far) => at.map((value, other) => value + far * (other === axis ? sign : (SLANT[other] as number))) as Vec) as [Vec, Vec];
-		return !boxes.some(({ back, box }) => meets(through(back, from), through(back, to), box));
+		const across = [0, 1, 2].filter((other) => other !== axis);
+		const places = [at, ...across.flatMap((moved) => [-BESIDE, BESIDE].map((by) => at.map((value, other) => value + (other === moved ? by : 0)) as Vec))];
+		return places.some((place) => {
+			const [from, to] = SHOT.map((far) => place.map((value, other) => value + far * (other === axis ? sign : (SLANT[other] as number))) as Vec) as [Vec, Vec];
+			return !boxes.some(({ back, box }) => meets(through(back, from), through(back, to), box));
+		});
 	});
 }
 

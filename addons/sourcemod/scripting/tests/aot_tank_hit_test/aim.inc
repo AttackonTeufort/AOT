@@ -11,6 +11,12 @@
 #define SHOT_THERE 0.35
 // A shot that meets the ground this close to its point has reached it.
 #define GROUND_NEAR 1.0
+// How far a shot may start from its point when a wall is close behind it, how
+// much room it keeps around its body there, and how much higher than its point
+// it may fly over uneven ground.
+#define ROOM_TIGHT 25.0
+#define ROOM_AROUND 1.0
+#define RAISE_MOST 8.0
 
 // Whether no other shot is on its way close to this one's. The rockets beside
 // the Tank wait for all that aim at it.
@@ -69,14 +75,75 @@ float FlyIn(const float away[3], float speed, float velocity[3])
 
 // Whether the map stops a shot before it is at its point. ShotStart looks from
 // the point outward, and the ground of many maps lets a trace out from below.
-bool IsBehindGround(int tank, const float start[3], const float target[3])
+// The shot has a body: a pipe that scrapes over the ground does not go off on
+// the Tank any more.
+bool IsBehindGround(int tank, const float start[3], const float target[3], float body)
 {
-    TR_TraceRayFilter(start, target, MASK_SOLID, RayType_EndPoint, Filter_World, tank);
+    float mins[3];
+    float maxs[3];
+    for (int axis = 0; axis < 3; axis++)
+    {
+        mins[axis] = -body;
+        maxs[axis] = body;
+    }
+    TR_TraceHullFilter(start, target, mins, maxs, MASK_SOLID, Filter_World, tank);
+    if (TR_StartSolid())
+    {
+        return true;
+    }
     if (!TR_DidHit())
     {
         return false;
     }
     float end[3];
     TR_GetEndPosition(end);
-    return GetVectorDistance(end, target) > GROUND_NEAR;
+    return GetVectorDistance(end, target) > GROUND_NEAR + body;
+}
+
+// Whether a shot that starts here starts in a wall. TF2 lets it fly for one
+// tick and then has it go off on the wall it came out of. fall is how much
+// higher than here it starts.
+bool IsStuck(int tank, const float start[3], float body, float fall)
+{
+    float mins[3];
+    float maxs[3];
+    for (int axis = 0; axis < 3; axis++)
+    {
+        mins[axis] = -body - ROOM_AROUND;
+        maxs[axis] = body + ROOM_AROUND;
+    }
+    maxs[2] += fall;
+    TR_TraceHullFilter(start, start, mins, maxs, MASK_SOLID, Filter_World, tank);
+    return TR_StartSolid() || TR_DidHit();
+}
+
+// Moves a shot's start out of the wall behind it, and with raise the whole way
+// up over uneven ground. False when the shot does not fit through there.
+bool FindWay(int tank, float start[3], float target[3], const float away[3], float body, float fall, bool raise)
+{
+    while (IsStuck(tank, start, body, fall))
+    {
+        for (int axis = 0; axis < 3; axis++)
+        {
+            start[axis] -= away[axis] * 4.0;
+        }
+        if (GetVectorDistance(start, target) < ROOM_TIGHT)
+        {
+            return false;
+        }
+    }
+    for (float up = 0.0; up <= RAISE_MOST; up += 2.0)
+    {
+        if (!IsBehindGround(tank, start, target, body))
+        {
+            return true;
+        }
+        if (!raise)
+        {
+            return false;
+        }
+        start[2] += 2.0;
+        target[2] += 2.0;
+    }
+    return false;
 }

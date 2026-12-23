@@ -193,6 +193,10 @@ Action WatchRoll(int cart, float passed)
         g_Case, g_RecedeTime, g_MovedAt, g_Cleared, g_ClearedAt, rests, Progress(), g_ShownProgress, nearest, owner, RobotSide(), GetEntPropFloat(cart, Prop_Data, "m_flSpeed"));
     if (g_MovedAt == 0.0)
     {
+        int watcher = RobotWatcher();
+        PrintToServer("[TANKCART] STANDS watcher_moves_cart=%d can_recede=%d cappers=%d level=%d recede_time=%.1f now=%.1f overtime=%d",
+            HasEntProp(watcher, Prop_Data, "m_bHandleTrainMovement") ? GetEntProp(watcher, Prop_Data, "m_bHandleTrainMovement") : -1, GetEntProp(watcher, Prop_Data, "m_bTrainCanRecede"),
+            GetEntProp(watcher, Prop_Send, "m_nNumCappers"), GetEntProp(watcher, Prop_Send, "m_iTrainSpeedLevel"), GetEntPropFloat(watcher, Prop_Send, "m_flRecedeTime"), GetGameTime(), GameRules_GetProp("m_bInOvertime"));
         Fail("no_roll_back");
     }
     else if (g_MovedAt < RecedeTime() - 5.0 || g_MovedAt > g_ClearedAt + RecedeTime() + 5.0)

@@ -261,20 +261,24 @@ void HoldAotTankCartRecede(bool hold)
     {
         g_AotTankCartRecede = GetEntProp(watcher, Prop_Data, "m_bTrainCanRecede");
         SetEntProp(watcher, Prop_Data, "m_bTrainCanRecede", 0);
-        TellAotTankWatcherNobody(watcher);
+        // A cart that was rolling back as the Tank came: the watcher still has
+        // that speed in mind, and would not start the cart again with the same
+        // one after the ride. A blocked cart (-1) stands still for it.
+        TellAotTankWatcher(watcher, -1);
+        TellAotTankWatcher(watcher, 0);
     }
     else if (g_AotTankCartRecede != -1)
     {
-        TellAotTankWatcherNobody(watcher);
+        TellAotTankWatcher(watcher, 0);
         SetEntProp(watcher, Prop_Data, "m_bTrainCanRecede", g_AotTankCartRecede);
         g_AotTankCartRecede = -1;
-        TellAotTankWatcherNobody(watcher);
+        TellAotTankWatcher(watcher, 0);
     }
 }
 
-void TellAotTankWatcherNobody(int watcher)
+void TellAotTankWatcher(int watcher, int cappers)
 {
-    SetVariantInt(0);
+    SetVariantInt(cappers);
     AcceptEntityInput(watcher, "SetNumTrainCappers");
 }
 

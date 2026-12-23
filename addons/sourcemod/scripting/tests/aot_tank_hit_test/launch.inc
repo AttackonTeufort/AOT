@@ -35,7 +35,7 @@ float LiftOver(int tank, const float target[3], const float start[3], const floa
             continue;
         }
         TR_GetEndPosition(over);
-        float need = over[2] + body - height;
+        float need = over[2] + body + 1.0 - height;
         lift = need > lift ? need : lift;
     }
     return lift;
