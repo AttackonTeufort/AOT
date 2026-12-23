@@ -77,7 +77,8 @@ void DescribeShot(Shot shot, bool alive, char[] how, int length)
 }
 
 // A thing the map itself has there (a road's brush beside the track) took the
-// shot before it was at its point, twice: that shot says nothing about the Tank.
+// shot before it was at its point (at a stop: twice): that shot says nothing about
+// the Tank.
 // The ground (entity 0) is not meant: a shot is not aimed through it.
 bool IsStoppedByMap(Shot shot)
 {
@@ -143,7 +144,7 @@ void CountShots()
                 g_Again.Set(again, shot.what, 3);
                 continue;
             }
-            if (!hit && drive == 0 && IsStoppedByMap(shot))
+            if (!hit && IsStoppedByMap(shot))
             {
                 g_MapStopped++;
                 continue;

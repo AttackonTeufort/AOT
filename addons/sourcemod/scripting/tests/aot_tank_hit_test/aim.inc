@@ -30,7 +30,8 @@
 #define PIPE_TOUCH 2.0
 
 // Whether no other shot is on its way close to this one's. The rockets beside
-// the Tank wait for all that aim at it.
+// the Tank wait for all that aim at it. A second try flies alone: two arrows
+// that met each other must not meet again.
 bool IsWayFree(int kind, int what)
 {
     float now = GetGameTime();
@@ -46,7 +47,7 @@ bool IsWayFree(int kind, int what)
         {
             continue;
         }
-        if (!aimed)
+        if (!aimed || (g_SecondTry && kind == KIND_STOP))
         {
             return false;
         }
