@@ -22,10 +22,12 @@
 // (ctf_hellfire) the mesh covers that side's base only, so it is made again
 // when the robots start in the other one.
 // On a map played in stages the gates between them are shut too, some of them
-// locked, and open only as the humans take a stage. The mesh of ctf_haarp
-// ended at the first of them, and no robot came in its second stage. So every
-// door of such a map stands open while the mesh is made, and a mesh that
-// misses a later stage's robot spawns is made again, once.
+// locked, and open only as the humans take a stage. So every door of such a
+// map stands open while the mesh is made, and a mesh that misses a later
+// stage's robot spawns is made again, once. The stages of ctf_haarp have no
+// way between them at all, only an elevator that is a closed room: its mesh
+// is the first stage, and no robot came in the others. No wave is played on
+// a stage like that (attack_stages.inc).
 // A mesh AOT made wins over the map's own, as TF2 reads the one in maps/ first.
 // Included from nav.inc.
 
@@ -39,9 +41,13 @@
 // The mark of a mesh made with the doors between the stages open.
 #define AOT_NAV_MARK_STAGES "stages=open"
 
+// The rounds of this map with no mesh where RED starts: the robots, while the
+// humans attack as BLU.
+ArrayList g_AotNavStagesMissed;
+
 // Where each team starts: 0 the robots, 1 the humans. False when the map's
-// entity list has no spawn point to tell from. stages: the robots' spawns of
-// every round of the map (0) and the round each is for (1).
+// entity list has no spawn point to tell from. stages: RED's spawns of every
+// round of the map (0) and the round each is for (1).
 bool CollectAotStarts(bool robotsRed, ArrayList starts[2], ArrayList stages[2])
 {
     ArrayList rounds[2];
@@ -109,10 +115,11 @@ bool CollectAotStarts(bool robotsRed, ArrayList starts[2], ArrayList stages[2])
     {
         KeepAotFirstRoundStarts(rounds[side], roundNames[side], priorities, starts[side]);
     }
-    stages[0] = rounds[0];
-    stages[1] = roundNames[0];
-    delete rounds[1];
-    delete roundNames[1];
+    int red = robotsRed ? 0 : 1;
+    stages[0] = rounds[red];
+    stages[1] = roundNames[red];
+    delete rounds[1 - red];
+    delete roundNames[1 - red];
     delete priorities;
     // Robot spawns of the map's own come before BLU's.
     if (own.Length > 0)
@@ -174,17 +181,41 @@ void KeepAotFirstRoundStarts(ArrayList rounds, ArrayList names, StringMap priori
     }
 }
 
-// The round whose robots start where the mesh has no area; false when the mesh
-// has one in every round.
-bool FindAotNavStageMissed(ArrayList areas, ArrayList stages[2], char[] missed, int maxlen)
+void ForgetAotNavStagesMissed()
 {
+    if (g_AotNavStagesMissed == null)
+    {
+        g_AotNavStagesMissed = new ArrayList(ByteCountToCells(64));
+    }
+    g_AotNavStagesMissed.Clear();
+}
+
+// Robots cannot start in this round of the map while the humans attack.
+bool IsAotNavStageMissed(const char[] round)
+{
+    char name[64];
+    for (int index = 0; g_AotNavStagesMissed != null && index < g_AotNavStagesMissed.Length; index++)
+    {
+        g_AotNavStagesMissed.GetString(index, name, sizeof(name));
+        if (StrEqual(name, round, false))
+        {
+            return true;
+        }
+    }
+    return false;
+}
+
+// Keeps the rounds where RED starts with no area of the mesh, and names them.
+// False when the mesh has one in every round.
+bool FindAotNavStagesMissed(ArrayList areas, ArrayList stages[2], char[] missed, int maxlen)
+{
+    missed[0] = '\0';
     StringMap seen = new StringMap();
     ArrayList starts = new ArrayList(3);
     char name[64];
     char other[64];
     float at[3];
-    bool found;
-    for (int first = 0; first < stages[1].Length && !found; first++)
+    for (int first = 0; first < stages[1].Length; first++)
     {
         stages[1].GetString(first, name, sizeof(name));
         if (!seen.SetValue(name, 1, false))
@@ -201,15 +232,15 @@ bool FindAotNavStageMissed(ArrayList areas, ArrayList stages[2], char[] missed, 
                 starts.PushArray(at, 3);
             }
         }
-        found = !IsAotNavAtStarts(areas, starts);
-    }
-    if (found)
-    {
-        strcopy(missed, maxlen, name);
+        if (!IsAotNavAtStarts(areas, starts))
+        {
+            g_AotNavStagesMissed.PushString(name);
+            Format(missed, maxlen, "%s%s%s", missed, missed[0] != '\0' ? ", " : "", name);
+        }
     }
     delete starts;
     delete seen;
-    return found;
+    return g_AotNavStagesMissed.Length > 0;
 }
 
 // Whether the mesh has an area at one of these places, or there are none.

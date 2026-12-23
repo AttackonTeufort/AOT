@@ -16,7 +16,7 @@ Shots hit the whole Tank on payload maps, the payload cart is solid and faces th
 
 - **The payload bar no longer stops and jumps with a Tank.** Since 1.5.9 it follows the Tank ten times a second, but where a map's track has points close together it jumped ahead and stood still for up to 0.9 seconds until the Tank caught up, and it waited up to 0.4 seconds at other points of the track. It moves on evenly now.
 
-- **Robots come in the later stages of a map AOT makes the navigation mesh for.** On ctf_haarp, with the humans on BLU, the mesh ended at the shut gate behind the first stage, so nearly no robots came from the second stage on. AOT opens the doors between the stages while it makes the mesh. A mesh it made before that misses a stage is made again, once, the next time the map runs on an empty server.
+- **No more waves without robots on ctf_haarp.** With the humans on BLU, each wave is played on another stage. TF2's navigation mesh for ctf_haarp covers only the first stage, as the map has no way to walk from one to the next, so nearly no robots came in the second and third. AOT now leaves out a stage its robots cannot start in: on ctf_haarp every wave is the first stage. On other maps in stages AOT makes a mesh that misses a stage again, once, with the doors between the stages open, the next time the map runs on an empty server.
 
 - **`aot_version` shows the version that runs.** After an update at a map change it kept showing the old version until TF2 restarted.
 

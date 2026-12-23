@@ -23,6 +23,9 @@
 //     control points and HUD, as after any stage;
 //   - what the map itself did on the way to that stage (gates, spawn rooms,
 //     the cart's place) is made good by attack_replay.inc.
+// A stage whose robots would start off the navigation mesh is left out
+// (nav_reach.inc): TF2 makes no robot there, and the wave would be empty. With
+// one stage left every wave is that one, the map's first (ctf_haarp).
 // A map whose rounds have no order (Hydro's are all of one priority) keeps
 // TF2's own pick. Included from aot.sp.
 
@@ -140,10 +143,12 @@ void FindAotStages()
 {
     g_AotStageCount = 0;
     int priorities[AOT_MAX_STAGES];
+    char name[64];
     int round = -1;
     while (g_AotStageCount < AOT_MAX_STAGES && (round = FindEntityByClassname(round, "team_control_point_round")) != -1)
     {
-        if (GetEntProp(round, Prop_Data, "m_bDisabled"))
+        GetEntPropString(round, Prop_Data, "m_iName", name, sizeof(name));
+        if (GetEntProp(round, Prop_Data, "m_bDisabled") || IsAotNavStageMissed(name))
         {
             continue;
         }

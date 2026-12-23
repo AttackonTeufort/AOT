@@ -161,6 +161,7 @@ bool CheckAotNavMesh(const char[] raw, const char[] mapName, bool robotsRed)
     g_AotNavOtherSide = false;
     g_AotNavWanted = false;
     g_AotNavRobotsRed = robotsRed;
+    ForgetAotNavStagesMissed();
     ArrayList starts[2];
     ArrayList stages[2];
     bool known = CollectAotStarts(robotsRed, starts, stages);
@@ -226,9 +227,10 @@ bool CheckAotNavStarts(const char[] raw, const char[] mapName, bool robotsRed, A
     ArrayList other = new ArrayList(3);
     g_AotNavOtherSide = UseAotMapStarts(mapName, !robotsRed, other) ? IsAotNavAtStarts(areas, other) : (humans || (robotsRed && HasAotMapFileSpawns(mapName)));
     delete other;
-    // The humans go through the stages only when they attack.
-    char missed[64];
-    bool stageMissed = robotsRed && !HasAotMapFileSpawns(mapName) && FindAotNavStageMissed(areas, stages, missed, sizeof(missed));
+    // The humans go through the stages only when they attack, now or after a
+    // switch of sides.
+    char missed[192];
+    bool stageMissed = !HasAotMapFileSpawns(mapName) && FindAotNavStagesMissed(areas, stages, missed, sizeof(missed)) && robotsRed;
     delete areas;
     delete links;
     if (robots && humans)
@@ -236,7 +238,7 @@ bool CheckAotNavStarts(const char[] raw, const char[] mapName, bool robotsRed, A
         if (stageMissed)
         {
             g_AotNavWanted = !HasAotNavMark(raw, AOT_NAV_MARK_STAGES);
-            LogMessage("AOT: the navigation mesh of %s does not reach the robots' spawn of its round \"%s\". %s", mapName, missed,
+            LogMessage("AOT: the navigation mesh of %s does not reach the robots' spawn in some of its stages (%s), so no wave is played there. %s", mapName, missed,
                 !g_AotNavWanted ? "AOT already made it once; a better one must be made by hand" : (g_CvarAotNavGenerate.BoolValue ? "AOT makes a new one once the server is empty" : "aot_nav_generate 1 lets AOT make a new one"));
         }
         return true;
