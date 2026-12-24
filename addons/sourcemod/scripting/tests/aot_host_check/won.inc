@@ -33,9 +33,12 @@
 #include "locked.inc"
 
 #define WON_SPAWNS 7.0
-// The robot that carries cp_carrier's flag walks at half speed: its first
-// point falls after about 180 seconds.
-#define WON_OBJECTIVE 270
+// The robot that carries cp_carrier's flag walks at half speed: with wave 1's
+// Scouts the first point falls after up to 180 seconds, and wave 2 has Demomen
+// and giants.
+#define WON_OBJECTIVE 420
+// While that lasts, where the flags are goes to the log this often.
+#define WON_FLAGS 60
 #define WON_ATTACK 270
 #define WON_WALK_TIME 90
 #define WON_WALK 400.0
@@ -237,6 +240,10 @@ bool WonTick(int standIn)
     {
         if (g_Captured == 0 && running && g_WonTicks < WON_OBJECTIVE)
         {
+            if (g_WonTicks % WON_FLAGS == 0)
+            {
+                PrintFlags(standIn);
+            }
             return true;
         }
         // Slow robots can still be carrying the intel home as the time runs out.

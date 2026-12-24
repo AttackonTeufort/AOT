@@ -28,6 +28,12 @@ Robots bank their points on every Player Destruction map, robots and humans on B
 
 - **BLU's spawn gates on cp_gravelpit_snowy stay shut until the wave starts.** The map opens every door itself at each round start in Mann vs. Machine; AOT shuts the gates again.
 
+- **BLU's spawn gates stay shut after a won wave too.** On cp_gravelpit_snowy AOT shut them, and then opened them again as it put the map back for the next wave.
+
+- **Robots find their way on tc_hydro after a round restart.** TF2 looked for shut walls before the map had opened them, so from the second round on the robots stopped in front of open ways. TF2 looks again now when the robots find no way to their goal, on every map.
+
+- **A won wave no longer restarts the round on pl_humidity_rc5.** The map has a leftover part for a cart that does not exist, and AOT took that for a cart the map had removed.
+
 - **Humans attacking on Zombie Infection and Versus Saxton Hale maps have no time limit.** They win by destroying every robot, but AOT took the map's own timer for their limit: on zi_woods every wave was lost after 160 seconds.
 
 - **A wave can be won on the point of arena_afterlife.** The map plays Arena with its own script, and AOT did not see that.

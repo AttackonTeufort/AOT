@@ -113,7 +113,7 @@ int FindAotPayloadCart()
 }
 
 // putback_record.inc, at the round start and again just before its first
-// wave: the cart each watcher follows.
+// wave: the cart each watcher follows; empty when the map has no such cart.
 void RecordAotWatcherTrains()
 {
     delete g_AotWatcherTrains;
@@ -125,8 +125,22 @@ void RecordAotWatcherTrains()
     {
         IntToString(AotEntRef(watcher), key, sizeof(key));
         GetEntPropString(watcher, Prop_Data, "m_iszTrain", train, sizeof(train));
+        if (FindAotWatcherCart(watcher) == -1)
+        {
+            train[0] = '\0';
+        }
         g_AotWatcherTrains.SetString(key, train);
     }
+}
+
+// False for a watcher whose cart was not on the map at the round start: a
+// leftover of the map's maker (pl_humidity_rc5 has one for a mine cart).
+bool HadAotWatcherCart(int watcher)
+{
+    char key[16];
+    char train[64];
+    IntToString(AotEntRef(watcher), key, sizeof(key));
+    return g_AotWatcherTrains == null || !g_AotWatcherTrains.GetString(key, train, sizeof(train)) || train[0] != '\0';
 }
 
 // putback.inc, before the carts go back: each watcher that now follows

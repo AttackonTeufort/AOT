@@ -175,6 +175,10 @@ void OnAotMarkerReach(int flag, int client, bool found)
     char goal[16];
     FormatEx(goal, sizeof(goal), "%s %d", g_AotMarkerGoal[0] == '\0' ? "player" : g_AotMarkerGoal, g_AotMarkerGoalIndex);
     AotTrace("robot_reach", "found=%d steps=%d client=%d goal=%s away=%.0f x=%.0f y=%.0f z=%.0f", found, g_AotReachSteps, client, goal, GetVectorDistance(at, g_AotMarkerPlaceAt), at[0], at[1], at[2]);
+    if (!found)
+    {
+        LookAotNavForWay();
+    }
     if (found || StrEqual(goal, g_AotReachTold))
     {
         return;

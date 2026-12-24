@@ -69,6 +69,10 @@ bool PutAotCartsBack(char[] why, int maxlen)
             continue;
         }
         int cart = FindAotWatcherCart(watcher);
+        if (cart == -1 && !HadAotWatcherCart(watcher))
+        {
+            continue;
+        }
         GetEntPropString(watcher, Prop_Data, "m_iszStartNode", node, sizeof(node));
         if (cart == -1)
         {

@@ -17,7 +17,10 @@
 //     entities is in. From then on AOT notes which of those outputs fired.
 //   - When the first wave of the round begins: their state once more. A map
 //     can take longer to set itself up (Breadspace opens BLU's spawn doors
-//     after 5 seconds).
+//     after 5 seconds). BLU's gates stay noted as shut while humans attack:
+//     AOT opens them as that wave begins, and shuts them between waves
+//     (blu_gates.inc). Noted as open, the put back opened cp_gravelpit_snowy's
+//     again after AOT had shut them.
 // Included from aot.sp.
 
 #define AOT_PUTBACK_VALUE 256
@@ -194,6 +197,7 @@ void RefreshAotRecord()
     AotThingState was;
     AotThingState now;
     int changed;
+    bool gatesHeld = g_CvarAotBluSpawnHold.BoolValue && IsAotBluAttack();
     for (int index = 0; index < g_AotThings.Length; index++)
     {
         g_AotThings.GetArray(index, was);
@@ -207,6 +211,10 @@ void RefreshAotRecord()
         if (was.automatic || was.toggle == AOT_NO_STATE)
         {
             now.toggle = was.toggle;
+        }
+        else if (gatesHeld && IsAotBluGate(entity))
+        {
+            now.toggle = AOT_BLU_GATE_CLOSED;
         }
         changed += now.disabled != was.disabled || now.toggle != was.toggle || now.team != was.team ? 1 : 0;
         g_AotThings.SetArray(index, now);
