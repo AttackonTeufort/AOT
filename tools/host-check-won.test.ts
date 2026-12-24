@@ -1,6 +1,6 @@
 import { expect, test } from "bun:test";
 
-import { readWons, wonProblems, wonSummary } from "./host-check-won";
+import { readWons, reportWons, withoutObjective, wonProblems, wonSummary } from "./host-check-won";
 
 const good =
 	"by=robots did=none finish=done how=put_back stage=0 alive=1 rounds=0 respawns=0 building=1 doors=0 rooms=0 points=0 wave2=1 again=1 walked=900";
@@ -32,6 +32,19 @@ test("the next wave has to begin, on the same map, with its objective", () => {
 		"the objective could not be played again in wave 2",
 	]);
 	expect(wonProblems(read(good.replace("again=1", "again=-1")))).toEqual([]);
+});
+
+// cp_cloak in run 51553868300: one neutral point, no base point of RED's.
+test("a cp_ map without an objective for BLU's humans fails", () => {
+	const play =
+		"[HOSTCHECK] PLAY map=cp_cloak kind=other captured=0 cart=0 gates=0 won=1 wave2=1 filler=0 robots=2 humans=3 killed=189 attack=1 did=none attack_won=0 next=-1\r\n";
+	expect(withoutObjective(play)).toEqual(["cp_cloak"]);
+	expect(withoutObjective(play.replace("attack=1", "attack=0"))).toEqual([]);
+	expect(withoutObjective(play.replace("cp_cloak", "vsh_skirmish"))).toEqual([]);
+	// Not even with a wave 2 that killing the robots won.
+	const won = `[HOSTCHECK] WON map=cp_cloak ${good}\r\n`;
+	expect(reportWons(play + won)).toBe(false);
+	expect(reportWons(play.replace("did=none", "did=point") + won.replace("by=robots did=none", "by=objective did=point"))).toBe(true);
 });
 
 test("another stage and a listed map may restart", () => {

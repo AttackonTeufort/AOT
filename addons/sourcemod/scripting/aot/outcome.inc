@@ -14,7 +14,9 @@
 //   - "bomb"  the bomb is deployed in the hatch of an mvm_ map, the same ways;
 //   - "point" BLU captures the control point at RED's end of the chain on a
 //             control point map: the map's own "base" point of RED, the one
-//             the HUD marks with RED's base icon;
+//             the HUD marks with RED's base icon. Where every point starts
+//             neutral RED has none, and BLU has to own them all (cp_cloak's
+//             one point, cp_standin_final's three);
 //   - "koth"  BLU holds the hill of a King of the Hill map until BLU's clock
 //             runs out (koth_clock.inc);
 //   - "cart"  the payload reaches the end of its track (the last checkpoint,
@@ -263,7 +265,8 @@ public void OnAotOutcomePointCaptured(Event event, const char[] name, bool dontB
 
 // A control point became the attacking side's (BLU's, or RED's when
 // reversed): by players, or by the map (a payload's last checkpoint is set by
-// a trigger). Only the defenders' base point is the objective.
+// a trigger). Only the defenders' base point is the objective, or all points
+// together on a map without one.
 // Its capture event comes later in the same call, so the capper is read a
 // frame later. Everything that asks the game rules waits for that frame too:
 // BLU's own points fire this while the map's entities spawn, before SourceMod
@@ -290,7 +293,8 @@ public void Frame_AotPointOwnedByBlu(any ref)
         return;
     }
     int index = GetEntProp(point, Prop_Data, "m_iPointIndex");
-    if (index != GetAotGoalPointIndex())
+    int goal = GetAotGoalPointIndex();
+    if (index != goal && (goal != -1 || !HasAotAttackSideEveryPoint()))
     {
         return;
     }
@@ -320,6 +324,27 @@ int GetAotGoalPointIndex()
         return -1;
     }
     return GetEntProp(resource, Prop_Send, "m_iBaseControlPoints", _, GetAotDefendTeam());
+}
+
+// The attackers own every point of a control point map, which is how TF2
+// itself decides one whose defenders start with no point. Not on Versus Saxton
+// Hale and Zombie Infection maps, or in a mode with its own goal (Arena,
+// Player Destruction, a cart race): their neutral points are no objective here.
+bool HasAotAttackSideEveryPoint()
+{
+    if (GetAotMapMode() != AOT_MAPMODE_CP || GetAotMapVariants() & (AOT_MAPVARIANT_VSH | AOT_MAPVARIANT_ZI))
+    {
+        return false;
+    }
+    int point = -1;
+    while ((point = FindEntityByClassname(point, "team_control_point")) != -1)
+    {
+        if (GetEntProp(point, Prop_Send, "m_iTeamNum") != GetAotAttackSide())
+        {
+            return false;
+        }
+    }
+    return true;
 }
 
 void GetAotPointObjective(char[] objective, int maxlen)

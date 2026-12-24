@@ -13,7 +13,8 @@
 //  2. Objective: the stand-in completes BLU's objective, up to
 //     ATTACK_OBJECTIVE seconds, until TF2 says the wave is complete:
 //       - control points and payload: it takes RED's base point, the one the
-//         HUD marks as RED's (SetOwner, as the payload's last checkpoint does);
+//         HUD marks as RED's (SetOwner, as the payload's last checkpoint does).
+//         On a cp_ map where RED has none it takes every point (cp_cloak);
 //       - King of the Hill: it takes the hill and RED may no longer capture
 //         it, so BLU's clock runs out (ATTACK_HILL_CLOCK at most);
 //       - CTF: it picks up RED's intel and brings it to BLU's capture zone,
@@ -220,7 +221,8 @@ void SetAttackPointBlu(int point, int standIn, const char[] did)
     }
 }
 
-// RED's base point, taken. False when the map has none.
+// RED's base point, taken; every point of a cp_ map where RED has none, as all
+// of them start neutral. False when there is nothing to take.
 bool TakeAttackBasePoint(int standIn)
 {
     int resource = FindEntityByClassname(-1, "tf_objective_resource");
@@ -229,16 +231,20 @@ bool TakeAttackBasePoint(int standIn)
         return false;
     }
     int index = GetEntProp(resource, Prop_Send, "m_iBaseControlPoints", _, view_as<int>(TFTeam_Red));
+    char map[PLATFORM_MAX_PATH];
+    GetCurrentMap(map, sizeof(map));
+    bool every = index < 0 && strncmp(map, "cp_", 3, false) == 0;
+    bool taken = false;
     int point = -1;
-    while (index >= 0 && (point = FindEntityByClassname(point, "team_control_point")) != -1)
+    while ((point = FindEntityByClassname(point, "team_control_point")) != -1)
     {
-        if (GetEntProp(point, Prop_Data, "m_iPointIndex") == index)
+        if (every || (index >= 0 && GetEntProp(point, Prop_Data, "m_iPointIndex") == index))
         {
             SetAttackPointBlu(point, standIn, CountCartWatchers(true) > 0 ? "cart" : "point");
-            return true;
+            taken = true;
         }
     }
-    return false;
+    return taken;
 }
 
 // Every hill: BLU's clock runs only while it holds them all (2koth_abbey).
