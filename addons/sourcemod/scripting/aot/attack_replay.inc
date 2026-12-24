@@ -197,7 +197,7 @@ int FindAotWatcherCart(int watcher)
 {
     char train[64];
     GetEntPropString(watcher, Prop_Data, "m_iszTrain", train, sizeof(train));
-    return train[0] != '\0' ? FindAotEntityByName(train, "func_tracktrain") : -1;
+    return train[0] != '\0' ? FindAotEntityByName(train, AOT_CART_CLASS) : -1;
 }
 
 // ---- On the tick ------------------------------------------------------------------------

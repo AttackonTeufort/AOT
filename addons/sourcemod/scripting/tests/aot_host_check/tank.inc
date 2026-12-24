@@ -139,7 +139,7 @@ int FindTankCart(char[] start, int maxlen)
         GetEntPropString(watcher, Prop_Data, "m_iszTrain", train, sizeof(train));
         GetEntPropString(watcher, Prop_Data, "m_iszStartNode", start, maxlen);
         GetEntPropString(watcher, Prop_Data, "m_iszGoalNode", g_TankGoal, sizeof(g_TankGoal));
-        cart = FindTankNamed("func_tracktrain", train);
+        cart = FindTankNamed("func_tracktrain*", train);
     }
     return cart;
 }

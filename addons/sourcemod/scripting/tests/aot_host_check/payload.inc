@@ -89,7 +89,7 @@ float PayloadCartFromStart()
     for (int i = 0; i < PLAY_MAX_TRAINS && g_CartId[i] != 0; i++)
     {
         int train = -1;
-        while ((train = FindEntityByClassname(train, "func_tracktrain")) != -1 && GetEntProp(train, Prop_Data, "m_iHammerID") != g_CartId[i])
+        while ((train = FindEntityByClassname(train, "func_tracktrain*")) != -1 && GetEntProp(train, Prop_Data, "m_iHammerID") != g_CartId[i])
         {
         }
         float distance = PAYLOAD_NO_CART;

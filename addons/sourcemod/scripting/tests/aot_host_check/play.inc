@@ -134,12 +134,13 @@ void PlayWaveBegan()
 
 // The carts the round follows, not the map's other trains: Snowplow, Watergate
 // and Turbine Winter have scenery trains with a watcher that is off, and
-// Breadspace's first train is an elevator.
+// Breadspace's first train is an elevator. The * is for pl_citadel, whose script
+// makes its cart a func_tracktrain_advanced.
 int NotePlayTrains()
 {
     int count = 0;
     int train = -1;
-    while ((train = FindEntityByClassname(train, "func_tracktrain")) != -1 && count < PLAY_MAX_TRAINS)
+    while ((train = FindEntityByClassname(train, "func_tracktrain*")) != -1 && count < PLAY_MAX_TRAINS)
     {
         if (!IsWatchedTrain(train))
         {

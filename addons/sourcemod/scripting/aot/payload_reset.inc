@@ -163,7 +163,9 @@ public Action Timer_AotCartReset(Handle timer)
         // The next stage's own restart puts the cart there (attack_stages.inc).
         strcopy(skip, sizeof(skip), "next_stage");
     }
-    else if (IsAotCartRound() && progress < AOT_CART_MOVED && CheckAotPointsBack(why, sizeof(why)))
+    // A map with no record keeps the round restart (g_AotRestartMaps): its cart
+    // can be away from its start with no progress.
+    else if (g_AotThings != null && IsAotCartRound() && progress < AOT_CART_MOVED && CheckAotPointsBack(why, sizeof(why)))
     {
         strcopy(skip, sizeof(skip), "cart_at_start");
     }

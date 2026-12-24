@@ -135,7 +135,7 @@ int FindWalkCart()
         return -1;
     }
     GetEntPropString(watcher, Prop_Data, "m_iszTrain", wanted, sizeof(wanted));
-    while ((train = FindEntityByClassname(train, "func_tracktrain")) != -1)
+    while ((train = FindEntityByClassname(train, "func_tracktrain*")) != -1)
     {
         GetEntPropString(train, Prop_Data, "m_iName", name, sizeof(name));
         if (StrEqual(name, wanted, false))

@@ -108,7 +108,7 @@ bool PlanAotTankPayloadRoute(char[] reason, int maxlen)
     if (start == -1 && trainName[0] != '\0')
     {
         // The cart's own first node.
-        int cart = FindAotEntityByName(trainName, "func_tracktrain");
+        int cart = FindAotEntityByName(trainName, AOT_CART_CLASS);
         if (cart != -1)
         {
             GetEntPropString(cart, Prop_Data, "m_target", startName, sizeof(startName));

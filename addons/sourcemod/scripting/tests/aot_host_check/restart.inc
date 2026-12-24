@@ -97,7 +97,7 @@ bool IsBetweenWaves()
 // The map's carts (0) and team flags (1) by place, points (2) by owner. A
 // full map reset makes some of them again, so they are matched by their place
 // in the list, which the map's own entity order gives.
-static const char g_RestartKinds[][] = {"func_tracktrain", "item_teamflag", "team_control_point"};
+static const char g_RestartKinds[][] = {"func_tracktrain*", "item_teamflag", "team_control_point"};
 
 int ListRestartEnts(int kind, int[] list)
 {

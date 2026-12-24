@@ -27,7 +27,7 @@ int RemakeAotCarts()
         {
             gone = ClearAotBrokenCart(index, state) || gone;
         }
-        else if (StrEqual(state.classname, "func_tracktrain") && EntRefToEntIndex(state.ref) == INVALID_ENT_REFERENCE)
+        else if (StrContains(state.classname, "func_tracktrain") == 0 && EntRefToEntIndex(state.ref) == INVALID_ENT_REFERENCE)
         {
             gone = true;
         }

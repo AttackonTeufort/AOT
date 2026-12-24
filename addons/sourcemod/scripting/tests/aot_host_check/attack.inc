@@ -121,13 +121,18 @@ void AttackOrKill(int standIn, int ticks)
     AttackTick(standIn);
 }
 
-// The modes a score wins.
+// The modes a score wins. cp_carrier's script makes a player destruction logic
+// (no Hammer number) for its boss bar only: its points win.
 bool TakeAttackScore()
 {
     static const char logics[][] = {"tf_logic_player_destruction", "tf_logic_robot_destruction"};
     for (int i = 0; i < sizeof(logics); i++)
     {
         int logic = FindEntityByClassname(-1, logics[i]);
+        if (logic != -1 && GetEntProp(logic, Prop_Data, "m_iHammerID") == 0 && FindEntityByClassname(-1, "team_control_point") != -1)
+        {
+            continue;
+        }
         int win = logic != -1 ? GetEntProp(logic, Prop_Send, "m_nMaxPoints") : 0;
         if (win > 0)
         {

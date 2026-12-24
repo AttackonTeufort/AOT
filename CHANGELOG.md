@@ -18,6 +18,12 @@ Robots bank their points on every Player Destruction map, robots and humans on B
 
 - **The gates of rd_asteroid open again.** Since 1.5.11 they stayed shut after a wave began.
 
+- **pl_frontier_final goes back to its start after a won wave.** Its round restart did not come when the cart had hardly moved, so the next wave began with the cart away from its start and a point still captured.
+
+- **Robots go for the cart on pl_citadel.** The map's script changes the kind of its cart, and AOT did not find it: the robots went for the players instead.
+
+- **cp_carrier plays as attack/defend.** AOT took it for Capture the Flag because of the flag that makes a player the Carrier. The objective is its two control points, and the attack/defend capture rules count there now.
+
 ## 1.5.11
 
 Humans attacking as BLU no longer die at every respawn once the robots a wave needs are destroyed, a won wave no longer restarts the round in any mode, and BLU's spawn gates shut again before the next wave.

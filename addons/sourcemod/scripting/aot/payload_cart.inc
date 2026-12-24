@@ -335,7 +335,7 @@ int GetAotWatcherCart(int watcher)
 {
     char trainName[128];
     GetEntPropString(watcher, Prop_Data, "m_iszTrain", trainName, sizeof(trainName));
-    return trainName[0] != '\0' ? FindAotEntityByName(trainName, "func_tracktrain") : -1;
+    return trainName[0] != '\0' ? FindAotEntityByName(trainName, AOT_CART_CLASS) : -1;
 }
 
 // The watcher's open push zone nearest its cart, or -1.

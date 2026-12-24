@@ -33,7 +33,9 @@
 #include "locked.inc"
 
 #define WON_SPAWNS 7.0
-#define WON_OBJECTIVE 180
+// The robot that carries cp_carrier's flag walks at half speed: its first
+// point falls after about 180 seconds.
+#define WON_OBJECTIVE 270
 #define WON_ATTACK 270
 #define WON_WALK_TIME 90
 #define WON_WALK 400.0

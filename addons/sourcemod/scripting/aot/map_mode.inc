@@ -10,7 +10,9 @@
 // TF2's own (CTFGameRules::Activate, which sets m_nGameType), in its order:
 //   - robot or player destruction logic, then Mann vs. Machine logic;
 //   - "sd_" in the name is Special Delivery (TF2 itself goes by the name);
-//   - a flag (item_teamflag) is Capture the Flag;
+//   - a flag (item_teamflag) is Capture the Flag, but not on a "cp_" map with
+//     control points: the flag of cp_carrier only makes its taker the Carrier,
+//     who captures the points;
 //   - a cart (team_train_watcher) is Payload; Payload Race with
 //     tf_logic_multiple_escort, as TF2 has it, or with carts of both teams
 //     (a map with several stages has one cart of the same team for each, as
@@ -302,7 +304,7 @@ int DecideAotMapMode(const char[] mapName, AotMapCounts counts)
     {
         mode = AOT_MAPMODE_SD;
     }
-    else if (counts.flags > 0)
+    else if (counts.flags > 0 && (counts.points == 0 || StrContains(mapName, "cp_", false) != 0))
     {
         mode = AOT_MAPMODE_CTF;
     }

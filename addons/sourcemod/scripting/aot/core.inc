@@ -101,6 +101,10 @@ bool IsAotThing(int entity)
     return entity != -1 && (entity < 0 || entity > MaxClients) && IsValidEntity(entity);
 }
 
+// A cart, for FindEntityByClassname: a map's script may add to the class of its
+// cart (pl_citadel makes it func_tracktrain_advanced).
+#define AOT_CART_CLASS "func_tracktrain*"
+
 // The next entity after start with this targetname, or -1.
 int FindAotEntityByName(const char[] name, const char[] classname = "*", int start = -1)
 {
