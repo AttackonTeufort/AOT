@@ -26,6 +26,8 @@ Robots bank their points on every Player Destruction map, robots and humans on B
 
 - **cp_sulfur plays as attack/defend.** AOT took it for King of the Hill because the map keeps time with a hill's two clocks. BLU takes its four points one after the other now, and has the time of `aot_attack_time` when humans attack.
 
+- **BLU's spawn gates on cp_gravelpit_snowy stay shut until the wave starts.** The map opens every door itself at each round start in Mann vs. Machine; AOT shuts the gates again.
+
 - **Humans attacking on Zombie Infection and Versus Saxton Hale maps have no time limit.** They win by destroying every robot, but AOT took the map's own timer for their limit: on zi_woods every wave was lost after 160 seconds.
 
 - **A wave can be won on the point of arena_afterlife.** The map plays Arena with its own script, and AOT did not see that.

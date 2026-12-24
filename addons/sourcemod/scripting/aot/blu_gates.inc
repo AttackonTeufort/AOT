@@ -23,6 +23,9 @@
 //     shut, by the put back a moment earlier. When the next wave begins AOT
 //     opens what it closed: the map's timer is out of its setup then and
 //     would not open them again.
+//   - A map can open its gates itself at the round start: cp_gravelpit_snowy
+//     has a relay that opens every door while TF2 waits for players, which it
+//     does at each round start here. AOT closes those the same way.
 //   - An exit without such a gate (a door that opens for any BLU player, or
 //     no door at all): a BLU human who spawned between waves and walks out of
 //     BLU's respawn room is put back inside, where it last stood, until the
@@ -41,7 +44,8 @@
 // payload_reset.inc), and a gate in use is tried again this often.
 #define AOT_BLU_GATES_CLOSE_DELAY 3.0
 #define AOT_BLU_GATES_CLOSE_AGAIN 1.0
-// After a round start: the map has set its gates up, and AOT says what they are.
+// After a round start: the map has set its gates up; AOT closes the open ones
+// and says what they are.
 #define AOT_BLU_GATES_LOOK_DELAY 3.0
 // After a wave begins: its timer ends the setup a second in (attack_timer.inc)
 // and the doors take a moment.
@@ -65,7 +69,7 @@ bool g_AotBluHeldTraced[MAXPLAYERS + 1];
 // the last wave began, each counted once.
 int g_AotBluGatesHeld;
 int g_AotBluHeldBack;
-// The gate doors AOT closed after a won wave (entity references), for the
+// The gate doors AOT closed between waves (entity references), for the
 // next wave's start; a new wave's end or start stops the closing.
 ArrayList g_AotBluGatesClosed;
 int g_AotBluGatesSerial;
@@ -124,13 +128,20 @@ public void OnAotBluGatesRoundStart(Event event, const char[] name, bool dontBro
     }
 }
 
-// Before wave 1 and after a lost wave: for the log only.
+// Before wave 1 and after a lost wave. The humans are held since they spawned.
 public Action Timer_AotBluGatesLook(Handle timer)
 {
     g_AotBluGatesLookDue = false;
     if (!g_AotNavGatesOpen && IsAotBluSpawnHeld())
     {
-        SayAotBluGates("round", 0, 0);
+        g_AotBluGatesHoldDone = true;
+        int waiting;
+        int closed = ShutAotBluGates(waiting);
+        SayAotBluGates("round", closed, waiting);
+        if (waiting > 0)
+        {
+            CreateTimer(AOT_BLU_GATES_CLOSE_AGAIN, Timer_AotBluGatesClose, g_AotBluGatesSerial, TIMER_FLAG_NO_MAPCHANGE);
+        }
     }
     return Plugin_Stop;
 }
@@ -207,8 +218,24 @@ public Action Timer_AotBluGatesClose(Handle timer, any serial)
             }
         }
     }
-    int closed;
     int waiting;
+    int closed = ShutAotBluGates(waiting);
+    if (first || closed > 0)
+    {
+        SayAotBluGates("won", closed, waiting);
+    }
+    if (waiting > 0)
+    {
+        CreateTimer(AOT_BLU_GATES_CLOSE_AGAIN, Timer_AotBluGatesClose, serial, TIMER_FLAG_NO_MAPCHANGE);
+    }
+    return Plugin_Stop;
+}
+
+// Closes the open gates; how many it closed, and how many wait for a player.
+int ShutAotBluGates(int &waiting)
+{
+    waiting = 0;
+    int closed;
     int door = -1;
     while ((door = FindEntityByClassname(door, "func_door*")) != -1)
     {
@@ -230,15 +257,7 @@ public Action Timer_AotBluGatesClose(Handle timer, any serial)
         }
         closed++;
     }
-    if (first || closed > 0)
-    {
-        SayAotBluGates("won", closed, waiting);
-    }
-    if (waiting > 0)
-    {
-        CreateTimer(AOT_BLU_GATES_CLOSE_AGAIN, Timer_AotBluGatesClose, serial, TIMER_FLAG_NO_MAPCHANGE);
-    }
-    return Plugin_Stop;
+    return closed;
 }
 
 bool IsAotBluGateShut(int door)
