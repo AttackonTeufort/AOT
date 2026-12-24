@@ -16,6 +16,7 @@
 //     (putback_remake.inc);
 //   - doors, spawn rooms, triggers, props and paths that are in another state
 //     are switched back with their own inputs;
+//   - a capture zone the map moved goes back to its place;
 //   - each output that fired for the last time gets its uses back;
 //   - the watcher reads the track again (RoundActivate), for the HUD;
 //   - the map's own flags go home and the scores of a mode with one go to
@@ -202,7 +203,27 @@ int PutAotThingBack(int entity, AotThingState want, AotThingState now)
     {
         changes += PutAotPropBack(entity, want, now);
     }
-    return changes + PutAotDoorBack(entity, want, now);
+    return changes + PutAotZoneBack(entity, want, now) + PutAotDoorBack(entity, want, now);
+}
+
+// A map can move its capture zone with its points: once the first point of
+// cp_carrier falls, the zone goes under the second one. TF2's robots carry the
+// flag to that zone, so in the next wave they passed the first point by and
+// stood before the second one's shut doors. Not on Player Destruction maps:
+// their zones move all the time, and AOT moves them too (goal_pd_way.inc).
+int PutAotZoneBack(int entity, AotThingState want, AotThingState now)
+{
+    if (!StrEqual(want.classname, "func_capturezone") || GetAotMapMode() == AOT_MAPMODE_PD)
+    {
+        return 0;
+    }
+    if (GetEntPropEnt(entity, Prop_Data, "m_hMoveParent") != -1 || GetVectorDistance(want.origin, now.origin) < 1.0)
+    {
+        return 0;
+    }
+    TeleportEntity(entity, want.origin, NULL_VECTOR, NULL_VECTOR);
+    AotTrace("aot_putback_zone", "id=%d x=%.0f y=%.0f z=%.0f", want.hammer, want.origin[0], want.origin[1], want.origin[2]);
+    return 1;
 }
 
 void SetAotNumber(int entity, const char[] input, int value, const char[] name)

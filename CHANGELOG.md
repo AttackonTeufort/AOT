@@ -24,6 +24,8 @@ Robots bank their points on every Player Destruction map, robots and humans on B
 
 - **cp_carrier plays as attack/defend.** AOT took it for Capture the Flag because of the flag that makes a player the Carrier. The objective is its two control points, and the attack/defend capture rules count there now.
 
+- **Robots take the points of cp_carrier in every wave.** The map moves the place the Carrier walks to once its first point falls, and AOT did not move it back after a won wave: from wave 2 on the robots stood before the shut doors of the second point.
+
 - **cp_sulfur plays as attack/defend.** AOT took it for King of the Hill because the map keeps time with a hill's two clocks. BLU takes its four points one after the other now, and has the time of `aot_attack_time` when humans attack.
 
 - **BLU's spawn gates on cp_gravelpit_snowy stay shut until the wave starts.** The map opens every door itself at each round start in Mann vs. Machine; AOT shuts the gates again.
