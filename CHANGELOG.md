@@ -2,6 +2,20 @@
 
 What changed in each Attack on Teufort release, for server owners. Each section is that release's notes on GitHub.
 
+## 1.5.12
+
+Robots bank their points on every Player Destruction map, robots and humans on BLU can take reactor cores on Robot Destruction maps, and the gates of rd_asteroid open again.
+
+### Changed
+
+- **Player Destruction and Robot Destruction are scored TF2's own way.** On Player Destruction maps whoever carries points banks them by standing in the open capture zone, one at a time, and the map's own rules open and close that zone. On Robot Destruction maps BLU can pick up reactor cores, which Mann vs. Machine does not allow by itself. A wave is lost when the robots reach the map's score. When humans attack as BLU, the same score wins them the wave. This was in 1.5.11 as a test, switched off; it is on now. A server whose `aot.cfg` has `aot_pd_rd_scoring "0"` keeps the old way: set it to `1` and change the map.
+
+### Fixed
+
+- **Robots can bank on Player Destruction maps whose zone they cannot walk to.** On seven of TF2's twelve maps, such as pd_pit_of_death_event and pd_monster_bash, the zone lies in an underworld or on an island, so robots that had collected points could not bank them. When the robots attack, AOT puts the zone at the open teleporter, or on the nearest ground they can reach. The underworld of pd_mannsylvania opens during waves now.
+
+- **The gates of rd_asteroid open again.** Since 1.5.11 they stayed shut after a wave began.
+
 ## 1.5.11
 
 Humans attacking as BLU no longer die at every respawn once the robots a wave needs are destroyed, a won wave no longer restarts the round in any mode, and BLU's spawn gates shut again before the next wave.
