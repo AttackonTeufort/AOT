@@ -14,6 +14,10 @@
 
 #include <navfile>
 
+// A round restart takes the nests with it and AOT makes them again within a
+// second or two: no nest is only believed on a second look this much later.
+#define NESTS_AGAIN 3.0
+
 int g_NestEngineers;
 int g_NestSentries;
 int g_NestTeleporters;
@@ -64,7 +68,15 @@ int CountRobotBuildings(const char[] classname)
     return count;
 }
 
-void PrintNests(const char[] map)
+public Action Timer_PrintNests(Handle timer)
+{
+    char map[PLATFORM_MAX_PATH];
+    GetCurrentMap(map, sizeof(map));
+    PrintNests(map, true);
+    return Plugin_Stop;
+}
+
+void PrintNests(const char[] map, bool again = false)
 {
     int nests = 0;
     int paired = 0;
@@ -99,6 +111,11 @@ void PrintNests(const char[] map)
             nearRed = NearestSpawn(origin, TFTeam_Red, nearRed);
             nearBlu = NearestSpawn(origin, TFTeam_Blue, nearBlu);
         }
+    }
+    if (nests == 0 && !again)
+    {
+        CreateTimer(NESTS_AGAIN, Timer_PrintNests, _, TIMER_FLAG_NO_MAPCHANGE);
+        return;
     }
     PrintToServer("[HOSTCHECK] NESTS map=%s nests=%d paired=%d in_spawn=%d near_red=%.0f near_blu=%.0f engineers=%d sentries=%d teleporters=%d areas=%d",
         map, nests, paired, inSpawn, nests > 0 ? nearRed : 0.0, nests > 0 ? nearBlu : 0.0, g_NestEngineers, g_NestSentries, g_NestTeleporters,

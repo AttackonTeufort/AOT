@@ -82,10 +82,17 @@ void ResetAotPayloadCart()
 {
     delete g_AotPushZones;
     delete g_AotCartCountdowns;
+    ResetAotPayloadWatcher();
+}
+
+// At a round start and at the put back between waves (ForgetAotLiveWatcher):
+// the cart is at its start again, so nobody waits where it was pushed last.
+// On plr_matterhorn the robots of the next wave stood at the finale's lift.
+void ForgetAotCartGoal()
+{
     g_AotCartGoalFromZone = false;
     g_AotCartGoalWatcher = INVALID_ENT_REFERENCE;
     g_AotCartHoldSince = 0.0;
-    ResetAotPayloadWatcher();
 }
 
 // At OnMapInit: the push zones of each watcher, and the countdown outputs

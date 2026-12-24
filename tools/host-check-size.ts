@@ -7,7 +7,9 @@
 // for each one, and at each wave's end
 //   [AOT TRACE] robot_size_wave map=<map> wave=<n> normal=<n> bad=<n> giants=<n>
 // One wrong size fails the check, even though AOT put it right: it means a
-// giant's size reached a normal robot again.
+// giant's size reached a normal robot again. A size the map itself gave the
+// robot that took its flag (ctf_crasher, cp_carrier) is traced as
+// robot_size_map and does not count.
 
 export type SizeCount = { waves: number; normal: number; bad: number; giants: number };
 

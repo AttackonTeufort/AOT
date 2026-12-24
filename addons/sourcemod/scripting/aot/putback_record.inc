@@ -248,6 +248,11 @@ void ReadAotThing(int entity, AotThingState state)
     bool prop = strncmp(state.classname, "prop_dynamic", 12) == 0;
     bool brush = StrEqual(state.classname, "func_brush");
     state.disabled = ReadAotState(entity, brush ? "m_iDisabled" : "m_bDisabled");
+    // A flag's is only a networked one.
+    if (StrEqual(state.classname, "item_teamflag"))
+    {
+        state.disabled = GetEntProp(entity, Prop_Send, "m_bDisabled");
+    }
     state.team = ReadAotState(entity, "m_iTeamNum");
     state.toggle = strncmp(state.classname, "func_door", 9) == 0 ? ReadAotState(entity, "m_toggle_state") : AOT_NO_STATE;
     state.locked = ReadAotState(entity, "m_bLocked");

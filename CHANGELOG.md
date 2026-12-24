@@ -38,6 +38,14 @@ Robots bank their points on every Player Destruction map, robots and humans on B
 
 - **Humans attacking on Zombie Infection and Versus Saxton Hale maps have no time limit.** They win by destroying every robot, but AOT took the map's own timer for their limit: on zi_woods every wave was lost after 160 seconds.
 
+- **The cart goes back to its start after a won wave on plr_matterhorn and pl_citadel.** Both maps move their cart with their own script or relays, and AOT did not put those back: the next wave began with the cart partway along the track.
+
+- **The robots of arena_lumberyard_event can win and lose a wave like on other Arena maps.** The map's script ended the wave as soon as the first robots were dead, because it saw a team with nobody left. AOT leaves that script out now, so the map no longer turns dead players into ghosts.
+
+- **The intel of ctf_foundry is there when the next wave starts.** The map switches it off for 25 seconds after a capture, and that ran on into the next wave.
+
+- **cp_cowerhouse plays as attack/defend.** AOT took it for Player Destruction because the map borrows that mode's score display. The robots go for its control points now.
+
 - **A wave can be won on the point of arena_afterlife.** The map plays Arena with its own script, and AOT did not see that.
 
 - **Doors go back to their start after a won wave on payload maps whose cart never moved.** They stayed as they were, such as the walkways of pl_rocketravine_b6.

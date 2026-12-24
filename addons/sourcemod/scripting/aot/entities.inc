@@ -156,12 +156,18 @@ int AppendAotMapSpawns(const char[] mapName, ArrayList origins, ArrayList angles
 // money and removes tf_mann_vs_machine_stats at each round start. TF2's
 // population manager keeps using the removed stats, so the server stopped when
 // a wave started.
-static const char g_AotModeScripts[][] = {"vssaxtonhale/", "infection/", "hell_of_a_mann/", "freakscript"};
+// Lumberyard's Halloween event (graveyard.nut, arena_lumberyard_event) turns
+// every player who dies after the setup into a ghost, robots too, and makes a
+// game_round_win of its own as soon as nobody of a team is left. AOT removes
+// only the map's own, so killing the first robots ended the round and lost
+// the wave. The map's spells and pumpkins do not need the script.
+static const char g_AotModeScripts[][] = {"vssaxtonhale/", "infection/", "hell_of_a_mann/", "freakscript", "graveyard"};
 static const char g_AotModeScriptWhy[][] = {
     "it takes the teams and the round over",
     "it takes the teams and the round over",
     "it belongs to Versus Saxton Hale and removes the robots' spawn points",
-    "it has its own money and removes the stats TF2 counts a wave's credits with"};
+    "it has its own money and removes the stats TF2 counts a wave's credits with",
+    "it makes a ghost of every player who dies and ends the round when a team is dead"};
 
 // A map can bring its own upgrades list for its own game mode (cp_freaky_fair
 // gives its gamerules SetCustomUpgradesFile). A mission's robots and the

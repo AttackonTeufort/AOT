@@ -22,7 +22,8 @@
 //               speed=<before>/<in the wave>/<after> cart=<units moved in the
 //               wave>/<units from where it was> points=<changed>/<still
 //               changed> flags=<moved>/<still moved> failed=<mvm_wave_failed
-//               events> won=<waves won since> ok=<0|1>
+//               events> won=<waves won since> ok=<0|1> late=<money TF2 paid
+//               after the wave was back, which the money after leaves out>
 // Included from play.inc.
 
 #define RESTART_MESS 8
@@ -36,8 +37,10 @@
 int g_RestartStep;
 int g_RestartTicks;
 int g_RestartWaited;
-// The wave to restart was lost before that once already.
+// The wave to restart was over before that once already.
 bool g_RestartLost;
+// The stand-in had the money from before the wave again.
+bool g_RestartPaid;
 int g_RestartEarly;
 int g_RestartCalled;
 int g_RestartAgain;
@@ -66,6 +69,7 @@ void ResetRestart()
     g_RestartStep = 0;
     g_RestartWaited = 0;
     g_RestartLost = false;
+    g_RestartPaid = false;
     g_RestartFailed = 0;
     g_RestartWon = 0;
     g_RestartCalled = -1;
@@ -247,8 +251,9 @@ void MessUpWave(int standIn)
     int attackers = DefendSide() == view_as<int>(TFTeam_Red) ? view_as<int>(TFTeam_Blue) : view_as<int>(TFTeam_Red);
     int base = resource != -1 ? GetEntProp(resource, Prop_Send, "m_iBaseControlPoints", _, DefendSide()) : -1;
     int point = -1;
-    // On a map with one point (King of the Hill, Arena) taking it ends the wave.
-    bool several = resource != -1 && GetEntProp(resource, Prop_Send, "m_iNumControlPoints") > 1;
+    // On King of the Hill and Arena one point ends the wave, also where the map
+    // has more of them (arena_byre has two).
+    bool several = resource != -1 && GetEntProp(resource, Prop_Send, "m_iNumControlPoints") > 1 && FindEntityByClassname(-1, "tf_logic_arena") == -1;
     while (several && !GameRules_GetProp("m_bPlayingKoth") && (point = FindEntityByClassname(point, "team_control_point")) != -1)
     {
         if (GetEntProp(point, Prop_Data, "m_iPointIndex") != base && GetEntProp(point, Prop_Send, "m_iTeamNum") != attackers)
@@ -344,7 +349,9 @@ bool RestartTick(int standIn, bool ready, bool wave2)
     {
         // The robots stood on the next point when one changed hands, and took
         // it: that wave is over before the restart, so the next one is used.
-        if (g_RestartFailed + g_RestartWon > 0 && !g_RestartLost)
+        // TF2 fires mvm_wave_failed only when the round starts again, some 5
+        // seconds later, so the round tells it first (cp_powerhouse).
+        if ((g_RestartFailed + g_RestartWon > 0 || GameRules_GetRoundState() != RoundState_RoundRunning) && !g_RestartLost)
         {
             g_RestartLost = true;
             g_RestartStep = 1;
@@ -378,6 +385,12 @@ bool RestartTick(int standIn, bool ready, bool wave2)
         }
         return true;
     }
+    // plr_yuno_rc1 pays $10 a few seconds into each round, also before wave 1,
+    // so the money is looked at as soon as it is back.
+    if (StandInMoney() == g_RestartMoney[0])
+    {
+        g_RestartPaid = true;
+    }
     // Cactus Canyon's crane lifts the cart to its start some 15 seconds after
     // the round start, so a cart that is not there yet gets the whole wait.
     if (g_RestartTicks < RESTART_WAIT && (g_RestartTicks < 12 || !IsBetweenWaves() || !IsPlayerAlive(standIn) || MeasureRestart(0) >= RoundToFloor(RESTART_NEAR)))
@@ -399,11 +412,13 @@ void PrintRestart(int standIn)
         after[kind] = MeasureRestart(kind);
     }
     float speed = StandInSpeed(standIn);
+    int late = g_RestartPaid ? StandInMoney() - g_RestartMoney[0] : 0;
+    int money = StandInMoney() - late;
     bool ok = g_RestartEarly == 0 && g_RestartCalled != 0 && g_RestartAgain == 0 && IsBetweenWaves()
-        && WaveNow() == g_RestartWave && StandInMoney() == g_RestartMoney[0] && FloatAbs(speed - g_RestartSpeed[0]) < 0.5
+        && WaveNow() == g_RestartWave && money == g_RestartMoney[0] && FloatAbs(speed - g_RestartSpeed[0]) < 0.5
         && after[0] < RoundToFloor(RESTART_NEAR) && after[1] == 0 && after[2] == 0 && g_RestartFailed == 1 && g_RestartWon == 0;
-    PrintToServer("[HOSTCHECK] RESTART map=%s by=%s early=%d called=%d again=%d wave=%d/%d money=%d/%d/%d speed=%.0f/%.0f/%.0f cart=%d/%d points=%d/%d flags=%d/%d failed=%d won=%d ok=%d",
+    PrintToServer("[HOSTCHECK] RESTART map=%s by=%s early=%d called=%d again=%d wave=%d/%d money=%d/%d/%d speed=%.0f/%.0f/%.0f cart=%d/%d points=%d/%d flags=%d/%d failed=%d won=%d ok=%d late=%d",
         map, HumanSide() == view_as<int>(TFTeam_Blue) ? "command" : "native", g_RestartEarly, g_RestartCalled, g_RestartAgain,
-        g_RestartWave, WaveNow(), g_RestartMoney[0], g_RestartMoney[1], StandInMoney(), g_RestartSpeed[0], g_RestartSpeed[1], speed,
-        g_RestartMoved[0], after[0], g_RestartMoved[2], after[2], g_RestartMoved[1], after[1], g_RestartFailed, g_RestartWon, ok);
+        g_RestartWave, WaveNow(), g_RestartMoney[0], g_RestartMoney[1], money, g_RestartSpeed[0], g_RestartSpeed[1], speed,
+        g_RestartMoved[0], after[0], g_RestartMoved[2], after[2], g_RestartMoved[1], after[1], g_RestartFailed, g_RestartWon, ok, late);
 }

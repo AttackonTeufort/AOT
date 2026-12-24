@@ -153,7 +153,18 @@ int PutAotThingBack(int entity, AotThingState want, AotThingState now)
         SetAotNumber(entity, "SetTeam", want.team, "m_iTeamNum");
         changes++;
     }
-    if (want.disabled != now.disabled)
+    if (StrEqual(want.classname, "item_teamflag"))
+    {
+        // ctf_foundry switches RED's intel off as it is captured, and on again
+        // 25 seconds later: the next wave began without it. Not in the second
+        // it leaves the players' HUD (marker_hide.inc).
+        if (want.disabled != now.disabled && !IsAotIntelLeaving(entity))
+        {
+            AcceptEntityInput(entity, want.disabled ? "Disable" : "Enable");
+            changes++;
+        }
+    }
+    else if (want.disabled != now.disabled)
     {
         AcceptEntityInput(entity, want.disabled ? "Disable" : "Enable");
         char name[16];

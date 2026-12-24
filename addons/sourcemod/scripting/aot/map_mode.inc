@@ -8,7 +8,10 @@
 // AOT: the game mode a map plays, read from the map itself as it loads
 // (OnMapInit), before AOT adds its own Mann vs. Machine logic. The rules are
 // TF2's own (CTFGameRules::Activate, which sets m_nGameType), in its order:
-//   - robot or player destruction logic, then Mann vs. Machine logic;
+//   - robot or player destruction logic, then Mann vs. Machine logic. Not a
+//     player destruction logic on a map with control points and no capture
+//     zone: cp_cowerhouse and arena_lumberyard_event have it for their HUD
+//     only, there is nowhere to bring a pickup, and the points win;
 //   - "sd_" in the name is Special Delivery (TF2 itself goes by the name);
 //   - a flag (item_teamflag) is Capture the Flag, but not on a "cp_" map with
 //     control points: the flag of cp_carrier only makes its taker the Carrier,
@@ -292,7 +295,7 @@ int GetAotEntInt(int entity, const char[] prop)
 int DecideAotMapMode(const char[] mapName, AotMapCounts counts)
 {
     int mode = counts.arena ? AOT_MAPMODE_ARENA : AOT_MAPMODE_UNKNOWN;
-    if (counts.rd || counts.pd)
+    if (counts.rd || (counts.pd && (counts.captureZones > 0 || counts.points == 0)))
     {
         mode = counts.rd ? AOT_MAPMODE_RD : AOT_MAPMODE_PD;
     }

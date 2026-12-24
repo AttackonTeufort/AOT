@@ -23,6 +23,15 @@ describe("the wave restart report", () => {
 		]);
 	});
 
+	test("money TF2 pays once the wave is back is no fault of the restart, a wave's credits are", () => {
+		const pack = readRestarts(`${GOOD} late=10`).get("pl_upward");
+		expect(restartProblems(pack)).toEqual([]);
+		expect(restartSummary(pack)).toContain("; TF2 paid $10 more after that");
+		expect(restartSummary(readRestarts(GOOD).get("pl_upward"))).not.toContain("TF2 paid");
+		expect(restartProblems(readRestarts(`${GOOD} late=400`).get("pl_upward"))).toEqual(["the $1650 from before the wave came back, then changed by $400"]);
+		expect(restartProblems(readRestarts(`${GOOD} late=-1650`).get("pl_upward"))).toHaveLength(1);
+	});
+
 	test("the calls: none between waves, one in the wave", () => {
 		const bad = GOOD.replace("early=0 called=1 again=0", "early=1 called=0 again=1");
 		expect(restartProblems(readRestarts(bad).get("pl_upward"))).toHaveLength(3);

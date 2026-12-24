@@ -38,6 +38,12 @@
 //     (players lost their uncollected cash this way in 1.1.2). It is counted
 //     as picked up between waves, as TF2 counts a late pickup, so every RED
 //     player gets it now and again from TF2's sum at the round start.
+// A map's own script can clean up when TF2 fires scorestats_accumulated_update,
+// taking it for the end of the round. In Mann vs. Machine TF2 fires it at a won
+// wave (CPopulationManager::WaveEnd), and no round restart follows when AOT
+// puts the map back: pl_citadel's script forgot the cart it moves itself, which
+// then stood still for the rest of the mission. So where AOT puts the map back,
+// that event goes to the players only.
 // A wave won on the objective ends the same way (wave_finish.inc). Where that
 // is not possible the round restarts by itself, and nothing happens here.
 // Included from aot.sp.
@@ -79,6 +85,7 @@ void InitAotPayloadReset()
     HookEvent("teamplay_broadcast_audio", OnAotCartResetQuiet, EventHookMode_Pre);
     HookEventEx("pve_win_panel", OnAotCartResetQuiet, EventHookMode_Pre);
     HookEventEx("mvm_wave_failed", OnAotCartResetQuiet, EventHookMode_Pre);
+    HookEventEx("scorestats_accumulated_update", OnAotScriptCleanup, EventHookMode_Pre);
     UserMsg waveFailed = GetUserMessageId("MVMWaveFailed");
     if (waveFailed != INVALID_MESSAGE_ID)
     {
@@ -100,6 +107,24 @@ public void OnAotPayloadWaveWon(Event event, const char[] name, bool dontBroadca
     {
         CreateTimer(AOT_CART_RESET_DELAY, Timer_AotCartReset, _, TIMER_FLAG_NO_MAPCHANGE);
     }
+}
+
+// Not on a map that keeps the round restart: there its script's cleanup is due.
+public Action OnAotScriptCleanup(Event event, const char[] name, bool dontBroadcast)
+{
+    if (!AreAotMapRulesWanted() || g_AotThings == null || g_AotPutBackFailed)
+    {
+        return Plugin_Continue;
+    }
+    for (int client = 1; client <= MaxClients; client++)
+    {
+        if (IsClientInGame(client) && !IsFakeClient(client))
+        {
+            event.FireToClient(client);
+        }
+    }
+    AotTrace("aot_putback_script", "event=%s result=players_only", name);
+    return Plugin_Handled;
 }
 
 // mvm_mission_complete comes with the last wave's mvm_wave_complete.

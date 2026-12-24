@@ -26,6 +26,11 @@ describe("robot sizes", () => {
 		expect(reportRobotSizes([BAD("pl_upward"), WAVE("pl_upward", 1, 20, 0, 2)].join("\n"))).toBe(false);
 	});
 
+	test("a size the map gave the taker of its flag passes", () => {
+		const byMap = "[AOT TRACE] robot_size_map map=ctf_crasher client=5 scale=3.00 remembered=0.00 mission=1.00";
+		expect(reportRobotSizes([byMap, WAVE("ctf_crasher", 1, 36, 0, 0)].join("\n"))).toBe(true);
+	});
+
 	test("the wrong sizes are read line by line", () => {
 		expect(readBadSizes([BAD("pl_upward"), "other", BAD("cp_dustbowl")].join("\r\n"))).toEqual([
 			"robot_size_bad map=pl_upward client=4 scale=1.75 remembered=1.75 mission=1.00",

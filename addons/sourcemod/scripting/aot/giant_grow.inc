@@ -22,6 +22,12 @@
 #define AOT_GROW_SOUND "MVM.GiantHeavyEntrance"
 // After the spawner has set the robot's size and giant status.
 #define AOT_GROW_SPAWN_DELAY 0.1
+// Seconds a giant may be out at normal size before a trace says it waits: one
+// steps out of a door, and has no room for its full size, a moment before.
+#define AOT_GROW_WAIT 10.0
+
+// Said for this trip out.
+bool g_AotGrowWaitSaid[MAXPLAYERS + 1];
 
 ConVar g_CvarAotGiantGrow;
 
@@ -75,7 +81,13 @@ bool GrowAotGiant(int client, const float origin[3])
         if (g_AotFitOutsideAt[client] <= 0.0)
         {
             g_AotFitOutsideAt[client] = GetGameTime();
+            g_AotGrowWaitSaid[client] = false;
             AotTrace("giant_outside", "map=%s client=%d", g_AotMap, client);
+        }
+        else if (!g_AotGrowWaitSaid[client] && GetGameTime() - g_AotFitOutsideAt[client] >= AOT_GROW_WAIT)
+        {
+            g_AotGrowWaitSaid[client] = true;
+            AotTrace("giant_waits", "map=%s client=%d x=%.0f y=%.0f z=%.0f", g_AotMap, client, origin[0], origin[1], origin[2]);
         }
         return false;
     }

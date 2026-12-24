@@ -100,12 +100,23 @@ void CheckAotRobotSize(int client)
     }
 }
 
+// ctf_crasher and cp_carrier make whoever takes their flag three times the
+// size (the flag's OnPickup1, the map's script). It is no intel (type 0), and
+// the size is the map's, not one AOT carried over. The robot still gets its own
+// size back: at 3.00 it sticks in the map.
+bool IsAotSizedByMap(int client)
+{
+    int flag = GetEntPropEnt(client, Prop_Send, "m_hItem");
+    return g_AotFitScale[client] <= 0.0 && flag > MaxClients && HasEntProp(flag, Prop_Send, "m_nType") && GetEntProp(flag, Prop_Send, "m_nType") != 0;
+}
+
 // A normal robot with a giant's size, or with one remembered: logged, and its
 // own size back with nothing remembered.
 void ReportAotRobotSize(int client, float scale, const char[] when)
 {
     float remembered = g_AotFitScale[client];
     float own = g_AotSizeOwn[client];
+    bool byMap = IsAotSizedByMap(client);
     char remember[16];
     if (remembered > 0.0)
     {
@@ -123,12 +134,12 @@ void ReportAotRobotSize(int client, float scale, const char[] when)
         strcopy(class, sizeof(class), g_AotRobotClassNames[index]);
     }
     g_AotSizeBadLife[client] = true;
-    g_AotSizeBad++;
+    g_AotSizeBad += byMap ? 0 : 1;
     ResetAotFit(client, GetClientUserId(client));
     SetAotRobotScale(client, own);
     LogMessage("AOT: normal robot %N (%s) on %s at scale %.2f %s (giant=0, remembered=%s, mission=%.2f); size reset to %.2f",
         client, class, g_AotMap, scale, when, remember, own, own);
-    AotTrace("robot_size_bad", "map=%s client=%d scale=%.2f remembered=%.2f mission=%.2f", g_AotMap, client, scale, remembered, own);
+    AotTrace(byMap ? "robot_size_map" : "robot_size_bad", "map=%s client=%d scale=%.2f remembered=%.2f mission=%.2f", g_AotMap, client, scale, remembered, own);
 }
 
 // At each wave's end (modes.inc): that wave's count, then a fresh one.

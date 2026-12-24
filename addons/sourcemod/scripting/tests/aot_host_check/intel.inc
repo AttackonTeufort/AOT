@@ -7,8 +7,9 @@
 // map. "Shown" is a flag nobody carries, switched on, that TF2 sends to
 // players: not marked FL_EDICT_DONTSEND. Taking FL_EDICT_ALWAYS off is not
 // enough, TF2 sets it again as it sends the next frame. RED's intel while the
-// humans attack as BLU is theirs to find, so it counts as a carried one: it
-// must be sent. The map's own bomb on an mvm_ map is not counted. Printed as
+// humans attack as BLU is theirs to find, so while a wave runs it counts as a
+// carried one: it must be sent. Between waves nobody can take it, and a map may
+// have it off (ctf_foundry, as it is captured). The map's own bomb on an mvm_ map is not counted. Printed as
 // the map ends:
 //   [HOSTCHECK] INTEL map=<map> flags=<flags and markers seen at once, at most>
 //               carried=<seconds one was carried> missed=<seconds a carried
@@ -72,7 +73,13 @@ public Action Timer_Intel(Handle timer)
         int state = GetEdictFlags(flag);
         bool on = !GetEntProp(flag, Prop_Send, "m_bDisabled");
         bool carried = GetEntProp(flag, Prop_Send, "m_nFlagStatus") == 1;
-        if (carried || (IsAttackMode() && GetEntProp(flag, Prop_Send, "m_iTeamNum") == view_as<int>(TFTeam_Red)))
+        bool theirs = IsAttackMode() && GetEntProp(flag, Prop_Send, "m_iTeamNum") == view_as<int>(TFTeam_Red);
+        if (theirs && !carried && GameRules_GetRoundState() != RoundState_RoundRunning)
+        {
+            g_IntelRun[flag] = 0;
+            continue;
+        }
+        if (carried || theirs)
         {
             g_IntelCarried += carried ? 1 : 0;
             g_IntelMissed += on && (state & FL_EDICT_ALWAYS) ? 0 : 1;

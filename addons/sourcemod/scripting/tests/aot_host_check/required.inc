@@ -15,6 +15,9 @@
 // REQUIRED_WATCH seconds, and takes the objective as always. When no robot the
 // wave waits for has come for REQUIRED_STALL seconds, the support robots die
 // too, as in a real fight, and TF2 says for a moment why its next group waits.
+// The robots of a wave can take longer to come than BLU's clock runs (cp_cloak
+// has 120 seconds), and this step is not about the clock (walk.inc is): it is
+// kept at REQUIRED_CLOCK seconds or more while the stand-in kills.
 // When no support robot is left at the end, the wave is won at once (watch=0).
 // With the humans on RED the world must not kill the stand-in in the whole
 // play either.
@@ -29,6 +32,7 @@
 #define REQUIRED_WATCH 20
 #define REQUIRED_STALL 15
 #define REQUIRED_STALL_SAY 3
+#define REQUIRED_CLOCK 120
 #define REQUIRED_ICON_NORMAL 1
 #define REQUIRED_ICON_SUPPORT 2
 
@@ -109,6 +113,7 @@ bool RequiredTick(int standIn)
         {
             TF2_RespawnPlayer(standIn);
         }
+        HoldRequiredClock();
         KillRequired(standIn);
         return true;
     }
@@ -133,6 +138,33 @@ bool RequiredTick(int standIn)
     return true;
 }
 
+// The clock that loses the wave for BLU has REQUIRED_CLOCK seconds left again.
+void HoldRequiredClock()
+{
+    if (!IsAttackMode())
+    {
+        return;
+    }
+    int timer = GameRules_GetProp("m_bPlayingKoth") ? GameRules_GetPropEnt("m_hRedKothTimer") : FindShownTimer();
+    if (timer > MaxClients && IsValidEntity(timer) && TimerLeft(timer) < float(REQUIRED_CLOCK))
+    {
+        SetVariantInt(REQUIRED_CLOCK);
+        AcceptEntityInput(timer, "SetTime");
+    }
+}
+
+// TF2 says why no robot comes. Its cvar is a cheat: a console command cannot
+// set it here, a plugin can.
+void SayWhyNoRobotComes(bool say)
+{
+    ConVar debugging = FindConVar("tf_populator_debug");
+    if (debugging != null)
+    {
+        debugging.BoolValue = say;
+    }
+    ServerCommand("developer %d", say ? 1 : 0);
+}
+
 // One second of killing the robots the wave waits for.
 void KillRequired(int standIn)
 {
@@ -141,11 +173,11 @@ void KillRequired(int standIn)
     g_RequiredIdle = g_Killed > killed ? 0 : g_RequiredIdle + 1;
     if (g_RequiredIdle == REQUIRED_STALL)
     {
-        ServerCommand("developer 1; tf_populator_debug 1");
+        SayWhyNoRobotComes(true);
     }
     else if (g_RequiredIdle == REQUIRED_STALL + REQUIRED_STALL_SAY)
     {
-        ServerCommand("developer 0; tf_populator_debug 0");
+        SayWhyNoRobotComes(false);
         PrintToServer("[HOSTCHECK] STALL killed=%d support=%d", g_Killed, CountRequiredLeft());
         KillRobots(standIn);
         g_RequiredIdle = 0;

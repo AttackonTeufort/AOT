@@ -25,6 +25,8 @@ export type Restart = {
 	early: number;
 	failed: number;
 	flags: Pair;
+	/** Money TF2 paid once the wave was back; 0 in logs from before it was noted. */
+	late: number;
 	money: Triple;
 	points: Pair;
 	speed: Triple;
@@ -34,6 +36,9 @@ export type Restart = {
 
 /** The carts' own drift (a lift, a swinging sign) in units that does not count as moved. */
 const CART_NEAR = 64;
+
+/** TF2's largest money pack: plr_yuno_rc1 pays $10 at each round start, a wave's own credits are far more. */
+const LATE_PACK = 25;
 
 /** Each map's report, by map. */
 export function readRestarts(log: string): Map<string, Restart> {
@@ -52,6 +57,7 @@ export function readRestarts(log: string): Map<string, Restart> {
 			early: one("early"),
 			failed: one("failed"),
 			flags: pair("flags"),
+			late: fields.has("late") ? one("late") : 0,
 			money: triple("money"),
 			points: pair("points"),
 			speed: triple("speed"),
@@ -73,6 +79,7 @@ export function restartProblems(report: Restart | undefined, map = ""): string[]
 	if (report.won !== 0) problems.push("the restarted wave was counted as won");
 	if (report.wave[1] !== report.wave[0]) problems.push(`wave ${report.wave[0]} came back as wave ${report.wave[1]}`);
 	if (report.money[2] !== report.money[0]) problems.push(`the $${report.money[0]} from before the wave came back as $${report.money[2]}`);
+	else if (!(report.late >= 0 && report.late <= LATE_PACK)) problems.push(`the $${report.money[0]} from before the wave came back, then changed by $${report.late}`);
 	if (Math.abs(report.speed[2] - report.speed[0]) > 1) problems.push("the upgrades bought in the wave stayed");
 	// A race map picks where its carts start anew each round (plr_hightower_event),
 	// and cp_snowplow's train drives on its own: only a payload map's cart waits.
@@ -86,7 +93,8 @@ export function restartProblems(report: Restart | undefined, map = ""): string[]
 export function restartSummary(report: Restart | undefined): string {
 	if (report === undefined) return "wave 2 did not begin in the play, so none was restarted";
 	const moved = `cart ${report.cart[0]} units, ${report.points[0]} points, ${report.flags[0]} intels`;
-	return `the ${report.by} failed wave ${report.wave[0]} once and it came back with $${report.money[2]}, no upgrades and the map reset (moved before: ${moved})`;
+	const late = report.late > 0 ? `; TF2 paid $${report.late} more after that` : "";
+	return `the ${report.by} failed wave ${report.wave[0]} once and it came back with $${report.money[2]}, no upgrades and the map reset (moved before: ${moved})${late}`;
 }
 
 /** Prints each map's line; whether every restarted wave came back as it was. */

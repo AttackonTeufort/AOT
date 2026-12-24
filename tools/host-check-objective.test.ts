@@ -41,13 +41,16 @@ describe("giants that grow outside their spawn room", () => {
 
 	test("counts by map, and growths the game skipped", () => {
 		const log = [small, grew, "[AOT TRACE] giant_grown map=pl_upward client=5 scale=1.75 was=1.00"].join("\n");
-		expect(readGiantGrowth(log).get("pl_upward")).toEqual({ forced: 1, grew: 1, outside: 0, small: 1 });
+		expect(readGiantGrowth(log).get("pl_upward")).toEqual({ forced: 1, grew: 1, outside: 0, small: 1, waits: 0 });
 	});
 
 	test("giants that got out small and never grew fail", () => {
 		const outside = "[AOT TRACE] giant_outside map=pl_upward client=5";
-		expect(reportGiantGrow([small, outside, grew].join("\n"))).toBe(true);
-		expect(reportGiantGrow([small, outside].join("\n"))).toBe(false);
+		const waits = "[AOT TRACE] giant_waits map=pl_upward client=5 x=1 y=2 z=3";
+		expect(reportGiantGrow([small, outside, waits, grew].join("\n"))).toBe(true);
+		expect(reportGiantGrow([small, outside, waits].join("\n"))).toBe(false);
+		// The wave ended as it stepped out (cp_badlands, pl_frontier_final).
+		expect(reportGiantGrow([small, outside].join("\n"))).toBe(true);
 		expect(reportGiantGrow(small)).toBe(true);
 		expect(reportGiantGrow("")).toBe(true);
 	});

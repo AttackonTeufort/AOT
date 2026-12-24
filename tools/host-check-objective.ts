@@ -57,21 +57,22 @@ export function reportObjective(log: string): boolean {
 	return ok;
 }
 
-export type GiantGrowth = { small: number; outside: number; grew: number; forced: number };
+export type GiantGrowth = { small: number; outside: number; waits: number; grew: number; forced: number };
 
 /**
- * Giants made small in their spawn room, out of it still small (no room yet to grow), grown outside, and grown by
- * setting the size outright, by map.
+ * Giants made small in their spawn room, out of it still small (no room yet to grow), still so 10 seconds later, grown
+ * outside, and grown by setting the size outright, by map.
  */
 export function readGiantGrowth(log: string): Map<string, GiantGrowth> {
 	const found = new Map<string, GiantGrowth>();
 	const at = (map: string): GiantGrowth => {
-		const counts = found.get(map) ?? { forced: 0, grew: 0, outside: 0, small: 0 };
+		const counts = found.get(map) ?? { forced: 0, grew: 0, outside: 0, small: 0, waits: 0 };
 		found.set(map, counts);
 		return counts;
 	};
 	for (const match of log.matchAll(/\[AOT TRACE\] giant_small map=(\S+)/g)) at(match[1] as string).small += 1;
 	for (const match of log.matchAll(/\[AOT TRACE\] giant_outside map=(\S+)/g)) at(match[1] as string).outside += 1;
+	for (const match of log.matchAll(/\[AOT TRACE\] giant_waits map=(\S+)/g)) at(match[1] as string).waits += 1;
 	for (const match of log.matchAll(/AOT: .+? left its spawn room on (\S+); grows from/g)) at(match[1] as string).grew += 1;
 	for (const match of log.matchAll(/\[AOT TRACE\] giant_grown map=(\S+) client=\d+ scale=([\d.]+) was=([\d.]+)/g)) {
 		if (Math.abs(Number(match[2]) - Number(match[3])) > 0.01) at(match[1] as string).forced += 1;
@@ -108,17 +109,17 @@ export function reportFieldShrinks(log: string): boolean {
 }
 
 /**
- * Prints each map with giants; false when a giant got out of its spawn room at normal size and none grew there, or
- * one shrank out on the map more often than the cap (reportFieldShrinks). A map whose giants never got out (the check
- * ended the wave first) passes with a note.
+ * Prints each map with giants; false when a giant was out of its spawn room at normal size for 10 seconds and none grew
+ * there, or one shrank out on the map more often than the cap (reportFieldShrinks). A map whose giants never got out, or
+ * had just stepped out (the check ended the wave first), passes with a note.
  */
 export function reportGiantGrow(log: string): boolean {
 	let ok = reportFieldShrinks(log);
-	for (const [map, { small, outside, grew, forced }] of readGiantGrowth(log)) {
-		const failed = outside > 0 && grew === 0;
-		const waited = outside > 0 ? `, ${outside} waited outside for room` : "";
+	for (const [map, { small, outside, waits, grew, forced }] of readGiantGrowth(log)) {
+		const failed = waits > 0 && grew === 0;
+		const waited = outside > 0 ? `, ${outside} stepped out with no room yet, ${waits} waited 10 s for it` : "";
 		const note = forced > 0 ? `, ${forced} set outright after the growth` : "";
-		const none = small > 0 && outside === 0 && grew === 0 ? " (none got out before the wave ended)" : "";
+		const none = small > 0 && waits === 0 && grew === 0 ? " (none was out for long before the wave ended)" : "";
 		console.log(
 			`${failed ? "FAIL" : "pass"}  ${map}, giants: ${small} made normal size in the spawn room, ${grew} grew outside${waited}${note}${none}`,
 		);

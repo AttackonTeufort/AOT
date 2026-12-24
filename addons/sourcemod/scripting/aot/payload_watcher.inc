@@ -32,24 +32,45 @@
 //     onto the bomb's rails and left the next wave's watcher on the truck. The
 //     put back now gives each watcher the cart it had at the round start
 //     first.
+//   - A map can also change how a watcher moves its cart, with AddOutput on
+//     its keys: each finale lift of plr_matterhorn sends
+//     "handle_train_movement 0" and other speeds, and only a round restart
+//     reads the keys again. A cart put back so stood at its start all of the
+//     next wave with the robots at it. The put back gives those keys back too.
 // Included from aot.sp, before payload_cart.inc.
 
 // The watcher the robots play: the last one that was on.
 int g_AotLiveWatcher = INVALID_ENT_REFERENCE;
 // Each watcher's cart at the round start, by the watcher's entity reference.
 StringMap g_AotWatcherTrains;
+// How each watcher moved its cart then, by the same key: AotWatcherMove.
+StringMap g_AotWatcherMoves;
+
+enum struct AotWatcherMove
+{
+    // handle_train_movement: the watcher moves the cart when players push.
+    int handles;
+    int train;
+    // The cart's startspeed, ManualAccelSpeed and ManualDecelSpeed.
+    float speeds[3];
+}
+
+static const char g_AotTrainSpeeds[][] = {"m_maxSpeed", "m_flAccelSpeed", "m_flDecelSpeed"};
 
 void ResetAotPayloadWatcher()
 {
     ForgetAotLiveWatcher();
     delete g_AotWatcherTrains;
+    delete g_AotWatcherMoves;
 }
 
 // At a round start and at the put back between waves: the robots take the
-// watcher that is on then, not the last stage's.
+// watcher that is on then, not the last stage's, and no longer wait where
+// they pushed last (payload_cart.inc).
 void ForgetAotLiveWatcher()
 {
     g_AotLiveWatcher = INVALID_ENT_REFERENCE;
+    ForgetAotCartGoal();
 }
 
 // 3 for the attacking side's watcher, 2 for one of no team, 1 for the
@@ -117,7 +138,9 @@ int FindAotPayloadCart()
 void RecordAotWatcherTrains()
 {
     delete g_AotWatcherTrains;
+    delete g_AotWatcherMoves;
     g_AotWatcherTrains = new StringMap();
+    g_AotWatcherMoves = new StringMap();
     char key[16];
     char train[64];
     int watcher = -1;
@@ -125,12 +148,72 @@ void RecordAotWatcherTrains()
     {
         IntToString(AotEntRef(watcher), key, sizeof(key));
         GetEntPropString(watcher, Prop_Data, "m_iszTrain", train, sizeof(train));
-        if (FindAotWatcherCart(watcher) == -1)
+        int cart = FindAotWatcherCart(watcher);
+        if (cart == -1)
         {
             train[0] = '\0';
         }
+        else
+        {
+            AotWatcherMove move;
+            ReadAotWatcherMove(watcher, cart, move);
+            g_AotWatcherMoves.SetArray(key, move, sizeof(move));
+        }
         g_AotWatcherTrains.SetString(key, train);
     }
+}
+
+void ReadAotWatcherMove(int watcher, int cart, AotWatcherMove move)
+{
+    move.handles = GetEntProp(watcher, Prop_Data, "m_bHandleTrainMovement");
+    move.train = AotEntRef(cart);
+    for (int index = 0; index < sizeof(g_AotTrainSpeeds); index++)
+    {
+        move.speeds[index] = GetEntPropFloat(cart, Prop_Data, g_AotTrainSpeeds[index]);
+    }
+}
+
+// True when the map had changed how this watcher moves its cart. A cart made
+// again has the map's own speeds already.
+bool PutAotWatcherMoveBack(int watcher, const char[] key)
+{
+    AotWatcherMove want;
+    AotWatcherMove now;
+    if (g_AotWatcherMoves == null || !g_AotWatcherMoves.GetArray(key, want, sizeof(want)))
+    {
+        return false;
+    }
+    int cart = EntRefToEntIndex(want.train);
+    if (cart == INVALID_ENT_REFERENCE)
+    {
+        return false;
+    }
+    ReadAotWatcherMove(watcher, cart, now);
+    bool changed = want.handles != now.handles;
+    for (int index = 0; index < sizeof(g_AotTrainSpeeds); index++)
+    {
+        if (want.speeds[index] != now.speeds[index])
+        {
+            SetEntPropFloat(cart, Prop_Data, g_AotTrainSpeeds[index], want.speeds[index]);
+            changed = true;
+        }
+    }
+    if (!changed)
+    {
+        return false;
+    }
+    if (want.handles != now.handles)
+    {
+        SetEntProp(watcher, Prop_Data, "m_bHandleTrainMovement", want.handles);
+        // While it did not move the cart it kept its last speed, and it only
+        // tells the cart a speed that is new to it.
+        SetVariantInt(0);
+        AcceptEntityInput(watcher, "SetNumTrainCappers");
+    }
+    char name[64];
+    GetEntPropString(watcher, Prop_Data, "m_iName", name, sizeof(name));
+    AotTrace("aot_putback_watcher_moves", "watcher=%s handles=%d was=%d speed=%.0f was=%.0f accel=%.0f was=%.0f", name, want.handles, now.handles, want.speeds[0], now.speeds[0], want.speeds[1], now.speeds[1]);
+    return true;
 }
 
 // False for a watcher whose cart was not on the map at the round start: a
@@ -144,7 +227,8 @@ bool HadAotWatcherCart(int watcher)
 }
 
 // putback.inc, before the carts go back: each watcher that now follows
-// another cart is given its own again, and one that is on reads it at once.
+// another cart is given its own again, and one that is on reads it at once;
+// one the map had told to move its cart in another way moves it as before.
 // Returns how many changed.
 int PutAotWatcherTrainsBack()
 {
@@ -161,6 +245,7 @@ int PutAotWatcherTrainsBack()
     while ((watcher = FindEntityByClassname(watcher, "team_train_watcher")) != -1)
     {
         IntToString(AotEntRef(watcher), key, sizeof(key));
+        changed += PutAotWatcherMoveBack(watcher, key) ? 1 : 0;
         GetEntPropString(watcher, Prop_Data, "m_iszTrain", now, sizeof(now));
         if (!g_AotWatcherTrains.GetString(key, want, sizeof(want)) || want[0] == '\0' || StrEqual(want, now, false))
         {
