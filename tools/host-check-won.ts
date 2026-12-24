@@ -3,7 +3,7 @@
 // the start of wave 2 no round starts, no player is respawned, no building is
 // lost and the map is as it was when wave 1 began; and in wave 2 the
 // objective can be taken again. And from the PLAY line (attack.inc): BLU's
-// humans have an objective to take on every cp_ map.
+// humans have an objective to take on every cp_ and plr_ map.
 
 export type Won = ReadonlyMap<string, string>;
 
@@ -53,12 +53,13 @@ export function wonSummary(report: Won, map = ""): string {
 }
 
 /**
- * The cp_ maps where BLU's humans attacked and the check found nothing for
+ * The cp_ and plr_ maps where BLU's humans attacked and the check found nothing for
  * them to take. Killing the robots still won wave 1, which hid cp_cloak's
- * missing objective until a wave had more robots than its clock allows (#108).
+ * missing objective until a wave had more robots than its clock allows, and
+ * that of every cart race (#108).
  */
 export function withoutObjective(log: string): string[] {
-	return [...log.matchAll(/\[HOSTCHECK\] PLAY map=(cp_\S+) .*\battack=1 did=none /g)].map((match) => match[1] as string);
+	return [...log.matchAll(/\[HOSTCHECK\] PLAY map=((?:cp|plr)_\S+) .*\battack=1 did=none /g)].map((match) => match[1] as string);
 }
 
 /** Prints each map that has a report; whether every won wave went on as it should. */

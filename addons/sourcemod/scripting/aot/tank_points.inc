@@ -189,7 +189,7 @@ void TakeAotTankPoints(int tank, int best)
             continue;
         }
         int index = GetEntProp(point, Prop_Data, "m_iPointIndex");
-        if (index == GetAotGoalPointIndex())
+        if (IsAotGoalPoint(index))
         {
             continue;
         }

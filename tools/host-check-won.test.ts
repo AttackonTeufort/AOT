@@ -35,11 +35,12 @@ test("the next wave has to begin, on the same map, with its objective", () => {
 });
 
 // cp_cloak in run 51553868300: one neutral point, no base point of RED's.
-test("a cp_ map without an objective for BLU's humans fails", () => {
+test("a cp_ or plr_ map without an objective for BLU's humans fails", () => {
 	const play =
 		"[HOSTCHECK] PLAY map=cp_cloak kind=other captured=0 cart=0 gates=0 won=1 wave2=1 filler=0 robots=2 humans=3 killed=189 attack=1 did=none attack_won=0 next=-1\r\n";
 	expect(withoutObjective(play)).toEqual(["cp_cloak"]);
 	expect(withoutObjective(play.replace("attack=1", "attack=0"))).toEqual([]);
+	expect(withoutObjective(play.replace("cp_cloak", "plr_yuno_rc1"))).toEqual(["plr_yuno_rc1"]);
 	expect(withoutObjective(play.replace("cp_cloak", "vsh_skirmish"))).toEqual([]);
 	// Not even with a wave 2 that killing the robots won.
 	const won = `[HOSTCHECK] WON map=cp_cloak ${good}\r\n`;

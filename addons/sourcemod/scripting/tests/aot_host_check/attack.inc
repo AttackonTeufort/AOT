@@ -14,7 +14,8 @@
 //     ATTACK_OBJECTIVE seconds, until TF2 says the wave is complete:
 //       - control points and payload: it takes RED's base point, the one the
 //         HUD marks as RED's (SetOwner, as the payload's last checkpoint does).
-//         On a cp_ map where RED has none it takes every point (cp_cloak);
+//         On a cp_ map where RED has none it takes every point (cp_cloak),
+//         and in a cart race the point at the end of BLU's own track;
 //       - King of the Hill: it takes the hill and RED may no longer capture
 //         it, so BLU's clock runs out (ATTACK_HILL_CLOCK at most);
 //       - CTF: it picks up RED's intel and brings it to BLU's capture zone,
@@ -221,8 +222,39 @@ void SetAttackPointBlu(int point, int standIn, const char[] did)
     }
 }
 
-// RED's base point, taken; every point of a cp_ map where RED has none, as all
-// of them start neutral. False when there is nothing to take.
+// The point at the end of the track of BLU's cart that is on now, by its name;
+// false on a map where BLU has no cart of its own.
+bool FindAttackTrackEnd(char[] name, int maxlen)
+{
+    char field[32];
+    int watcher = -1;
+    while ((watcher = FindEntityByClassname(watcher, "team_train_watcher")) != -1)
+    {
+        if (GetEntProp(watcher, Prop_Data, "m_bDisabled") || GetEntProp(watcher, Prop_Send, "m_iTeamNum") != view_as<int>(TFTeam_Blue))
+        {
+            continue;
+        }
+        // TF2's MAX_CONTROL_POINTS links.
+        for (int link = 7; link >= 0; link--)
+        {
+            FormatEx(field, sizeof(field), "m_iszLinkedCPs[%d]", link);
+            if (!HasEntProp(watcher, Prop_Data, field))
+            {
+                continue;
+            }
+            GetEntPropString(watcher, Prop_Data, field, name, maxlen);
+            if (name[0] != '\0')
+            {
+                return true;
+            }
+        }
+    }
+    return false;
+}
+
+// RED's base point, taken. Where RED has none, as every point starts neutral:
+// every point of a cp_ map, and the end of BLU's track in a cart race. False
+// when there is nothing to take.
 bool TakeAttackBasePoint(int standIn)
 {
     int resource = FindEntityByClassname(-1, "tf_objective_resource");
@@ -234,11 +266,15 @@ bool TakeAttackBasePoint(int standIn)
     char map[PLATFORM_MAX_PATH];
     GetCurrentMap(map, sizeof(map));
     bool every = index < 0 && strncmp(map, "cp_", 3, false) == 0;
+    char end[64];
+    bool race = index < 0 && strncmp(map, "plr_", 4, false) == 0 && FindAttackTrackEnd(end, sizeof(end));
+    char name[64];
     bool taken = false;
     int point = -1;
     while ((point = FindEntityByClassname(point, "team_control_point")) != -1)
     {
-        if (every || (index >= 0 && GetEntProp(point, Prop_Data, "m_iPointIndex") == index))
+        GetEntPropString(point, Prop_Data, "m_iName", name, sizeof(name));
+        if (every || (race && StrEqual(name, end, false)) || (index >= 0 && GetEntProp(point, Prop_Data, "m_iPointIndex") == index))
         {
             SetAttackPointBlu(point, standIn, CountCartWatchers(true) > 0 ? "cart" : "point");
             taken = true;

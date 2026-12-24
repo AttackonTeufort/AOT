@@ -20,7 +20,9 @@
 //   - "koth"  BLU holds the hill of a King of the Hill map until BLU's clock
 //             runs out (koth_clock.inc);
 //   - "cart"  the payload reaches the end of its track (the last checkpoint,
-//             which is RED's base point too, becomes BLU's);
+//             which is RED's base point too, becomes BLU's). In a cart race
+//             every point starts neutral and RED has no base point: there it
+//             is the last point on the track of BLU's own cart;
 //   - "tank"  a Tank deploys its bomb on an AOT map (tank_chain.inc).
 // In every mode the humans play here (defend, mixed), RED then loses the wave
 // the way Mann vs. Machine does it: BLU wins the round, the round restarts,
@@ -265,8 +267,9 @@ public void OnAotOutcomePointCaptured(Event event, const char[] name, bool dontB
 
 // A control point became the attacking side's (BLU's, or RED's when
 // reversed): by players, or by the map (a payload's last checkpoint is set by
-// a trigger). Only the defenders' base point is the objective, or all points
-// together on a map without one.
+// a trigger). Only the defenders' base point is the objective, or the end of
+// the attackers' track in a cart race, or all points together on a control
+// point map without a base point.
 // Its capture event comes later in the same call, so the capper is read a
 // frame later. Everything that asks the game rules waits for that frame too:
 // BLU's own points fire this while the map's entities spawn, before SourceMod
@@ -293,8 +296,7 @@ public void Frame_AotPointOwnedByBlu(any ref)
         return;
     }
     int index = GetEntProp(point, Prop_Data, "m_iPointIndex");
-    int goal = GetAotGoalPointIndex();
-    if (index != goal && (goal != -1 || !HasAotAttackSideEveryPoint()))
+    if (!IsAotGoalPoint(index) && (GetAotGoalPointIndex() != -1 || !HasAotAttackSideEveryPoint()))
     {
         return;
     }
@@ -324,6 +326,50 @@ int GetAotGoalPointIndex()
         return -1;
     }
     return GetEntProp(resource, Prop_Send, "m_iBaseControlPoints", _, GetAotDefendTeam());
+}
+
+// The point that completes the objective: the one above, or in a cart race
+// the last point on the track of a cart of the attackers. Each stage of a
+// race (Pipeline, Nightfall) has its own. It does not ask which watcher is
+// on: a map can switch it off as the cart arrives.
+bool IsAotGoalPoint(int index)
+{
+    int goal = GetAotGoalPointIndex();
+    if (goal != -1 || GetAotMapMode() != AOT_MAPMODE_RACE)
+    {
+        return goal != -1 && index == goal;
+    }
+    int watcher = -1;
+    while ((watcher = FindEntityByClassname(watcher, "team_train_watcher")) != -1)
+    {
+        if (GetEntProp(watcher, Prop_Send, "m_iTeamNum") == GetAotAttackSide() && GetAotWatcherLastPoint(watcher) == index)
+        {
+            return true;
+        }
+    }
+    return false;
+}
+
+// The index of the last control point on this watcher's track, or -1.
+int GetAotWatcherLastPoint(int watcher)
+{
+    char field[32];
+    char name[64];
+    for (int link = AOT_TANK_WATCHER_LINKS - 1; link >= 0; link--)
+    {
+        FormatEx(field, sizeof(field), "m_iszLinkedCPs[%d]", link);
+        if (!HasEntProp(watcher, Prop_Data, field))
+        {
+            continue;
+        }
+        GetEntPropString(watcher, Prop_Data, field, name, sizeof(name));
+        int point = name[0] != '\0' ? FindAotEntityByName(name, "team_control_point") : -1;
+        if (point != -1)
+        {
+            return GetEntProp(point, Prop_Data, "m_iPointIndex");
+        }
+    }
+    return -1;
 }
 
 // The attackers own every point of a control point map, which is how TF2

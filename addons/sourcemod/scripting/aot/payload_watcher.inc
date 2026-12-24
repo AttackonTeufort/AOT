@@ -36,7 +36,8 @@
 //     its keys: each finale lift of plr_matterhorn sends
 //     "handle_train_movement 0" and other speeds, and only a round restart
 //     reads the keys again. A cart put back so stood at its start all of the
-//     next wave with the robots at it. The put back gives those keys back too.
+//     next wave with the robots at it. The put back gives those keys back too,
+//     also when the map blew that cart up and AOT made it again.
 // Included from aot.sp, before payload_cart.inc.
 
 // The watcher the robots play: the last one that was on.
@@ -174,7 +175,8 @@ void ReadAotWatcherMove(int watcher, int cart, AotWatcherMove move)
 }
 
 // True when the map had changed how this watcher moves its cart. A cart made
-// again has the map's own speeds already.
+// again (putback_remake.inc) is another entity with the same name, and its
+// watcher is still told not to move it.
 bool PutAotWatcherMoveBack(int watcher, const char[] key)
 {
     AotWatcherMove want;
@@ -186,7 +188,13 @@ bool PutAotWatcherMoveBack(int watcher, const char[] key)
     int cart = EntRefToEntIndex(want.train);
     if (cart == INVALID_ENT_REFERENCE)
     {
-        return false;
+        char train[64];
+        g_AotWatcherTrains.GetString(key, train, sizeof(train));
+        cart = train[0] != '\0' ? FindAotEntityByName(train, AOT_CART_CLASS) : -1;
+        if (cart == -1)
+        {
+            return false;
+        }
     }
     ReadAotWatcherMove(watcher, cart, now);
     bool changed = want.handles != now.handles;

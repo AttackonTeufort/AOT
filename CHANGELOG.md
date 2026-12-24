@@ -28,6 +28,10 @@ Robots bank their points on every Player Destruction map, robots and humans on B
 
 - **cp_cloak and cp_standin_final have an objective.** All their points start neutral, and AOT looked only for a point that starts as RED's: humans on BLU won nothing by capturing, and RED lost nothing. The side that attacks now completes the objective when it owns every point.
 
+- **The cart decides the wave on Payload Race maps.** Their points start neutral too, so a cart at the end of its track changed nothing: RED lost no wave and humans on BLU won none. The attackers' own cart at the end of its track is the objective now, on every such map and in each stage of the ones with several.
+
+- **The robots' cart moves again on plr_matterhorn after a won wave.** The map blows the cart up at the end of its track and tells its own logic to stop moving it. AOT made the cart again but did not undo the second part, so in the next wave the robots stood at a cart that never moved.
+
 - **cp_sulfur plays as attack/defend.** AOT took it for King of the Hill because the map keeps time with a hill's two clocks. BLU takes its four points one after the other now, and has the time of `aot_attack_time` when humans attack.
 
 - **BLU's spawn gates on cp_gravelpit_snowy stay shut until the wave starts.** The map opens every door itself at each round start in Mann vs. Machine; AOT shuts the gates again.
