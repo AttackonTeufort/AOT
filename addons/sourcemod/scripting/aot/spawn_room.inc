@@ -30,8 +30,13 @@
 #define AOT_SPAWN_ROOM_TRIES 64
 // After payload_spawns.inc has read the first room (AOT_FORWARD_SNAPSHOT_DELAY).
 #define AOT_SPAWN_ROOM_DELAY 3.5
+// With no room anywhere it looks again, this often and so many times: a lift
+// can stand in the only place (vsh_skirmish).
+#define AOT_SPAWN_ROOM_AGAIN 10.0
+#define AOT_SPAWN_ROOM_LOOKS 6
 
 float g_AotSpawnRoomAt;
+int g_AotSpawnRoomLooks;
 
 public bool AotSpawnRoomFilter(int entity, int contentsMask)
 {
@@ -207,6 +212,15 @@ void CheckAotSpawnRoom()
         AotTrace("aot_spawn_room", "at=%.0f,%.0f,%.0f room=%d to=%.0f,%.0f,%.0f", places.Get(place, 0), places.Get(place, 1), places.Get(place, 2), answer,
             places.Get(place, 4), places.Get(place, 5), places.Get(place, 6));
     }
+    if (moved == 0 && bad > 0 && g_AotSpawnRoomLooks < AOT_SPAWN_ROOM_LOOKS)
+    {
+        g_AotSpawnRoomLooks++;
+        g_AotSpawnRoomAt = GetGameTime() + AOT_SPAWN_ROOM_AGAIN;
+        delete places;
+        delete points;
+        return;
+    }
+    g_AotSpawnRoomLooks = 0;
     if (moved > 0)
     {
         LogMessage("AOT: a robot has no room at %d of the %d places robots spawn at on %s; their %d spawn points moved to where it has", bad, places.Length, g_AotMap, moved);

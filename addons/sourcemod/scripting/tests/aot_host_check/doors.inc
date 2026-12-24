@@ -13,20 +13,34 @@
 //  DOOR_PASSING a path_track opens it and shuts it again seconds later, each
 //               time something on it goes by (pl_moonbase_rc3: the robot toy's
 //               red_robot_door_main_silta, all wave long).
+//               Or one path_track opens it and another shuts it, on a map
+//               without a payload cart (ctf_sidewinder's train doors).
 //  DOOR_CYCLE   opens itself again each time it has shut (rd_asteroid's
-//               vault doors).
+//               vault doors), or a logic_timer opens it again and again,
+//               itself or through a logic_relay (koth_boardwalk's targets).
 // Included from payload.inc.
 
 #define DOOR_TOUCH 1
 #define DOOR_PASSING 2
 #define DOOR_CYCLE 3
 
+// What opens and what shuts a door, in g_TimerDoors and g_TrackDoors.
+#define DOOR_OPENED 1
+#define DOOR_SHUT 2
+
 StringMap g_SelfDoors;
+StringMap g_TimerDoors;
+StringMap g_TrackDoors;
+StringMap g_TimerRelays;
 
 public void OnMapInit(const char[] mapName)
 {
     delete g_SelfDoors;
     g_SelfDoors = new StringMap();
+    g_TimerDoors = new StringMap();
+    g_TrackDoors = new StringMap();
+    g_TimerRelays = new StringMap();
+    bool cart;
     char classname[64];
     char off[8];
     for (int index = 0; index < EntityLump.Length(); index++)
@@ -46,13 +60,100 @@ public void OnMapInit(const char[] mapName)
         else if (StrEqual(classname, "path_track", false))
         {
             NoteSelfDoors(entry, DOOR_PASSING);
+            NoteMovedDoors(entry, "OnPass", g_TrackDoors, DOOR_OPENED | DOOR_SHUT);
+        }
+        else if (StrEqual(classname, "logic_timer", false))
+        {
+            NoteMovedDoors(entry, "OnTimer", g_TimerDoors, DOOR_OPENED | DOOR_SHUT);
+        }
+        else if (StrEqual(classname, "team_train_watcher", false))
+        {
+            cart = true;
         }
         else if (strncmp(classname, "func_door", 9, false) == 0)
         {
             NoteCycleDoor(entry);
+            // koth_trainsawlaser: a door that is open shuts the one it rides on.
+            NoteMovedDoors(entry, "OnOpen", g_TimerDoors, DOOR_SHUT);
         }
         delete entry;
     }
+    NoteTimerRelays();
+    AddMovedDoors(g_TimerDoors, DOOR_CYCLE);
+    if (!cart)
+    {
+        AddMovedDoors(g_TrackDoors, DOOR_PASSING);
+    }
+    delete g_TimerDoors;
+    delete g_TrackDoors;
+    delete g_TimerRelays;
+}
+
+// The relays a logic_timer triggers, once all of those are known.
+void NoteTimerRelays()
+{
+    char value[128];
+    int known;
+    for (int index = 0; index < EntityLump.Length(); index++)
+    {
+        EntityLumpEntry entry = EntityLump.Get(index);
+        if (entry.GetNextKey("classname", value, sizeof(value)) != -1 && StrEqual(value, "logic_relay", false)
+            && entry.GetNextKey("targetname", value, sizeof(value)) != -1 && g_TimerRelays.GetValue(value, known))
+        {
+            NoteMovedDoors(entry, "OnTrigger", g_TimerDoors, DOOR_OPENED | DOOR_SHUT);
+        }
+        delete entry;
+    }
+}
+
+// The doors this output opens (Open, Toggle) or shuts (Close, Toggle) each
+// time, of the ways in mask.
+void NoteMovedDoors(EntityLumpEntry entry, const char[] output, StringMap doors, int mask)
+{
+    char key[64];
+    char value[256];
+    char fields[5][128];
+    for (int slot = 0; slot < entry.Length; slot++)
+    {
+        entry.Get(slot, key, sizeof(key), value, sizeof(value));
+        if (!StrEqual(key, output, false)
+            || ExplodeString(value, FindCharInString(value, '\x1b') != -1 ? "\x1b" : ",", fields, sizeof(fields), sizeof(fields[]), true) != 5
+            || StringToInt(fields[4]) != -1)
+        {
+            continue;
+        }
+        if (StrEqual(fields[1], "Trigger", false) && doors == g_TimerDoors)
+        {
+            g_TimerRelays.SetValue(fields[0], 1);
+            continue;
+        }
+        bool both = StrEqual(fields[1], "Toggle", false);
+        int ways = both || StrEqual(fields[1], "Open", false) ? DOOR_OPENED : 0;
+        ways |= both || StrEqual(fields[1], "Close", false) ? DOOR_SHUT : 0;
+        int known;
+        doors.GetValue(fields[0], known);
+        if (ways & mask)
+        {
+            doors.SetValue(fields[0], known | (ways & mask));
+        }
+    }
+}
+
+// The doors both opened and shut that way.
+void AddMovedDoors(StringMap doors, int kind)
+{
+    char name[128];
+    int ways;
+    StringMapSnapshot names = doors.Snapshot();
+    for (int index = 0; index < names.Length; index++)
+    {
+        names.GetKey(index, name, sizeof(name));
+        if (doors.GetValue(name, ways) && ways == (DOOR_OPENED | DOOR_SHUT))
+        {
+            g_SelfDoors.SetValue(name, kind);
+        }
+    }
+    delete names;
 }
 
 // OnFullyClosed opens the door itself, by !self or by its own name.

@@ -79,6 +79,13 @@ void ResetAotKothClocks(bool waveStart)
 // its whole clock?
 void TickAotKothClock()
 {
+    // cp_sulfur's script turns the hill's clocks on when its setup ends. The
+    // wave has AOT's clock there, and TF2 would show the other two instead.
+    if (IsAotClockedAttackMap() && AreAotMapRulesWanted() && GameRules_GetProp("m_bPlayingKoth"))
+    {
+        GameRules_SetProp("m_bPlayingKoth", 0, _, _, true);
+        AotTrace("aot_koth_off", "map=%s", g_AotMap);
+    }
     if (!IsAotKothWanted() || !IsAotWaveRunning() || g_AotObjectiveReached)
     {
         return;

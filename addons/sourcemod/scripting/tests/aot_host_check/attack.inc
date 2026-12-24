@@ -15,7 +15,7 @@
 //       - control points and payload: it takes RED's base point, the one the
 //         HUD marks as RED's (SetOwner, as the payload's last checkpoint does);
 //       - King of the Hill: it takes the hill and RED may no longer capture
-//         it, so BLU's clock runs out (180 seconds on Viaduct);
+//         it, so BLU's clock runs out (ATTACK_HILL_CLOCK at most);
 //       - CTF: it picks up RED's intel and brings it to BLU's capture zone,
 //         where it deploys it as a human does;
 //       - Special Delivery: the same with the Australium, in the map's zone;
@@ -39,12 +39,14 @@
 // The stand-in walks into BLU's zone again this long after the last time, if
 // it still has the intel (a deploy takes about 4 seconds).
 #define ATTACK_ZONE_AGAIN 12.0
+// BLU's hill clock is set to this when it is longer (420 seconds on
+// koth_lakeside_event): AOT has to see it run out within ATTACK_OBJECTIVE.
+#define ATTACK_HILL_CLOCK 180
 
 char g_AttackDid[8];
 bool g_AttackWon;
 int g_AttackNext = -1;
 float g_AttackZoneAt;
-bool g_AttackHillLocked;
 
 void ResetAttack()
 {
@@ -52,7 +54,6 @@ void ResetAttack()
     g_AttackWon = false;
     g_AttackNext = -1;
     g_AttackZoneAt = -1000.0;
-    g_AttackHillLocked = false;
 }
 
 // The humans are on BLU and attack.
@@ -102,7 +103,7 @@ void AttackTick(int standIn)
     {
         TakeAttackHill(standIn);
     }
-    else if (!TakeAttackScore() && !TakeAttackArena(standIn) && !CarryAttackAustralium(standIn) && !TakeAttackBasePoint(standIn))
+    else if (!TakeAttackArena(standIn) && !TakeAttackScore() && !CarryAttackAustralium(standIn) && !TakeAttackBasePoint(standIn))
     {
         CarryAttackIntel(standIn);
     }
@@ -161,8 +162,12 @@ bool TakeAttackScore()
 
 bool TakeAttackArena(int standIn)
 {
+    // arena_afterlife's script plays Arena without the logic, and makes a
+    // player destruction logic for its HUD only.
+    char map[PLATFORM_MAX_PATH];
+    GetCurrentMap(map, sizeof(map));
     int point = FindEntityByClassname(-1, "team_control_point");
-    if (point == -1 || FindEntityByClassname(-1, "tf_logic_arena") == -1)
+    if (point == -1 || (FindEntityByClassname(-1, "tf_logic_arena") == -1 && strncmp(map, "arena_", 6, false) != 0))
     {
         return false;
     }
@@ -237,22 +242,26 @@ bool TakeAttackBasePoint(int standIn)
 }
 
 // Every hill: BLU's clock runs only while it holds them all (2koth_abbey).
+// RED is kept off each second: koth_synthetic_event's boss lets it capture again.
 void TakeAttackHill(int standIn)
 {
-    if (!g_AttackHillLocked)
+    char areaPoint[64];
+    int area = -1;
+    while ((area = FindEntityByClassname(area, "trigger_capture_area")) != -1)
     {
-        char areaPoint[64];
-        int area = -1;
-        while ((area = FindEntityByClassname(area, "trigger_capture_area")) != -1)
+        GetEntPropString(area, Prop_Data, "m_iszCapPointName", areaPoint, sizeof(areaPoint));
+        if (areaPoint[0] != '\0')
         {
-            GetEntPropString(area, Prop_Data, "m_iszCapPointName", areaPoint, sizeof(areaPoint));
-            if (areaPoint[0] != '\0')
-            {
-                SetVariantString("2 0");
-                AcceptEntityInput(area, "SetTeamCanCap");
-                g_AttackHillLocked = true;
-            }
+            SetVariantString("2 0");
+            AcceptEntityInput(area, "SetTeamCanCap");
         }
+    }
+    int clock = GameRules_GetPropEnt("m_hBlueKothTimer");
+    if (clock > MaxClients && IsValidEntity(clock) && !GetEntProp(clock, Prop_Send, "m_bTimerPaused") && !GetEntProp(clock, Prop_Send, "m_bIsDisabled")
+        && GetEntPropFloat(clock, Prop_Send, "m_flTimerEndTime") - GetGameTime() > float(ATTACK_HILL_CLOCK))
+    {
+        SetVariantInt(ATTACK_HILL_CLOCK);
+        AcceptEntityInput(clock, "SetTime");
     }
     int point = -1;
     while ((point = FindEntityByClassname(point, "team_control_point")) != -1)

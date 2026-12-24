@@ -95,7 +95,22 @@ bool IsAotSpreadPointOpen(int resource, int index, bool koth)
     {
         return GetAotPointArray(resource, "m_bTeamCanCap", index + GetAotAttackSide() * AOT_MAX_POINTS) != 0;
     }
-    return CanAotBluTakePoint(resource, index);
+    if (!CanAotBluTakePoint(resource, index))
+    {
+        return false;
+    }
+    // cp_sulfur's last point says it needs no other one first, but it is out of
+    // reach until the three before it are taken.
+    bool last = IsAotClockedAttackMap() && index == GetAotGoalPointIndex();
+    for (int before = 0; last && before < index; before++)
+    {
+        last = !CanAotBluTakePoint(resource, before);
+        if (!last)
+        {
+            return false;
+        }
+    }
+    return true;
 }
 
 // How far the robots' side is with capturing it: 0 to 1.

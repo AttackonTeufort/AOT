@@ -315,19 +315,25 @@ int DecideAotMapMode(const char[] mapName, AotMapCounts counts)
     }
     else if (counts.points > 0 && !counts.arena)
     {
-        mode = DecideAotPointMode(counts.koth, counts.redPoints, counts.bluPoints, counts.rounds);
+        // arena_afterlife's own script plays Arena without TF2's logic: one point
+        // of nobody's. Read as control points it had no point to win a wave with.
+        bool arena = StrContains(mapName, "arena_", false) == 0 && counts.points == 1 && !counts.koth && counts.redPoints + counts.bluPoints == 0;
+        mode = arena ? AOT_MAPMODE_ARENA : DecideAotPointMode(counts.koth, counts.redPoints, counts.bluPoints, counts.rounds);
     }
     return counts.passtime ? AOT_MAPMODE_PASSTIME : mode;
 }
 
-// A map whose objective is control points, from the points' first owners.
+// A map whose objective is control points, from the points' first owners. A
+// hill is nobody's at the start: cp_sulfur has the King of the Hill logic for
+// its two clocks only, and BLU takes four points of RED's.
 int DecideAotPointMode(bool koth, int redPoints, int bluPoints, int rounds)
 {
-    if (koth)
+    bool oneSided = (redPoints > 0) != (bluPoints > 0);
+    if (koth && (!oneSided || redPoints + bluPoints == 1))
     {
         return AOT_MAPMODE_KOTH;
     }
-    if ((redPoints > 0) != (bluPoints > 0))
+    if (oneSided)
     {
         return AOT_MAPMODE_AD;
     }
@@ -443,6 +449,12 @@ stock int GetAotMapVariants()
 {
     GetAotMapMode();
     return g_AotMapVariants;
+}
+
+// An attack/defend map that keeps time with a hill's two clocks (cp_sulfur).
+bool IsAotClockedAttackMap()
+{
+    return GetAotMapMode() == AOT_MAPMODE_AD && g_AotMapCounts.koth;
 }
 
 // The map has a cart, in the round being played or in another one.

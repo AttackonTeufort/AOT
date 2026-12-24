@@ -17,6 +17,8 @@
 //   - when it runs out, the wave is lost, as RED wins a normal round then. TF2
 //     holds it at zero while BLU is on a point or the cart (overtime);
 //   - a King of the Hill map keeps its two team clocks (koth_clock.inc);
+//   - on a map without an objective for BLU (Versus Saxton Hale, Zombie
+//     Infection) there is no limit;
 //   - only a map with no round time of its own (2Fort, the pd_ maps) gets a
 //     timer from AOT, of aot_attack_time seconds. It is the same TF2 timer, so
 //     it looks alike.
@@ -28,6 +30,8 @@
 
 // A map's timer shorter than this is not a round's (a door, an unlock).
 #define AOT_ATTACK_TIMER_MIN 30
+// One longer than this is no limit: cp_sulfur's 9999 s one only times the setup.
+#define AOT_ATTACK_TIMER_MAX 3600
 // The map's own logic at a wave start comes first.
 #define AOT_ATTACK_TIMER_DELAY 1.0
 // The name of AOT's own timer, on a map without one.
@@ -52,6 +56,14 @@ void InitAotAttackTimer()
     HookEntityOutput("team_round_timer", "OnFinished", OnAotAttackTimerFinished);
 }
 
+// BLU has no objective on Versus Saxton Hale and Zombie Infection maps: it
+// wins by destroying every robot, however long that takes. The map's timer is
+// for something else (the 160 s RED has to last on zi_woods).
+bool IsAotRobotsOnlyMap()
+{
+    return (GetAotMapVariants() & (AOT_MAPVARIANT_VSH | AOT_MAPVARIANT_ZI)) != 0;
+}
+
 // This timer is the running wave's: map_rules.inc leaves it on.
 bool IsAotAttackTimer(int timer)
 {
@@ -67,7 +79,7 @@ public void OnAotAttackTimerWaveBegin(Event event, const char[] name, bool dontB
     {
         return;
     }
-    if (!IsAotKothWanted())
+    if (!IsAotKothWanted() && !IsAotRobotsOnlyMap())
     {
         int timer = AreAotMapRulesWanted() ? FindAotMapRoundTimer() : -1;
         if (timer != -1)
@@ -121,11 +133,11 @@ public Action Timer_AotAttackTimerStart(Handle handle, any serial)
     if (timer == INVALID_ENT_REFERENCE)
     {
         strcopy(source, sizeof(source), "aot");
-        timer = CreateAotAttackTimer();
+        timer = IsAotRobotsOnlyMap() ? -1 : CreateAotAttackTimer();
         if (timer == -1)
         {
             AotTrace("aot_attack_clock", "wave=%d seconds=0 source=none", GetAotWave());
-            PrintToChatAll("[AOT] Wave %d: complete BLU's objective. Or destroy every robot.", GetAotWave());
+            PrintToChatAll("[AOT] Wave %d: %sestroy every robot.", GetAotWave(), IsAotRobotsOnlyMap() ? "d" : "complete BLU's objective. Or d");
             return Plugin_Stop;
         }
         g_AotAttackTimer = AotEntRef(timer);
@@ -178,7 +190,7 @@ int FindAotMapRoundTimer()
     while ((timer = FindEntityByClassname(timer, "team_round_timer")) != -1)
     {
         int length = GetEntProp(timer, Prop_Send, "m_nTimerInitialLength");
-        if (GetEntProp(timer, Prop_Data, "m_iHammerID") == 0 || length < AOT_ATTACK_TIMER_MIN)
+        if (GetEntProp(timer, Prop_Data, "m_iHammerID") == 0 || length < AOT_ATTACK_TIMER_MIN || length > AOT_ATTACK_TIMER_MAX)
         {
             continue;
         }

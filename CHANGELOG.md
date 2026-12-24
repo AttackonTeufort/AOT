@@ -24,6 +24,14 @@ Robots bank their points on every Player Destruction map, robots and humans on B
 
 - **cp_carrier plays as attack/defend.** AOT took it for Capture the Flag because of the flag that makes a player the Carrier. The objective is its two control points, and the attack/defend capture rules count there now.
 
+- **cp_sulfur plays as attack/defend.** AOT took it for King of the Hill because the map keeps time with a hill's two clocks. BLU takes its four points one after the other now, and has the time of `aot_attack_time` when humans attack.
+
+- **Humans attacking on Zombie Infection and Versus Saxton Hale maps have no time limit.** They win by destroying every robot, but AOT took the map's own timer for their limit: on zi_woods every wave was lost after 160 seconds.
+
+- **A wave can be won on the point of arena_afterlife.** The map plays Arena with its own script, and AOT did not see that.
+
+- **Doors go back to their start after a won wave on payload maps whose cart never moved.** They stayed as they were, such as the walkways of pl_rocketravine_b6.
+
 ## 1.5.11
 
 Humans attacking as BLU no longer die at every respawn once the robots a wave needs are destroyed, a won wave no longer restarts the round in any mode, and BLU's spawn gates shut again before the next wave.

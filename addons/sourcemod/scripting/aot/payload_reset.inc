@@ -21,8 +21,9 @@
 //     (CPopulationManager::Initialize).
 // Both happen:
 //   - not after the mission's last wave, not once the next wave has started,
-//     not when the next wave is on another stage of the map, and not when a
-//     payload map's cart never left its start and no point changed hands;
+//     and not when the next wave is on another stage of the map. When a
+//     payload map's cart never left its start and no point changed hands, only
+//     the doors and the like are put back;
 // The restart:
 //   - nothing of a lost wave reaches the players: nobody lost anything. Mann
 //     vs. Machine says "wave failed" four ways, and none is sent: the round
@@ -168,6 +169,12 @@ public Action Timer_AotCartReset(Handle timer)
     else if (g_AotThings != null && IsAotCartRound() && progress < AOT_CART_MOVED && CheckAotPointsBack(why, sizeof(why)))
     {
         strcopy(skip, sizeof(skip), "cart_at_start");
+        // The doors and the rest can have moved without the cart
+        // (pl_rocketravine_b6's walkways, pl_escarpment_rc1's cart door).
+        int made = RemakeAotThings(false);
+        int things = PutAotThingsBack();
+        int outputs = PutAotOutputsBack();
+        AotTrace("aot_putback_things", "wave=%d made=%d things=%d outputs=%d", GetAotWave(), made, things, outputs);
     }
     if (skip[0] != '\0')
     {
