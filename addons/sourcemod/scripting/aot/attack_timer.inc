@@ -17,8 +17,9 @@
 //   - when it runs out, the wave is lost, as RED wins a normal round then. TF2
 //     holds it at zero while BLU is on a point or the cart (overtime);
 //   - a King of the Hill map keeps its two team clocks (koth_clock.inc);
-//   - only a map with no timer of its own (2Fort) gets one from AOT, of
-//     aot_attack_time seconds. It is the same TF2 timer, so it looks alike.
+//   - only a map with no round time of its own (2Fort, the pd_ maps) gets a
+//     timer from AOT, of aot_attack_time seconds. It is the same TF2 timer, so
+//     it looks alike.
 // CTF overtime is AOT's: TF2 holds a timer at zero while any intelligence is
 // away from home, and AOT's marker on the objective is one that always is
 // (objective.inc), so no timer would ever run out. TF2's check is switched off
@@ -162,9 +163,15 @@ public Action Timer_AotAttackTimerStart(Handle handle, any serial)
 // ---- Which timer ------------------------------------------------------------------
 
 // The map's round timer: one from the map's entity list, long enough to be a
-// round's, a shown one first. -1 when the map has none.
+// round's, a shown one first. -1 when the map has none. A Player Destruction
+// map has no round time: its timers count down to the start (pd_mannsylvania's
+// takes 30 s, #71).
 int FindAotMapRoundTimer()
 {
+    if (GetAotMapMode() == AOT_MAPMODE_PD)
+    {
+        return -1;
+    }
     int best = -1;
     int bestScore = -1;
     int timer = -1;

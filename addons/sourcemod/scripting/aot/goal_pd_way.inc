@@ -387,15 +387,11 @@ void ResetAotPdWays()
 
 // ---- The map's turns ---------------------------------------------------------------
 
-// A wave starts with the robots attacking: what the map does when its round
-// timer is over. Only a timer without a setup (setup_gates.inc has the others),
-// and once in a round: the map's turns go on by themselves.
+// A wave starts: what the map does when its round timer is over. Only a timer
+// without a setup (setup_gates.inc has the others), and once in a round: the
+// map's turns go on by themselves.
 void EndAotPdMapTimer()
 {
-    if (IsAotBluAttack())
-    {
-        return;
-    }
     int timer = -1;
     while ((timer = FindEntityByClassname(timer, "team_round_timer")) != -1)
     {

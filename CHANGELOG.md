@@ -14,6 +14,8 @@ Robots bank their points on every Player Destruction map, robots and humans on B
 
 - **Robots can bank on Player Destruction maps whose zone they cannot walk to.** On seven of TF2's twelve maps, such as pd_pit_of_death_event and pd_monster_bash, the zone lies in an underworld or on an island, so robots that had collected points could not bank them. When the robots attack, AOT puts the zone at the open teleporter, or on the nearest ground they can reach. The underworld of pd_mannsylvania opens during waves now.
 
+- **Humans attacking on pd_mannsylvania have 8 minutes, not 30 seconds.** AOT took the map's countdown to the start for the time BLU has, so every wave was lost after half a minute. Every Player Destruction map now gives BLU the time of `aot_attack_time`.
+
 - **The gates of rd_asteroid open again.** Since 1.5.11 they stayed shut after a wave began.
 
 ## 1.5.11
