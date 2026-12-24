@@ -222,11 +222,49 @@ void SetAttackPointBlu(int point, int standIn, const char[] did)
     }
 }
 
+// The name of the last point on a cart's track; false when it has none.
+bool GetTrackEnd(int watcher, char[] name, int maxlen)
+{
+    char field[32];
+    // TF2's MAX_CONTROL_POINTS links.
+    for (int link = 7; link >= 0; link--)
+    {
+        FormatEx(field, sizeof(field), "m_iszLinkedCPs[%d]", link);
+        if (!HasEntProp(watcher, Prop_Data, field))
+        {
+            continue;
+        }
+        GetEntPropString(watcher, Prop_Data, field, name, maxlen);
+        if (name[0] != '\0')
+        {
+            return true;
+        }
+    }
+    return false;
+}
+
+// The point ends the track of a cart of this team: taking it decides the wave
+// in a cart race.
+bool IsTrackEndOf(int point, int team)
+{
+    char name[64];
+    char end[64];
+    GetEntPropString(point, Prop_Data, "m_iName", name, sizeof(name));
+    int watcher = -1;
+    while ((watcher = FindEntityByClassname(watcher, "team_train_watcher")) != -1)
+    {
+        if (GetEntProp(watcher, Prop_Send, "m_iTeamNum") == team && GetTrackEnd(watcher, end, sizeof(end)) && StrEqual(name, end, false))
+        {
+            return true;
+        }
+    }
+    return false;
+}
+
 // The point at the end of the track of BLU's cart that is on now, by its name;
 // false on a map where BLU has no cart of its own.
 bool FindAttackTrackEnd(char[] name, int maxlen)
 {
-    char field[32];
     int watcher = -1;
     while ((watcher = FindEntityByClassname(watcher, "team_train_watcher")) != -1)
     {
@@ -234,19 +272,9 @@ bool FindAttackTrackEnd(char[] name, int maxlen)
         {
             continue;
         }
-        // TF2's MAX_CONTROL_POINTS links.
-        for (int link = 7; link >= 0; link--)
+        if (GetTrackEnd(watcher, name, maxlen))
         {
-            FormatEx(field, sizeof(field), "m_iszLinkedCPs[%d]", link);
-            if (!HasEntProp(watcher, Prop_Data, field))
-            {
-                continue;
-            }
-            GetEntPropString(watcher, Prop_Data, field, name, maxlen);
-            if (name[0] != '\0')
-            {
-                return true;
-            }
+            return true;
         }
     }
     return false;

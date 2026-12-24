@@ -242,7 +242,8 @@ int MeasureRestart(int kind)
     return result;
 }
 
-// A point of the defenders that is not their base, taken by the attackers; an
+// A point of the defenders that is not their base, nor the end of the
+// attackers' own track in a cart race, taken by the attackers; an
 // intel carried off: the robots' by the stand-in, the humans' by a robot.
 void MessUpWave(int standIn)
 {
@@ -256,7 +257,8 @@ void MessUpWave(int standIn)
     bool several = resource != -1 && GetEntProp(resource, Prop_Send, "m_iNumControlPoints") > 1 && FindEntityByClassname(-1, "tf_logic_arena") == -1;
     while (several && !GameRules_GetProp("m_bPlayingKoth") && (point = FindEntityByClassname(point, "team_control_point")) != -1)
     {
-        if (GetEntProp(point, Prop_Data, "m_iPointIndex") != base && GetEntProp(point, Prop_Send, "m_iTeamNum") != attackers)
+        if (GetEntProp(point, Prop_Data, "m_iPointIndex") != base && GetEntProp(point, Prop_Send, "m_iTeamNum") != attackers
+            && (base >= 0 || !IsTrackEndOf(point, attackers)))
         {
             SetVariantInt(attackers);
             AcceptEntityInput(point, "SetOwner", standIn, standIn);
