@@ -22,6 +22,19 @@ test("waiting on unlimited Support robots locks the wave, limited Support does n
 	expect(issues.notes).toEqual([]);
 });
 
+test("groups that wait on each other lock the wave, a group behind them is not named", () => {
+	const first = spawn(`\t\t\tName "a"`);
+	const giants = spawn(`\t\t\tName "giants"\n\t\t\tWaitForAllDead "tanks"`);
+	const tanks = spawn(`\t\t\tName "tanks"\n\t\t\tWaitForAllDead "a"`);
+	const lateTanks = spawn(`\t\t\tName "Tanks"\n\t\t\tWaitForAllSpawned "giants"`);
+	const behind = spawn(`\t\t\tName "last"\n\t\t\tWaitForAllDead "giants"`);
+	const locks = waitIssues(schedule([first, giants, tanks, lateTanks, behind].join("\n"))).locks;
+	expect(locks).toHaveLength(2);
+	expect(locks[0]).toContain('"giants": WaitForAllDead "tanks" waits for');
+	expect(locks[1]).toContain('"tanks": WaitForAllSpawned "giants" waits for');
+	expect(waitProblems(schedule([first, giants, tanks, behind].join("\n")))).toEqual([]);
+});
+
 test("a wait on a missing name and a stuck Support WaveSpawn are only notes", () => {
 	const support = spawn(`\t\t\tName "sup"\n\t\t\tSupport 1`);
 	const waitingSupport = spawn(`\t\t\tName "sup2"\n\t\t\tSupport 1\n\t\t\tWaitForAllDead "sup"`);

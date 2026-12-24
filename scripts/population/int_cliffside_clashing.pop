@@ -1124,7 +1124,7 @@ population
 		}
 		WaveSpawn
 		{
-			Name	w5_tanks
+			Name	w5_tanks2
 			WaitForAllSpawned	w5_giant2
 			TotalCurrency	100
 			TotalCount	2

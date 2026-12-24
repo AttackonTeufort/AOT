@@ -2977,7 +2977,7 @@ population
 		WaveSpawn // B - 36 Demoknights
 		{
 			Name	Wave6b
-			WaitForAllDead	Wave6c
+			WaitForAllDead	Wave6a
 			TotalCurrency	0
 			TotalCount	40
 			MaxActive	1

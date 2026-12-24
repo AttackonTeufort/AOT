@@ -2,6 +2,18 @@
 
 What changed in each Attack on Teufort release, for server owners. Each section is that release's notes on GitHub.
 
+## 1.5.13
+
+Two missions play all their robots again.
+
+### Fixed
+
+- **Cliffside Clashing can be won.** In wave 5 two groups of robots waited for each other, so neither came and the wave never ended (`int_cliffside_clashing`).
+
+- **Wave 6 of Endothermic Espionage sends all its robots.** The wave was won as soon as its first robot died, because the groups after it waited for each other (`adv_endothermic_espionage`).
+
+- **The mission check finds groups that wait on each other.** `check` names the wave and the groups, in your own missions too.
+
 ## 1.5.12
 
 Robots bank their points on every Player Destruction map, robots and humans on BLU can take reactor cores on Robot Destruction maps, and the gates of rd_asteroid open again.

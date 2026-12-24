@@ -95,8 +95,29 @@ const isUnlimitedSupport = (waveSpawn: Kv) => {
 	return support !== undefined && support !== "0" && lower(support) !== "limited";
 };
 
+/** The lower-case names a WaveSpawn waits for. */
+const waitsFor = (waveSpawn: Kv): string[] =>
+	["WaitForAllDead", "WaitForAllSpawned"].map((key) => lower(str(get(waveSpawn, key)) ?? "")).filter((name) => name !== "");
+
+const nameOf = (waveSpawn: Kv) => lower(str(get(waveSpawn, "Name")) ?? "");
+
+/** True when a WaveSpawn waits, through other WaveSpawns, for its own group. */
+function waitsInCircle(spawn: Kv, spawns: readonly Kv[]): boolean {
+	const own = nameOf(spawn);
+	const seen = new Set(waitsFor(spawn));
+	for (const name of seen) {
+		for (const next of spawns.filter((other) => nameOf(other) === name).flatMap(waitsFor)) {
+			seen.add(next);
+		}
+	}
+	return own !== "" && seen.has(own);
+}
+
 type WaitIssues = {
-	/** A WaveSpawn whose robots must die never starts: the wave never ends. */
+	/**
+	 * A WaveSpawn whose robots must die never starts: the wave never ends, or
+	 * ends without those robots.
+	 */
 	locks: string[];
 	/** Harmless: a WaveSpawn starts without waiting, or a Support one never starts. */
 	notes: string[];
@@ -107,22 +128,25 @@ type WaitIssues = {
  * one line each. TF2 matches the name, in any case, against every WaveSpawn of
  * the wave, the waiting one too: a WaveSpawn that waits on its own name, or on
  * a group with an unlimited Support WaveSpawn in it, never starts, and one that
- * waits on a name no WaveSpawn has does not wait at all. Only a WaveSpawn that
- * never starts and is not unlimited Support stops the wave from ending (TF2
- * ends a wave when every WaveSpawn but those is done), so only that is a lock.
+ * waits on a name no WaveSpawn has does not wait at all. Groups that wait on
+ * each other never start either. A WaveSpawn that never starts and is not
+ * unlimited Support is a lock: TF2 leaves waiting WaveSpawns out when it looks
+ * whether a wave is over, but unlimited Support that does not wait is only done
+ * once all the others are. So the wave never ends with such Support in it, and
+ * ends without the missing robots when it has none.
  */
 export function waitIssues(schedule: Kv): WaitIssues {
 	const issues: WaitIssues = { locks: [], notes: [] };
 	blocks(schedule, "Wave").forEach((wave, index) => {
 		const spawns = blocks(wave, "WaveSpawn");
 		for (const spawn of spawns) {
-			const own = lower(str(get(spawn, "Name")) ?? "");
+			const own = nameOf(spawn);
 			for (const key of ["WaitForAllDead", "WaitForAllSpawned"]) {
 				const target = str(get(spawn, key));
 				if (target === undefined || target === "") {
 					continue;
 				}
-				const group = spawns.filter((other) => lower(str(get(other, "Name")) ?? "") === lower(target));
+				const group = spawns.filter((other) => nameOf(other) === lower(target));
 				const where = `wave ${index + 1}, WaveSpawn ${own === "" ? "without a Name" : `"${own}"`}`;
 				const stuck = isUnlimitedSupport(spawn) ? issues.notes : issues.locks;
 				if (group.length === 0) {
@@ -131,6 +155,8 @@ export function waitIssues(schedule: Kv): WaitIssues {
 					stuck.push(`${where}: ${key} "${target}" is its own Name, so it never starts`);
 				} else if (group.some(isUnlimitedSupport)) {
 					stuck.push(`${where}: ${key} "${target}" includes a Support WaveSpawn that never ends, so it never starts`);
+				} else if (waitsInCircle(spawn, spawns)) {
+					stuck.push(`${where}: ${key} "${target}" waits for this WaveSpawn's own group, so neither ever starts`);
 				}
 			}
 		}
