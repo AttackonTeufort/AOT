@@ -327,14 +327,14 @@ bool SwapAotVoice(int speaker, char sample[PLATFORM_MAX_PATH])
 
 // TF2 leaves out many of the robot Sniper's and Spy's lines when it loads a
 // map's sounds, and the server drops a sound that is not loaded (#126). Each is
-// loaded as it is first said, on any map: all of them at map start would take
-// thousands of the 16384 places a server has for sounds.
+// loaded as it is said, on any map; one that is loaded already stays as it is.
+// All of them at map start would take thousands of the 16384 places a server
+// has for sounds.
 void LoadAotRobotLine(const char[] sample)
 {
-    if (StrContains(sample, "vo/mvm/", false) != -1 && !IsSoundPrecached(sample))
+    if (StrContains(sample, "vo/mvm/", false) != -1)
     {
         PrecacheSound(sample);
-        AotTrace("robot_line_loaded", "line=%s", sample);
     }
 }
 
