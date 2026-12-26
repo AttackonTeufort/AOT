@@ -18,6 +18,12 @@ export function cardPhoto(photo: string): string {
 	return photo.replace(/\.webp$/, "-card.webp");
 }
 
+/** A stop photo's middle copy (1280 wide, "-mid.webp" beside it): a sharp
+ * phone screen needs no more, and it is half the size (#121). */
+export function midPhoto(photo: string): string {
+	return photo.replace(/\.webp$/, "-mid.webp");
+}
+
 export interface TourStop {
 	body: string;
 	/** Where the photo's best part is, for crops. */

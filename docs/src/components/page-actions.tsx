@@ -3,6 +3,8 @@ import { Popover, PopoverContent, PopoverTrigger } from "fumadocs-ui/components/
 import { MarkdownCopyButton } from "fumadocs-ui/layouts/docs/page";
 import { ChevronDown, ExternalLink, FileText } from "lucide-react";
 
+import { DOCS_BASE } from "@/lib/site";
+
 /*
  * "Copy Markdown" and an "Open" menu above each page. Fumadocs' own menu
  * builds the page address from the router, which leaves out the /docs base
@@ -12,7 +14,7 @@ export default function PageActions({
 	markdownUrl,
 	pageUrl,
 }: {
-	/** Root-relative, with /docs: the copy button fetches it as it is. */
+	/** Root-relative, with /docs. */
 	markdownUrl: string;
 	/** The page's absolute address, which the assistants are asked to read. */
 	pageUrl: string;
@@ -27,7 +29,8 @@ export default function PageActions({
 
 	return (
 		<div className="aot-page-actions">
-			<MarkdownCopyButton markdownUrl={markdownUrl} />
+			{/* Fumadocs puts /docs in front by itself; twice is a 404 (#120). */}
+			<MarkdownCopyButton markdownUrl={markdownUrl.slice(DOCS_BASE.length)} />
 			<Popover>
 				<PopoverTrigger className={buttonVariants({ color: "secondary", size: "sm" })}>
 					Open

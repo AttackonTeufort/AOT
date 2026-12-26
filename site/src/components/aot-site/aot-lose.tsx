@@ -52,7 +52,10 @@ export function AotLose() {
 								decoding="async"
 								draggable={false}
 								loading="lazy"
+								// 77 px tall on a phone: the small copy is enough (#121).
+								sizes="(max-width: 460px) 100px, 300px"
 								src={`/assets/tf2/modes/${ART[rule.art]}.webp`}
+								srcSet={`/assets/tf2/modes/${ART[rule.art]}-small.webp 340w, /assets/tf2/modes/${ART[rule.art]}.webp 520w`}
 							/>
 						</div>
 						<p className="aot-lose__mode">
