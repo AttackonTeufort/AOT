@@ -107,3 +107,40 @@ kbd {
 .prose :where(table) :where(thead, tbody, tr, th, td) {
 	border-color: transparent;
 }
+
+/* On phones and small tablets the column is too narrow for a table: each row
+ * becomes a card, its short cells side by side and the long one below them,
+ * so nothing is off the side of the screen. */
+@media (max-width: 950px) {
+	.prose table,
+	.prose :is(thead, tbody) {
+		display: block;
+	}
+
+	.prose table tr {
+		display: flex;
+		flex-wrap: wrap;
+		gap: 0.35rem 1rem;
+		padding: 0.6rem 0.8rem;
+		margin-bottom: 4px;
+		background: var(--aot-row);
+		border-radius: 8px;
+	}
+
+	.prose thead tr {
+		background: var(--aot-panel);
+	}
+
+	.prose tbody tr:nth-child(even) {
+		background: var(--aot-row-2);
+	}
+
+	.prose thead tr th,
+	.prose tbody tr td,
+	.prose tbody tr:nth-child(even) td {
+		min-width: 0;
+		padding: 0;
+		overflow-wrap: anywhere;
+		background: none;
+	}
+}

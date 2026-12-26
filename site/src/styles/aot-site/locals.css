@@ -442,10 +442,14 @@
 			"file";
 	}
 
-	/* Squarer, so the robot is not small on a phone. */
+	/* Squarer, so the robot is not small on a phone, and no wider than 34rem
+	 * on a tablet. A giant stands about a quarter taller than the stage, so
+	 * the room above grows with it and it never covers the text. */
 	.aot-lineup__stage {
+		justify-self: center;
+		width: min(100%, 34rem);
 		aspect-ratio: 1 / 0.92;
-		margin: 3rem 0 2.4rem;
+		margin: min(24%, 8rem) 0 2.4rem;
 	}
 
 	.aot-lineup__stamp {

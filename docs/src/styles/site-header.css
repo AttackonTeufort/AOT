@@ -34,7 +34,7 @@ html {
 	}
 }
 
-/* GitHub is in the bar on wide screens and in the phone's drawer below it. */
+/* GitHub is in the bar on wide screens, else in the sidebar or its drawer. */
 #nd-sidebar .aot-github-tag {
 	display: none;
 }
@@ -58,6 +58,13 @@ html {
 	pointer-events: none;
 	content: "";
 	background: linear-gradient(to bottom, var(--aot-bg) 55%, transparent);
+}
+
+/* The "on this page" strip under the bar (below 1280px): a solid fill, so
+ * the text scrolling under it does not show through its label. */
+[data-toc-popover] > header {
+	background: var(--aot-bg);
+	backdrop-filter: none;
 }
 
 .aot-bar__inner {
@@ -262,6 +269,22 @@ html {
 @media (max-width: 1060px) {
 	.aot-bar__links {
 		display: none;
+	}
+}
+
+/* Small tablets: the bar has no room for GitHub beside "Play on Renown", so
+ * GitHub moves to the top of the sidebar. */
+@media (min-width: 768px) and (max-width: 920px) {
+	.aot-bar__brand {
+		margin-right: 6px;
+	}
+
+	.aot-bar__github {
+		display: none;
+	}
+
+	#nd-sidebar .aot-github-tag {
+		display: inline-flex;
 	}
 }
 

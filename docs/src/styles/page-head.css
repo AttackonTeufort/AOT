@@ -13,6 +13,8 @@
 	position: relative;
 	isolation: isolate;
 	display: grid;
+	/* Never wider than the band, however long a word in the title is. */
+	grid-template-columns: minmax(0, 1fr);
 	gap: 0.55rem;
 	justify-items: start;
 	padding: clamp(1.5rem, 4vw, 2.6rem) clamp(1.2rem, 3.5vw, 2.4rem) clamp(1.3rem, 3vw, 2rem);
@@ -113,6 +115,14 @@
 	color: #f6ecd2;
 	text-shadow: 0 4px 0 rgba(8, 10, 14, 0.7);
 	letter-spacing: 0.005em;
+}
+
+/* Phones: "Troubleshooting", the longest one-word title, fits on one line. */
+@media (max-width: 480px) {
+	.aot-head h1 {
+		font-size: clamp(1.5rem, 7.6vw, 2.3rem);
+		overflow-wrap: anywhere;
+	}
 }
 
 .aot-head__dek {

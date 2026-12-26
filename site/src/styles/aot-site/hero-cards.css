@@ -21,7 +21,8 @@
 	--tilt: calc(var(--i) * 5deg);
 	--drop: calc(var(--i) * var(--i) * 7px);
 
-	width: clamp(104px, 21vw, 236px);
+	/* Narrow enough that the first card's number stays on the screen. */
+	width: clamp(104px, 19.4vw, 236px);
 	margin-inline: clamp(-10px, -1vw, -6px);
 	rotate: var(--tilt);
 	translate: 0 var(--drop);
@@ -96,6 +97,10 @@
 }
 
 @media (max-width: 700px) {
+	.aot-cards ol {
+		padding-inline: 12px;
+	}
+
 	.aot-cards li {
 		--drop: calc(var(--i) * var(--i) * 5px);
 
