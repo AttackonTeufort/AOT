@@ -26,6 +26,10 @@
 //   2. a robot as small as it goes is put on the nearest area of the
 //      navigation mesh ahead of it, the way it was walking, where it has room
 //      to stand: past the railing. At most AOT_FIELD_HOPS times a life.
+// The map stays as it is, so the next robot walks into the same thing: on
+// pl_enclosure_final 72 of them stood at one ledge for AOT_FIELD_AFTER seconds
+// each (#128). Where AOT_FIELD_KNOWN robots were put past something on this
+// map, the next ones are after AOT_FIELD_KNOWN_AFTER seconds.
 // A robot that stands still on purpose (a Sniper aiming, an Engineer
 // building, a deploying bomb carrier, a taunt or a stun) is not walking, so
 // it is left alone. Each step writes a trace line, so a test sees it.
@@ -41,6 +45,10 @@
 #define AOT_FIELD_WALKING 0.8
 #define AOT_FIELD_BLOCKED_SPEED 30.0
 #define AOT_FIELD_HOPS 3
+// Places robots walk into again and again.
+#define AOT_FIELD_KNOWN 2
+#define AOT_FIELD_KNOWN_AFTER 2.0
+#define AOT_FIELD_PLACES 64
 // Giants. A giant wedged between two walls (players' screenshot: a Giant
 // Heavy in a gap on pl_upward) jumps and turns while it tries to get out, so
 // it seldom passes the walking test above, and it was never shrunk out on the
@@ -75,6 +83,10 @@ int g_AotFieldWalking[MAXPLAYERS + 1];
 // The way its input last walked, flat, unit length.
 float g_AotFieldHeading[MAXPLAYERS + 1][3];
 int g_AotFieldHops[MAXPLAYERS + 1];
+// Where robots were put past something on this map, and how many.
+float g_AotFieldPlaces[AOT_FIELD_PLACES][3];
+int g_AotFieldPlaceCount[AOT_FIELD_PLACES];
+int g_AotFieldPlacesUsed;
 
 public void OnPlayerRunCmdPost(int client, int buttons, int impulse, const float vel[3], const float angles[3], int weapon,
     int subtype, int cmdnum, int tickcount, int seed, const int mouse[2])
@@ -148,6 +160,48 @@ bool CanAotRobotShrink(int client)
     return GetEntPropFloat(client, Prop_Send, "m_flModelScale") > g_AotFitSteps[sizeof(g_AotFitSteps) - 1] + 0.01;
 }
 
+void ForgetAotFieldPlaces()
+{
+    g_AotFieldPlacesUsed = 0;
+}
+
+// The place on the list within AOT_FIELD_RADIUS of a robot, or -1.
+int FindAotFieldPlace(const float origin[3])
+{
+    for (int place = 0; place < g_AotFieldPlacesUsed; place++)
+    {
+        if (!HasAotFieldRobotLeft(origin, g_AotFieldPlaces[place]))
+        {
+            return place;
+        }
+    }
+    return -1;
+}
+
+// One more robot was put past something here.
+void NoteAotFieldPlace(const float origin[3])
+{
+    int place = FindAotFieldPlace(origin);
+    if (place == -1)
+    {
+        if (g_AotFieldPlacesUsed >= AOT_FIELD_PLACES)
+        {
+            return;
+        }
+        place = g_AotFieldPlacesUsed++;
+        g_AotFieldPlaces[place] = origin;
+        g_AotFieldPlaceCount[place] = 0;
+    }
+    g_AotFieldPlaceCount[place]++;
+}
+
+// How long a robot walks into something before it is helped.
+float GetAotFieldWait(int client)
+{
+    int place = FindAotFieldPlace(g_AotFieldAnchor[client]);
+    return place != -1 && g_AotFieldPlaceCount[place] >= AOT_FIELD_KNOWN ? AOT_FIELD_KNOWN_AFTER : AOT_FIELD_AFTER;
+}
+
 // Whether a robot that has not got away from its anchor is stuck: a giant on
 // the giants' rule, any other robot on the walking test.
 bool IsAotFieldRobotStuck(int client, float waited)
@@ -163,7 +217,7 @@ bool IsAotFieldRobotStuck(int client, float waited)
         return waited >= AOT_FIELD_GIANT_AFTER && walking >= AOT_FIELD_GIANT_WALKING * ticks
             || waited >= AOT_FIELD_WEDGED_AFTER && IsAotGiantBlockedAhead(client);
     }
-    return waited >= AOT_FIELD_AFTER && walking >= AOT_FIELD_WALKING * ticks;
+    return walking >= AOT_FIELD_WALKING * ticks && waited >= GetAotFieldWait(client);
 }
 
 // Whether a giant's box, lifted a stair step, hits the map AOT_FIELD_WEDGED_AHEAD
@@ -268,10 +322,12 @@ void FreeAotFieldRobot(int client, const float origin[3])
         AotTrace("robot_field_stuck", "client=%d hop=%d x=%.0f y=%.0f z=%.0f", client, g_AotFieldHops[client], origin[0], origin[1], origin[2]);
         return;
     }
+    float waited = GetGameTime() - g_AotFieldAnchorAt[client];
     TeleportEntity(client, to, NULL_VECTOR, view_as<float>({0.0, 0.0, 0.0}));
-    LogMessage("AOT: %N walked into something on %s and did not get past it; moved from %.0f %.0f %.0f to %.0f %.0f %.0f", client, g_AotMap,
-        origin[0], origin[1], origin[2], to[0], to[1], to[2]);
-    AotTrace("robot_field_hop", "client=%d hop=%d from=%.0f,%.0f,%.0f to=%.0f,%.0f,%.0f", client, g_AotFieldHops[client],
+    LogMessage("AOT: %N walked into something on %s and did not get past it in %.0f s; moved from %.0f %.0f %.0f to %.0f %.0f %.0f", client, g_AotMap,
+        waited, origin[0], origin[1], origin[2], to[0], to[1], to[2]);
+    NoteAotFieldPlace(origin);
+    AotTrace("robot_field_hop", "client=%d hop=%d waited=%.1f from=%.0f,%.0f,%.0f to=%.0f,%.0f,%.0f", client, g_AotFieldHops[client], waited,
         origin[0], origin[1], origin[2], to[0], to[1], to[2]);
 }
 

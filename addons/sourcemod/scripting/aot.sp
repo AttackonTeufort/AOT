@@ -58,7 +58,6 @@
 #include "aot/nav.inc"
 #include "aot/fit.inc"
 #include "aot/nav_refresh.inc"
-#include "aot/nav_lookouts.inc"
 #include "aot/stuck_exits.inc"
 #include "aot/stuck.inc"
 #include "aot/tank.inc"
@@ -145,6 +144,7 @@
 #include "aot/wave_end.inc"
 #include "aot/wave_finish.inc"
 #include "aot/point_lock.inc"
+#include "aot/nav_lookouts.inc"
 #include "aot/side_live.inc"
 #include "aot/modes.inc"
 #include "aot/natives.inc"
@@ -286,6 +286,7 @@ void ResetAotMap()
     ResetAotWaveFinish();
     ResetAotPointLock();
     ResetAotNavLookouts();
+    ForgetAotFieldPlaces();
     ResetAotRecord();
     ResetAotAttackStages();
 }
