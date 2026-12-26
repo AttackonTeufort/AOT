@@ -48,7 +48,12 @@ int FindAotSpreadSlot(int point)
     return -1;
 }
 
-// One tick of that walk. False when none is on.
+bool IsAotSpreadWalkOn()
+{
+    return g_AotSpreadWalkSlot != -1;
+}
+
+// One frame of that walk. False when none is on.
 bool StepAotSpreadReach(int client)
 {
     int slot = g_AotSpreadWalkSlot;

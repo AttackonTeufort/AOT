@@ -184,4 +184,8 @@ public void OnGameFrame()
         HoldAotRedIntelDropped();
         SyncAotHiddenIntel();
     }
+    if (g_AotRuntime)
+    {
+        StepAotReach();
+    }
 }

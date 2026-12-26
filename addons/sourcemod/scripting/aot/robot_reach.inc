@@ -18,14 +18,14 @@
 // not get out leaves the marker in its place: the nearest spot in the room
 // takes the robots nowhere.
 //
-// The walk takes a few hundred areas a tick: TF2 ends a script that runs too
-// long, and a whole mesh in one go would hold up the server.
+// The walk takes a few areas a frame: a whole mesh in one go would hold up the
+// server, and 400 areas in one frame already took 6 to 12 of its 15 ms.
 
 // The next look at a marker in its place, and at one that was moved: the way
 // may have opened since.
 #define AOT_REACH_INTERVAL 10.0
 #define AOT_REACH_MOVED_INTERVAL 5.0
-#define AOT_REACH_AREAS 400
+#define AOT_REACH_AREAS 30
 // A walk of fewer areas than this did not get out of the spawn room.
 #define AOT_REACH_ROOM 150
 // The state of the walk, on the marker's unused health.
@@ -39,6 +39,8 @@
 // The goal the last log line was about: one line for each.
 char g_AotReachTold[16];
 int g_AotReachSteps;
+// The robot the walk that is on goes from, by its user id; 0 for no walk.
+int g_AotReachWalker;
 
 // The marker has a new goal: its walk starts over.
 void RestartAotMarkerReach()
@@ -117,8 +119,10 @@ void TickAotMarkerReach()
     {
         return;
     }
+    // The frames step the walk that is on, from this robot.
+    g_AotReachWalker = GetClientUserId(client);
     // One walk at a time: the script keeps one.
-    if (StepAotSpreadReach(client))
+    if (IsAotSpreadWalkOn())
     {
         return;
     }
@@ -142,8 +146,35 @@ void TickAotMarkerReach()
         {
             StartAotSpreadReach(client);
         }
+    }
+}
+
+// Every frame, from OnGameFrame: the next areas of the walk that is on. A robot
+// that is gone ends it here, and the next tick picks another to go on from.
+void StepAotReach()
+{
+    if (g_AotReachWalker == 0)
+    {
         return;
     }
+    int flag = GetAotMarker();
+    int client = GetClientOfUserId(g_AotReachWalker);
+    if (flag == -1 || client == 0 || !IsAotRobot(client))
+    {
+        g_AotReachWalker = 0;
+        return;
+    }
+    if (StepAotSpreadReach(client))
+    {
+        return;
+    }
+    if (GetEntProp(flag, Prop_Data, "m_iHealth") != AOT_REACH_WALKING)
+    {
+        g_AotReachWalker = 0;
+        return;
+    }
+    float place[3];
+    place = g_AotMarkerPlaceAt;
     g_AotReachSteps++;
     RunAotScript(client, "AotStep(self,EntIndexToHScript(%d),Vector(%f,%f,%f),%d)", flag, place[0], place[1], place[2], AOT_REACH_AREAS);
     int state = GetEntProp(flag, Prop_Data, "m_iHealth");
