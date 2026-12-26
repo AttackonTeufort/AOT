@@ -33,3 +33,9 @@ body.aot-docs {
 [role="dialog"] input:focus-visible {
 	outline: none;
 }
+
+/* The "Open" menu above a page. Fumadocs paints it 60% see-through and blurs
+ * the page behind it; we use no blur, so it gets a solid ground. */
+[role="dialog"][class*="bg-fd-popover/"] {
+	background: var(--color-fd-popover);
+}

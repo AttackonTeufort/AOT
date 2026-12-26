@@ -18,7 +18,9 @@
 }
 
 .aot-fine__item {
-	background: var(--aot-bg-2);
+	/* By night the second ground is the page's own colour within a shade, so
+	 * the rows take the panel fill there. */
+	background: light-dark(#e0caa0, #223947);
 	border-radius: 12px;
 }
 

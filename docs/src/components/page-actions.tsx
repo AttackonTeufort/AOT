@@ -33,7 +33,7 @@ export default function PageActions({
 					Open
 					<ChevronDown aria-hidden className="size-3.5" />
 				</PopoverTrigger>
-				<PopoverContent className="flex flex-col">
+				<PopoverContent align="end" className="flex flex-col" collisionPadding={16}>
 					{items.map((item) => {
 						// The page's own Markdown copy is ours: same tab, so Back
 						// returns to the page. The assistants open in a new tab.
