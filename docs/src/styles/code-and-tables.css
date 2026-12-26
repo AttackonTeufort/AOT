@@ -49,6 +49,24 @@ kbd {
 	color: var(--aot-cyan);
 }
 
+/* The copy button: light ink on the dark panel in both themes. */
+.prose figure.shiki button {
+	color: var(--aot-code-ink);
+}
+
+/* On a block without a file name it floats over the first line: give it the
+ * panel's own fill up to the edge, and let the line scroll clear of it. */
+.prose figure.shiki > div.absolute {
+	right: 0;
+	padding-inline: 0.5rem;
+	background: var(--aot-code);
+	border-radius: 0;
+}
+
+.prose figure.shiki:not(:has(figcaption)) pre {
+	padding-right: 2.75rem;
+}
+
 /* Shiki's light theme would put dark text on the dark panel: blocks always
  * use the night colours. */
 .prose figure.shiki,
