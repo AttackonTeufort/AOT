@@ -28,6 +28,7 @@ void NavSawBuild(const char[] detail)
 // At every map start: the map loaded again after its mesh was made.
 void NavSawMapStart()
 {
+    NavWorkMapStart();
     if (!g_NavMaking)
     {
         return;
@@ -68,4 +69,96 @@ void AskNavJoin(bool building)
     Call_PushCell(sizeof(message));
     Call_Finish(allowed);
     PrintToServer("[HOSTCHECK] NAVJOIN map=%s building=%d allowed=%d cheats=%d msg=%s", map, building, allowed, cheatsNow, allowed ? "" : message);
+}
+
+// How long TF2 holds the server up when it works out the nav mesh again
+// (github.com/titantf/titan/issues/2457), and whether AOT did the part it takes
+// out of that frame (its nav_lookouts.inc):
+//   [HOSTCHECK] NAVWORK map=<map> times=<how often TF2 did it since the mission
+//               loaded, -1 not found> longest=<ms, the longest one>
+//               started=<works AOT took over> done=<works it finished>
+//               areas=<areas of the last one>
+#define NAVWORK_GAMEDATA "aot_host_check.games"
+#define NAVWORK_FUNCTION "CTFNavMesh::RecomputeInternalData"
+
+DynamicDetour g_NavWorkDetour;
+Profiler g_NavWorkClock;
+int g_NavWorkTimes;
+float g_NavWorkLongest;
+int g_NavWorkStarted;
+int g_NavWorkDone;
+int g_NavWorkAreas;
+
+// The function's name goes into a gamedata file of the check's own: AOT itself
+// does not need it.
+void InitNavWork()
+{
+    g_NavWorkClock = new Profiler();
+    char path[PLATFORM_MAX_PATH];
+    BuildPath(Path_SM, path, sizeof(path), "gamedata/%s.txt", NAVWORK_GAMEDATA);
+    File file = OpenFile(path, "w");
+    if (file == null)
+    {
+        return;
+    }
+    file.WriteLine("\"Games\"{\"tf\"{\"Signatures\"{\"%s\"{\"library\" \"server\" \"linux\" \"@_ZN10CTFNavMesh21RecomputeInternalDataEv\"}}}}", NAVWORK_FUNCTION);
+    delete file;
+    GameData data = new GameData(NAVWORK_GAMEDATA);
+    Address work = data != null ? data.GetMemSig(NAVWORK_FUNCTION) : Address_Null;
+    delete data;
+    if (work == Address_Null)
+    {
+        return;
+    }
+    g_NavWorkDetour = new DynamicDetour(work, CallConv_THISCALL, ReturnType_Void, ThisPointer_Ignore);
+    g_NavWorkDetour.Enable(Hook_Pre, OnNavWork);
+    g_NavWorkDetour.Enable(Hook_Post, OnNavWorkPost);
+}
+
+public MRESReturn OnNavWork()
+{
+    g_NavWorkClock.Start();
+    return MRES_Ignored;
+}
+
+public MRESReturn OnNavWorkPost()
+{
+    g_NavWorkClock.Stop();
+    float ms = g_NavWorkClock.Time * 1000.0;
+    // Before the mission no player is there yet.
+    if (g_Mission)
+    {
+        g_NavWorkTimes++;
+        g_NavWorkLongest = ms > g_NavWorkLongest ? ms : g_NavWorkLongest;
+    }
+    return MRES_Ignored;
+}
+
+void NavWorkMapStart()
+{
+    g_NavWorkTimes = 0;
+    g_NavWorkLongest = 0.0;
+    g_NavWorkStarted = 0;
+    g_NavWorkDone = 0;
+    g_NavWorkAreas = 0;
+}
+
+void NavSawTrace(const char[] kind, const char[] detail)
+{
+    if (StrEqual(kind, "nav_generate"))
+    {
+        NavSawBuild(detail);
+    }
+    else if (StrEqual(kind, "aot_nav_lookouts"))
+    {
+        bool done = StrContains(detail, "state=done") != -1;
+        g_NavWorkStarted += done ? 0 : 1;
+        g_NavWorkDone += done ? 1 : 0;
+        g_NavWorkAreas = StringToInt(detail[6]);
+    }
+}
+
+void PrintNavWork(const char[] map)
+{
+    PrintToServer("[HOSTCHECK] NAVWORK map=%s times=%d longest=%.1f started=%d done=%d areas=%d", map, g_NavWorkDetour != null ? g_NavWorkTimes : -1, g_NavWorkLongest, g_NavWorkStarted, g_NavWorkDone, g_NavWorkAreas);
 }

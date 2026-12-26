@@ -188,4 +188,5 @@ public void OnGameFrame()
     {
         StepAotReach();
     }
+    StepAotNavLookouts();
 }

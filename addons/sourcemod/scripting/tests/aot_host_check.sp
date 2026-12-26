@@ -55,6 +55,8 @@
 #include <sdkhooks>
 #include <tf2>
 #include <tf2_stocks>
+#include <profiler>
+#include <dhooks>
 #include <aot>
 int g_StandIn;
 bool g_Mission;
@@ -128,6 +130,7 @@ public void OnPluginStart()
 {
     HookEvent("mvm_begin_wave", Event_Wave);
     HookEvent("player_spawn", Event_Spawn);
+    InitNavWork();
 }
 
 public void OnMapStart()
@@ -216,10 +219,7 @@ public void AOT_OnTrace(const char[] kind, const char[] detail)
     {
         SawObjectiveTrace(detail);
     }
-    if (StrEqual(kind, "nav_generate"))
-    {
-        NavSawBuild(detail);
-    }
+    NavSawTrace(kind, detail);
 }
 
 public void AOT_OnMissionLoaded(const char[] map, const char[] popfile)
@@ -408,6 +408,7 @@ Action Finish()
     PrintCashHud(map, GetClientOfUserId(g_StandIn), HumanSide());
     PrintFlags(GetClientOfUserId(g_StandIn));
     PrintNests(map);
+    PrintNavWork(map);
     g_First = RanExpectedMission(map, mission, g_StartMissions);
     StartPlay(g_Wave);
     return Plugin_Stop;

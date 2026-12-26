@@ -40,7 +40,27 @@ export function navBuildProblems(build: NavBuild): string[] {
 	return problems;
 }
 
-/** Prints one line for each mesh AOT made; true when every one kept players out until it was done. */
+/** How often and how long TF2 worked out a map's nav mesh again, and how much of it AOT spread over frames (nav_lookouts.inc). */
+export type NavWork = { areas: number; done: number; longest: number; map: string; started: number; times: number };
+
+/** The [HOSTCHECK] NAVWORK lines, one for each map. */
+export function readNavWork(log: string): NavWork[] {
+	return [...log.matchAll(/\[HOSTCHECK\] NAVWORK map=(\S+) times=(-?\d+) longest=([\d.]+) started=(\d+) done=(\d+) areas=(\d+)/g)].map(([, map, times, longest, started, done, areas]) => ({
+		areas: Number(areas),
+		done: Number(done),
+		longest: Number(longest),
+		map: map as string,
+		started: Number(started),
+		times: Number(times),
+	}));
+}
+
+/** What is wrong with it, or undefined. The time itself is only told: these machines are not equally fast. */
+export function navWorkProblem(work: NavWork): string | undefined {
+	return work.started > 0 && work.done === 0 ? `AOT took over TF2's nav work ${work.started} times and never finished it` : undefined;
+}
+
+/** Prints one line for each mesh AOT made and each map's nav work; true when players were kept out of every build and no work was left. */
 export function reportNavBuilds(log: string): boolean {
 	let fine = true;
 	for (const [map, build] of readNavBuilds(log)) {
@@ -48,6 +68,12 @@ export function reportNavBuilds(log: string): boolean {
 		fine &&= problems.length === 0;
 		const took = build.seconds === undefined ? "AOT started its navigation mesh" : `AOT made its navigation mesh in ${build.seconds} s`;
 		console.log(problems.length > 0 ? `FAIL  ${map}, nav mesh build: ${problems.join("; ")}` : `nav   ${map}: ${took}, joins refused meanwhile ("${NAV_REFUSED}"), open again with sv_cheats 0`);
+	}
+	for (const work of readNavWork(log)) {
+		const problem = navWorkProblem(work);
+		fine &&= problem === undefined;
+		const told = work.times < 0 ? "TF2's nav work was not found, so not timed" : `TF2 worked out the nav mesh ${work.times} times, the longest took ${work.longest} ms; AOT spread ${work.done} of them over frames (${work.areas} areas)`;
+		console.log(problem === undefined ? `nav   ${work.map}: ${told}` : `FAIL  ${work.map}, nav work: ${problem}`);
 	}
 	return fine;
 }

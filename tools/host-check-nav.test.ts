@@ -1,6 +1,6 @@
 import { expect, test } from "bun:test";
 
-import { NAV_REFUSED, navBuildProblems, readNavBuilds } from "./host-check-nav";
+import { NAV_REFUSED, navBuildProblems, navWorkProblem, readNavBuilds, readNavWork } from "./host-check-nav";
 
 const during = (fields: string) => `[HOSTCHECK] NAVJOIN map=koth_harvest_final building=1 ${fields}`;
 const after = (fields: string) => `[HOSTCHECK] NAVJOIN map=koth_harvest_final building=0 ${fields}`;
@@ -36,4 +36,14 @@ test("after the build players get in, with sv_cheats back to 0", () => {
 	const refused = `allowed=0 cheats=1 msg=${NAV_REFUSED}`;
 	expect(navBuildProblems(one(during(refused), done, after(`allowed=0 cheats=0 msg=${NAV_REFUSED}`))!)).toEqual(["players were still refused after the map loaded again"]);
 	expect(navBuildProblems(one(during(refused), done, after("allowed=1 cheats=1 msg="))!)).toEqual(["sv_cheats was 1 when players could join again"]);
+});
+
+test("reads how long TF2's nav work took, and fails when AOT left its part undone", () => {
+	const line = (rest: string) => readNavWork(`[HOSTCHECK] NAVWORK map=cp_badlands ${rest}\r\n`)[0]!;
+	const spread = line("times=4 longest=14.2 started=4 done=3 areas=1873");
+	expect(spread).toEqual({ areas: 1873, done: 3, longest: 14.2, map: "cp_badlands", started: 4, times: 4 });
+	expect(navWorkProblem(spread)).toBeUndefined();
+	expect(navWorkProblem(line("times=2 longest=66.0 started=0 done=0 areas=0"))).toBeUndefined();
+	expect(navWorkProblem(line("times=2 longest=13.0 started=2 done=0 areas=1873"))).toContain("never finished");
+	expect(readNavWork("[HOSTCHECK] RESULT map=pl_upward active=1")).toEqual([]);
 });

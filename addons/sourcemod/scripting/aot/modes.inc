@@ -39,6 +39,7 @@ void InitAotPlayModes()
     InitAotWaveEnd();
     InitAotWaveFinish();
     InitAotPointLock();
+    InitAotNavLookouts();
     InitAotRobotTeam();
     InitAotHumanSounds();
     InitAotGiantGrow();

@@ -31,7 +31,7 @@
 #define AOT_PLUGIN
 #include <aot>
 
-#define AOT_VERSION "1.5.14"
+#define AOT_VERSION "1.5.15"
 
 #include "aot/core.inc"
 #include "aot/ini.inc"
@@ -58,6 +58,7 @@
 #include "aot/nav.inc"
 #include "aot/fit.inc"
 #include "aot/nav_refresh.inc"
+#include "aot/nav_lookouts.inc"
 #include "aot/stuck_exits.inc"
 #include "aot/stuck.inc"
 #include "aot/tank.inc"
@@ -284,6 +285,7 @@ void ResetAotMap()
     ResetAotPayloadReset();
     ResetAotWaveFinish();
     ResetAotPointLock();
+    ResetAotNavLookouts();
     ResetAotRecord();
     ResetAotAttackStages();
 }

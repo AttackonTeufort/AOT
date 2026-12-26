@@ -2,6 +2,16 @@
 
 What changed in each Attack on Teufort release, for server owners. Each section is that release's notes on GitHub.
 
+## 1.5.15
+
+The server stutters less while robots are out.
+
+### Fixed
+
+- **No more short freezes while robots look for their way.** AOT searched the map in big steps that held the server up for 6 to 12 ms each. It now searches a little in every frame.
+
+- **No more hitch when a point is taken or a gate moves.** TF2 then works out the whole map for its bots again, and the server stood still for about 65 ms on `cp_badlands`. AOT now spreads most of that work over a second and a half. Linux servers only (32-bit).
+
 ## 1.5.14
 
 Robot Snipers and Spies say all their lines, and the chat offers a side vote only where there is one.
