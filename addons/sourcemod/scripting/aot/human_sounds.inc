@@ -172,13 +172,22 @@ void GiveBackAotSteps()
 
 public Action OnAotHumanSound(int clients[MAXPLAYERS], int &numClients, char sample[PLATFORM_MAX_PATH], int &entity, int &channel, float &volume, int &level, int &pitch, int &flags, char soundEntry[PLATFORM_MAX_PATH], int &seed)
 {
-    if (!g_AotHumanSoundsOn || !IsAotClient(entity))
+    if (!IsAotClient(entity))
     {
         return Plugin_Continue;
     }
     if (StrContains(sample, "vo/", false) != -1)
     {
-        return SwapAotVoice(entity, sample) ? Plugin_Changed : Plugin_Continue;
+        if (g_AotHumanSoundsOn && SwapAotVoice(entity, sample))
+        {
+            return Plugin_Changed;
+        }
+        LoadAotRobotLine(sample);
+        return Plugin_Continue;
+    }
+    if (!g_AotHumanSoundsOn)
+    {
+        return Plugin_Continue;
     }
     if (StrContains(sample, "step", false) != -1)
     {
@@ -314,6 +323,19 @@ bool SwapAotVoice(int speaker, char sample[PLATFORM_MAX_PATH])
     PrecacheSound(line);
     strcopy(sample, sizeof(sample), line);
     return true;
+}
+
+// TF2 leaves out many of the robot Sniper's and Spy's lines when it loads a
+// map's sounds, and the server drops a sound that is not loaded (#126). Each is
+// loaded as it is first said, on any map: all of them at map start would take
+// thousands of the 16384 places a server has for sounds.
+void LoadAotRobotLine(const char[] sample)
+{
+    if (StrContains(sample, "vo/mvm/", false) != -1 && !IsSoundPrecached(sample))
+    {
+        PrecacheSound(sample);
+        AotTrace("robot_line_loaded", "line=%s", sample);
+    }
 }
 
 bool FindAotHumanLine(const char[] sample, char line[PLATFORM_MAX_PATH])

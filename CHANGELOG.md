@@ -2,6 +2,18 @@
 
 What changed in each Attack on Teufort release, for server owners. Each section is that release's notes on GitHub.
 
+## 1.5.14
+
+Robot Snipers and Spies say all their lines, and the chat offers a side vote only where there is one.
+
+### Fixed
+
+- **Robot Snipers and Spies are no longer silent at times.** TF2 did not load some of their voice lines, such as a Sniper's about the cart or a Spy's laugh, so nobody heard them and the server log filled with `not precached`. AOT loads each of these lines when a robot first says it.
+
+- **No more `!side` tip on `mvm_` maps.** The chat offered a vote for the other side there, and the vote was always refused.
+
+- **`sm_aot_maps` and `sm_aot_check` say what the default mission is.** They called it "random" as if that were a mission's name.
+
 ## 1.5.13
 
 Two missions play all their robots again.
