@@ -101,7 +101,9 @@ void InitNavWork()
     {
         return;
     }
-    file.WriteLine("\"Games\"{\"tf\"{\"Signatures\"{\"%s\"{\"library\" \"server\" \"linux\" \"@_ZN10CTFNavMesh21RecomputeInternalDataEv\"}}}}", NAVWORK_FUNCTION);
+    // One thing a line: SourceMod reads no more than that.
+    file.WriteLine("\"Games\"\n{\n\"tf\"\n{\n\"Signatures\"\n{\n\"%s\"\n{", NAVWORK_FUNCTION);
+    file.WriteLine("\"library\" \"server\"\n\"linux\" \"@_ZN10CTFNavMesh21RecomputeInternalDataEv\"\n}\n}\n}\n}");
     delete file;
     GameData data = new GameData(NAVWORK_GAMEDATA);
     Address work = data != null ? data.GetMemSig(NAVWORK_FUNCTION) : Address_Null;
