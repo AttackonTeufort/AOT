@@ -31,7 +31,7 @@
 
 DynamicDetour g_AotLookoutsDetour;
 Handle g_AotLookoutsAreaCall;
-Address g_AotLookoutsList = Address_Null;
+Address g_AotLookoutsList;
 // The next area of the work that is on; -1 for no work.
 int g_AotLookoutsNext = -1;
 
