@@ -10,6 +10,8 @@ Robot Snipers and Spies say all their lines, and the chat offers a side vote onl
 
 - **Robot Snipers and Spies are no longer silent at times.** TF2 did not load some of their voice lines, such as a Sniper's about the cart or a Spy's laugh, so nobody heard them and the server log filled with `not precached`. AOT loads each of these lines when a robot first says it.
 
+- **Six missions' last bosses are heard coming.** Dead Space, Hell Overdrive, Icecold Insurgency, Peak Performance, Voltaic Outrage and Poker Pummel named a warning sound that TF2 does not have, so none played. They use TF2's own sounds now.
+
 - **No more `!side` tip on `mvm_` maps.** The chat offered a vote for the other side there, and the vote was always refused.
 
 - **`sm_aot_maps` and `sm_aot_check` say what the default mission is.** They called it "random" as if that were a mission's name.
