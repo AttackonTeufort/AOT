@@ -2811,7 +2811,7 @@ WaveSchedule
 			WaitBeforeStarting 15
 			Where spawnbot
 			TotalCurrency 250
-			FirstSpawnWarningSound "/vo/mvm/mght/soldier_mvm_m_jeers02.mp3"
+			FirstSpawnWarningSound "vo/mvm/mght/soldier_mvm_m_jeers02.mp3"
 			Squad
 			{
 				TFBot

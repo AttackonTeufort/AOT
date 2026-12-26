@@ -2005,7 +2005,7 @@ population
 			WaitBeforeStarting	0
 			WaitBetweenSpawns	0
 			Where spawnbot
-			DoneWarningSound	"blitzkrieg_upgrade.mp3"
+			DoneWarningSound	"vo/mvm/mght/soldier_mvm_m_battlecry01.mp3"
 			Squad
 			{
 				TFBot

@@ -1165,7 +1165,7 @@ WaveSchedule
 			TotalCurrency 250
 			WaitBeforeStarting 6
 			Where spawnbot
-			StartWaveWarningSound "madness/rocketrain.mp3"
+			StartWaveWarningSound "vo/mvm/mght/soldier_mvm_m_laughevil01.mp3"
 			TFBot
 			{
 				Template Rocket_Rain_Boss
