@@ -44,7 +44,7 @@ void InitAotTeams()
     AddCommandListener(OnAotJoinTeamCommand, "jointeam");
     AddCommandListener(OnAotAutoTeamCommand, "autoteam");
     AddCommandListener(OnAotReadyCommand, "tournament_player_readystate");
-    RegConsoleCmd("sm_blu", Command_AotBlu, "Join BLU and attack with the robots (aot_mode mixed)");
+    RegConsoleCmd("sm_blu", Command_AotBlu, "Join BLU: with the robots in mixed mode, on the humans' side in team mode");
     RegConsoleCmd("sm_red", Command_AotRed, "Join RED and defend");
     InitAotTeamsKeep();
 }

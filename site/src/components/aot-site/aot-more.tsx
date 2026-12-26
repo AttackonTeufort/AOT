@@ -162,7 +162,7 @@ const FEATURES: Feature[] = [
 	},
 	{
 		art: Clock,
-		body: "A robot still in its spawn room after a minute is removed, so the wave can end.",
+		body: "A robot stuck in its spawn room is moved outside. If that does not help, it is removed, so the wave can end.",
 		id: "stragglers",
 		lead: "No stragglers",
 		title: "Stuck robots get cleared",

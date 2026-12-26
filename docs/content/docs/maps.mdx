@@ -3,7 +3,7 @@ title: Add a map
 description: Every normal TF2 map runs AOT from the start. Give a map one small file for a mission of its own, or to place robot spawns by hand.
 ---
 
-Every normal map runs as Mann vs. Machine with the default mission, and its robots come out of BLU's spawn room. Everything else AOT is told about a map sits in one file, named after the map.
+Every normal map runs as Mann vs. Machine with a mission picked at random each time it loads, and its robots come out of BLU's spawn room. Everything else AOT is told about a map sits in one file, named after the map.
 
 ## Give the map a file
 
@@ -18,7 +18,7 @@ Each time a map loads, it starts with a random mission it can run, from its file
 
 `cp_gorge_adv_wormhole_wreck` does not need a file of its own. A mission named `<map>_<template>` uses the shared template `adv_wormhole_wreck.pop` when there is no `cp_gorge_adv_wormhole_wreck.pop`. See [Add a mission](/missions).
 
-AOT ships files for 55 maps: 42 built into TF2 and 13 [Workshop maps](#workshop-maps). Five of them list a mission: the tour's 2Fort, Badlands, Foundry, Viaduct and Upward. Almost all of the others hold a robot spawn already placed by hand, and run the default mission until they get a mission line. The other built-in maps need no file.
+AOT ships files for 65 maps: 51 built into TF2 and 14 [Workshop maps](#workshop-maps). Five of them list a mission: the tour's 2Fort, Badlands, Foundry, Viaduct and Upward. Almost all of the others hold a robot spawn already placed by hand, and pick a random mission of the catalogue. The other built-in maps need no file.
 
 A Workshop map's file is named after the map alone, without `workshop/` and the `.ugc<id>` ending.
 
@@ -117,8 +117,8 @@ During play it:
 
 - switches robot spawn points back on when a stage of the map turns them off;
 - shrinks a giant that cannot get through a spawn room door, and gives it its size back outside;
-- removes a robot that stood in its spawn room for a minute, so the wave can end;
-- leads the robots with a marker on maps with no flag;
+- moves a robot that is stuck in its spawn room for 30 seconds outside, and removes it when two moves did not help, so the wave can end;
+- leads the robots with a marker to the point, the hill or the cart, or to a RED player on a map with nothing to go for;
 - builds a route for Tanks along the payload track, and keeps Tanks out of every map that is not payload.
 
 ## Workshop maps
@@ -135,7 +135,7 @@ That is about 3 GB of maps. Change to one with `changelevel workshop/<id>`, or u
 mapcyclefile mapcycle_aot_workshop.txt
 ```
 
-Each map runs the default mission until its file lists another. None has a navigation mesh, so AOT makes one the first time the map loads (see below).
+Each map picks a random mission when it loads, as every other map does. None has a navigation mesh, so AOT makes one the first time the map loads (see below).
 
 {/* workshop-maps:start (bun tools/workshop-maps.ts --write) */}
 

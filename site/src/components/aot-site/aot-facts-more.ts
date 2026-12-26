@@ -77,6 +77,7 @@ export const HOST_FILES: [string, string][] = [
 		"configs/aot/maps/<map>.ini",
 		"Optional, one per map: missions of its own, hand-placed robot spawns, and map parts to remove.",
 	],
+	["configs/aot/missions.cfg", "The mission list that maps and votes pick from."],
 	["cfg/sourcemod/aot.cfg", "The settings."],
 	["scripts/population/*.pop", "The missions and their shared templates."],
 	["scripting/include/aot.inc", "The API, for plugins built on top."],

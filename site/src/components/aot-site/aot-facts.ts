@@ -50,7 +50,7 @@ export const STOPS: TourStop[] = [
 		name: "2Fort",
 		notes: [
 			["Built for", "Capture the Flag"],
-			["Tanks", "None in this mission."],
+			["Tanks", "None. This map has no track."],
 		],
 		photo: `${MAP_ART}/ctf_2fort.webp`,
 	},
@@ -64,7 +64,7 @@ export const STOPS: TourStop[] = [
 		name: "Badlands",
 		notes: [
 			["Built for", "Five control points"],
-			["Tanks", "None in this mission."],
+			["Tanks", "None. This map has no track."],
 		],
 		photo: `${AOT_ART}/badlands.webp`,
 	},
@@ -78,7 +78,7 @@ export const STOPS: TourStop[] = [
 		name: "Foundry",
 		notes: [
 			["Built for", "Five control points"],
-			["Tanks", "None in this mission."],
+			["Tanks", "None. This map has no track."],
 		],
 		photo: `${AOT_ART}/foundry.webp`,
 	},
@@ -92,7 +92,7 @@ export const STOPS: TourStop[] = [
 		name: "Viaduct",
 		notes: [
 			["Built for", "King of the Hill"],
-			["Tanks", "None in this mission."],
+			["Tanks", "None. This map has no track."],
 		],
 		photo: `${AOT_ART}/viaduct.webp`,
 	},
@@ -106,7 +106,7 @@ export const STOPS: TourStop[] = [
 		name: "Upward",
 		notes: [
 			["Built for", "Payload"],
-			["Tanks", "None in this mission. The track is ready for one."],
+			["Tanks", "When the mission sends one."],
 		],
 		photo: `${MAP_ART}/pl_upward.webp`,
 	},
@@ -178,7 +178,7 @@ export const LOOKOUTS: Lookout[] = [
 		art: "/assets/robots/renders/tank.webp",
 		artSize: [842, 682],
 		box: [956, 675],
-		body: "It comes only to payload maps, when a mission sends one, and rides the cart's track to the end. On every other map AOT keeps Tanks out. The five tour missions keep it in the garage.",
+		body: "It comes only to payload maps, when a mission sends one, and rides the cart's track to the end. On every other map AOT keeps Tanks out. On this tour, that means Upward.",
 		id: "tank",
 		kicker: "Stand clear of the",
 		model: "/assets/robots/models/tank.glb",
@@ -197,15 +197,15 @@ export const FINE_PRINT: { q: string; a: string }[] = [
 		q: "Can I bring my own missions?",
 	},
 	{
-		a: "No, only payload maps, and only when the mission sends one. The Tank follows the cart's track. On every other map AOT keeps Tanks out. None of the five tour missions sends one.",
+		a: "No, only payload maps, and only when the mission sends one. The Tank follows the cart's track. On every other map AOT keeps Tanks out. Of the tour's maps, only Upward can get one.",
 		q: "Do Tanks come to every map?",
 	},
 	{
-		a: "A giant too wide for a spawn room door shrinks until it fits and grows back outside. A robot still in its spawn room after a minute is removed so the wave can end.",
+		a: "A giant too wide for a spawn room door shrinks until it fits and grows back outside. A robot stuck in its spawn room for 30 seconds is moved outside. If two moves do not help, it is removed so the wave can end.",
 		q: "What if a robot gets stuck in its spawn?",
 	},
 	{
-		a: "On 2Fort they go for RED's intel, the way they go for the hatch at a depot. On maps with no flag, a marker leads them to a RED merc while the wave runs.",
+		a: "On 2Fort they go for RED's intel, the way they go for the hatch at a depot. On other maps they go for the point, the hill or the cart. With nothing to go for, they come for a RED merc.",
 		q: "Where do the robots go on maps without a bomb hatch?",
 	},
 	{

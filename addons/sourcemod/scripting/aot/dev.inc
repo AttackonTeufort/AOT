@@ -103,6 +103,17 @@ public Action Timer_AotPrintLines(Handle timer, DataPack pack)
 
 // ---- sm_aot_maps -------------------------------------------------------------------
 
+// aot_default_mission in words: "a random mission" or "the default mission X".
+void DescribeAotDefaultMission(const char[] mission, char[] words, int size)
+{
+    if (StrEqual(mission, AOT_RANDOM_MISSION, false))
+    {
+        strcopy(words, size, "a random mission");
+        return;
+    }
+    Format(words, size, "the default mission %s", mission);
+}
+
 public Action Command_AotMaps(int client, int args)
 {
     char folder[PLATFORM_MAX_PATH];
@@ -125,6 +136,7 @@ public Action Command_AotMaps(int client, int args)
 
     int withMission;
     char mission[AOT_MAX_MISSION];
+    char words[AOT_MAX_MISSION + 32];
     ArrayList missions = new ArrayList(ByteCountToCells(AOT_MAX_MISSION));
     for (int index = 0; index < maps.Length; index++)
     {
@@ -134,7 +146,8 @@ public Action Command_AotMaps(int client, int args)
         {
             if (GetAotDefaultMission(name, mission, sizeof(mission)))
             {
-                AotDevPrint(client, "%s: no mission of its own (runs the default mission %s)", name, mission);
+                DescribeAotDefaultMission(mission, words, sizeof(words));
+                AotDevPrint(client, "%s: no mission of its own (runs %s)", name, words);
             }
             else
             {
@@ -156,7 +169,8 @@ public Action Command_AotMaps(int client, int args)
     AotDevPrint(client, "%d map files in %s, %d listing a mission", maps.Length, AOT_MAP_FILE_DIR, withMission);
     if (GetAotDefaultMission("", mission, sizeof(mission)))
     {
-        AotDevPrint(client, "Every other normal map runs the default mission %s (aot_default_mission)", mission);
+        DescribeAotDefaultMission(mission, words, sizeof(words));
+        AotDevPrint(client, "Every other normal map runs %s (aot_default_mission)", words);
     }
     delete missions;
     delete maps;

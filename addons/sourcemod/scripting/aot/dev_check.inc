@@ -65,7 +65,9 @@ Action CheckAotMapWithoutFile(int client, const char[] map)
         AotDevPrint(client, "%s has no map file (%s/%s.ini) and aot_default_mission is off or skips it, so it stays a normal map", map, AOT_MAP_FILE_DIR, map);
         return AotDevDone(client);
     }
-    AotDevPrint(client, "%s: no map file, runs the default mission %s (aot_default_mission)", map, mission);
+    char words[AOT_MAX_MISSION + 32];
+    DescribeAotDefaultMission(mission, words, sizeof(words));
+    AotDevPrint(client, "%s: no map file, runs %s (aot_default_mission)", map, words);
     char loadName[AOT_MAX_MISSION];
     AOT_GetPopfileLoadName(map, mission, loadName, sizeof(loadName));
     int problemCount = CheckAotMapOnServer(client, map, true);
@@ -119,7 +121,9 @@ public Action Command_AotCheck(int client, int args)
     bool runsDefault = missionCount == 0 && GetAotDefaultMission(map, mission, sizeof(mission));
     if (runsDefault)
     {
-        AotDevPrint(client, "  missions: none listed, runs the default mission %s (aot_default_mission)", mission);
+        char words[AOT_MAX_MISSION + 32];
+        DescribeAotDefaultMission(mission, words, sizeof(words));
+        AotDevPrint(client, "  missions: none listed, runs %s (aot_default_mission)", words);
     }
     else if (missionCount == 0)
     {
@@ -128,7 +132,7 @@ public Action Command_AotCheck(int client, int args)
     else
     {
         missions.GetString(0, mission, sizeof(mission));
-        AotDevPrint(client, "  missions: %d, starts with %s", missionCount, mission);
+        AotDevPrint(client, "  missions: %d, starts with %s", missionCount, IsAotMapMissionFixed(map) ? mission : "a random mission, one of these or of the catalogue");
     }
     delete missions;
     AotDevPrint(client, "  spawn points placed by hand: %d", spawns);

@@ -28,7 +28,7 @@ Mann vs. Machine only runs on its own `mvm_` maps. AOT brings it to the maps pla
 - **Every built-in map**: all 232 maps built into TF2 run a wave mission. 2Fort, Badlands, Foundry, Viaduct and Upward have missions written for them.
 - **Workshop favourites**: 80 well-known community maps that are not in TF2 come listed, with one config line that downloads them. See [Workshop maps](https://aot.titan.tf/docs/maps/#workshop-maps).
 - **One plugin**: `aot.smx`, on SourceMod 1.12 or newer.
-- **Humans on BLU**: up to four players can walk out with the robots and carry the bomb themselves.
+- **Humans on BLU**: all players attack RED's robots together, or, in mixed mode, walk out with the robots and carry the bomb themselves.
 - **Extend it**: a map is one small file, a mission is any MvM population file, and other plugins build on `aot.inc`.
 - **Made for agents too**: an MCP server, a command line tool and skills let an AI agent add maps and missions by the plugin's own rules.
 
@@ -40,13 +40,14 @@ You need a TF2 dedicated server (Windows or Linux, 32 or 64 bit) with Metamod:So
 tf/addons/sourcemod/plugins/aot.smx
 tf/addons/sourcemod/gamedata/aot.games.txt
 tf/addons/sourcemod/configs/aot/maps/*.ini
+tf/addons/sourcemod/configs/aot/missions.cfg
 tf/cfg/sourcemod/aot.cfg
 tf/cfg/aot_workshop_maps.cfg
 tf/cfg/mapcycle_aot_workshop.txt
 tf/scripts/population/*.pop
 ```
 
-Then change to any normal map, for example `changelevel ctf_2fort`. The server log says:
+Then change to any normal map, for example `changelevel ctf_2fort`. It picks a random mission, and the server log names it, for example:
 
 ```
 AOT: ctf_2fort loads as Mann vs. Machine for mission ctf_2fort_adv_overclock

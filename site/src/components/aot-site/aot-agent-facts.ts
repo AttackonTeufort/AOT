@@ -46,7 +46,7 @@ const INSTALL_PROMPT = `Install Attack on Teufort (AOT) on my Team Fortress 2 de
 1. Find the server's tf folder, the one that holds addons, cfg and maps. Ask me where the server is if you cannot find it.
 2. Check that Metamod:Source and SourceMod 1.12 or newer are installed. If they are not, tell me and install them first.
 3. Download the zip of the latest release from ${LATEST_RELEASE_URL} and check it against its .sha256 file. If there is no release, clone ${AOT_URL} and run "bun tools/ci.ts", which writes the same zip to dist.
-4. Unzip it into tf. It adds addons/sourcemod/plugins/aot.smx, addons/sourcemod/configs/aot/maps, cfg/sourcemod/aot.cfg and scripts/population. Leave my other plugins and configs alone.
+4. Unzip it into tf. It adds addons/sourcemod/plugins/aot.smx, addons/sourcemod/gamedata/aot.games.txt, addons/sourcemod/configs/aot (map files and missions.cfg), cfg and scripts/population. Leave my other plugins and configs alone.
 5. If Stripper:Source configs change normal maps, tell me: they fight AOT's own map edits.
 6. Change the map with "changelevel ctf_2fort". The server log must say "AOT: ctf_2fort loads as Mann vs. Machine".
 7. Run "sm_aot_check" in the server console and fix what it reports.

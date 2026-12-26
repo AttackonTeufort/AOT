@@ -19,19 +19,22 @@ Copy the AOT release into your server's `tf/` folder. [Build from source](/build
 tf/addons/sourcemod/plugins/aot.smx
 tf/addons/sourcemod/gamedata/aot.games.txt
 tf/addons/sourcemod/configs/aot/maps/*.ini
+tf/addons/sourcemod/configs/aot/missions.cfg
 tf/cfg/sourcemod/aot.cfg
+tf/cfg/aot_workshop_maps.cfg
+tf/cfg/mapcycle_aot_workshop.txt
 tf/scripts/population/*.pop
 ```
 
 ## Load a map
 
-Change to any normal map. The five tour maps have a mission of their own:
+Change to any normal map:
 
 ```txt
 changelevel ctf_2fort
 ```
 
-The server log says:
+Each map load picks a random mission the map can run, and the server log names it. For example:
 
 ```txt
 AOT: ctf_2fort loads as Mann vs. Machine for mission ctf_2fort_adv_overclock

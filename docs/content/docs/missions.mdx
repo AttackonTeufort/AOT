@@ -34,7 +34,7 @@ So one template can serve every map. Write `adv_wormhole_wreck.pop` once, then l
 
 ## List it in the map's file
 
-A map's file lists the missions the map can run (see [Add a map](/maps)). The first is the one the map starts with. The others can be switched to while the map runs:
+A map's file lists the missions the map can run (see [Add a map](/maps)). With `fixed = yes` the map always starts with the first; without it, each load picks a random mission, these and the catalogue's among them. Every one can be switched to while the map runs:
 
 ```ini title="configs/aot/maps/cp_gorge.ini"
 [missions]
@@ -44,7 +44,7 @@ mission = cp_gorge_adv_wormhole_wreck
 
 `sm_aot_missions` lists them, and `sm_aot_mission <name>` switches to one.
 
-To run one mission on every map, set `aot_popfile` to its name. `auto`, the default, runs each map's own.
+To run one mission on every map, set `aot_popfile` to its name. With `auto`, the default, each map picks its mission itself.
 
 ## Every mission on every map
 
@@ -86,7 +86,7 @@ Tanks come only to payload maps. A Tank follows the cart's track there. On every
 
 A Tank is as big as the map's cart, so it fits where the cart fits, and it takes each checkpoint on its way as the cart does. `aot_tank_size` sets one size for every map instead.
 
-The five tour missions send no Tanks. The shared templates `adv_wormhole_wreck` and `exp_outworld_oppression` do, so a payload map that uses one of them gets Tanks.
+The missions made for the five tour maps send no Tanks. The shared templates `adv_wormhole_wreck` and `exp_outworld_oppression` do, so a payload map that uses one of them gets Tanks.
 
 ## The shipped missions
 
@@ -97,7 +97,7 @@ The five tour missions send no Tanks. The shared templates `adv_wormhole_wreck` 
 | cp_foundry | `cp_foundry_adv_bone_shaker` |
 | koth_viaduct | `koth_viaduct_exp_cataclysm` |
 | pl_upward | `pl_upward_int_big_apple_barricade`, which is the shared template `int_big_apple_barricade.pop` |
-| every other map | `int_big_apple_barricade`, the default mission |
+| every other map | none of its own: a random mission of the catalogue |
 
 The repo also keeps the original hand-made AOT templates in `assets/_popfiles/popfiles`. `bun tools/generate-popfiles.ts` copies them into `scripts/population` for a server that wants all of them.
 

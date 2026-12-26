@@ -29,7 +29,7 @@ export const RIG_STEPS: RigStep[] = [
 		title: "Open a robot door",
 	},
 	{
-		body: "On 2Fort they go for RED's intel, the way they go for the hatch at a depot. Elsewhere a marker leads them to a RED merc.",
+		body: "On 2Fort they go for RED's intel, the way they go for the hatch at a depot. Elsewhere they go for the point, the hill or the cart.",
 		id: "target",
 		pin: [637, 168],
 		tag: "RED's base",
@@ -43,7 +43,7 @@ export const RIG_STEPS: RigStep[] = [
 		title: "Open the shop",
 	},
 	{
-		body: "A giant too wide for a door shrinks to fit, then grows back outside. A robot that hides in spawn for a minute is removed, so the wave can end.",
+		body: "A giant too wide for a door shrinks to fit, then grows back outside. A robot stuck in spawn is moved outside, or removed if that fails, so the wave can end.",
 		id: "moving",
 		pin: [236, 226],
 		tag: "Every wave",

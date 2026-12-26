@@ -147,7 +147,7 @@ Action JoinAotTeamSide(int client, const char[] asked)
     bool blu = StrEqual(asked, "blue", false) || StrEqual(asked, "blu", false);
     if ((red && side != view_as<int>(TFTeam_Red)) || (blu && side != view_as<int>(TFTeam_Blue)))
     {
-        PrintToChat(client, "[AOT] All humans play %s. Type !side to vote to switch sides.", name);
+        PrintToChat(client, "[AOT] All humans play %s%s", name, IsAotMapSwappable() ? ". Type !side to vote to switch sides." : " on this map.");
         AotTrace("side_refused", "client=%d asked=%s", client, asked);
     }
     if (GetClientTeam(client) == side)
@@ -327,6 +327,7 @@ void AnnounceAotHumanSide(int client)
     }
     else
     {
-        PrintToChat(client, "[AOT] All humans play RED: defend against the robots. Type !side to vote for BLU.");
+        // On an mvm_ map !side would be refused, so nobody is sent to it.
+        PrintToChat(client, "[AOT] All humans play RED: defend against the robots.%s", IsAotMapSwappable() ? " Type !side to vote for BLU." : "");
     }
 }

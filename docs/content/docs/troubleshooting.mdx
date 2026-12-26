@@ -22,14 +22,15 @@ No line at all for the map? Then AOT left it alone on purpose:
 - `aot_enabled` is `0`. It is read while a map loads, so set it and change map.
 - The map is an `mvm_` map, which is Mann vs. Machine already.
 - The map is a training map (`tr_`), `itemtest` or a menu background map.
-- The map has no mission and `aot_default_mission` is empty.
+- The map's file lists no mission and `aot_default_mission` is empty.
 
 `sm_aot_check <map>` in the server console says what AOT reads from a map's file, and what is wrong with it.
 
 ## The wave does not start
 
-- TF2 needs `tf_mvm_min_players_to_start` players on RED and ready, 3 by default. Set it to `1` to test alone.
-- Only RED readies up. A BLU human who presses F4 is told how many RED players are ready instead, for example `[AOT] RED readies up and starts the wave: 1 of 3 RED players are ready.`
+- With the humans on RED, TF2 needs `tf_mvm_min_players_to_start` players on RED and ready, 3 by default. Set it to `1` to test alone.
+- With all humans on BLU, every one of them has to press F4. The wave starts 10 seconds later.
+- In mixed mode only RED readies up. A BLU human who presses F4 is told how many RED players are ready instead, for example `[AOT] RED readies up and starts the wave: 1 of 3 RED players are ready.`
 
 ## BLU is closed to humans
 
@@ -49,7 +50,7 @@ If it says `BLU humans get no money from RED's credits`, BLU humans can still pl
 
 ## Robots stay in their spawn room
 
-AOT handles this itself. A giant too wide for a spawn room door shrinks until it fits and grows back outside. A robot that stands still in its spawn room is moved out, and one still there after about a minute is removed so the wave can end. Each of these writes a line to the log, with the robot's position.
+AOT handles this itself. A giant too wide for a spawn room door shrinks until it fits and grows back outside. A robot stuck in its spawn room for 30 seconds is moved out, and removed when two moves did not help, so the wave can end. Each of these writes a line to the log, with the robot's position.
 
 A giant that gets stuck out on the map shrinks there too and grows back once it is past that place. Shrunk a second time in one life, it keeps the smaller size until it dies, so a way with one narrow place after another does not stop it at each one. A robot that spawns partly inside a slope or a wall is moved to where it stands free; the log says so once for each such spot on the map, with its position.
 

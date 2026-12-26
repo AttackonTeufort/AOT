@@ -6,19 +6,19 @@ description: Short answers about maps, missions, Tanks, BLU, Renown and hosting.
 ## Playing
 
 **Which maps can I play?**
-Every map built into TF2, all 232 of them. 2Fort, Badlands, Foundry, Viaduct and Upward have a mission written for them. Every other map runs the default mission, Big Apple Barricade, six waves. On any map, players can vote for any of 150 missions with `!mission`. Workshop maps run too, and AOT lists 80 well-known ones that are not in TF2. See [Add a map](/maps).
+Every map built into TF2, all 232 of them. 2Fort, Badlands, Foundry, Viaduct and Upward have a mission written for them. Each time a map loads, it starts with a random mission it can run, and players can vote for any of 150 missions with `!mission`. Workshop maps run too, and AOT lists 80 well-known ones that are not in TF2. See [Add a map](/maps).
 
 **Can I play with the robots instead of against them?**
-Yes, on most servers: type `!blu` in chat. Up to four humans can play on BLU by default, and RED always keeps at least one. See [Play on BLU](/blu).
+Yes, on servers in mixed mode: type `!blu` in chat. RED always keeps at least one human, and a server can cap how many play on BLU. On other servers all humans play one side together, and `!side` starts a vote to switch it: on BLU you attack and the robots defend. See [Play on BLU](/blu).
 
 **Where do the robots go on maps without a bomb hatch?**
-On 2Fort they go for RED's intelligence, the way they go for the hatch at a depot. On maps with no flag, a marker leads them to a RED player while the wave runs, and that player sees "The robots are coming for you". See [Play a wave](/waves).
+On 2Fort they go for RED's intelligence, the way they go for the hatch at a depot. On other maps they go for the point, the hill or the cart. Where there is nothing to go for, a marker leads them to a RED player, who sees "The robots are coming for you". See [Play a wave](/waves).
 
 **Do Tanks come to every map?**
-No, only to payload maps, and only when the mission sends one. The Tank follows the cart's track. On every other map AOT keeps Tanks out. None of the five tour missions sends one.
+No, only to payload maps, and only when the mission sends one. The Tank follows the cart's track. On every other map AOT keeps Tanks out. Of the tour's maps, only Upward can get one.
 
 **What if a robot gets stuck in its spawn room?**
-A giant too wide for a spawn room door shrinks until it fits and grows back outside. A robot still in its spawn room after about a minute is removed so the wave can end.
+A giant too wide for a spawn room door shrinks until it fits and grows back outside. A robot stuck in its spawn room for 30 seconds is moved outside. If two moves do not help, it is removed so the wave can end.
 
 **Why did a map take a few minutes to start the first time?**
 Most TF2 maps ship without a navigation mesh, the map the robots walk by. AOT makes it the first time such a map loads on an empty server. That happens once for each map.

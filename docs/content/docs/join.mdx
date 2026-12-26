@@ -14,22 +14,24 @@ A map that runs AOT loads as Mann vs. Machine: you see the wave panel at the top
 
 ## Pick a side
 
-You join RED, the defenders, as in TF2's own Mann vs. Machine. On most servers you can also attack with the robots on BLU:
+On most servers all humans play one side together, picked at random when the map loads. The chat says which side it is when you spawn: on RED you defend against the robots, on BLU you attack and the robots defend. Type `!side` between waves to start a vote to switch. On `mvm_` maps the humans always play RED.
+
+Some servers run mixed mode instead. There you join RED, as in TF2's own Mann vs. Machine, and can switch on your own:
 
 | To | Type in chat |
 | --- | --- |
 | Join BLU and walk out with the robots | `!blu` |
 | Go back to RED and defend | `!red` |
 
-The team menu's BLU button and `jointeam blue` work too. The first time you spawn, the chat tells you this and how many humans BLU takes. RED always keeps at least one human defender, and a server can keep everyone on RED. See [Play on BLU](/blu).
+In mixed mode the team menu's BLU button and `jointeam blue` work too, and the chat tells you this the first time you spawn. RED always keeps at least one human defender, and a server can keep everyone on RED. See [Play on BLU](/blu).
 
-When RED is full, AOT puts you on BLU instead of in spectator, if BLU has room.
+When RED is full in mixed mode, AOT puts you on BLU instead of in spectator, if BLU has room.
 
 ## Ready up
 
-A wave starts when the RED players ready up: press **F4**, TF2's ready key in Mann vs. Machine. The wave begins once enough RED players are ready, 3 by default (the server's `tf_mvm_min_players_to_start`).
+Press **F4**, TF2's ready key in Mann vs. Machine. When the humans play RED, the wave begins once enough of them are ready, 3 by default (the server's `tf_mvm_min_players_to_start`). When all humans play BLU, it starts 10 seconds after every one of them is ready.
 
-BLU humans do not ready up. RED starts the wave, and F4 on BLU shows in chat how many RED players are ready.
+In mixed mode BLU humans do not ready up. RED starts the wave, and F4 on BLU shows in chat how many RED players are ready.
 
 Before you ready up, spend your starting credits: see [Upgrade at the station](/upgrades).
 

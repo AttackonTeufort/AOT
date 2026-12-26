@@ -97,8 +97,9 @@ export function AotBlu() {
 					Join the robots
 				</h2>
 				<p className="aot-blu__lede">
-					Up to four humans can walk out with the robots. RED always keeps at
-					least one defender.
+					On servers in mixed mode you can walk out with the robots. RED always
+					keeps at least one defender. Everywhere else all humans play one side:
+					type !side to vote for the other.
 				</p>
 				<dl aria-label="Type in chat" className="aot-blu__chat">
 					<div>
