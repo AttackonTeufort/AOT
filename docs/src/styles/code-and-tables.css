@@ -33,11 +33,17 @@ kbd {
 
 /* The file name over a block: a TF2 Secondary tab. */
 .prose figure.shiki > div:first-child:has(figcaption) {
+	height: auto;
+	min-height: 2.375rem;
+	padding-block: 0.35rem;
 	background: rgba(255, 255, 255, 0.05);
 	border: 0;
 }
 
+/* A long path goes on to a second line: cut off, a phone can't show the rest. */
 .prose figure.shiki figcaption {
+	overflow-wrap: anywhere;
+	white-space: normal;
 	font-family: var(--aot-label);
 	font-size: 0.95rem;
 	color: var(--aot-cyan);

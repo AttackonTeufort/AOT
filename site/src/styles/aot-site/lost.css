@@ -1,0 +1,37 @@
+/* The page for an address that does not exist (app/not-found.tsx): the robot
+ * next to the words, over them on a phone, the footer at the bottom. */
+
+.aot-lost {
+	display: grid;
+	grid-template-rows: 1fr auto;
+}
+
+.aot-lost__main {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 1.5rem clamp(1.5rem, 6vw, 4rem);
+	align-content: center;
+	align-items: center;
+	justify-content: center;
+	margin-block: 3rem 0;
+}
+
+.aot-lost__robot {
+	width: auto;
+	height: clamp(220px, 42vh, 420px);
+}
+
+.aot-lost__text {
+	max-width: 31rem;
+}
+
+.aot-lost__lede {
+	margin: 0.9rem 0 1.8rem;
+	color: var(--aot-ink-soft);
+}
+
+.aot-lost__ways {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 0.9rem;
+}
