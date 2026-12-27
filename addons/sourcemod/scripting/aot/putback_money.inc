@@ -114,10 +114,9 @@ int PutAotMoneyBack()
         }
         int money = GetEntProp(client, Prop_Send, "m_nCurrency");
         int due = g_AotWalletBase[client] + credits;
-        due = due > AOT_MAX_CURRENCY ? AOT_MAX_CURRENCY : due;
         if (due > money)
         {
-            SetEntProp(client, Prop_Send, "m_nCurrency", due);
+            PayAotMoney(client, due - money);
             paid++;
         }
         AotTrace("aot_putback_money", "client=%d money=%d due=%d credits=%d", client, money, due, credits);

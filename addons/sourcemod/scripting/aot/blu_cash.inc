@@ -31,11 +31,14 @@ int g_AotStatsTableOffsets[3] = {-1, ...};
 int g_AotCreditsAcquiredOffset = -1;
 int g_AotCreditsBonusOffset = -1;
 
-// TF2 caps a player's money here (CTFPlayer::AddCurrency); payload_reset.inc
-// defines it first.
-#if !defined AOT_MAX_CURRENCY
-    #define AOT_MAX_CURRENCY 30000
-#endif
+// Adds to a player's money the way TF2 does (CTFPlayer::AddCurrency): never
+// below 0, and at most 30,000, unless the server lifted that cap. Every payout
+// goes through here: one that wrote the capped sum itself took all the money
+// above 30,000 from players on such a server.
+void PayAotMoney(int client, int amount)
+{
+    RunAotScript(client, "self.AddCurrency(%d)", amount);
+}
 
 void StartAotBluCash()
 {
@@ -130,10 +133,8 @@ void SyncAotBluCash()
     {
         if (IsAotBluHuman(client))
         {
-            int currency = GetEntProp(client, Prop_Send, "m_nCurrency") + change;
-            currency = currency < 0 ? 0 : (currency > AOT_MAX_CURRENCY ? AOT_MAX_CURRENCY : currency);
-            SetEntProp(client, Prop_Send, "m_nCurrency", currency);
-            AotTrace("blu_cash", "client=%d change=%d currency=%d credits=%d", client, change, currency, credits);
+            PayAotMoney(client, change);
+            AotTrace("blu_cash", "client=%d change=%d currency=%d credits=%d", client, change, GetEntProp(client, Prop_Send, "m_nCurrency"), credits);
         }
     }
 }
