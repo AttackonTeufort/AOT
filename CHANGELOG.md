@@ -2,6 +2,28 @@
 
 What changed in each Attack on Teufort release, for server owners. Each section is that release's notes on GitHub.
 
+## 1.5.16
+
+AOT speaks your players' languages, robots no longer stand at a wall for good, and cash above 30,000 stays.
+
+### New
+
+- **AOT speaks your language.** Chat, hints, menus, votes and the clock are in 14 languages, each player in the language of their own game. The texts are clearer and have room between their parts. An AI wrote the translations and no native speaker checked them, so corrections are welcome. If you copy files by hand, copy the new `addons/sourcemod/translations` folder too: without it everybody reads English.
+
+### Fixed
+
+- **Robots no longer stay at a wall for good.** AOT gave up on a robot after three tries, such as on `cp_degrootkeep`. It now keeps helping, and remembers the way past a bad spot for the next robots.
+
+- **Robots get out of their spawn room sooner.** On `pl_enclosure_final` one robot after another stood at the same spot for 30 seconds. Once AOT knows such a spot, it takes the next robots out after 10 seconds.
+
+- **Cash above 30,000 is no longer cut.** On servers where players can hold more than TF2's limit, they dropped to 30,000 when AOT paid the team, such as at a robot's capture, a won wave or a switch to BLU.
+
+- **Wrong texts.** Some lines described old rules, or offered a `!side` vote on servers where it is off.
+
+- **Space robots keep their picture.** Four missions (Stardust Crusade, Stellar Smash, Wormhole Wreck and Outworld Oppression) read their robots from `robot_space.pop`, a name that other MvM missions use too. The file is now `robot_aot_space.pop`. You can leave the old one where it is.
+
+- **No more ERROR signs in Corroding Cadavers.** The pumpkins that one of its robots shoots use a model that TF2 has.
+
 ## 1.5.15
 
 The server stutters less while robots are out, and robots no longer queue up at the same ledge.
