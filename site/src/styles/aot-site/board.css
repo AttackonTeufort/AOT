@@ -377,6 +377,20 @@
 }
 
 @media (max-width: 640px) {
+	/* The search takes a row of its own, the sorting the one below. */
+	.aot-board__bar {
+		flex-wrap: wrap;
+	}
+
+	.aot-board__find,
+	.aot-board__sort {
+		flex: 1 0 100%;
+	}
+
+	.aot-board__sort button {
+		flex: 1;
+	}
+
 	.aot-board__cards {
 		grid-template-columns: repeat(2, minmax(0, 1fr));
 		gap: 0.5rem;

@@ -1,5 +1,6 @@
 import { AOT_URL } from "@web/github";
 import { docsUrl } from "@/lib/site";
+import { Fragment } from "react";
 
 import { HOST_FILES } from "./aot-facts-more";
 
@@ -90,6 +91,22 @@ function lineKind(line: Line): string {
 	return "";
 }
 
+/** A path that breaks after a slash where the line is too short for it. */
+function FileName({ path }: { path: string }) {
+	const [first, ...rest] = path.split("/");
+	return (
+		<>
+			{first}
+			{rest.map((part) => (
+				<Fragment key={part}>
+					/<wbr />
+					{part}
+				</Fragment>
+			))}
+		</>
+	);
+}
+
 function Snippet({ lines }: { lines: Line[] }) {
 	return (
 		<div className="aot-kit__snip" data-copyable>
@@ -148,7 +165,9 @@ export function AotBuild() {
 							</div>
 							<p>{ticket.body}</p>
 							<figure className="aot-kit__file">
-								<figcaption>{ticket.file}</figcaption>
+								<figcaption>
+									<FileName path={ticket.file} />
+								</figcaption>
 								<Snippet lines={ticket.lines} />
 							</figure>
 						</li>
@@ -160,7 +179,7 @@ export function AotBuild() {
 					<ul>
 						{HOST_FILES.map(([file, what]) => (
 							<li key={file} title={what}>
-								{file}
+								<FileName path={file} />
 							</li>
 						))}
 					</ul>

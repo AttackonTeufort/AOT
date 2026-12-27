@@ -14,6 +14,7 @@
 .aot-host {
 	position: relative;
 	display: grid;
+	grid-template-columns: minmax(0, 1fr);
 	justify-items: center;
 }
 
@@ -30,6 +31,7 @@
 
 .aot-host__card {
 	display: grid;
+	grid-template-columns: minmax(0, 1fr);
 	gap: 0.8rem;
 	justify-items: center;
 	width: min(100%, 680px);
