@@ -1,6 +1,6 @@
 "use client";
 
-import { type CSSProperties, useState } from "react";
+import { type CSSProperties, Fragment, useState } from "react";
 
 import { AOT_CATALOGUE, AOT_ROUTES } from "@/lib/aot-data";
 import { docsUrl } from "@/lib/site";
@@ -91,7 +91,18 @@ function Card({ index, map }: { index: number; map: VanillaMap }) {
 				) : null}
 				<span className="aot-board__label">
 					<span className="aot-board__name">{map.name}</span>
-					<span className="aot-board__file">{map.map}</span>
+					<span className="aot-board__file">
+						{map.map.split("_").map((part, place) => (
+							<Fragment key={`${place}-${part}`}>
+								{place > 0 ? (
+									<>
+										_<wbr />
+									</>
+								) : null}
+								{part}
+							</Fragment>
+						))}
+					</span>
 					<span className="aot-board__year">{yearOf(map)}</span>
 				</span>
 				<span className="aot-sr">Opens the Team Fortress Wiki.</span>

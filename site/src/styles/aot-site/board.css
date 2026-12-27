@@ -284,8 +284,10 @@
 	color: #b9b3a2;
 }
 
-/* Long names wrap: people copy the whole name into the console. */
+/* Long names wrap, after an underscore where they can (aot-board.tsx): people
+ * copy the whole name into the console. */
 .aot-board__file {
+	line-height: 1.25;
 	overflow-wrap: anywhere;
 }
 
@@ -390,6 +392,18 @@
 		scrollbar-width: none;
 	}
 
+	/* Taller, for two lines of name and two of file. */
+	.aot-board__cards a {
+		aspect-ratio: 5 / 4;
+	}
+
+	/* Under the kind: side by side, the two cover each other. */
+	.aot-board__tag[data-tag="own"] {
+		top: 1.8rem;
+		right: auto;
+		left: 0.45rem;
+	}
+
 	.aot-board__name {
 		font-size: 1.1rem;
 	}
@@ -406,5 +420,15 @@
 	.aot-board__credit {
 		width: 100%;
 		margin-left: 0;
+	}
+}
+
+@media (max-width: 359px) {
+	.aot-board__cards {
+		grid-template-columns: minmax(0, 1fr);
+	}
+
+	.aot-board__cards a {
+		aspect-ratio: 16 / 10;
 	}
 }

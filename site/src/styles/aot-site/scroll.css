@@ -129,23 +129,23 @@
 	}
 }
 
-/* The count runs through each stop's running total in turn. */
+/* The count is the running total of the stops on screen: the first stop's
+ * robots before anything moves (never "0 robots"), then each next stop's as
+ * it lands, and the whole tour with the last one. */
 @keyframes aot-wave-count {
 	0% {
-		--aot-n: 0;
-	}
-	20% {
 		--aot-n: var(--c1);
 	}
-	40% {
+	20% {
 		--aot-n: var(--c2);
 	}
-	60% {
+	40% {
 		--aot-n: var(--c3);
 	}
-	80% {
+	60% {
 		--aot-n: var(--c4);
 	}
+	80%,
 	100% {
 		--aot-n: var(--c5);
 	}
@@ -337,7 +337,9 @@
 			text-align: inherit;
 			animation: aot-count ease-out both;
 			animation-timeline: view();
-			animation-range: entry 20% cover 45%;
+			/* Done in the lowest quarter of the screen: a number somebody stops
+			 * to read is the real one. */
+			animation-range: entry 0% cover 25%;
 		}
 
 		/* ----- The tour's missions: each wave's row slides in ----- */
