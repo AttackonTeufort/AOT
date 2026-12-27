@@ -132,7 +132,7 @@ describe("the phrase files", () => {
 			const { en, format } = englishOf(name);
 			expect(entry.get("en")).toBe(en);
 			expect(entry.get("#format") ?? "").toBe(format);
-			expect(name).not.toMatch(/%[^ds%]/);
+			expect(name.replaceAll("%%", "")).not.toMatch(/%[^ds]/);
 		}
 	});
 
