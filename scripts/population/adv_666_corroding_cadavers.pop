@@ -188,7 +188,7 @@ WaveSchedule
 				"blast radius decreased" 0.6
 				"fuse bonus" 1.5
 				"override projectile type" 17
-				"custom projectile model" "models/props_halloween/pumpkin_explode_dynamic.mdl"
+				"custom projectile model" "models/props_halloween/pumpkin_explode.mdl"
 			}
 			CharacterAttributes
 			{

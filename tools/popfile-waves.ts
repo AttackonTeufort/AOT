@@ -164,5 +164,61 @@ export function waitIssues(schedule: Kv): WaitIssues {
 	return issues;
 }
 
+/** The robots a TF2 server lets into a wave at once (tf_mvm_max_invaders). */
+const MAX_INVADERS = 22;
+
+/** A key TF2 reads as a number: the last one given, as TF2 keeps that. */
+function lastNumber(kv: Kv, key: string, fallback: number): number {
+	const value = Number.parseInt(str(getAll(kv, key).at(-1)) ?? "", 10);
+	return Number.isNaN(value) ? fallback : value;
+}
+
+/** The robots of the biggest Squad a spawner may send, anywhere inside it. */
+function squadSize(kv: Kv): number {
+	return Math.max(0, ...kv.map(([key, value]) => {
+		const body = block(value);
+		if (!body) {
+			return 0;
+		}
+		return lower(key) === "squad" ? blocks(body, "TFBot").length + blocks(body, "RandomChoice").length : squadSize(body);
+	}));
+}
+
+/**
+ * The WaveSpawns whose robots can never all come, so their wave never ends,
+ * one line each. TF2 (CWaveSpawnPopulator::Update in tf_populators.cpp) sends
+ * a group only when MaxActive has room for all of SpawnCount, and when the
+ * whole group fits under the server's robot limit; a Squad needs a free robot
+ * for each of its members. A TotalCount that SpawnCount does not divide is
+ * fine: TF2 sends one group too many. A WaveSpawn without a spawner is fine
+ * too: it is done at once, and missions use it as a timer. Support is left
+ * out, as no wave waits for all of it.
+ */
+export function spawnLocks(schedule: Kv): string[] {
+	return blocks(schedule, "Wave").flatMap((wave, index) =>
+		blocks(wave, "WaveSpawn").flatMap((spawn) => {
+			if (isSupport(spawn)) {
+				return [];
+			}
+			const own = nameOf(spawn);
+			const where = `wave ${index + 1}, WaveSpawn ${own === "" ? "without a Name" : `"${own}"`}`;
+			const group = lastNumber(spawn, "SpawnCount", 1);
+			const active = lastNumber(spawn, "MaxActive", 999);
+			const squad = squadSize(spawn);
+			const locks: string[] = [];
+			if (group > active) {
+				locks.push(`${where}: SpawnCount ${group} is more than MaxActive ${active}, so it never sends a robot`);
+			}
+			if (group > MAX_INVADERS) {
+				locks.push(`${where}: SpawnCount ${group} is more than the ${MAX_INVADERS} robots a server has, so it never sends a robot`);
+			}
+			if (squad > MAX_INVADERS) {
+				locks.push(`${where}: its Squad of ${squad} is more than the ${MAX_INVADERS} robots a server has, so it never comes`);
+			}
+			return locks;
+		})
+	);
+}
+
 /** The waits that stop a wave from ending (waitIssues' locks). */
 export const waitProblems = (schedule: Kv): string[] => waitIssues(schedule).locks;

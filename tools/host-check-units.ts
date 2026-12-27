@@ -17,6 +17,7 @@ export type UnitTest = { name: string; plugin: string; label: string };
 export const UNIT_TESTS: readonly UnitTest[] = [
 	{ name: "tank_scale", plugin: "aot_tank_scale_test", label: "Tank scale" },
 	{ name: "command_words", plugin: "aot_command_words_test", label: "Command words" },
+	{ name: "stuck_places", plugin: "aot_stuck_places_test", label: "Places robots get stuck" },
 	{ name: "team_vote", plugin: "aot_team_vote_test", label: "Side vote" },
 	{ name: "mode_early", plugin: "aot_mode_early_test", label: "Mode set before the map" },
 ];

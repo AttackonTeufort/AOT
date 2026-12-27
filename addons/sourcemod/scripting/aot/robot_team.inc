@@ -268,6 +268,7 @@ void OnAotRobotTeamChanged()
     {
         g_AotExits.Clear();
     }
+    ForgetAotFieldPlaces();
     int flag = -1;
     while ((flag = FindEntityByClassname(flag, "item_teamflag")) != -1)
     {

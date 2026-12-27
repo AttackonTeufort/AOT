@@ -59,6 +59,7 @@
 #include "aot/fit.inc"
 #include "aot/nav_refresh.inc"
 #include "aot/stuck_exits.inc"
+#include "aot/stuck_places.inc"
 #include "aot/stuck.inc"
 #include "aot/tank.inc"
 #include "aot/tank_names.inc"

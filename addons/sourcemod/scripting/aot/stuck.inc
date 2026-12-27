@@ -12,11 +12,14 @@
 // robot is gone. The causes found on AOT maps are fixed where they are: a
 // goal the robots could not reach (objective.inc, robot_goal.inc) and giants
 // too big for a door (fit.inc). A robot that stands for AOT_STUCK_LOOK seconds
-// makes TF2 look at the doors of the map again (setup_gates.inc). A robot that still stands in its spawn room
-// for AOT_STUCK_AFTER seconds without getting anywhere is put outside it
-// (stuck_exits.inc); after AOT_STUCK_MOVES moves that did not help, or when
-// there is no place to put it, it is removed so the wave can end. Each use
-// writes a trace line, so a test sees it.
+// makes TF2 look at the doors of the map again (setup_gates.inc). A robot that
+// still stands in its spawn room for AOT_STUCK_AFTER seconds without getting
+// anywhere is put outside it (stuck_exits.inc). Where AOT_PLACE_KNOWN robots
+// were put out before it, it is after AOT_STUCK_STILL seconds: on
+// pl_enclosure_final some 30 robots stood 30 seconds each at one spot (#131).
+// After AOT_STUCK_MOVES moves that did not help, or when there is no place to
+// put it, it is removed so the wave can end. Each use writes a trace line, so
+// a test sees it.
 
 #define AOT_STUCK_CHECK 1.0
 #define AOT_STUCK_AFTER 30.0
@@ -32,6 +35,9 @@ float g_AotInSpawnSince[MAXPLAYERS + 1];
 float g_AotStuckAnchor[MAXPLAYERS + 1][3];
 float g_AotStuckAnchorAt[MAXPLAYERS + 1];
 int g_AotStuckMoves[MAXPLAYERS + 1];
+// Where robots were put out from on this map (stuck_places.inc); forgotten
+// with the places out on the map (ForgetAotFieldPlaces).
+ArrayList g_AotStuckPlaces;
 bool g_AotStuckWasInSpawn[MAXPLAYERS + 1];
 
 void ResetAotStuck(int client, int userid)
@@ -52,6 +58,12 @@ float GetAotStandingTime(int client)
     }
     float time = GetGameTime() - g_AotStuckAnchorAt[client];
     return time > 0.0 ? time : 0.0;
+}
+
+// How long a robot may be in its spawn room before it is put out, standing here.
+float GetAotStuckWait(const float origin[3])
+{
+    return IsAotPlaceKnown(g_AotStuckPlaces, FindAotPlace(g_AotStuckPlaces, origin, AOT_STUCK_RADIUS, AOT_STUCK_RADIUS)) ? AOT_STUCK_STILL : AOT_STUCK_AFTER;
 }
 
 void TickAotStuckRobots()
@@ -108,7 +120,7 @@ void TickAotStuckRobots()
         {
             LookAotNavAgain();
         }
-        if (now - g_AotInSpawnSince[client] >= AOT_STUCK_AFTER && now - g_AotStuckAnchorAt[client] >= AOT_STUCK_STILL)
+        if (now - g_AotInSpawnSince[client] >= GetAotStuckWait(origin) && now - g_AotStuckAnchorAt[client] >= AOT_STUCK_STILL)
         {
             g_AotInSpawnSince[client] = now;
             g_AotStuckAnchorAt[client] = now;
@@ -136,6 +148,7 @@ void FreeAotStuckRobot(int client)
         // Hurtable at once, as a robot that walked out is.
         TF2_RemoveCondition(client, TFCond_UberchargedHidden);
         LogMessage("AOT: %N stood in its spawn room on %s; moved from %.0f %.0f %.0f to %.0f %.0f %.0f (%s, try %d)", client, g_AotMap, from[0], from[1], from[2], to[0], to[1], to[2], via, attempt);
+        NoteAotPlace(g_AotStuckPlaces, from, AOT_STUCK_RADIUS, AOT_STUCK_RADIUS);
         AotTrace("robot_unstuck", "client=%d try=%d via=%s from=%.0f,%.0f,%.0f to=%.0f,%.0f,%.0f", client, attempt, via, from[0], from[1], from[2], to[0], to[1], to[2]);
         return;
     }

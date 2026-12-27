@@ -12,6 +12,8 @@
 //   loses the waves after it);
 // - every WaitForAllDead / WaitForAllSpawned names a group that can end, or
 //   that wave never ends;
+// - every group of robots fits under its MaxActive and the server's robot
+//   limit, or it never comes and that wave never ends;
 // - the spawn names it sends robots to come with the map, or fit in the
 //   map's spare spawn points (spawn_catalog.inc, spawn_spare.inc); TF2
 //   rejects the whole file for one unknown name ("Invalid Where argument");
@@ -45,7 +47,8 @@ import { CATALOGUE_FILE, type CatalogueMission, isOffered, readCatalogue } from 
 import { missionNameProblem, POPULATION_DIR, shippedFolders, surveyMission, templateFolders } from "./mission-survey";
 import { mapKind, type MapSurvey, surveyBsp } from "./map-survey";
 import { keyProblems, loadPopfile } from "./popfile-kv";
-import { waitIssues } from "./popfile-waves";
+import { missingFiles } from "./popfile-files";
+import { spawnLocks, waitIssues } from "./popfile-waves";
 import { WORKSHOP_LIST } from "./workshop-list";
 
 /** Spawn names AOT gives every map besides "spawnbot" (spawn_catalog.inc g_AotCommonSpawnNames). */
@@ -152,8 +155,10 @@ export function checkMission(mission: CatalogueMission, root: string = repoRoot)
 	// Read as surveyMission reads it, so a #base file that is only a template still counts.
 	const { schedule } = loadPopfile([folder, ...templateFolders(root)], file, new Map(), new Set());
 	const waits = waitIssues(schedule);
-	check.problems.push(...waits.locks.map((problem) => `${problem} (the wave never ends)`));
-	if (waits.notes.length > 0) check.notes = [`${waits.notes.length} wait${waits.notes.length === 1 ? "" : "s"} TF2 skips, so a group starts early`];
+	check.problems.push(...[...waits.locks, ...spawnLocks(schedule)].map((problem) => `${problem} (the wave never ends)`));
+	const missing = missingFiles(readFileSync(join(folder, file), "utf8"));
+	check.notes = missing.map((name) => `names ${name}, which TF2 does not have`);
+	if (waits.notes.length > 0) check.notes.push(`${waits.notes.length} wait${waits.notes.length === 1 ? "" : "s"} TF2 skips, so a group starts early`);
 	check.tankOnlyWaves = survey.waves.filter((wave) => wave.tanks > 0 && wave.robots === 0 && wave.bosses <= wave.tanks).map((wave) => wave.number);
 	check.spawnNames = survey.spawnNames.map((name) => name.toLowerCase()).filter((name) => name !== "spawnbot");
 	return check;
