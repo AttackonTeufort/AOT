@@ -2,7 +2,7 @@
 //Normal Difficulty
 //Made by Star Bright
 
-#base robot_space.pop
+#base robot_aot_space.pop
 
 WaveSchedule
 {

@@ -140,7 +140,7 @@ These files are not covered by AOT's GPL or CC license; they are shipped with th
 | `int_thriller_terror.pop` | Thriller Terror | HeRp-A-dErP-a-NErp.eXe | CC |
 | `int_turbulence_tumult.pop` | Turbulence Tumult | Remilia, Addicted (sections marked in the file) | CC |
 | `norm_stellar_smash.pop` | Stellar Smash | Star Bright | community release |
-| `robot_space.pop` | robot templates for Star Bright's missions | Star Bright | community release |
+| `robot_aot_space.pop` | robot templates for Star Bright's missions | Star Bright | community release |
 
 ### Kept in the repo, not shipped: `assets/_popfiles/popfiles`
 
