@@ -124,8 +124,8 @@ Action ChooseAotAutoTeam(int client)
     {
         return Plugin_Continue;
     }
-    char reason[128];
-    if (CanAotJoinBlu(client, reason, sizeof(reason)))
+    char reason[16];
+    if (CanAotJoinBlu(client, reason, sizeof(reason), false))
     {
         MoveAotHumanToBlu(client);
         return Plugin_Handled;
@@ -141,7 +141,7 @@ public Action Command_AotBlu(int client, int args)
     }
     if (!IsAotMvmGame())
     {
-        ReplyToCommand(client, "[AOT] !blu works on Mann vs. Machine maps only.");
+        AotReply(client, "%s works on Mann vs. Machine maps only.", "!blu");
         return Plugin_Handled;
     }
     if (IsAotTeamMode())
@@ -203,7 +203,7 @@ public Action OnAotReadyCommand(int client, const char[] command, int argc)
             }
         }
     }
-    PrintToChat(client, "[AOT] RED readies up and starts the wave: %d of %d RED players are ready.", ready, red);
+    AotChat(client, "RED readies up and starts the wave. Ready on RED: %d of %d", ready, red);
     AotTrace("blu_ready_refused", "client=%d red_ready=%d red=%d", client, ready, red);
     return Plugin_Handled;
 }
@@ -220,46 +220,66 @@ int GetAotBluHumansMax()
 
 bool JoinAotBlu(int client)
 {
-    char reason[128];
-    if (!CanAotJoinBlu(client, reason, sizeof(reason)))
+    char reason[16];
+    if (!CanAotJoinBlu(client, reason, sizeof(reason), true))
     {
-        PrintToChat(client, "[AOT] %s", reason);
-        AotTrace("blu_refused", "client=%d reason=\"%s\"", client, reason);
+        AotTrace("blu_refused", "client=%d reason=%s", client, reason);
         return false;
     }
     MoveAotHumanToBlu(client);
     return true;
 }
 
-bool CanAotJoinBlu(int client, char[] reason, int maxlen)
+// reason: one word for the trace. tell: chat says it to the human.
+bool CanAotJoinBlu(int client, char[] reason, int maxlen, bool tell)
 {
     if (!AotModeAllowsBluHumans())
     {
-        strcopy(reason, maxlen, "Humans defend on RED here (aot_mode defend).");
+        strcopy(reason, maxlen, "mode");
+        if (tell)
+        {
+            AotChat(client, "All humans play %s here.", "RED");
+        }
         return false;
     }
     // The mode turns to defend when this wave ends: a join now would only
     // be sent back.
     if (g_AotPendingMode == AOT_MODE_DEFEND)
     {
-        strcopy(reason, maxlen, "Humans defend on RED from the end of this wave (aot_mode defend).");
+        strcopy(reason, maxlen, "mode_next");
+        if (tell)
+        {
+            AotChat(client, "All humans play RED from the end of this wave.");
+        }
         return false;
     }
     if (IsAotBluHuman(client))
     {
-        strcopy(reason, maxlen, "You are on BLU already.");
+        strcopy(reason, maxlen, "on_blu");
+        if (tell)
+        {
+            AotChat(client, "You are on BLU already.");
+        }
         return false;
     }
     if (!IsAotBotAttributesGuarded())
     {
-        strcopy(reason, maxlen, "BLU is closed to humans on this server (see the server's error log).");
+        strcopy(reason, maxlen, "guard");
+        if (tell)
+        {
+            AotChat(client, "Humans cannot play BLU on this server. The server's error log says why.");
+        }
         return false;
     }
     int max = GetAotBluHumansMax();
     int blu = CountAotHumans(view_as<int>(TFTeam_Blue));
     if (blu >= max)
     {
-        FormatEx(reason, maxlen, "BLU is full: %d of %d humans.", blu, max);
+        strcopy(reason, maxlen, "blu_full");
+        if (tell)
+        {
+            AotChat(client, "BLU is full. Humans on BLU: %d of %d", blu, max);
+        }
         return false;
     }
     int min = g_CvarAotRedHumansMin.IntValue;
@@ -270,7 +290,11 @@ bool CanAotJoinBlu(int client, char[] reason, int maxlen)
     }
     if (red < min)
     {
-        FormatEx(reason, maxlen, "At least %d human%s must stay on RED; BLU opens when RED has more.", min, min == 1 ? "" : "s");
+        strcopy(reason, maxlen, "red_short");
+        if (tell)
+        {
+            AotChat(client, "BLU opens when RED has more humans. Humans RED must keep: %d", min);
+        }
         return false;
     }
     return true;
@@ -306,7 +330,7 @@ void JoinAotRed(int client)
 {
     if (!HasAotRedRoom(client))
     {
-        PrintToChat(client, "[AOT] RED is full (tf_mvm_defenders_team_size %d).", g_CvarAotDefendersSize.IntValue);
+        AotChat(client, "RED is full. Most players on RED: %d", g_CvarAotDefendersSize.IntValue);
         AotTrace("red_refused", "client=%d", client);
         return;
     }
@@ -314,7 +338,7 @@ void JoinAotRed(int client)
 }
 
 // TF2's own move: GetTeamAssignmentOverride gives the human RED's money and
-// checks RED's size.
+// checks RED's size. why: the text chat says, one without values (texts.inc).
 void MoveAotHumanToRed(int client, const char[] why, bool menu = true)
 {
     g_AotWantsBlu[client] = false;
@@ -325,7 +349,7 @@ void MoveAotHumanToRed(int client, const char[] why, bool menu = true)
     }
     if (why[0] != '\0')
     {
-        PrintToChat(client, "[AOT] %s", why);
+        AotChat(client, why);
     }
     UpdateAotRobotSlots();
     AotTrace("red_join", "client=%d team=%d currency=%d", client, GetClientTeam(client), GetEntProp(client, Prop_Send, "m_nCurrency"));
@@ -354,13 +378,10 @@ void HintAotBluJoin(int client)
         return;
     }
     g_AotBluHinted[client] = true;
+    AotChat(client, "Attack with the robots: type !blu to join BLU, !red to defend again.");
     if (g_CvarAotBluHumansMax.IntValue > 0)
     {
-        PrintToChat(client, "[AOT] Attack with the robots: type !blu to join BLU (up to %d humans), !red to defend again.", g_CvarAotBluHumansMax.IntValue);
-    }
-    else
-    {
-        PrintToChat(client, "[AOT] Attack with the robots: type !blu to join BLU, !red to defend again.");
+        AotChat(client, "Most humans on BLU: %d", g_CvarAotBluHumansMax.IntValue);
     }
     AotTrace("blu_hint", "client=%d", client);
 }

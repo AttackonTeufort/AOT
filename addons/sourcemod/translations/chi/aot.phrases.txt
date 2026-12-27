@@ -1,0 +1,456 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
+// Copyright (C) 2020-2026 Attack on Teufort contributors
+// Written by an AI and not checked by a native speaker: corrections are welcome.
+// Keep {1}, {2}: they are the values. tools/phrases.test.ts checks the lengths.
+
+"Phrases"
+{
+	"Wave %d is played on stage %d of %d."
+	{
+		"chi"	"第 {1} 波攻势在第 {2} 阶段进行（共 {3} 阶段）。"
+	}
+	"Wave %d: hold the hill until BLU's clock runs out, or destroy every robot."
+	{
+		"chi"	"第 {1} 波攻势：守住控制点直到 BLU 的时间用完，或摧毁所有机器人。"
+	}
+	"Wave %d: destroy every robot."
+	{
+		"chi"	"第 {1} 波攻势：摧毁所有机器人。"
+	}
+	"Wave %d: complete BLU's objective, or destroy every robot."
+	{
+		"chi"	"第 {1} 波攻势：完成 BLU 的目标，或摧毁所有机器人。"
+	}
+	"Wave %d: BLU has %s to complete the objective, or destroy every robot."
+	{
+		"chi"	"第 {1} 波攻势：BLU 有 {2} 的时间完成目标，或摧毁所有机器人。"
+	}
+	"Time is up! BLU did not complete the objective, so the wave starts again."
+	{
+		"chi"	"时间到！BLU 没有完成目标，本波攻势重新开始。"
+	}
+	"Objective complete! %s wins wave %d. Get ready for wave %d."
+	{
+		"chi"	"目标完成！{1} 赢得第 {2} 波攻势。请准备第 {3} 波攻势。"
+	}
+	"Objective complete! %s wins the last wave and the mission."
+	{
+		"chi"	"目标完成！{1} 赢得最后一波攻势和整个任务。"
+	}
+	"The next control point is unlocked. Capture it!"
+	{
+		"chi"	"下一个控制点已解锁。去占领它！"
+	}
+	"The next control point is locked. Robots to destroy before it opens: %d"
+	{
+		"chi"	"下一个控制点已锁定。解锁前还需摧毁的机器人：{1}"
+	}
+	"The robots' Hale boss is here! Health: %d"
+	{
+		"chi"	"机器人的黑尔首领来了！生命值：{1}"
+	}
+	"It wins the wave if it reaches your last area or kills all of you."
+	{
+		"chi"	"如果它到达你们的最后区域或杀死你们所有人，它就赢得本波攻势。"
+	}
+	"%s killed the robots' Hale boss! Its minions fall with it."
+	{
+		"chi"	"{1} 击杀了机器人的黑尔首领！它的爪牙随之倒下。"
+	}
+	"The robots' Hale boss is dead! Its minions fall with it."
+	{
+		"chi"	"机器人的黑尔首领已死！它的爪牙随之倒下。"
+	}
+	"You are infected! Fight with the robots, melee only, until the wave ends."
+	{
+		"chi"	"你被感染了！请与机器人并肩作战，只能使用近战武器，直到本波攻势结束。"
+	}
+	"%s is infected! Humans left: %d"
+	{
+		"chi"	"{1} 被感染了！剩余人类：{2}"
+	}
+	"Every human is infected. The wave is lost!"
+	{
+		"chi"	"所有人类都被感染了。本波攻势失败！"
+	}
+	"Zombie Infection: destroy every robot."
+	{
+		"chi"	"僵尸感染：摧毁所有机器人。"
+	}
+	"Zombie Infection: survive for %s, or destroy every robot."
+	{
+		"chi"	"僵尸感染：存活 {1}，或摧毁所有机器人。"
+	}
+	"Whoever dies joins the robots, melee only."
+	{
+		"chi"	"阵亡者会加入机器人，只能使用近战武器。"
+	}
+	"Time is up: RED survived the infection!"
+	{
+		"chi"	"时间到：RED 在感染中存活下来！"
+	}
+	"The wave is over: you are cured and back on RED."
+	{
+		"chi"	"本波攻势结束：你已痊愈并回到 RED。"
+	}
+	"Humans switch to %s: the map loads again in 5 seconds, and the mission starts from wave 1."
+	{
+		"chi"	"人类换到 {1}：地图将在 5 秒后重新载入，任务从第 1 波攻势开始。"
+	}
+	"This map does not run AOT missions."
+	{
+		"chi"	"这张地图没有 AOT 任务。"
+	}
+	"The mission menu could not open now. Close any other menu and type !missions again."
+	{
+		"chi"	"任务菜单现在无法打开。请关闭其他菜单，再次输入 !missions。"
+	}
+	"%s is already running."
+	{
+		"chi"	"{1} 已在进行中。"
+	}
+	"%s is not a mission this map can run. Type !missions for the list."
+	{
+		"chi"	"{1} 不是这张地图的任务。输入 !missions 查看列表。"
+	}
+	"%s could not be loaded; the mission stays. The server's error log says why."
+	{
+		"chi"	"无法载入 {1}；任务保持不变。原因见服务器的错误日志。"
+	}
+	"%s switched the mission to %s."
+	{
+		"chi"	"{1} 将任务切换为 {2}。"
+	}
+	"The mission is now %s."
+	{
+		"chi"	"当前任务是 {1}。"
+	}
+	"Mission votes are off on this server."
+	{
+		"chi"	"此服务器已关闭任务投票。"
+	}
+	"The mission can change only between waves."
+	{
+		"chi"	"任务只能在两波攻势之间切换。"
+	}
+	"A vote is already running."
+	{
+		"chi"	"已有投票正在进行。"
+	}
+	"The next vote is possible in %d s."
+	{
+		"chi"	"{1} 秒后才能进行下一次投票。"
+	}
+	"%s asks to switch the mission to %s: vote in the menu."
+	{
+		"chi"	"{1} 请求将任务切换为 {2}：请在菜单中投票。"
+	}
+	"The mission vote ended without a result; the mission stays."
+	{
+		"chi"	"任务投票没有结果；任务保持不变。"
+	}
+	"The mission vote failed: %d%% yes, %d%% needed."
+	{
+		"chi"	"任务投票未通过：{1}%% 赞成，需要 {2}%%。"
+	}
+	"The mission vote passed: %d%% yes."
+	{
+		"chi"	"任务投票通过：{1}%% 赞成。"
+	}
+	"A wave began during the vote: the mission switches when it ends."
+	{
+		"chi"	"投票期间开始了一波攻势：任务将在它结束后切换。"
+	}
+	"Wave won! The map goes back to its start for the next wave."
+	{
+		"chi"	"本波攻势胜利！地图将回到起点，准备下一波攻势。"
+	}
+	"Your team gets the $%d left on the ground."
+	{
+		"chi"	"你们的队伍获得留在地上的 ${1}。"
+	}
+	"Humans play %s now. The mission goes on at wave %d, with your credits and upgrades."
+	{
+		"chi"	"人类现在为 {1} 作战。任务从第 {2} 波攻势继续，现金和升级保留。"
+	}
+	"A Tank is coming! Health: %d of %d. Players: %d"
+	{
+		"chi"	"坦克来了！生命值：{1}/{2}。玩家：{3}"
+	}
+	"The Tank's health changes: %d of %d. Players: %d"
+	{
+		"chi"	"坦克的生命值改变：{1}/{2}。玩家：{3}"
+	}
+	"A Tank is coming! Health: %d of %d. Players: %d. Server: %s"
+	{
+		"chi"	"坦克来了！生命值：{1}/{2}。玩家：{3}。服务器：{4}"
+	}
+	"The Tank's health changes: %d of %d. Players: %d. Server: %s"
+	{
+		"chi"	"坦克的生命值改变：{1}/{2}。玩家：{3}。服务器：{4}"
+	}
+	"All humans play %s here."
+	{
+		"chi"	"这里所有人类都为 {1} 作战。"
+	}
+	"The humans switch sides when this wave ends."
+	{
+		"chi"	"本波攻势结束时，人类将换边。"
+	}
+	"The mission goes on, with your credits and upgrades."
+	{
+		"chi"	"任务继续，现金和升级保留。"
+	}
+	"The map loads again then, and the mission starts from wave 1."
+	{
+		"chi"	"届时地图重新载入，任务从第 1 波攻势开始。"
+	}
+	"Humans cannot play BLU on this server. The server's error log says why."
+	{
+		"chi"	"人类无法在此服务器上加入 BLU。原因见服务器的错误日志。"
+	}
+	"Humans play RED on this map: it is made for robots on BLU."
+	{
+		"chi"	"人类在这张地图上为 RED 作战：它是为 BLU 的机器人制作的。"
+	}
+	"All humans play BLU: attack! Destroy every robot."
+	{
+		"chi"	"所有人类为 BLU 作战：进攻！摧毁所有机器人。"
+	}
+	"All humans play BLU: attack! Complete the objective before the wave's clock runs out."
+	{
+		"chi"	"所有人类为 BLU 作战：进攻！在本波攻势的时间用完之前完成目标。"
+	}
+	"All humans play BLU: defend BLU's base against RED's robots."
+	{
+		"chi"	"所有人类为 BLU 作战：防守 BLU 的基地，抵挡 RED 的机器人。"
+	}
+	"All humans play RED: defend against the robots."
+	{
+		"chi"	"所有人类为 RED 作战：抵挡机器人。"
+	}
+	"Type !side to vote for all humans to play %s."
+	{
+		"chi"	"输入 !side 投票让所有人类为 {1} 作战。"
+	}
+	"%s works on Mann vs. Machine maps only."
+	{
+		"chi"	"{1} 只能在曼恩对机器（MvM）地图上使用。"
+	}
+	"!side works only where all humans play one side."
+	{
+		"chi"	"!side 只能在所有人类同属一方时使用。"
+	}
+	"The humans switch to %s when this wave ends."
+	{
+		"chi"	"本波攻势结束时，人类将换到 {1}。"
+	}
+	"%s switched the humans to %s."
+	{
+		"chi"	"{1} 将人类换到 {2}。"
+	}
+	"Side votes are off on this server."
+	{
+		"chi"	"此服务器已关闭换边投票。"
+	}
+	"Join RED or BLU to start a side vote."
+	{
+		"chi"	"请加入 RED 或 BLU 来发起换边投票。"
+	}
+	"The side can switch only between waves."
+	{
+		"chi"	"只能在两波攻势之间换边。"
+	}
+	"You can start another side vote in %d s."
+	{
+		"chi"	"{1} 秒后你才能再次发起换边投票。"
+	}
+	"The side vote could not start; try again in a moment."
+	{
+		"chi"	"换边投票无法开始；请稍后再试。"
+	}
+	"%s asks for all humans to play %s: vote in the menu."
+	{
+		"chi"	"{1} 请求所有人类为 {2} 作战：请在菜单中投票。"
+	}
+	"Yes votes needed: %d of %d"
+	{
+		"chi"	"需要的赞成票：{1}/{2}"
+	}
+	"The side vote ended without a result; the humans keep their side."
+	{
+		"chi"	"换边投票没有结果；人类保持原来的一方。"
+	}
+	"The side vote failed: %d yes of %d players, %d needed."
+	{
+		"chi"	"换边投票未通过：{2} 名玩家中 {1} 票赞成，需要 {3} 票。"
+	}
+	"The side vote passed, but the humans' side changed meanwhile."
+	{
+		"chi"	"换边投票通过，但人类的一方在此期间已改变。"
+	}
+	"The side vote passed: %d yes of %d players."
+	{
+		"chi"	"换边投票通过：{2} 名玩家中 {1} 票赞成。"
+	}
+	"RED readies up and starts the wave. Ready on RED: %d of %d"
+	{
+		"chi"	"由 RED 准备就绪并开始攻势。RED 已就绪：{1}/{2}"
+	}
+	"All humans play RED from the end of this wave."
+	{
+		"chi"	"本波攻势结束后，所有人类为 RED 作战。"
+	}
+	"You are on BLU already."
+	{
+		"chi"	"你已经在 BLU 了。"
+	}
+	"BLU is full. Humans on BLU: %d of %d"
+	{
+		"chi"	"BLU 已满。BLU 的人类：{1}/{2}"
+	}
+	"BLU opens when RED has more humans. Humans RED must keep: %d"
+	{
+		"chi"	"RED 有更多人类时 BLU 才开放。RED 必须保留的人类：{1}"
+	}
+	"RED is full. Most players on RED: %d"
+	{
+		"chi"	"RED 已满。RED 的玩家上限：{1}"
+	}
+	"RED has no defender left: you defend now."
+	{
+		"chi"	"RED 已没有防守者：现在由你防守。"
+	}
+	"BLU has too many humans: you are back on RED."
+	{
+		"chi"	"BLU 的人类太多：你已回到 RED。"
+	}
+	"RED needs more humans: you are back on RED."
+	{
+		"chi"	"RED 需要更多人类：你已回到 RED。"
+	}
+	"All humans play RED now."
+	{
+		"chi"	"现在所有人类都为 RED 作战。"
+	}
+	"Attack with the robots: type !blu to join BLU, !red to defend again."
+	{
+		"chi"	"与机器人一起进攻：输入 !blu 加入 BLU，输入 !red 重新防守。"
+	}
+	"Most humans on BLU: %d"
+	{
+		"chi"	"BLU 的人类上限：{1}"
+	}
+	"BLU's spawn opens when the wave starts."
+	{
+		"chi"	"BLU 的重生区在攻势开始时开放。"
+	}
+	"This point is locked."
+	{
+		"chi"	"此控制点已锁定。"
+	}
+	"Robots to destroy before it opens: %d"
+	{
+		"chi"	"解锁前还需摧毁的机器人：{1}"
+	}
+	"The robots are coming for you!"
+	{
+		"chi"	"机器人冲你来了！"
+	}
+	"Kill it to win the wave!"
+	{
+		"chi"	"击杀它以赢得本波攻势！"
+	}
+	"Overtime"
+	{
+		"chi"	"超时"
+	}
+	"Survive: %s"
+	{
+		"chi"	"存活：{1}"
+	}
+	"Humans left: %d"
+	{
+		"chi"	"剩余人类：{1}"
+	}
+	"Missions on %s"
+	{
+		"chi"	"{1} 的任务"
+	}
+	"Running: %s"
+	{
+		"chi"	"正在进行：{1}"
+	}
+	"Normal"
+	{
+		"chi"	"普通"
+	}
+	"Intermediate"
+	{
+		"chi"	"中等"
+	}
+	"Advanced"
+	{
+		"chi"	"高级"
+	}
+	"Expert"
+	{
+		"chi"	"专家"
+	}
+	"Other"
+	{
+		"chi"	"其他"
+	}
+	"This map has no mission to switch to."
+	{
+		"chi"	"这张地图没有其他任务。"
+	}
+	"waves: %d"
+	{
+		"chi"	"攻势：{1} 波"
+	}
+	"running"
+	{
+		"chi"	"进行中"
+	}
+	"Switch the mission to %s?"
+	{
+		"chi"	"将任务切换为 {1}？"
+	}
+	"It starts at wave 1."
+	{
+		"chi"	"它从第 1 波攻势开始。"
+	}
+	"Yes"
+	{
+		"chi"	"是"
+	}
+	"No"
+	{
+		"chi"	"否"
+	}
+	"All humans switch to %s?"
+	{
+		"chi"	"所有人类换到 {1}？"
+	}
+	"You attack."
+	{
+		"chi"	"你们进攻。"
+	}
+	"You defend."
+	{
+		"chi"	"你们防守。"
+	}
+	"The wave, your credits and your upgrades stay."
+	{
+		"chi"	"攻势进度、现金和升级都保留。"
+	}
+	"The map loads again, and the mission starts from wave 1."
+	{
+		"chi"	"地图重新载入，任务从第 1 波攻势开始。"
+	}
+	"The answer is in your console."
+	{
+		"chi"	"答案在你的控制台中。"
+	}
+}

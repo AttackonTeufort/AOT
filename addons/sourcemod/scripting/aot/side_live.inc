@@ -154,7 +154,7 @@ void SwitchAotSideLive(int side)
     }
     LogMessage("AOT: the humans switch to %s on %s; the round restarts at wave %d", name, g_AotMap, wave);
     AotTrace("side_live", "side=%d attack=%d wave=%d cash=%d", side, attack, wave, cash);
-    PrintToChatAll("[AOT] Humans play %s now. The mission goes on at wave %d, with your credits and upgrades.", name, wave);
+    AotChatAll("Humans play %s now. The mission goes on at wave %d, with your credits and upgrades.", name, wave);
     char value[8];
     IntToString(wave, value, sizeof(value));
     RunAotCheatCommand("tf_mvm_jump_to_wave", value);

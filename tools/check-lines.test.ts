@@ -25,7 +25,7 @@ describe("the line limit", () => {
 		expect(lineCount("one\r\ntwo\r\n")).toBe(2);
 	});
 
-	test("skips missions, upstream templates, builds, lock files, license texts and generated data", () => {
+	test("skips missions, upstream templates, builds, lock files, license texts, tables of texts and generated data", () => {
 		for (const path of [
 			"assets/_popfiles/popfiles/robot_custom.pop",
 			"assets/anything/big.ts",
@@ -38,6 +38,7 @@ describe("the line limit", () => {
 			"LICENSE",
 			"LICENSE-CONTENT.md",
 			"addons/sourcemod/configs/aot/missions.cfg",
+			"addons/sourcemod/translations/de/aot.phrases.txt",
 			"site/src/data/workshop-maps.json",
 		]) {
 			expect(skipped(path)).toBe(true);

@@ -1,0 +1,456 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
+// Copyright (C) 2020-2026 Attack on Teufort contributors
+// Written by an AI and not checked by a native speaker: corrections are welcome.
+// Keep {1}, {2}: they are the values. tools/phrases.test.ts checks the lengths.
+
+"Phrases"
+{
+	"Wave %d is played on stage %d of %d."
+	{
+		"hu"	"A(z) {1}. hullám helyszíne: {2}. szakasz, összesen {3}."
+	}
+	"Wave %d: hold the hill until BLU's clock runs out, or destroy every robot."
+	{
+		"hu"	"{1}. hullám: tartsátok a pontot, amíg a BLU ideje lejár, vagy pusztítsatok el minden robotot."
+	}
+	"Wave %d: destroy every robot."
+	{
+		"hu"	"{1}. hullám: pusztítsatok el minden robotot."
+	}
+	"Wave %d: complete BLU's objective, or destroy every robot."
+	{
+		"hu"	"{1}. hullám: teljesítsétek a BLU célját, vagy pusztítsatok el minden robotot."
+	}
+	"Wave %d: BLU has %s to complete the objective, or destroy every robot."
+	{
+		"hu"	"{1}. hullám: a BLU ideje a cél teljesítésére vagy minden robot elpusztítására: {2}."
+	}
+	"Time is up! BLU did not complete the objective, so the wave starts again."
+	{
+		"hu"	"Lejárt az idő! A BLU nem teljesítette a célt, a hullám újrakezdődik."
+	}
+	"Objective complete! %s wins wave %d. Get ready for wave %d."
+	{
+		"hu"	"Cél teljesítve! {1} megnyeri a(z) {2}. hullámot. Készüljetek, jön a(z) {3}. hullám."
+	}
+	"Objective complete! %s wins the last wave and the mission."
+	{
+		"hu"	"Cél teljesítve! {1} megnyeri az utolsó hullámot és a küldetést."
+	}
+	"The next control point is unlocked. Capture it!"
+	{
+		"hu"	"A következő ellenőrzőpont nyitva van. Foglaljátok el!"
+	}
+	"The next control point is locked. Robots to destroy before it opens: %d"
+	{
+		"hu"	"A következő ellenőrzőpont zárva van. Nyitás előtt elpusztítandó robotok: {1}"
+	}
+	"The robots' Hale boss is here! Health: %d"
+	{
+		"hu"	"Itt van a robotok Hale főellensége! Életerő: {1}"
+	}
+	"It wins the wave if it reaches your last area or kills all of you."
+	{
+		"hu"	"Megnyeri a hullámot, ha eléri az utolsó területeteket, vagy mindannyiótokat megöli."
+	}
+	"%s killed the robots' Hale boss! Its minions fall with it."
+	{
+		"hu"	"{1} megölte a robotok Hale főellenségét! A csatlósai vele buknak."
+	}
+	"The robots' Hale boss is dead! Its minions fall with it."
+	{
+		"hu"	"A robotok Hale főellensége halott! A csatlósai vele buknak."
+	}
+	"You are infected! Fight with the robots, melee only, until the wave ends."
+	{
+		"hu"	"Megfertőződtél! Harcolj a robotokkal, csak közelharcban, amíg a hullám véget ér."
+	}
+	"%s is infected! Humans left: %d"
+	{
+		"hu"	"{1} megfertőződött! Megmaradt emberek: {2}"
+	}
+	"Every human is infected. The wave is lost!"
+	{
+		"hu"	"Minden ember megfertőződött. A hullám elveszett!"
+	}
+	"Zombie Infection: destroy every robot."
+	{
+		"hu"	"Zombifertőzés: pusztítsatok el minden robotot."
+	}
+	"Zombie Infection: survive for %s, or destroy every robot."
+	{
+		"hu"	"Zombifertőzés: ennyi ideig kell túlélni: {1}, vagy pusztítsatok el minden robotot."
+	}
+	"Whoever dies joins the robots, melee only."
+	{
+		"hu"	"Aki meghal, a robotokhoz kerül, csak közelharccal."
+	}
+	"Time is up: RED survived the infection!"
+	{
+		"hu"	"Lejárt az idő: a RED túlélte a fertőzést!"
+	}
+	"The wave is over: you are cured and back on RED."
+	{
+		"hu"	"A hullám véget ért: meggyógyultál, és újra a RED tagja vagy."
+	}
+	"Humans switch to %s: the map loads again in 5 seconds, and the mission starts from wave 1."
+	{
+		"hu"	"Az emberek új csapata: {1}. A pálya 5 másodperc múlva újratölt, a küldetés az 1. hullámtól indul."
+	}
+	"This map does not run AOT missions."
+	{
+		"hu"	"Ezen a pályán nincsenek AOT-küldetések."
+	}
+	"The mission menu could not open now. Close any other menu and type !missions again."
+	{
+		"hu"	"A küldetésmenü most nem nyílt meg. Zárj be minden más menüt, és írd be újra: !missions."
+	}
+	"%s is already running."
+	{
+		"hu"	"{1} már folyamatban van."
+	}
+	"%s is not a mission this map can run. Type !missions for the list."
+	{
+		"hu"	"{1} nem ennek a pályának a küldetése. A listához írd be: !missions."
+	}
+	"%s could not be loaded; the mission stays. The server's error log says why."
+	{
+		"hu"	"{1} nem tölthető be; a küldetés marad. Az okot a szerver hibanaplója írja."
+	}
+	"%s switched the mission to %s."
+	{
+		"hu"	"{1} küldetést váltott, az új: {2}."
+	}
+	"The mission is now %s."
+	{
+		"hu"	"Az új küldetés: {1}."
+	}
+	"Mission votes are off on this server."
+	{
+		"hu"	"A küldetésszavazás ki van kapcsolva ezen a szerveren."
+	}
+	"The mission can change only between waves."
+	{
+		"hu"	"Küldetést váltani csak hullámok között lehet."
+	}
+	"A vote is already running."
+	{
+		"hu"	"Már folyik egy szavazás."
+	}
+	"The next vote is possible in %d s."
+	{
+		"hu"	"A következő szavazás {1} mp múlva lehetséges."
+	}
+	"%s asks to switch the mission to %s: vote in the menu."
+	{
+		"hu"	"{1} új küldetést kér: {2}. Szavazzatok a menüben."
+	}
+	"The mission vote ended without a result; the mission stays."
+	{
+		"hu"	"A küldetésszavazás eredmény nélkül ért véget; a küldetés marad."
+	}
+	"The mission vote failed: %d%% yes, %d%% needed."
+	{
+		"hu"	"A küldetésszavazás sikertelen: {1}%% igen, {2}%% kellett volna."
+	}
+	"The mission vote passed: %d%% yes."
+	{
+		"hu"	"A küldetésszavazás sikeres: {1}%% igen."
+	}
+	"A wave began during the vote: the mission switches when it ends."
+	{
+		"hu"	"A szavazás alatt elkezdődött egy hullám: a küldetés a végén vált."
+	}
+	"Wave won! The map goes back to its start for the next wave."
+	{
+		"hu"	"Hullám megnyerve! A pálya a következő hullámhoz visszaáll az elejére."
+	}
+	"Your team gets the $%d left on the ground."
+	{
+		"hu"	"A csapatotok megkapja a földön maradt ${1} összeget."
+	}
+	"Humans play %s now. The mission goes on at wave %d, with your credits and upgrades."
+	{
+		"hu"	"Az emberek csapata most: {1}. A küldetés a(z) {2}. hullámtól megy tovább, a kreditjeitekkel és fejlesztéseitekkel."
+	}
+	"A Tank is coming! Health: %d of %d. Players: %d"
+	{
+		"hu"	"Tank közeledik! Életerő: {1} / {2}. Játékosok: {3}"
+	}
+	"The Tank's health changes: %d of %d. Players: %d"
+	{
+		"hu"	"Változik a tank életereje: {1} / {2}. Játékosok: {3}"
+	}
+	"A Tank is coming! Health: %d of %d. Players: %d. Server: %s"
+	{
+		"hu"	"Tank közeledik! Életerő: {1} / {2}. Játékosok: {3}. Szerver: {4}"
+	}
+	"The Tank's health changes: %d of %d. Players: %d. Server: %s"
+	{
+		"hu"	"Változik a tank életereje: {1} / {2}. Játékosok: {3}. Szerver: {4}"
+	}
+	"All humans play %s here."
+	{
+		"hu"	"Itt minden ember csapata: {1}."
+	}
+	"The humans switch sides when this wave ends."
+	{
+		"hu"	"Az emberek oldalt váltanak, amikor ez a hullám véget ér."
+	}
+	"The mission goes on, with your credits and upgrades."
+	{
+		"hu"	"A küldetés megy tovább, a kreditjeitekkel és fejlesztéseitekkel."
+	}
+	"The map loads again then, and the mission starts from wave 1."
+	{
+		"hu"	"Akkor a pálya újratölt, és a küldetés az 1. hullámtól indul."
+	}
+	"Humans cannot play BLU on this server. The server's error log says why."
+	{
+		"hu"	"Emberek nem játszhatnak a BLU csapatban ezen a szerveren. Az okot a szerver hibanaplója írja."
+	}
+	"Humans play RED on this map: it is made for robots on BLU."
+	{
+		"hu"	"Az emberek ezen a pályán a RED csapatban játszanak: BLU robotokhoz készült."
+	}
+	"All humans play BLU: attack! Destroy every robot."
+	{
+		"hu"	"Minden ember a BLU csapatban játszik: támadjatok! Pusztítsatok el minden robotot."
+	}
+	"All humans play BLU: attack! Complete the objective before the wave's clock runs out."
+	{
+		"hu"	"Minden ember a BLU csapatban játszik: támadjatok! Teljesítsétek a célt, mielőtt a hullám ideje lejár."
+	}
+	"All humans play BLU: defend BLU's base against RED's robots."
+	{
+		"hu"	"Minden ember a BLU csapatban játszik: védjétek a BLU bázisát a RED robotjaitól."
+	}
+	"All humans play RED: defend against the robots."
+	{
+		"hu"	"Minden ember a RED csapatban játszik: védekezzetek a robotok ellen."
+	}
+	"Type !side to vote for all humans to play %s."
+	{
+		"hu"	"Írd be: !side, és szavazz, hogy minden ember csapata ez legyen: {1}."
+	}
+	"%s works on Mann vs. Machine maps only."
+	{
+		"hu"	"{1} csak Mann vs. Machine pályákon működik."
+	}
+	"!side works only where all humans play one side."
+	{
+		"hu"	"A !side csak ott működik, ahol minden ember egy oldalon játszik."
+	}
+	"The humans switch to %s when this wave ends."
+	{
+		"hu"	"Az emberek új csapata a hullám végétől: {1}."
+	}
+	"%s switched the humans to %s."
+	{
+		"hu"	"{1} áttette az embereket ide: {2}."
+	}
+	"Side votes are off on this server."
+	{
+		"hu"	"Az oldalszavazás ki van kapcsolva ezen a szerveren."
+	}
+	"Join RED or BLU to start a side vote."
+	{
+		"hu"	"Oldalszavazás indításához lépj be a RED vagy a BLU csapatba."
+	}
+	"The side can switch only between waves."
+	{
+		"hu"	"Oldalt váltani csak hullámok között lehet."
+	}
+	"You can start another side vote in %d s."
+	{
+		"hu"	"Új oldalszavazást {1} mp múlva indíthatsz."
+	}
+	"The side vote could not start; try again in a moment."
+	{
+		"hu"	"Az oldalszavazás nem tudott elindulni; próbáld újra kicsit később."
+	}
+	"%s asks for all humans to play %s: vote in the menu."
+	{
+		"hu"	"{1} új csapatot kér minden embernek: {2}. Szavazzatok a menüben."
+	}
+	"Yes votes needed: %d of %d"
+	{
+		"hu"	"Szükséges igen szavazatok: {1} / {2}"
+	}
+	"The side vote ended without a result; the humans keep their side."
+	{
+		"hu"	"Az oldalszavazás eredmény nélkül ért véget; az emberek oldala marad."
+	}
+	"The side vote failed: %d yes of %d players, %d needed."
+	{
+		"hu"	"Az oldalszavazás sikertelen: {2} játékosból {1} igen, {3} kellett volna."
+	}
+	"The side vote passed, but the humans' side changed meanwhile."
+	{
+		"hu"	"Az oldalszavazás sikeres, de az emberek oldala közben megváltozott."
+	}
+	"The side vote passed: %d yes of %d players."
+	{
+		"hu"	"Az oldalszavazás sikeres: {2} játékosból {1} igen."
+	}
+	"RED readies up and starts the wave. Ready on RED: %d of %d"
+	{
+		"hu"	"A RED jelez készenlétet, és indítja a hullámot. Kész a RED csapatban: {1} / {2}"
+	}
+	"All humans play RED from the end of this wave."
+	{
+		"hu"	"A hullám végétől minden ember a RED csapatban játszik."
+	}
+	"You are on BLU already."
+	{
+		"hu"	"Már a BLU csapatban vagy."
+	}
+	"BLU is full. Humans on BLU: %d of %d"
+	{
+		"hu"	"A BLU megtelt. Emberek a BLU csapatban: {1} / {2}"
+	}
+	"BLU opens when RED has more humans. Humans RED must keep: %d"
+	{
+		"hu"	"A BLU akkor nyílik meg, ha a RED csapatban több ember van. Ennyinek kell maradnia: {1}"
+	}
+	"RED is full. Most players on RED: %d"
+	{
+		"hu"	"A RED megtelt. Legtöbb játékos a RED csapatban: {1}"
+	}
+	"RED has no defender left: you defend now."
+	{
+		"hu"	"A RED védő nélkül maradt: most te védekezel."
+	}
+	"BLU has too many humans: you are back on RED."
+	{
+		"hu"	"Túl sok ember van a BLU csapatban: újra a RED tagja vagy."
+	}
+	"RED needs more humans: you are back on RED."
+	{
+		"hu"	"A RED csapatnak több ember kell: újra a RED tagja vagy."
+	}
+	"All humans play RED now."
+	{
+		"hu"	"Most minden ember a RED csapatban játszik."
+	}
+	"Attack with the robots: type !blu to join BLU, !red to defend again."
+	{
+		"hu"	"Támadj a robotokkal: írd be: !blu a BLU csapathoz, !red az újbóli védekezéshez."
+	}
+	"Most humans on BLU: %d"
+	{
+		"hu"	"Legtöbb ember a BLU csapatban: {1}"
+	}
+	"BLU's spawn opens when the wave starts."
+	{
+		"hu"	"A BLU kezdőhelye a hullám kezdetén nyílik meg."
+	}
+	"This point is locked."
+	{
+		"hu"	"Ez a pont zárva van."
+	}
+	"Robots to destroy before it opens: %d"
+	{
+		"hu"	"Nyitás előtt elpusztítandó robotok: {1}"
+	}
+	"The robots are coming for you!"
+	{
+		"hu"	"A robotok érted jönnek!"
+	}
+	"Kill it to win the wave!"
+	{
+		"hu"	"Öljétek meg a hullám megnyeréséhez!"
+	}
+	"Overtime"
+	{
+		"hu"	"Hosszabbítás"
+	}
+	"Survive: %s"
+	{
+		"hu"	"Túlélés: {1}"
+	}
+	"Humans left: %d"
+	{
+		"hu"	"Megmaradt emberek: {1}"
+	}
+	"Missions on %s"
+	{
+		"hu"	"Küldetések itt: {1}"
+	}
+	"Running: %s"
+	{
+		"hu"	"Folyamatban: {1}"
+	}
+	"Normal"
+	{
+		"hu"	"Normál"
+	}
+	"Intermediate"
+	{
+		"hu"	"Közepes"
+	}
+	"Advanced"
+	{
+		"hu"	"Haladó"
+	}
+	"Expert"
+	{
+		"hu"	"Szakértő"
+	}
+	"Other"
+	{
+		"hu"	"Egyéb"
+	}
+	"This map has no mission to switch to."
+	{
+		"hu"	"Ennek a pályának nincs másik küldetése."
+	}
+	"waves: %d"
+	{
+		"hu"	"hullámok: {1}"
+	}
+	"running"
+	{
+		"hu"	"folyamatban"
+	}
+	"Switch the mission to %s?"
+	{
+		"hu"	"Legyen ez a küldetés: {1}?"
+	}
+	"It starts at wave 1."
+	{
+		"hu"	"Az 1. hullámtól indul."
+	}
+	"Yes"
+	{
+		"hu"	"Igen"
+	}
+	"No"
+	{
+		"hu"	"Nem"
+	}
+	"All humans switch to %s?"
+	{
+		"hu"	"Minden ember új csapata ez legyen: {1}?"
+	}
+	"You attack."
+	{
+		"hu"	"Ti támadtok."
+	}
+	"You defend."
+	{
+		"hu"	"Ti védekeztek."
+	}
+	"The wave, your credits and your upgrades stay."
+	{
+		"hu"	"A hullám, a kreditjeitek és a fejlesztéseitek maradnak."
+	}
+	"The map loads again, and the mission starts from wave 1."
+	{
+		"hu"	"A pálya újratölt, és a küldetés az 1. hullámtól indul."
+	}
+	"The answer is in your console."
+	{
+		"hu"	"A válasz a konzolodban van."
+	}
+}

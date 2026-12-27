@@ -120,7 +120,7 @@ void ReloadAotMapForSide(int side, const char[] why)
     GetAotSideName(side, name, sizeof(name));
     LogMessage("AOT: %s loads again with the humans on %s (%s)", g_AotMap, name, why);
     AotTrace("side_reload", "side=%d why=%s", side, why);
-    PrintToChatAll("[AOT] Humans switch to %s: the map loads again in 5 seconds, and the mission starts from wave 1.", name);
+    AotChatAll("Humans switch to %s: the map loads again in 5 seconds, and the mission starts from wave 1.", name);
     CreateTimer(5.0, Timer_AotReloadMap, _, TIMER_FLAG_NO_MAPCHANGE);
 }
 

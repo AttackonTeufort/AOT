@@ -50,7 +50,7 @@ Action AotDevDone(int client)
 {
     if (client != 0 && GetCmdReplySource() == SM_REPLY_TO_CHAT)
     {
-        PrintToChat(client, "[AOT] The answer is in your console.");
+        AotChat(client, "The answer is in your console.");
     }
     return Plugin_Handled;
 }

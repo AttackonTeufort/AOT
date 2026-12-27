@@ -120,7 +120,7 @@ void OpenAotCpGate()
     AotTrace("cp_gate", "state=open kills=%d need=%d", g_AotCpKills, g_AotCpNeed);
     if (g_AotCpTold)
     {
-        PrintToChatAll("\x04[AOT]\x01 The next control point is unlocked. Capture it before the robots take it back!");
+        AotChatAll("The next control point is unlocked. Capture it!");
     }
     g_AotCpNeed = 0;
     g_AotCpTold = false;
@@ -183,7 +183,7 @@ void TickAotCpGate(int resource)
     if (held > 0 && !g_AotCpTold)
     {
         g_AotCpTold = true;
-        PrintToChatAll("\x04[AOT]\x01 The next control point is locked. Destroy %d more robots to unlock it.", GetAotCpGateLeft());
+        AotChatAll("The next control point is locked. Robots to destroy before it opens: %d", GetAotCpGateLeft());
     }
 }
 

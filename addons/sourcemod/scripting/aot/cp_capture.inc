@@ -315,7 +315,11 @@ void HintAotCpGate(int client, int on, float now)
         return;
     }
     g_AotCpHintAt[client] = now + AOT_CP_HINT;
-    PrintHintText(client, "This point is locked. Destroy %d more robot%s to unlock it.", left, left == 1 ? "" : "s");
+    char locked[AOT_HINT_TEXT];
+    char robots[AOT_HINT_TEXT];
+    AotText(client, locked, sizeof(locked), "This point is locked.");
+    AotText(client, robots, sizeof(robots), "Robots to destroy before it opens: %d", left);
+    PrintHintText(client, "%s%s%s", locked, AOT_GAP, robots);
 }
 
 // He respawned: TF2 took the attribute off, or he is somebody else.

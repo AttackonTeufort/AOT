@@ -34,6 +34,7 @@
 #define AOT_VERSION "1.5.15"
 
 #include "aot/core.inc"
+#include "aot/texts.inc"
 #include "aot/ini.inc"
 #include "aot/map_file.inc"
 #include "aot/mission_catalog.inc"
@@ -53,6 +54,7 @@
 #include "aot/objective_info.inc"
 #include "aot/missions.inc"
 #include "aot/mission_tanks.inc"
+#include "aot/mission_menu.inc"
 #include "aot/mission_vote.inc"
 #include "aot/robot_gatebots.inc"
 #include "aot/nav.inc"
@@ -192,6 +194,7 @@ public void OnPluginStart()
     g_AotMarkerForward = new GlobalForward("AOT_OnRobotMarker", ET_Hook);
     g_AotTraceForward = new GlobalForward("AOT_OnTrace", ET_Ignore, Param_String, Param_String);
 
+    InitAotTexts();
     InitAotObjectiveInfo();
     InitAotTank();
     InitAotNav();

@@ -117,9 +117,14 @@ public Action Command_AotSide(int client, int args)
         ReplyToCommand(client, "[AOT] !side is for players; the server uses sm_aot_side");
         return Plugin_Handled;
     }
-    if (!IsAotTeamMode() || !IsAotMvmGame())
+    if (!IsAotMvmGame())
     {
-        ReplyToCommand(client, "[AOT] Each human picks a team here; !side works when all humans play one side (aot_mode team).");
+        AotReply(client, "%s works on Mann vs. Machine maps only.", "!side");
+        return Plugin_Handled;
+    }
+    if (!IsAotTeamMode())
+    {
+        AotReply(client, "!side works only where all humans play one side.");
         return Plugin_Handled;
     }
     int side = GetAotOtherSide(g_AotHumanSide);
@@ -127,15 +132,17 @@ public Action Command_AotSide(int client, int args)
     GetAotSideName(side, name, sizeof(name));
     if (side == view_as<int>(TFTeam_Blue) && !IsAotMapSwappable())
     {
-        PrintToChat(client, "[AOT] Humans play RED on this map: it is made for robots on BLU.");
+        AotChat(client, "Humans play RED on this map: it is made for robots on BLU.");
     }
     else if (g_AotPendingSide == side)
     {
-        PrintToChat(client, "[AOT] The humans switch to %s when this wave ends.", name);
+        AotChat(client, "The humans switch to %s when this wave ends.", name);
     }
     else if (CheckCommandAccess(client, "sm_aot_side", ADMFLAG_CHANGEMAP))
     {
-        PrintToChatAll("[AOT] %N switched the humans to %s.", client, name);
+        char admin[AOT_SHOWN_NAME];
+        GetAotShownName(client, admin, sizeof(admin));
+        AotChatAll("%s switched the humans to %s.", admin, name);
         RequestAotHumanSide(side);
     }
     else
@@ -208,33 +215,45 @@ void NoteAotSideVote(const char[] key, bool failed)
     g_AotSideVoteLast.SetArray(key, last, sizeof(last));
 }
 
+// Only where !side is not refused: not on an mvm_ map, nor with votes off.
+void OfferAotSideVote(int client)
+{
+    if (!IsAotMapSwappable() || !g_CvarAotTeamVote.BoolValue)
+    {
+        return;
+    }
+    char other[8];
+    GetAotSideName(GetAotOtherSide(g_AotHumanSide), other, sizeof(other));
+    AotChat(client, "Type !side to vote for all humans to play %s.", other);
+}
+
 void StartAotSideVote(int client, int side)
 {
     int delay = CheckVoteDelay();
     float wait = GetAotSideVoteWaitFor(client);
     if (!g_CvarAotTeamVote.BoolValue)
     {
-        PrintToChat(client, "[AOT] Side votes are off on this server.");
+        AotChat(client, "Side votes are off on this server.");
     }
     else if (!IsAotSideVoteTeam(client))
     {
-        PrintToChat(client, "[AOT] Join RED or BLU to start a side vote.");
+        AotChat(client, "Join RED or BLU to start a side vote.");
     }
     else if (IsAotWaveRunning())
     {
-        PrintToChat(client, "[AOT] The side can switch only between waves.");
+        AotChat(client, "The side can switch only between waves.");
     }
     else if (IsVoteInProgress())
     {
-        PrintToChat(client, "[AOT] A vote is already running.");
+        AotChat(client, "A vote is already running.");
     }
     else if (delay > 0)
     {
-        PrintToChat(client, "[AOT] Wait %d seconds before the next vote.", delay);
+        AotChat(client, "The next vote is possible in %d s.", delay);
     }
     else if (wait > 0.0)
     {
-        PrintToChat(client, "[AOT] Wait %d seconds before you start another side vote.", RoundToCeil(wait));
+        AotChat(client, "You can start another side vote in %d s.", RoundToCeil(wait));
     }
     else
     {
@@ -244,27 +263,61 @@ void StartAotSideVote(int client, int side)
         GetAotSideName(side, name, sizeof(name));
         char info[8];
         IntToString(side, info, sizeof(info));
-        Menu vote = new Menu(Menu_AotSideVote, MenuAction_End | MenuAction_VoteCancel);
+        Menu vote = new Menu(Menu_AotSideVote, MenuAction_End | MenuAction_VoteCancel | MenuAction_Display | MenuAction_DisplayItem);
         vote.VoteResultCallback = Menu_AotSideVoteResult;
-        bool attack = side == view_as<int>(TFTeam_Blue) && WantsAotBluAttack();
-        vote.SetTitle("All humans switch to %s?\n(you %s; %s)", name, attack ? "attack" : "defend",
-            CanAotSwitchLive(side) ? "same wave, credits and upgrades stay" : "the map loads again, mission from wave 1");
+        vote.SetTitle("%s", name);
         vote.AddItem(info, "Yes");
         vote.AddItem("no", "No");
         vote.ExitButton = false;
         if (!vote.DisplayVote(voters, humans, AOT_SIDE_VOTE_TIME))
         {
-            PrintToChat(client, "[AOT] The side vote could not start; try again in a moment.");
+            AotChat(client, "The side vote could not start; try again in a moment.");
             return;
         }
         g_AotSideVoteHumans = humans;
         GetAotSideVoteKey(client, g_AotSideVoteBy, sizeof(g_AotSideVoteBy));
         NoteAotSideVote(g_AotSideVoteBy, false);
         int needed = GetAotSideVotesNeeded(humans, g_CvarAotTeamVotePercent.FloatValue);
-        PrintToChatAll("[AOT] %N asks for all humans to play %s: vote in the menu (%d yes of %d needed).", client, name, needed, humans);
+        char asker[AOT_SHOWN_NAME];
+        GetAotShownName(client, asker, sizeof(asker));
+        AotChatAll("%s asks for all humans to play %s: vote in the menu.", asker, name);
+        AotChatAll("Yes votes needed: %d of %d", needed, humans);
         LogMessage("AOT: %L started a side vote for %s on %s: %d yes of %d humans needed", client, name, g_AotMap, needed, humans);
         AotTrace("side_vote", "client=%d side=%d humans=%d needed=%d", client, side, humans, needed);
     }
+}
+
+// What the switch means, one fact a line with an empty line between them.
+void ShowAotSideVoteTitle(Menu menu, int client, any panel)
+{
+    char item[8];
+    menu.GetItem(0, item, sizeof(item));
+    int side = StringToInt(item);
+    char name[8];
+    GetAotSideName(side, name, sizeof(name));
+    char ask[128];
+    char job[96];
+    char cost[160];
+    AotText(client, ask, sizeof(ask), "All humans switch to %s?", name);
+    if (side == view_as<int>(TFTeam_Blue) && WantsAotBluAttack())
+    {
+        AotText(client, job, sizeof(job), "You attack.");
+    }
+    else
+    {
+        AotText(client, job, sizeof(job), "You defend.");
+    }
+    if (CanAotSwitchLive(side))
+    {
+        AotText(client, cost, sizeof(cost), "The wave, your credits and your upgrades stay.");
+    }
+    else
+    {
+        AotText(client, cost, sizeof(cost), "The map loads again, and the mission starts from wave 1.");
+    }
+    char title[400];
+    FormatEx(title, sizeof(title), "%s%s%s%s%s\n ", ask, AOT_GAP, job, AOT_GAP, cost);
+    SetAotVoteTitle(panel, title);
 }
 
 public int Menu_AotSideVote(Menu menu, MenuAction action, int param1, int param2)
@@ -273,11 +326,19 @@ public int Menu_AotSideVote(Menu menu, MenuAction action, int param1, int param2
     {
         delete menu;
     }
+    else if (action == MenuAction_Display)
+    {
+        ShowAotSideVoteTitle(menu, param1, param2);
+    }
+    else if (action == MenuAction_DisplayItem)
+    {
+        return DrawAotYesNo(param1, param2);
+    }
     else if (action == MenuAction_VoteCancel)
     {
         // Nobody voted: as good as a no.
         NoteAotSideVote(g_AotSideVoteBy, true);
-        PrintToChatAll("[AOT] The side vote ended without a result; the humans keep their side.");
+        AotChatAll("The side vote ended without a result; the humans keep their side.");
         LogMessage("AOT: the side vote on %s ended without a result", g_AotMap);
     }
     return 0;
@@ -315,15 +376,15 @@ public void Menu_AotSideVoteResult(Menu menu, int num_votes, int num_clients, co
     if (!passed)
     {
         NoteAotSideVote(g_AotSideVoteBy, true);
-        PrintToChatAll("[AOT] The side vote failed: %d yes of %d players, %d needed.", yes, humans, needed);
+        AotChatAll("The side vote failed: %d yes of %d players, %d needed.", yes, humans, needed);
     }
     else if (!IsAotTeamMode() || side == g_AotHumanSide)
     {
-        PrintToChatAll("[AOT] The side vote passed, but the humans' side changed meanwhile.");
+        AotChatAll("The side vote passed, but the humans' side changed meanwhile.");
     }
     else
     {
-        PrintToChatAll("[AOT] The side vote passed: %d yes of %d players.", yes, humans);
+        AotChatAll("The side vote passed: %d yes of %d players.", yes, humans);
         RequestAotHumanSide(side);
     }
 }

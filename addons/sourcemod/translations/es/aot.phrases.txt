@@ -1,0 +1,456 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
+// Copyright (C) 2020-2026 Attack on Teufort contributors
+// Written by an AI and not checked by a native speaker: corrections are welcome.
+// Keep {1}, {2}: they are the values. tools/phrases.test.ts checks the lengths.
+
+"Phrases"
+{
+	"Wave %d is played on stage %d of %d."
+	{
+		"es"	"La oleada {1} se juega en la fase {2} de {3}."
+	}
+	"Wave %d: hold the hill until BLU's clock runs out, or destroy every robot."
+	{
+		"es"	"Oleada {1}: defended el punto hasta que acabe el tiempo de BLU, o destruid todos los robots."
+	}
+	"Wave %d: destroy every robot."
+	{
+		"es"	"Oleada {1}: destruid todos los robots."
+	}
+	"Wave %d: complete BLU's objective, or destroy every robot."
+	{
+		"es"	"Oleada {1}: cumplid el objetivo de BLU, o destruid todos los robots."
+	}
+	"Wave %d: BLU has %s to complete the objective, or destroy every robot."
+	{
+		"es"	"Oleada {1}: BLU tiene {2} para cumplir el objetivo o destruir todos los robots."
+	}
+	"Time is up! BLU did not complete the objective, so the wave starts again."
+	{
+		"es"	"¡Se acabó el tiempo! BLU no cumplió el objetivo, así que la oleada empieza de nuevo."
+	}
+	"Objective complete! %s wins wave %d. Get ready for wave %d."
+	{
+		"es"	"¡Objetivo cumplido! {1} gana la oleada {2}. Preparaos para la oleada {3}."
+	}
+	"Objective complete! %s wins the last wave and the mission."
+	{
+		"es"	"¡Objetivo cumplido! {1} gana la última oleada y la misión."
+	}
+	"The next control point is unlocked. Capture it!"
+	{
+		"es"	"El siguiente punto de control está abierto. ¡Capturadlo!"
+	}
+	"The next control point is locked. Robots to destroy before it opens: %d"
+	{
+		"es"	"El siguiente punto de control está bloqueado. Robots por destruir antes de que se abra: {1}"
+	}
+	"The robots' Hale boss is here! Health: %d"
+	{
+		"es"	"¡El jefe Hale de los robots está aquí! Salud: {1}"
+	}
+	"It wins the wave if it reaches your last area or kills all of you."
+	{
+		"es"	"Gana la oleada si llega a vuestra última zona o si os mata a todos."
+	}
+	"%s killed the robots' Hale boss! Its minions fall with it."
+	{
+		"es"	"¡{1} ha matado al jefe Hale de los robots! Sus secuaces caen con él."
+	}
+	"The robots' Hale boss is dead! Its minions fall with it."
+	{
+		"es"	"¡El jefe Hale de los robots ha muerto! Sus secuaces caen con él."
+	}
+	"You are infected! Fight with the robots, melee only, until the wave ends."
+	{
+		"es"	"¡Tienes la infección! Lucha con los robots, solo cuerpo a cuerpo, hasta que acabe la oleada."
+	}
+	"%s is infected! Humans left: %d"
+	{
+		"es"	"¡{1} tiene la infección! Humanos restantes: {2}"
+	}
+	"Every human is infected. The wave is lost!"
+	{
+		"es"	"Todos los humanos tienen la infección. ¡Oleada perdida!"
+	}
+	"Zombie Infection: destroy every robot."
+	{
+		"es"	"Infección Zombi: destruid todos los robots."
+	}
+	"Zombie Infection: survive for %s, or destroy every robot."
+	{
+		"es"	"Infección Zombi: sobrevivid {1}, o destruid todos los robots."
+	}
+	"Whoever dies joins the robots, melee only."
+	{
+		"es"	"Quien muere se une a los robots, solo cuerpo a cuerpo."
+	}
+	"Time is up: RED survived the infection!"
+	{
+		"es"	"Se acabó el tiempo: ¡RED sobrevivió a la infección!"
+	}
+	"The wave is over: you are cured and back on RED."
+	{
+		"es"	"La oleada ha terminado: tienes la cura y vuelves a RED."
+	}
+	"Humans switch to %s: the map loads again in 5 seconds, and the mission starts from wave 1."
+	{
+		"es"	"Los humanos pasan a {1}: el mapa se recarga en 5 segundos y la misión empieza en la oleada 1."
+	}
+	"This map does not run AOT missions."
+	{
+		"es"	"Este mapa no tiene misiones de AOT."
+	}
+	"The mission menu could not open now. Close any other menu and type !missions again."
+	{
+		"es"	"El menú de misiones no se ha podido abrir. Cierra cualquier otro menú y escribe !missions otra vez."
+	}
+	"%s is already running."
+	{
+		"es"	"{1} ya está en marcha."
+	}
+	"%s is not a mission this map can run. Type !missions for the list."
+	{
+		"es"	"{1} no es una misión de este mapa. Escribe !missions para ver la lista."
+	}
+	"%s could not be loaded; the mission stays. The server's error log says why."
+	{
+		"es"	"No se ha podido cargar {1}; la misión sigue igual. El registro de errores del servidor dice por qué."
+	}
+	"%s switched the mission to %s."
+	{
+		"es"	"{1} ha cambiado la misión a {2}."
+	}
+	"The mission is now %s."
+	{
+		"es"	"La misión ahora es {1}."
+	}
+	"Mission votes are off on this server."
+	{
+		"es"	"Las votaciones de misión están desactivadas en este servidor."
+	}
+	"The mission can change only between waves."
+	{
+		"es"	"La misión solo puede cambiar entre oleadas."
+	}
+	"A vote is already running."
+	{
+		"es"	"Ya hay una votación en marcha."
+	}
+	"The next vote is possible in %d s."
+	{
+		"es"	"La próxima votación será posible en {1} s."
+	}
+	"%s asks to switch the mission to %s: vote in the menu."
+	{
+		"es"	"{1} pide cambiar la misión a {2}: votad en el menú."
+	}
+	"The mission vote ended without a result; the mission stays."
+	{
+		"es"	"La votación de misión acabó sin resultado; la misión sigue igual."
+	}
+	"The mission vote failed: %d%% yes, %d%% needed."
+	{
+		"es"	"La votación de misión ha fallado: {1}%% de síes, hace falta {2}%%."
+	}
+	"The mission vote passed: %d%% yes."
+	{
+		"es"	"La votación de misión ha salido adelante: {1}%% de síes."
+	}
+	"A wave began during the vote: the mission switches when it ends."
+	{
+		"es"	"Empezó una oleada durante la votación: la misión cambiará cuando acabe."
+	}
+	"Wave won! The map goes back to its start for the next wave."
+	{
+		"es"	"¡Oleada ganada! El mapa vuelve a su inicio para la siguiente oleada."
+	}
+	"Your team gets the $%d left on the ground."
+	{
+		"es"	"Vuestro equipo recibe los ${1} que quedaban en el suelo."
+	}
+	"Humans play %s now. The mission goes on at wave %d, with your credits and upgrades."
+	{
+		"es"	"Los humanos juegan ahora en {1}. La misión sigue en la oleada {2}, con vuestros créditos y mejoras."
+	}
+	"A Tank is coming! Health: %d of %d. Players: %d"
+	{
+		"es"	"¡Viene un Tanque! Salud: {1} de {2}. Jugadores: {3}"
+	}
+	"The Tank's health changes: %d of %d. Players: %d"
+	{
+		"es"	"La salud del Tanque cambia: {1} de {2}. Jugadores: {3}"
+	}
+	"A Tank is coming! Health: %d of %d. Players: %d. Server: %s"
+	{
+		"es"	"¡Viene un Tanque! Salud: {1} de {2}. Jugadores: {3}. Servidor: {4}"
+	}
+	"The Tank's health changes: %d of %d. Players: %d. Server: %s"
+	{
+		"es"	"La salud del Tanque cambia: {1} de {2}. Jugadores: {3}. Servidor: {4}"
+	}
+	"All humans play %s here."
+	{
+		"es"	"Aquí todos los humanos juegan en {1}."
+	}
+	"The humans switch sides when this wave ends."
+	{
+		"es"	"Los humanos cambian de bando cuando acabe esta oleada."
+	}
+	"The mission goes on, with your credits and upgrades."
+	{
+		"es"	"La misión sigue, con vuestros créditos y mejoras."
+	}
+	"The map loads again then, and the mission starts from wave 1."
+	{
+		"es"	"Entonces el mapa se recarga y la misión empieza en la oleada 1."
+	}
+	"Humans cannot play BLU on this server. The server's error log says why."
+	{
+		"es"	"Los humanos no pueden jugar en BLU en este servidor. Su registro de errores dice por qué."
+	}
+	"Humans play RED on this map: it is made for robots on BLU."
+	{
+		"es"	"En este mapa los humanos juegan en RED: está hecho para robots en BLU."
+	}
+	"All humans play BLU: attack! Destroy every robot."
+	{
+		"es"	"Todos los humanos juegan en BLU: ¡atacad! Destruid todos los robots."
+	}
+	"All humans play BLU: attack! Complete the objective before the wave's clock runs out."
+	{
+		"es"	"Todos los humanos juegan en BLU: ¡atacad! Cumplid el objetivo antes de que acabe el tiempo de la oleada."
+	}
+	"All humans play BLU: defend BLU's base against RED's robots."
+	{
+		"es"	"Todos los humanos juegan en BLU: defended la base de BLU de los robots de RED."
+	}
+	"All humans play RED: defend against the robots."
+	{
+		"es"	"Todos los humanos juegan en RED: defendeos de los robots."
+	}
+	"Type !side to vote for all humans to play %s."
+	{
+		"es"	"Escribe !side para votar que todos los humanos jueguen en {1}."
+	}
+	"%s works on Mann vs. Machine maps only."
+	{
+		"es"	"{1} solo funciona en mapas de Mann vs. Machine."
+	}
+	"!side works only where all humans play one side."
+	{
+		"es"	"!side solo funciona donde todos los humanos juegan en un mismo bando."
+	}
+	"The humans switch to %s when this wave ends."
+	{
+		"es"	"Los humanos pasan a {1} cuando acabe esta oleada."
+	}
+	"%s switched the humans to %s."
+	{
+		"es"	"{1} ha pasado a los humanos a {2}."
+	}
+	"Side votes are off on this server."
+	{
+		"es"	"Las votaciones de bando están desactivadas en este servidor."
+	}
+	"Join RED or BLU to start a side vote."
+	{
+		"es"	"Únete a RED o BLU para iniciar una votación de bando."
+	}
+	"The side can switch only between waves."
+	{
+		"es"	"El bando solo puede cambiar entre oleadas."
+	}
+	"You can start another side vote in %d s."
+	{
+		"es"	"Podrás iniciar otra votación de bando en {1} s."
+	}
+	"The side vote could not start; try again in a moment."
+	{
+		"es"	"La votación de bando no ha podido empezar; prueba otra vez en un momento."
+	}
+	"%s asks for all humans to play %s: vote in the menu."
+	{
+		"es"	"{1} pide que todos los humanos jueguen en {2}: votad en el menú."
+	}
+	"Yes votes needed: %d of %d"
+	{
+		"es"	"Votos a favor necesarios: {1} de {2}"
+	}
+	"The side vote ended without a result; the humans keep their side."
+	{
+		"es"	"La votación de bando acabó sin resultado; los humanos siguen en su bando."
+	}
+	"The side vote failed: %d yes of %d players, %d needed."
+	{
+		"es"	"La votación de bando ha fallado: {1} síes de {2} jugadores, hacen falta {3}."
+	}
+	"The side vote passed, but the humans' side changed meanwhile."
+	{
+		"es"	"La votación de bando salió adelante, pero el bando de los humanos cambió mientras tanto."
+	}
+	"The side vote passed: %d yes of %d players."
+	{
+		"es"	"La votación de bando ha salido adelante: {1} síes de {2} jugadores."
+	}
+	"RED readies up and starts the wave. Ready on RED: %d of %d"
+	{
+		"es"	"RED se prepara e inicia la oleada. Listos en RED: {1} de {2}"
+	}
+	"All humans play RED from the end of this wave."
+	{
+		"es"	"Todos los humanos juegan en RED desde el final de esta oleada."
+	}
+	"You are on BLU already."
+	{
+		"es"	"Ya estás en BLU."
+	}
+	"BLU is full. Humans on BLU: %d of %d"
+	{
+		"es"	"BLU está lleno. Humanos en BLU: {1} de {2}"
+	}
+	"BLU opens when RED has more humans. Humans RED must keep: %d"
+	{
+		"es"	"BLU se abre cuando RED tenga más humanos. Humanos que RED debe conservar: {1}"
+	}
+	"RED is full. Most players on RED: %d"
+	{
+		"es"	"RED está lleno. Máximo de jugadores en RED: {1}"
+	}
+	"RED has no defender left: you defend now."
+	{
+		"es"	"RED se ha quedado sin defensores: ahora defiendes tú."
+	}
+	"BLU has too many humans: you are back on RED."
+	{
+		"es"	"BLU tiene demasiados humanos: vuelves a RED."
+	}
+	"RED needs more humans: you are back on RED."
+	{
+		"es"	"RED necesita más humanos: vuelves a RED."
+	}
+	"All humans play RED now."
+	{
+		"es"	"Todos los humanos juegan ahora en RED."
+	}
+	"Attack with the robots: type !blu to join BLU, !red to defend again."
+	{
+		"es"	"Ataca con los robots: escribe !blu para unirte a BLU y !red para volver a defender."
+	}
+	"Most humans on BLU: %d"
+	{
+		"es"	"Máximo de humanos en BLU: {1}"
+	}
+	"BLU's spawn opens when the wave starts."
+	{
+		"es"	"La base de BLU se abre cuando empiece la oleada."
+	}
+	"This point is locked."
+	{
+		"es"	"Este punto está bloqueado."
+	}
+	"Robots to destroy before it opens: %d"
+	{
+		"es"	"Robots por destruir antes de que se abra: {1}"
+	}
+	"The robots are coming for you!"
+	{
+		"es"	"¡Los robots vienen a por ti!"
+	}
+	"Kill it to win the wave!"
+	{
+		"es"	"¡Matadlo para ganar la oleada!"
+	}
+	"Overtime"
+	{
+		"es"	"Tiempo extra"
+	}
+	"Survive: %s"
+	{
+		"es"	"Sobrevivid: {1}"
+	}
+	"Humans left: %d"
+	{
+		"es"	"Humanos restantes: {1}"
+	}
+	"Missions on %s"
+	{
+		"es"	"Misiones en {1}"
+	}
+	"Running: %s"
+	{
+		"es"	"En marcha: {1}"
+	}
+	"Normal"
+	{
+		"es"	"Normal"
+	}
+	"Intermediate"
+	{
+		"es"	"Intermedia"
+	}
+	"Advanced"
+	{
+		"es"	"Avanzada"
+	}
+	"Expert"
+	{
+		"es"	"Expertos"
+	}
+	"Other"
+	{
+		"es"	"Otras"
+	}
+	"This map has no mission to switch to."
+	{
+		"es"	"Este mapa no tiene otra misión."
+	}
+	"waves: %d"
+	{
+		"es"	"oleadas: {1}"
+	}
+	"running"
+	{
+		"es"	"en marcha"
+	}
+	"Switch the mission to %s?"
+	{
+		"es"	"¿Cambiar la misión a {1}?"
+	}
+	"It starts at wave 1."
+	{
+		"es"	"Empieza en la oleada 1."
+	}
+	"Yes"
+	{
+		"es"	"Sí"
+	}
+	"No"
+	{
+		"es"	"No"
+	}
+	"All humans switch to %s?"
+	{
+		"es"	"¿Todos los humanos pasan a {1}?"
+	}
+	"You attack."
+	{
+		"es"	"Atacáis."
+	}
+	"You defend."
+	{
+		"es"	"Defendéis."
+	}
+	"The wave, your credits and your upgrades stay."
+	{
+		"es"	"La oleada, vuestros créditos y vuestras mejoras se mantienen."
+	}
+	"The map loads again, and the mission starts from wave 1."
+	{
+		"es"	"El mapa se recarga y la misión empieza en la oleada 1."
+	}
+	"The answer is in your console."
+	{
+		"es"	"La respuesta está en tu consola."
+	}
+}

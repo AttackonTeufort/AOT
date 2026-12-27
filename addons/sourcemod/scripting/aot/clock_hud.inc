@@ -66,10 +66,7 @@ void TickAotClockHud()
         ClearAotClockHud();
         return;
     }
-    char bluText[32];
-    char redText[32];
-    FormatAotClock("BLU", blu, bluText, sizeof(bluText));
-    FormatAotClock("RED", red, redText, sizeof(redText));
+    char text[64];
     bool both = blu != -1 && red != -1;
     for (int client = 1; client <= MaxClients; client++)
     {
@@ -81,12 +78,14 @@ void TickAotClockHud()
         {
             // TF2's HUD blue and red (TanLight's neighbours in ClientScheme).
             SetHudTextParams(both ? AOT_CLOCK_HUD_BLU_X : -1.0, AOT_CLOCK_HUD_Y, AOT_CLOCK_HUD_HOLD, 153, 204, 255, 255, 0, 0.0, 0.0, 0.0);
-            ShowSyncHudText(client, g_AotClockHudBlu, "%s", bluText);
+            FormatAotClock(client, "BLU", blu, text, sizeof(text));
+            ShowSyncHudText(client, g_AotClockHudBlu, "%s", text);
         }
         if (red != -1)
         {
             SetHudTextParams(both ? AOT_CLOCK_HUD_RED_X : -1.0, AOT_CLOCK_HUD_Y, AOT_CLOCK_HUD_HOLD, 255, 110, 100, 255, 0, 0.0, 0.0, 0.0);
-            ShowSyncHudText(client, g_AotClockHudRed, "%s", redText);
+            FormatAotClock(client, "RED", red, text, sizeof(text));
+            ShowSyncHudText(client, g_AotClockHudRed, "%s", text);
         }
     }
     if (!g_AotClockHudShown)
@@ -137,7 +136,8 @@ int GetAotShownClock(int clock)
     return RoundToFloor(left);
 }
 
-void FormatAotClock(const char[] team, int seconds, char[] text, int maxlen)
+// "BLU 3:20", or "BLU Overtime" in the player's language.
+void FormatAotClock(int client, const char[] team, int seconds, char[] text, int maxlen)
 {
     if (seconds < 0)
     {
@@ -145,7 +145,9 @@ void FormatAotClock(const char[] team, int seconds, char[] text, int maxlen)
     }
     else if (seconds == 0)
     {
-        FormatEx(text, maxlen, "%s Overtime", team);
+        char overtime[48];
+        AotText(client, overtime, sizeof(overtime), "Overtime");
+        FormatEx(text, maxlen, "%s %s", team, overtime);
     }
     else
     {

@@ -96,13 +96,13 @@ public void Frame_AotAttackWaveWon()
     {
         LogMessage("AOT: %s won wave %d of %d on %s (%s, $%d collected); wave %d is next", team, wave, waves, g_AotMap, g_AotAttackWonBy, cash, wave + 1);
         AotTrace("aot_attack_won", "objective=%s wave=%d next=%d cash=%d", g_AotAttackWonBy, wave, wave + 1, cash);
-        PrintToChatAll("[AOT] Objective complete! %s wins wave %d. Get ready for wave %d.", team, wave, wave + 1);
+        AotChatAll("Objective complete! %s wins wave %d. Get ready for wave %d.", team, wave, wave + 1);
     }
     else
     {
         LogMessage("AOT: %s won the last wave (%d) on %s (%s, $%d collected); the mission is complete", team, wave, g_AotMap, g_AotAttackWonBy, cash);
         AotTrace("aot_attack_won", "objective=%s wave=%d next=0 cash=%d", g_AotAttackWonBy, wave, cash);
-        PrintToChatAll("[AOT] Objective complete! %s wins the last wave and the mission.", team);
+        AotChatAll("Objective complete! %s wins the last wave and the mission.", team);
     }
     if (wave < waves && HasAotStages() && GetAotStageOfWave(wave + 1) != GetAotStage())
     {

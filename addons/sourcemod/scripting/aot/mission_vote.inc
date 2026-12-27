@@ -134,192 +134,7 @@ public Action Command_AotMission(int client, int args)
     return AotDevDone(client);
 }
 
-// ---- sm_mission: the menu ----------------------------------------------------------
-
-public Action Command_Mission(int client, int args)
-{
-    if (client == 0)
-    {
-        ReplyToCommand(client, "[AOT] sm_mission is a menu for players; the server uses sm_aot_missions and sm_aot_mission");
-    }
-    else if (!g_AotPlanned)
-    {
-        ReplyToCommand(client, "[AOT] This map does not run AOT missions.");
-    }
-    else if (args > 0)
-    {
-        char mission[AOT_MAX_MISSION];
-        GetCmdArg(1, mission, sizeof(mission));
-        TrimString(mission);
-        ChooseAotMission(client, mission);
-    }
-    else
-    {
-        ShowAotTierMenu(client);
-    }
-    return Plugin_Handled;
-}
-
-// Chat says so when a menu cannot open; without it a player only sees nothing
-// happen.
-// SourceMod shows bots no menu, so for one, which only the host check sends
-// here, the server console says what it would have seen.
-void OpenAotMissionMenu(Menu menu, int client)
-{
-    if (IsFakeClient(client))
-    {
-        PrintToServer("[AOT] mission menu for a bot: %d choices", menu.ItemCount);
-        delete menu;
-        return;
-    }
-    if (!menu.Display(client, MENU_TIME_FOREVER) && IsClientInGame(client))
-    {
-        PrintToChat(client, "[AOT] The mission menu could not open now. Close any other menu and type !mission again.");
-    }
-}
-
-void ShowAotTierMenu(int client)
-{
-    OpenAotMissionMenu(BuildAotTierMenu(), client);
-}
-
-// The menu of the tiers this map has missions of.
-Menu BuildAotTierMenu()
-{
-    int counts[sizeof(g_AotTierNames)];
-    ArrayList entries = GetAotMenuMissions();
-    AotCatalogEntry entry;
-    for (int index = 0; index < entries.Length; index++)
-    {
-        entries.GetArray(index, entry);
-        counts[GetAotTierRank(entry.tier)]++;
-    }
-    char running[AOT_MISSION_LABEL];
-    GetAotMissionLabel(g_AotPopfile, running, sizeof(running));
-    Menu menu = new Menu(Menu_AotTiers);
-    menu.SetTitle("Missions on %s\nRunning: %s", g_AotMap, running);
-    char info[8];
-    char text[64];
-    char tier[32];
-    for (int rank = 0; rank < sizeof(counts); rank++)
-    {
-        if (counts[rank] > 0)
-        {
-            IntToString(rank, info, sizeof(info));
-            GetAotTierName(rank, tier, sizeof(tier));
-            FormatEx(text, sizeof(text), "%s (%d)", tier, counts[rank]);
-            menu.AddItem(info, text);
-        }
-    }
-    if (entries.Length == 0)
-    {
-        menu.AddItem("", "This map has no mission to switch to", ITEMDRAW_DISABLED);
-    }
-    delete entries;
-    return menu;
-}
-
-public int Menu_AotTiers(Menu menu, MenuAction action, int client, int item)
-{
-    if (action == MenuAction_End)
-    {
-        delete menu;
-    }
-    else if (action == MenuAction_Select)
-    {
-        char info[8];
-        menu.GetItem(item, info, sizeof(info));
-        ShowAotTierMissions(client, StringToInt(info));
-    }
-    return 0;
-}
-
-void ShowAotTierMissions(int client, int rank)
-{
-    OpenAotMissionMenu(BuildAotTierMissions(rank), client);
-}
-
-// The menu of one tier's missions; the running one cannot be picked.
-Menu BuildAotTierMissions(int rank)
-{
-    char tier[32];
-    GetAotTierName(rank, tier, sizeof(tier));
-    Menu menu = new Menu(Menu_AotMissions);
-    menu.SetTitle("%s missions on %s", tier, g_AotMap);
-    menu.ExitBackButton = true;
-    ArrayList entries = GetAotMenuMissions();
-    AotCatalogEntry entry;
-    char label[AOT_MISSION_LABEL];
-    char text[128];
-    for (int index = 0; index < entries.Length; index++)
-    {
-        entries.GetArray(index, entry);
-        if (GetAotTierRank(entry.tier) != rank)
-        {
-            continue;
-        }
-        FormatAotEntryLabel(entry, label, sizeof(label));
-        bool running = IsAotRunningMission(entry.name);
-        if (entry.waves > 0)
-        {
-            FormatEx(text, sizeof(text), "%s (%d waves)%s", label, entry.waves, running ? ", running" : "");
-        }
-        else
-        {
-            FormatEx(text, sizeof(text), "%s%s", label, running ? ", running" : "");
-        }
-        menu.AddItem(entry.name, text, running ? ITEMDRAW_DISABLED : ITEMDRAW_DEFAULT);
-    }
-    delete entries;
-    return menu;
-}
-
-public int Menu_AotMissions(Menu menu, MenuAction action, int client, int item)
-{
-    if (action == MenuAction_End)
-    {
-        delete menu;
-    }
-    else if (action == MenuAction_Cancel && item == MenuCancel_ExitBack)
-    {
-        ShowAotTierMenu(client);
-    }
-    else if (action == MenuAction_Select)
-    {
-        char mission[AOT_MAX_MISSION];
-        menu.GetItem(item, mission, sizeof(mission));
-        ChooseAotMission(client, mission);
-    }
-    return 0;
-}
-
-// A player picked a mission: an admin switches to it, anyone else asks for
-// a vote.
-void ChooseAotMission(int client, const char[] mission)
-{
-    char label[AOT_MISSION_LABEL];
-    GetAotMissionLabel(mission, label, sizeof(label));
-    if (!g_AotPlanned)
-    {
-        PrintToChat(client, "[AOT] This map does not run AOT missions.");
-    }
-    else if (IsAotRunningMission(mission))
-    {
-        PrintToChat(client, "[AOT] %s is already running.", label);
-    }
-    else if (!IsAotMissionOnMap(mission, g_AotMap))
-    {
-        PrintToChat(client, "[AOT] %s is not a mission %s can run. sm_aot_missions lists them.", mission, g_AotMap);
-    }
-    else if (CheckCommandAccess(client, "sm_aot_mission", ADMFLAG_CHANGEMAP))
-    {
-        SwitchAotMission(client, mission);
-    }
-    else
-    {
-        StartAotMissionVote(client, mission);
-    }
-}
+// ---- The switch ---------------------------------------------------------------------
 
 // Switches now; client 0 for a passed vote.
 bool SwitchAotMission(int client, const char[] mission)
@@ -328,17 +143,19 @@ bool SwitchAotMission(int client, const char[] mission)
     GetAotMissionLabel(mission, label, sizeof(label));
     if (!LoadAotMission(mission))
     {
-        PrintToChatAll("[AOT] %s could not be loaded; the mission stays. The server's error log says why.", label);
+        AotChatAll("%s could not be loaded; the mission stays. The server's error log says why.", label);
         return false;
     }
     CancelAotMissionVote();
     if (client != 0 && IsClientInGame(client))
     {
-        PrintToChatAll("[AOT] %N switched the mission to %s.", client, label);
+        char name[AOT_SHOWN_NAME];
+        GetAotShownName(client, name, sizeof(name));
+        AotChatAll("%s switched the mission to %s.", name, label);
     }
     else
     {
-        PrintToChatAll("[AOT] The mission is now %s.", label);
+        AotChatAll("The mission is now %s.", label);
     }
     return true;
 }
@@ -350,26 +167,26 @@ void StartAotMissionVote(int client, const char[] mission)
     int delay = CheckVoteDelay();
     if (!g_CvarAotMissionVote.BoolValue)
     {
-        PrintToChat(client, "[AOT] Mission votes are off on this server.");
+        AotChat(client, "Mission votes are off on this server.");
     }
     else if (IsAotWaveRunning())
     {
-        PrintToChat(client, "[AOT] The mission can change only between waves.");
+        AotChat(client, "The mission can change only between waves.");
     }
     else if (IsVoteInProgress())
     {
-        PrintToChat(client, "[AOT] A vote is already running.");
+        AotChat(client, "A vote is already running.");
     }
     else if (delay > 0)
     {
-        PrintToChat(client, "[AOT] Wait %d seconds before the next vote.", delay);
+        AotChat(client, "The next vote is possible in %d s.", delay);
     }
     else
     {
         char label[AOT_MISSION_LABEL];
         GetAotMissionLabel(mission, label, sizeof(label));
-        Menu vote = new Menu(Menu_AotMissionVote, MenuAction_End | MenuAction_VoteEnd | MenuAction_VoteCancel);
-        vote.SetTitle("Switch the mission to %s?\n(it starts at wave 1)", label);
+        Menu vote = new Menu(Menu_AotMissionVote, MenuAction_End | MenuAction_VoteEnd | MenuAction_VoteCancel | MenuAction_Display | MenuAction_DisplayItem);
+        vote.SetTitle("%s", label);
         vote.AddItem("yes", "Yes");
         vote.AddItem("no", "No");
         vote.ExitButton = false;
@@ -377,8 +194,23 @@ void StartAotMissionVote(int client, const char[] mission)
         strcopy(g_AotVoteMap, sizeof(g_AotVoteMap), g_AotMap);
         g_AotVotePending = false;
         vote.DisplayVoteToAll(AOT_MISSION_VOTE_TIME);
-        PrintToChatAll("[AOT] %N asks to switch the mission to %s: vote in the menu.", client, label);
+        char name[AOT_SHOWN_NAME];
+        GetAotShownName(client, name, sizeof(name));
+        AotChatAll("%s asks to switch the mission to %s: vote in the menu.", name, label);
     }
+}
+
+void ShowAotMissionVoteTitle(int client, any panel)
+{
+    char label[AOT_MISSION_LABEL];
+    GetAotMissionLabel(g_AotVoteMission, label, sizeof(label));
+    char ask[AOT_MENU_TITLE];
+    char start[128];
+    AotText(client, ask, sizeof(ask), "Switch the mission to %s?", label);
+    AotText(client, start, sizeof(start), "It starts at wave 1.");
+    char title[AOT_MENU_TITLE + 136];
+    FormatEx(title, sizeof(title), "%s%s%s\n ", ask, AOT_GAP, start);
+    SetAotVoteTitle(panel, title);
 }
 
 public int Menu_AotMissionVote(Menu menu, MenuAction action, int param1, int param2)
@@ -387,9 +219,17 @@ public int Menu_AotMissionVote(Menu menu, MenuAction action, int param1, int par
     {
         delete menu;
     }
+    else if (action == MenuAction_Display)
+    {
+        ShowAotMissionVoteTitle(param1, param2);
+    }
+    else if (action == MenuAction_DisplayItem)
+    {
+        return DrawAotYesNo(param1, param2);
+    }
     else if (action == MenuAction_VoteCancel)
     {
-        PrintToChatAll("[AOT] The mission vote ended without a result; the mission stays.");
+        AotChatAll("The mission vote ended without a result; the mission stays.");
     }
     else if (action == MenuAction_VoteEnd)
     {
@@ -406,11 +246,11 @@ public int Menu_AotMissionVote(Menu menu, MenuAction action, int param1, int par
         float needed = g_CvarAotMissionVotePercent.FloatValue;
         if (yes < needed)
         {
-            PrintToChatAll("[AOT] The mission vote failed: %.0f%% yes, %.0f%% needed.", yes * 100.0, needed * 100.0);
+            AotChatAll("The mission vote failed: %d%% yes, %d%% needed.", RoundToNearest(yes * 100.0), RoundToNearest(needed * 100.0));
         }
         else
         {
-            PrintToChatAll("[AOT] The mission vote passed: %.0f%% yes.", yes * 100.0);
+            AotChatAll("The mission vote passed: %d%% yes.", RoundToNearest(yes * 100.0));
             ApplyAotVotedMission();
         }
     }
@@ -427,7 +267,7 @@ void ApplyAotVotedMission()
     {
         g_AotVotePending = true;
         g_AotVotePassedAt = GetGameTime();
-        PrintToChatAll("[AOT] A wave began during the vote: the mission switches when it ends.");
+        AotChatAll("A wave began during the vote: the mission switches when it ends.");
         return;
     }
     char mission[AOT_MAX_MISSION];

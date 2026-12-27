@@ -1,0 +1,456 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
+// Copyright (C) 2020-2026 Attack on Teufort contributors
+// Written by an AI and not checked by a native speaker: corrections are welcome.
+// Keep {1}, {2}: they are the values. tools/phrases.test.ts checks the lengths.
+
+"Phrases"
+{
+	"Wave %d is played on stage %d of %d."
+	{
+		"nl"	"Ronde {1} wordt gespeeld op fase {2} van {3}."
+	}
+	"Wave %d: hold the hill until BLU's clock runs out, or destroy every robot."
+	{
+		"nl"	"Ronde {1}: houd het punt vast tot de tijd van BLU om is, of vernietig alle robots."
+	}
+	"Wave %d: destroy every robot."
+	{
+		"nl"	"Ronde {1}: vernietig alle robots."
+	}
+	"Wave %d: complete BLU's objective, or destroy every robot."
+	{
+		"nl"	"Ronde {1}: voltooi het doel van BLU, of vernietig alle robots."
+	}
+	"Wave %d: BLU has %s to complete the objective, or destroy every robot."
+	{
+		"nl"	"Ronde {1}: BLU heeft {2} om het doel te voltooien of alle robots te vernietigen."
+	}
+	"Time is up! BLU did not complete the objective, so the wave starts again."
+	{
+		"nl"	"De tijd is om! BLU heeft het doel niet voltooid, dus de ronde begint opnieuw."
+	}
+	"Objective complete! %s wins wave %d. Get ready for wave %d."
+	{
+		"nl"	"Doel voltooid! {1} wint ronde {2}. Maak je klaar voor ronde {3}."
+	}
+	"Objective complete! %s wins the last wave and the mission."
+	{
+		"nl"	"Doel voltooid! {1} wint de laatste ronde en de missie."
+	}
+	"The next control point is unlocked. Capture it!"
+	{
+		"nl"	"De volgende controlepost is open. Verover hem!"
+	}
+	"The next control point is locked. Robots to destroy before it opens: %d"
+	{
+		"nl"	"De volgende controlepost is vergrendeld. Robots te vernietigen voor hij opengaat: {1}"
+	}
+	"The robots' Hale boss is here! Health: %d"
+	{
+		"nl"	"De Hale-baas van de robots is er! Levenspunten: {1}"
+	}
+	"It wins the wave if it reaches your last area or kills all of you."
+	{
+		"nl"	"Hij wint de ronde als hij jullie laatste gebied bereikt of jullie allemaal doodt."
+	}
+	"%s killed the robots' Hale boss! Its minions fall with it."
+	{
+		"nl"	"{1} heeft de Hale-baas van de robots gedood! Zijn handlangers vallen met hem."
+	}
+	"The robots' Hale boss is dead! Its minions fall with it."
+	{
+		"nl"	"De Hale-baas van de robots is dood! Zijn handlangers vallen met hem."
+	}
+	"You are infected! Fight with the robots, melee only, until the wave ends."
+	{
+		"nl"	"Je bent besmet! Vecht mee met de robots, alleen met slagwapens, tot de ronde eindigt."
+	}
+	"%s is infected! Humans left: %d"
+	{
+		"nl"	"{1} is besmet! Mensen over: {2}"
+	}
+	"Every human is infected. The wave is lost!"
+	{
+		"nl"	"Alle mensen zijn besmet. De ronde is verloren!"
+	}
+	"Zombie Infection: destroy every robot."
+	{
+		"nl"	"Zombie-infectie: vernietig alle robots."
+	}
+	"Zombie Infection: survive for %s, or destroy every robot."
+	{
+		"nl"	"Zombie-infectie: overleef {1}, of vernietig alle robots."
+	}
+	"Whoever dies joins the robots, melee only."
+	{
+		"nl"	"Wie sterft, gaat naar de robots en vecht alleen met slagwapens."
+	}
+	"Time is up: RED survived the infection!"
+	{
+		"nl"	"De tijd is om: RED heeft de infectie overleefd!"
+	}
+	"The wave is over: you are cured and back on RED."
+	{
+		"nl"	"De ronde is voorbij: je bent genezen en terug bij RED."
+	}
+	"Humans switch to %s: the map loads again in 5 seconds, and the mission starts from wave 1."
+	{
+		"nl"	"De mensen gaan naar {1}: de map laadt over 5 seconden opnieuw en de missie begint bij ronde 1."
+	}
+	"This map does not run AOT missions."
+	{
+		"nl"	"Deze map heeft geen AOT-missies."
+	}
+	"The mission menu could not open now. Close any other menu and type !missions again."
+	{
+		"nl"	"Het missiemenu kon nu niet openen. Sluit andere menu's en typ opnieuw !missions."
+	}
+	"%s is already running."
+	{
+		"nl"	"{1} is al bezig."
+	}
+	"%s is not a mission this map can run. Type !missions for the list."
+	{
+		"nl"	"{1} is geen missie van deze map. Typ !missions voor de lijst."
+	}
+	"%s could not be loaded; the mission stays. The server's error log says why."
+	{
+		"nl"	"{1} kon niet laden; de missie blijft. De reden staat in het foutenlogboek van de server."
+	}
+	"%s switched the mission to %s."
+	{
+		"nl"	"{1} heeft de missie veranderd in {2}."
+	}
+	"The mission is now %s."
+	{
+		"nl"	"De missie is nu {1}."
+	}
+	"Mission votes are off on this server."
+	{
+		"nl"	"Missiestemmingen staan uit op deze server."
+	}
+	"The mission can change only between waves."
+	{
+		"nl"	"De missie kan alleen tussen rondes veranderen."
+	}
+	"A vote is already running."
+	{
+		"nl"	"Er loopt al een stemming."
+	}
+	"The next vote is possible in %d s."
+	{
+		"nl"	"De volgende stemming kan over {1} s."
+	}
+	"%s asks to switch the mission to %s: vote in the menu."
+	{
+		"nl"	"{1} vraagt om de missie {2}: stem in het menu."
+	}
+	"The mission vote ended without a result; the mission stays."
+	{
+		"nl"	"De missiestemming eindigde zonder uitslag; de missie blijft."
+	}
+	"The mission vote failed: %d%% yes, %d%% needed."
+	{
+		"nl"	"De missiestemming is mislukt: {1}%% ja, {2}%% nodig."
+	}
+	"The mission vote passed: %d%% yes."
+	{
+		"nl"	"De missiestemming is aangenomen: {1}%% ja."
+	}
+	"A wave began during the vote: the mission switches when it ends."
+	{
+		"nl"	"Tijdens de stemming begon een ronde: de missie verandert als die eindigt."
+	}
+	"Wave won! The map goes back to its start for the next wave."
+	{
+		"nl"	"Ronde gewonnen! De map gaat terug naar het begin voor de volgende ronde."
+	}
+	"Your team gets the $%d left on the ground."
+	{
+		"nl"	"Jullie team krijgt de ${1} die nog op de grond lag."
+	}
+	"Humans play %s now. The mission goes on at wave %d, with your credits and upgrades."
+	{
+		"nl"	"De mensen spelen nu {1}. De missie gaat verder bij ronde {2}, met jullie credits en upgrades."
+	}
+	"A Tank is coming! Health: %d of %d. Players: %d"
+	{
+		"nl"	"Er komt een Tank aan! Levenspunten: {1} van {2}. Spelers: {3}"
+	}
+	"The Tank's health changes: %d of %d. Players: %d"
+	{
+		"nl"	"De levenspunten van de Tank veranderen: {1} van {2}. Spelers: {3}"
+	}
+	"A Tank is coming! Health: %d of %d. Players: %d. Server: %s"
+	{
+		"nl"	"Er komt een Tank aan! Levenspunten: {1} van {2}. Spelers: {3}. Server: {4}"
+	}
+	"The Tank's health changes: %d of %d. Players: %d. Server: %s"
+	{
+		"nl"	"De levenspunten van de Tank veranderen: {1} van {2}. Spelers: {3}. Server: {4}"
+	}
+	"All humans play %s here."
+	{
+		"nl"	"Alle mensen spelen hier {1}."
+	}
+	"The humans switch sides when this wave ends."
+	{
+		"nl"	"De mensen wisselen van kant als deze ronde eindigt."
+	}
+	"The mission goes on, with your credits and upgrades."
+	{
+		"nl"	"De missie gaat verder, met jullie credits en upgrades."
+	}
+	"The map loads again then, and the mission starts from wave 1."
+	{
+		"nl"	"De map laadt dan opnieuw en de missie begint bij ronde 1."
+	}
+	"Humans cannot play BLU on this server. The server's error log says why."
+	{
+		"nl"	"Mensen kunnen op deze server geen BLU spelen. De reden staat in het foutenlogboek van de server."
+	}
+	"Humans play RED on this map: it is made for robots on BLU."
+	{
+		"nl"	"Mensen spelen op deze map RED: hij is gemaakt voor robots bij BLU."
+	}
+	"All humans play BLU: attack! Destroy every robot."
+	{
+		"nl"	"Alle mensen spelen BLU: val aan! Vernietig alle robots."
+	}
+	"All humans play BLU: attack! Complete the objective before the wave's clock runs out."
+	{
+		"nl"	"Alle mensen spelen BLU: val aan! Voltooi het doel voor de tijd van de ronde om is."
+	}
+	"All humans play BLU: defend BLU's base against RED's robots."
+	{
+		"nl"	"Alle mensen spelen BLU: verdedig de basis van BLU tegen de robots van RED."
+	}
+	"All humans play RED: defend against the robots."
+	{
+		"nl"	"Alle mensen spelen RED: verdedig je tegen de robots."
+	}
+	"Type !side to vote for all humans to play %s."
+	{
+		"nl"	"Typ !side om te stemmen dat alle mensen {1} spelen."
+	}
+	"%s works on Mann vs. Machine maps only."
+	{
+		"nl"	"{1} werkt alleen op Mann vs. Machine-maps."
+	}
+	"!side works only where all humans play one side."
+	{
+		"nl"	"!side werkt alleen waar alle mensen aan één kant spelen."
+	}
+	"The humans switch to %s when this wave ends."
+	{
+		"nl"	"De mensen gaan naar {1} als deze ronde eindigt."
+	}
+	"%s switched the humans to %s."
+	{
+		"nl"	"{1} heeft de mensen naar {2} gezet."
+	}
+	"Side votes are off on this server."
+	{
+		"nl"	"Kantstemmingen staan uit op deze server."
+	}
+	"Join RED or BLU to start a side vote."
+	{
+		"nl"	"Ga bij RED of BLU om een kantstemming te starten."
+	}
+	"The side can switch only between waves."
+	{
+		"nl"	"De kant kan alleen tussen rondes wisselen."
+	}
+	"You can start another side vote in %d s."
+	{
+		"nl"	"Je kunt over {1} s een nieuwe kantstemming starten."
+	}
+	"The side vote could not start; try again in a moment."
+	{
+		"nl"	"De kantstemming kon niet starten; probeer het zo nog eens."
+	}
+	"%s asks for all humans to play %s: vote in the menu."
+	{
+		"nl"	"{1} vraagt of alle mensen {2} spelen: stem in het menu."
+	}
+	"Yes votes needed: %d of %d"
+	{
+		"nl"	"Ja-stemmen nodig: {1} van {2}"
+	}
+	"The side vote ended without a result; the humans keep their side."
+	{
+		"nl"	"De kantstemming eindigde zonder uitslag; de mensen houden hun kant."
+	}
+	"The side vote failed: %d yes of %d players, %d needed."
+	{
+		"nl"	"De kantstemming is mislukt: {1} ja van {2} spelers, {3} nodig."
+	}
+	"The side vote passed, but the humans' side changed meanwhile."
+	{
+		"nl"	"De kantstemming is aangenomen, maar de kant van de mensen is intussen veranderd."
+	}
+	"The side vote passed: %d yes of %d players."
+	{
+		"nl"	"De kantstemming is aangenomen: {1} ja van {2} spelers."
+	}
+	"RED readies up and starts the wave. Ready on RED: %d of %d"
+	{
+		"nl"	"RED meldt zich klaar en start de ronde. Klaar bij RED: {1} van {2}"
+	}
+	"All humans play RED from the end of this wave."
+	{
+		"nl"	"Vanaf het einde van deze ronde spelen alle mensen RED."
+	}
+	"You are on BLU already."
+	{
+		"nl"	"Je zit al bij BLU."
+	}
+	"BLU is full. Humans on BLU: %d of %d"
+	{
+		"nl"	"BLU is vol. Mensen bij BLU: {1} van {2}"
+	}
+	"BLU opens when RED has more humans. Humans RED must keep: %d"
+	{
+		"nl"	"BLU gaat open als RED meer mensen heeft. Mensen die RED moet houden: {1}"
+	}
+	"RED is full. Most players on RED: %d"
+	{
+		"nl"	"RED is vol. Meeste spelers bij RED: {1}"
+	}
+	"RED has no defender left: you defend now."
+	{
+		"nl"	"RED heeft geen verdediger meer: jij verdedigt nu."
+	}
+	"BLU has too many humans: you are back on RED."
+	{
+		"nl"	"BLU heeft te veel mensen: je bent terug bij RED."
+	}
+	"RED needs more humans: you are back on RED."
+	{
+		"nl"	"RED heeft meer mensen nodig: je bent terug bij RED."
+	}
+	"All humans play RED now."
+	{
+		"nl"	"Alle mensen spelen nu RED."
+	}
+	"Attack with the robots: type !blu to join BLU, !red to defend again."
+	{
+		"nl"	"Val aan met de robots: typ !blu om bij BLU te gaan, !red om weer te verdedigen."
+	}
+	"Most humans on BLU: %d"
+	{
+		"nl"	"Meeste mensen bij BLU: {1}"
+	}
+	"BLU's spawn opens when the wave starts."
+	{
+		"nl"	"De spawn van BLU gaat open als de ronde begint."
+	}
+	"This point is locked."
+	{
+		"nl"	"Dit punt is vergrendeld."
+	}
+	"Robots to destroy before it opens: %d"
+	{
+		"nl"	"Robots te vernietigen voor het opengaat: {1}"
+	}
+	"The robots are coming for you!"
+	{
+		"nl"	"De robots komen op jou af!"
+	}
+	"Kill it to win the wave!"
+	{
+		"nl"	"Dood hem om de ronde te winnen!"
+	}
+	"Overtime"
+	{
+		"nl"	"Verlenging"
+	}
+	"Survive: %s"
+	{
+		"nl"	"Overleef: {1}"
+	}
+	"Humans left: %d"
+	{
+		"nl"	"Mensen over: {1}"
+	}
+	"Missions on %s"
+	{
+		"nl"	"Missies op {1}"
+	}
+	"Running: %s"
+	{
+		"nl"	"Bezig: {1}"
+	}
+	"Normal"
+	{
+		"nl"	"Normaal"
+	}
+	"Intermediate"
+	{
+		"nl"	"Gemiddeld"
+	}
+	"Advanced"
+	{
+		"nl"	"Gevorderd"
+	}
+	"Expert"
+	{
+		"nl"	"Expert"
+	}
+	"Other"
+	{
+		"nl"	"Overig"
+	}
+	"This map has no mission to switch to."
+	{
+		"nl"	"Deze map heeft geen andere missie."
+	}
+	"waves: %d"
+	{
+		"nl"	"rondes: {1}"
+	}
+	"running"
+	{
+		"nl"	"bezig"
+	}
+	"Switch the mission to %s?"
+	{
+		"nl"	"De missie veranderen in {1}?"
+	}
+	"It starts at wave 1."
+	{
+		"nl"	"Hij begint bij ronde 1."
+	}
+	"Yes"
+	{
+		"nl"	"Ja"
+	}
+	"No"
+	{
+		"nl"	"Nee"
+	}
+	"All humans switch to %s?"
+	{
+		"nl"	"Gaan alle mensen naar {1}?"
+	}
+	"You attack."
+	{
+		"nl"	"Jullie vallen aan."
+	}
+	"You defend."
+	{
+		"nl"	"Jullie verdedigen."
+	}
+	"The wave, your credits and your upgrades stay."
+	{
+		"nl"	"De ronde, jullie credits en jullie upgrades blijven."
+	}
+	"The map loads again, and the mission starts from wave 1."
+	{
+		"nl"	"De map laadt opnieuw en de missie begint bij ronde 1."
+	}
+	"The answer is in your console."
+	{
+		"nl"	"Het antwoord staat in je console."
+	}
+}

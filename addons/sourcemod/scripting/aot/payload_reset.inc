@@ -55,10 +55,6 @@
 #define AOT_CART_MOVED 0.001
 // The map can move it this far itself before the wave (Cactus Canyon's crane).
 #define AOT_CART_SETUP 0.05
-// TF2 caps a player's money here (CTFPlayer::AddCurrency).
-#if !defined AOT_MAX_CURRENCY
-    #define AOT_MAX_CURRENCY 30000
-#endif
 
 // AOT's restart is under way: from the round win to the next round start.
 bool g_AotCartResetting;
@@ -249,13 +245,10 @@ void RestartAotForCart(float progress, const char[] why)
     int cash = CollectAotLeftoverCash();
     LogMessage("AOT: wave won on %s; the round restarts to put the map back: %s ($%d left on the ground goes to the team)", g_AotMap, why, cash);
     AotTrace("aot_cart_reset", "wave=%d progress=%.3f cash=%d result=restart", GetAotWave(), progress, cash);
+    AotChatAll("Wave won! The map goes back to its start for the next wave.");
     if (cash > 0)
     {
-        PrintToChatAll("[AOT] Wave won! The map goes back to its start for the next wave. The $%d left on the ground is yours.", cash);
-    }
-    else
-    {
-        PrintToChatAll("[AOT] Wave won! The map goes back to its start for the next wave.");
+        AotChatAll("Your team gets the $%d left on the ground.", cash);
     }
     g_AotCartResetting = true;
     if (!WinAotRoundForBlu())
@@ -305,8 +298,7 @@ int CollectAotLeftoverCash()
     {
         if (IsClientInGame(client) && GetClientTeam(client) == GetAotDefendTeam())
         {
-            int currency = GetEntProp(client, Prop_Send, "m_nCurrency") + cash;
-            SetEntProp(client, Prop_Send, "m_nCurrency", currency > AOT_MAX_CURRENCY ? AOT_MAX_CURRENCY : currency);
+            PayAotMoney(client, cash);
         }
     }
     AotTrace("aot_leftover_cash", "result=collected cash=%d tick=%d", cash, tick);

@@ -95,30 +95,38 @@ void ApplyAotTankScale(int tank, int row, bool spawn)
         spawn ? "spawn" : "change", players, server, scale, damage, health, max, base);
     if (IsAotTankScaled())
     {
-        char where[40];
-        GetAotTankServerName(server, where, sizeof(where));
-        PrintToChatAll("[AOT] %s: %d of %d health for %d player%s%s.", spawn ? "A Tank is coming" : "Tank health changes",
-            health, max, players, players == 1 ? "" : "s", where);
+        TellAotTankHealth(spawn, health, max, players, server);
     }
 }
 
-// How the chat names the server's multiplier: " on this x1000 server", or
-// nothing on a normal server.
-static void GetAotTankServerName(float server, char[] where, int size)
+// The chat line; a server with a multiplier (x10, x1000 or its own) names it.
+static void TellAotTankHealth(bool spawn, int health, int max, int players, float server)
 {
-    where[0] = '\0';
     if (server == 1.0)
     {
+        if (spawn)
+        {
+            AotChatAll("A Tank is coming! Health: %d of %d. Players: %d", health, max, players);
+            return;
+        }
+        AotChatAll("The Tank's health changes: %d of %d. Players: %d", health, max, players);
         return;
     }
+    char times[16];
     if (g_CvarAotTankServerScale.FloatValue > 0.0)
     {
-        Format(where, size, " (server multiplier x%.1f)", server);
+        FormatEx(times, sizeof(times), "x%.1f", server);
     }
     else
     {
-        strcopy(where, size, IsAotTankModOn("tf2x1000_enabled") ? " on this x1000 server" : " on this x10 server");
+        strcopy(times, sizeof(times), IsAotTankModOn("tf2x1000_enabled") ? "x1000" : "x10");
     }
+    if (spawn)
+    {
+        AotChatAll("A Tank is coming! Health: %d of %d. Players: %d. Server: %s", health, max, players, times);
+        return;
+    }
+    AotChatAll("The Tank's health changes: %d of %d. Players: %d. Server: %s", health, max, players, times);
 }
 
 // A Tank's hit (it, or what it fired) on a player or building: true when

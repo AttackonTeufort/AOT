@@ -55,7 +55,7 @@ void KeepAotWaveDefended()
         return;
     }
     AotTrace("red_empty", "client=%d blu=%d", latest, CountAotHumans(view_as<int>(TFTeam_Blue)));
-    MoveAotHumanToRed(latest, "RED has no defender left; you defend now.");
+    MoveAotHumanToRed(latest, "RED has no defender left: you defend now.");
 }
 
 // Between waves: a lowered aot_blu_humans_max, or RED short of humans (a RED
@@ -72,14 +72,14 @@ void KeepAotTeamLimits()
         {
             return;
         }
-        char why[128];
+        char why[64];
         if (blu > max)
         {
-            FormatEx(why, sizeof(why), "BLU takes %d human%s now; you are back on RED.", max, max == 1 ? "" : "s");
+            strcopy(why, sizeof(why), "BLU has too many humans: you are back on RED.");
         }
         else if (CountAotHumans(view_as<int>(TFTeam_Red)) < min)
         {
-            FormatEx(why, sizeof(why), "RED needs %d human%s; you are back on RED.", min, min == 1 ? "" : "s");
+            strcopy(why, sizeof(why), "RED needs more humans: you are back on RED.");
         }
         else
         {
@@ -126,7 +126,7 @@ void OnAotTeamsModeChanged(int newMode)
         g_AotWantsBlu[client] = false;
         if (IsAotBluHuman(client))
         {
-            MoveAotHumanToRed(client, "Humans defend on RED now (aot_mode defend).");
+            MoveAotHumanToRed(client, "All humans play RED now.");
         }
     }
 }
@@ -161,7 +161,7 @@ public void Frame_AotReturnBluHumans(any data)
         }
         if (!AotModeAllowsBluHumans())
         {
-            MoveAotHumanToRed(client, IsAotTeamMode() ? "All humans play RED now." : "Humans defend on RED now (aot_mode defend).");
+            MoveAotHumanToRed(client, "All humans play RED now.");
             continue;
         }
         GiveAotRedWallet(client);

@@ -124,7 +124,7 @@ public Action Timer_AotAttackTimerStart(Handle handle, any serial)
     if (IsAotKothWanted())
     {
         AotTrace("aot_attack_clock", "wave=%d seconds=0 source=koth", GetAotWave());
-        PrintToChatAll("[AOT] Wave %d: hold the hill until BLU's clock runs out. Or destroy every robot.", GetAotWave());
+        AotChatAll("Wave %d: hold the hill until BLU's clock runs out, or destroy every robot.", GetAotWave());
         return Plugin_Stop;
     }
     char source[8] = "map";
@@ -137,7 +137,14 @@ public Action Timer_AotAttackTimerStart(Handle handle, any serial)
         if (timer == -1)
         {
             AotTrace("aot_attack_clock", "wave=%d seconds=0 source=none", GetAotWave());
-            PrintToChatAll("[AOT] Wave %d: %sestroy every robot.", GetAotWave(), IsAotRobotsOnlyMap() ? "d" : "complete BLU's objective. Or d");
+            if (IsAotRobotsOnlyMap())
+            {
+                AotChatAll("Wave %d: destroy every robot.", GetAotWave());
+            }
+            else
+            {
+                AotChatAll("Wave %d: complete BLU's objective, or destroy every robot.", GetAotWave());
+            }
             return Plugin_Stop;
         }
         g_AotAttackTimer = AotEntRef(timer);
@@ -168,7 +175,9 @@ public Action Timer_AotAttackTimerStart(Handle handle, any serial)
     GetEntPropString(timer, Prop_Data, "m_iName", name, sizeof(name));
     LogMessage("AOT: BLU has %d s in wave %d on %s (%s \"%s\")", seconds, GetAotWave(), g_AotMap, source[0] == 'm' ? "the map's timer" : "AOT's timer, the map has none:", name);
     AotTrace("aot_attack_clock", "wave=%d seconds=%d source=%s setup=%d timer=%s", GetAotWave(), seconds, source, setup, name);
-    PrintToChatAll("[AOT] Wave %d: BLU has %d:%02d to complete the objective. Or destroy every robot.", GetAotWave(), seconds / 60, seconds % 60);
+    char time[16];
+    FormatEx(time, sizeof(time), "%d:%02d", seconds / 60, seconds % 60);
+    AotChatAll("Wave %d: BLU has %s to complete the objective, or destroy every robot.", GetAotWave(), time);
     return Plugin_Stop;
 }
 
@@ -282,7 +291,7 @@ void LoseAotAttackWave()
     g_AotObjectiveReached = true;
     LogMessage("AOT: BLU's time ran out on %s in wave %d; the wave is lost", g_AotMap, GetAotWave());
     AotTrace("aot_attack_lost", "wave=%d", GetAotWave());
-    PrintToChatAll("[AOT] Time is up! BLU did not complete the objective, so the wave starts again.");
+    AotChatAll("Time is up! BLU did not complete the objective, so the wave starts again.");
     WinAotRoundForBlu();
 }
 

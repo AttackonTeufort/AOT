@@ -97,13 +97,16 @@ void StartAotZiClock()
     {
         LogMessage("AOT: Zombie Infection wave %d on %s: the map has no infection timer, so RED wins by destroying every robot; a human killed joins the robots",
             GetAotWave(), g_AotMap);
-        PrintToChatAll("[AOT] Zombie Infection: destroy every robot. Whoever dies joins the robots, melee only.");
+        AotChatAll("Zombie Infection: destroy every robot.");
+        AotChatAll("Whoever dies joins the robots, melee only.");
         return;
     }
     LogMessage("AOT: Zombie Infection wave %d on %s: RED wins by surviving %d s (\"%s\") or destroying every robot; a human killed joins the robots",
         GetAotWave(), g_AotMap, seconds, name);
-    PrintToChatAll("[AOT] Zombie Infection: survive %d:%02d or destroy every robot. Whoever dies joins the robots, melee only.", seconds / 60,
-        seconds % 60);
+    char time[16];
+    FormatEx(time, sizeof(time), "%d:%02d", seconds / 60, seconds % 60);
+    AotChatAll("Zombie Infection: survive for %s, or destroy every robot.", time);
+    AotChatAll("Whoever dies joins the robots, melee only.");
 }
 
 // On the tick in a wave: the clock on everybody's screen, and the win at zero.
@@ -124,28 +127,29 @@ void TickAotZiClock(int humans)
     LogMessage("AOT: RED survived the infection for %d s in wave %d on %s with %d human%s left; RED wins the wave", g_AotZiClockLength,
         GetAotWave(), g_AotMap, humans, humans == 1 ? "" : "s");
     AotTrace("aot_zi_won", "by=timer wave=%d seconds=%d red=%d infected=%d", GetAotWave(), g_AotZiClockLength, humans, CountAotZiInfected(false));
-    PrintToChatAll("[AOT] Time is up: RED survived the infection!");
+    AotChatAll("Time is up: RED survived the infection!");
     WinAotAttackWave(AOT_ZI_TIMER_WIN);
 }
 
 void ShowAotZiHud(int left, int humans)
 {
-    char text[64];
-    if (left >= 0)
-    {
-        FormatEx(text, sizeof(text), "Survive %d:%02d  |  %d human%s left", left / 60, left % 60, humans, humans == 1 ? "" : "s");
-    }
-    else
-    {
-        FormatEx(text, sizeof(text), "%d human%s left", humans, humans == 1 ? "" : "s");
-    }
+    char time[16];
+    char goal[64];
+    char count[64];
+    FormatEx(time, sizeof(time), "%d:%02d", left / 60, left % 60);
     for (int client = 1; client <= MaxClients; client++)
     {
         if (IsClientInGame(client) && !IsFakeClient(client))
         {
+            goal[0] = '\0';
+            if (left >= 0)
+            {
+                AotText(client, goal, sizeof(goal), "Survive: %s", time);
+            }
+            AotText(client, count, sizeof(count), "Humans left: %d", humans);
             // TF2's HUD red (clock_hud.inc).
             SetHudTextParams(-1.0, AOT_ZI_HUD_Y, AOT_ZI_HUD_HOLD, 255, 110, 100, 255, 0, 0.0, 0.0, 0.0);
-            ShowSyncHudText(client, g_AotZiHud, "%s", text);
+            ShowSyncHudText(client, g_AotZiHud, "%s%s%s", goal, goal[0] == '\0' ? "" : AOT_GAP, count);
         }
     }
 }

@@ -7,7 +7,7 @@
 // The pre-commit hook (.githooks/pre-commit, turned on by `bun run hooks`)
 // runs the first form; tools/ci.ts runs the second on every source file.
 // Mission files, the upstream templates, lock files, license texts,
-// generated data and binary files (pictures, models, fonts) are not code, and are skipped.
+// generated data, tables of texts and binary files (pictures, models, fonts) are not code, and are skipped.
 import { spawnSync } from "node:child_process";
 import { existsSync, readFileSync } from "node:fs";
 
@@ -23,6 +23,8 @@ const SKIP = [
 	// Written by tools: the mission list (tools/mission-catalog.ts) and JSON data.
 	/^addons\/sourcemod\/configs\/aot\/missions\.cfg$/,
 	/\.json$/,
+	// The plugin's texts: a table with four or five lines for each one.
+	/^addons\/sourcemod\/translations\//,
 ];
 
 export type Over = { lines: number; path: string };

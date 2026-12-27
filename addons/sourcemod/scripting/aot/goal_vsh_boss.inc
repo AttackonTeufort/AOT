@@ -242,12 +242,28 @@ void MakeAotVshBoss(int client)
     KeepAotVshBossSize(client);
 
     EmitGameSoundToAll("MVM.GiantHeavyEntrance", client);
-    PrintCenterTextAll("The robots' Hale is here: %d health. Kill it to win the wave!", health);
-    PrintToChatAll("\x04[AOT]\x01 The robots' Hale boss is here with %d health. It wins the wave if it reaches your last area or wipes you out.", health);
+    AnnounceAotVshBoss(health);
     LogMessage("AOT: %N becomes the boss of wave %d on %s: %d health (%d for six humans, scale %.2f for %d humans and server x%.2f), damage x%.2f",
         client, GetAotWave(), g_AotMap, health, AOT_VSH_HEALTH, scale, players, server, g_AotVshDamageScale);
     AotTrace("aot_vsh_boss", "client=%d userid=%d class=%d giant=%d health=%d base=%d players=%d server=%.2f scale=%.2f damage=%.2f",
         client, g_AotVshBoss, class, giant ? 1 : 0, health, AOT_VSH_HEALTH, players, server, scale, g_AotVshDamageScale);
+}
+
+void AnnounceAotVshBoss(int health)
+{
+    char here[128];
+    char kill[128];
+    for (int client = 1; client <= MaxClients; client++)
+    {
+        if (IsAotReader(client))
+        {
+            AotText(client, here, sizeof(here), "The robots' Hale boss is here! Health: %d", health);
+            AotText(client, kill, sizeof(kill), "Kill it to win the wave!");
+            PrintCenterText(client, "%s%s%s", here, AOT_GAP, kill);
+        }
+    }
+    AotChatAll("The robots' Hale boss is here! Health: %d", health);
+    AotChatAll("It wins the wave if it reaches your last area or kills all of you.");
 }
 
 // Its health once its attributes hold, and what TF2 then gives as its most.
@@ -328,11 +344,13 @@ void EndAotVshBoss(int killer, const char[] why)
     bool human = killer > 0 && killer <= MaxClients && IsClientInGame(killer);
     if (human)
     {
-        PrintToChatAll("\x04[AOT]\x01 %N killed the robots' Hale boss! Its minions fall with it.", killer);
+        char name[AOT_SHOWN_NAME];
+        GetAotShownName(killer, name, sizeof(name));
+        AotChatAll("%s killed the robots' Hale boss! Its minions fall with it.", name);
     }
     else
     {
-        PrintToChatAll("\x04[AOT]\x01 The robots' Hale boss is dead! Its minions fall with it.");
+        AotChatAll("The robots' Hale boss is dead! Its minions fall with it.");
     }
     LogMessage("AOT: the boss of wave %d on %s is %s by %s; %d robots fall with it", GetAotWave(), g_AotMap, why,
         human ? "a human" : "the world", felled);

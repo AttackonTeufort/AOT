@@ -180,8 +180,10 @@ void InfectAotZiHuman(int client, int left)
         left == 1 ? "" : "s");
     AotTrace("aot_zi_infect", "client=%d wave=%d team=%d red_left=%d infected=%d", client, GetAotWave(), GetClientTeam(client), left,
         CountAotZiInfected(false));
-    PrintToChat(client, "[AOT] You are infected! You fight with the robots, melee only, until the wave ends.");
-    PrintToChatAll("[AOT] %N is infected! %d human%s left.", client, left, left == 1 ? "" : "s");
+    AotChat(client, "You are infected! Fight with the robots, melee only, until the wave ends.");
+    char name[AOT_SHOWN_NAME];
+    GetAotShownName(client, name, sizeof(name));
+    AotChatAll("%s is infected! Humans left: %d", name, left);
 }
 
 // The last human on RED was killed: every human is infected.
@@ -189,7 +191,7 @@ void LoseAotZiWave(int client)
 {
     LogMessage("AOT: every human is infected in wave %d on %s (%d infected); RED loses the wave", GetAotWave(), g_AotMap, g_AotZiWaveInfections);
     AotTrace("aot_zi_lost", "client=%d wave=%d infected=%d", client, GetAotWave(), g_AotZiWaveInfections);
-    PrintToChatAll("[AOT] Every human is infected. The wave is lost!");
+    AotChatAll("Every human is infected. The wave is lost!");
     AotAttackersReachedObjective(-1, -1, AOT_ZI_OBJECTIVE);
 }
 

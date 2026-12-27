@@ -334,7 +334,9 @@ void MoveAotMarker()
     g_AotMarkerGoal[0] = '\0';
     g_AotMarkerGoalIndex = -1;
     EmitSoundToAll(AOT_MARKER_SOUND, GetAotMarker());
-    PrintHintText(target, "The robots are coming for you");
+    char hint[AOT_HINT_TEXT];
+    AotText(target, hint, sizeof(hint), "The robots are coming for you!");
+    PrintHintText(target, "%s", hint);
     AotTrace("robot_marker", "client=%d", target);
 }
 

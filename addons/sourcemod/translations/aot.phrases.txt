@@ -1,0 +1,507 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
+// Copyright (C) 2020-2026 Attack on Teufort contributors
+// What players read, in English. A phrase's name is the text in the code
+// (scripting/aot/texts.inc). The other languages are in <language>/.
+
+"Phrases"
+{
+	"Wave %d is played on stage %d of %d."
+	{
+		"#format"	"{1:d},{2:d},{3:d}"
+		"en"	"Wave {1} is played on stage {2} of {3}."
+	}
+	"Wave %d: hold the hill until BLU's clock runs out, or destroy every robot."
+	{
+		"#format"	"{1:d}"
+		"en"	"Wave {1}: hold the hill until BLU's clock runs out, or destroy every robot."
+	}
+	"Wave %d: destroy every robot."
+	{
+		"#format"	"{1:d}"
+		"en"	"Wave {1}: destroy every robot."
+	}
+	"Wave %d: complete BLU's objective, or destroy every robot."
+	{
+		"#format"	"{1:d}"
+		"en"	"Wave {1}: complete BLU's objective, or destroy every robot."
+	}
+	"Wave %d: BLU has %s to complete the objective, or destroy every robot."
+	{
+		"#format"	"{1:d},{2:s}"
+		"en"	"Wave {1}: BLU has {2} to complete the objective, or destroy every robot."
+	}
+	"Time is up! BLU did not complete the objective, so the wave starts again."
+	{
+		"en"	"Time is up! BLU did not complete the objective, so the wave starts again."
+	}
+	"Objective complete! %s wins wave %d. Get ready for wave %d."
+	{
+		"#format"	"{1:s},{2:d},{3:d}"
+		"en"	"Objective complete! {1} wins wave {2}. Get ready for wave {3}."
+	}
+	"Objective complete! %s wins the last wave and the mission."
+	{
+		"#format"	"{1:s}"
+		"en"	"Objective complete! {1} wins the last wave and the mission."
+	}
+	"The next control point is unlocked. Capture it!"
+	{
+		"en"	"The next control point is unlocked. Capture it!"
+	}
+	"The next control point is locked. Robots to destroy before it opens: %d"
+	{
+		"#format"	"{1:d}"
+		"en"	"The next control point is locked. Robots to destroy before it opens: {1}"
+	}
+	"The robots' Hale boss is here! Health: %d"
+	{
+		"#format"	"{1:d}"
+		"en"	"The robots' Hale boss is here! Health: {1}"
+	}
+	"It wins the wave if it reaches your last area or kills all of you."
+	{
+		"en"	"It wins the wave if it reaches your last area or kills all of you."
+	}
+	"%s killed the robots' Hale boss! Its minions fall with it."
+	{
+		"#format"	"{1:s}"
+		"en"	"{1} killed the robots' Hale boss! Its minions fall with it."
+	}
+	"The robots' Hale boss is dead! Its minions fall with it."
+	{
+		"en"	"The robots' Hale boss is dead! Its minions fall with it."
+	}
+	"You are infected! Fight with the robots, melee only, until the wave ends."
+	{
+		"en"	"You are infected! Fight with the robots, melee only, until the wave ends."
+	}
+	"%s is infected! Humans left: %d"
+	{
+		"#format"	"{1:s},{2:d}"
+		"en"	"{1} is infected! Humans left: {2}"
+	}
+	"Every human is infected. The wave is lost!"
+	{
+		"en"	"Every human is infected. The wave is lost!"
+	}
+	"Zombie Infection: destroy every robot."
+	{
+		"en"	"Zombie Infection: destroy every robot."
+	}
+	"Zombie Infection: survive for %s, or destroy every robot."
+	{
+		"#format"	"{1:s}"
+		"en"	"Zombie Infection: survive for {1}, or destroy every robot."
+	}
+	"Whoever dies joins the robots, melee only."
+	{
+		"en"	"Whoever dies joins the robots, melee only."
+	}
+	"Time is up: RED survived the infection!"
+	{
+		"en"	"Time is up: RED survived the infection!"
+	}
+	"The wave is over: you are cured and back on RED."
+	{
+		"en"	"The wave is over: you are cured and back on RED."
+	}
+	"Humans switch to %s: the map loads again in 5 seconds, and the mission starts from wave 1."
+	{
+		"#format"	"{1:s}"
+		"en"	"Humans switch to {1}: the map loads again in 5 seconds, and the mission starts from wave 1."
+	}
+	"This map does not run AOT missions."
+	{
+		"en"	"This map does not run AOT missions."
+	}
+	"The mission menu could not open now. Close any other menu and type !missions again."
+	{
+		"en"	"The mission menu could not open now. Close any other menu and type !missions again."
+	}
+	"%s is already running."
+	{
+		"#format"	"{1:s}"
+		"en"	"{1} is already running."
+	}
+	"%s is not a mission this map can run. Type !missions for the list."
+	{
+		"#format"	"{1:s}"
+		"en"	"{1} is not a mission this map can run. Type !missions for the list."
+	}
+	"%s could not be loaded; the mission stays. The server's error log says why."
+	{
+		"#format"	"{1:s}"
+		"en"	"{1} could not be loaded; the mission stays. The server's error log says why."
+	}
+	"%s switched the mission to %s."
+	{
+		"#format"	"{1:s},{2:s}"
+		"en"	"{1} switched the mission to {2}."
+	}
+	"The mission is now %s."
+	{
+		"#format"	"{1:s}"
+		"en"	"The mission is now {1}."
+	}
+	"Mission votes are off on this server."
+	{
+		"en"	"Mission votes are off on this server."
+	}
+	"The mission can change only between waves."
+	{
+		"en"	"The mission can change only between waves."
+	}
+	"A vote is already running."
+	{
+		"en"	"A vote is already running."
+	}
+	"The next vote is possible in %d s."
+	{
+		"#format"	"{1:d}"
+		"en"	"The next vote is possible in {1} s."
+	}
+	"%s asks to switch the mission to %s: vote in the menu."
+	{
+		"#format"	"{1:s},{2:s}"
+		"en"	"{1} asks to switch the mission to {2}: vote in the menu."
+	}
+	"The mission vote ended without a result; the mission stays."
+	{
+		"en"	"The mission vote ended without a result; the mission stays."
+	}
+	"The mission vote failed: %d%% yes, %d%% needed."
+	{
+		"#format"	"{1:d},{2:d}"
+		"en"	"The mission vote failed: {1}%% yes, {2}%% needed."
+	}
+	"The mission vote passed: %d%% yes."
+	{
+		"#format"	"{1:d}"
+		"en"	"The mission vote passed: {1}%% yes."
+	}
+	"A wave began during the vote: the mission switches when it ends."
+	{
+		"en"	"A wave began during the vote: the mission switches when it ends."
+	}
+	"Wave won! The map goes back to its start for the next wave."
+	{
+		"en"	"Wave won! The map goes back to its start for the next wave."
+	}
+	"Your team gets the $%d left on the ground."
+	{
+		"#format"	"{1:d}"
+		"en"	"Your team gets the ${1} left on the ground."
+	}
+	"Humans play %s now. The mission goes on at wave %d, with your credits and upgrades."
+	{
+		"#format"	"{1:s},{2:d}"
+		"en"	"Humans play {1} now. The mission goes on at wave {2}, with your credits and upgrades."
+	}
+	"A Tank is coming! Health: %d of %d. Players: %d"
+	{
+		"#format"	"{1:d},{2:d},{3:d}"
+		"en"	"A Tank is coming! Health: {1} of {2}. Players: {3}"
+	}
+	"The Tank's health changes: %d of %d. Players: %d"
+	{
+		"#format"	"{1:d},{2:d},{3:d}"
+		"en"	"The Tank's health changes: {1} of {2}. Players: {3}"
+	}
+	"A Tank is coming! Health: %d of %d. Players: %d. Server: %s"
+	{
+		"#format"	"{1:d},{2:d},{3:d},{4:s}"
+		"en"	"A Tank is coming! Health: {1} of {2}. Players: {3}. Server: {4}"
+	}
+	"The Tank's health changes: %d of %d. Players: %d. Server: %s"
+	{
+		"#format"	"{1:d},{2:d},{3:d},{4:s}"
+		"en"	"The Tank's health changes: {1} of {2}. Players: {3}. Server: {4}"
+	}
+	"All humans play %s here."
+	{
+		"#format"	"{1:s}"
+		"en"	"All humans play {1} here."
+	}
+	"The humans switch sides when this wave ends."
+	{
+		"en"	"The humans switch sides when this wave ends."
+	}
+	"The mission goes on, with your credits and upgrades."
+	{
+		"en"	"The mission goes on, with your credits and upgrades."
+	}
+	"The map loads again then, and the mission starts from wave 1."
+	{
+		"en"	"The map loads again then, and the mission starts from wave 1."
+	}
+	"Humans cannot play BLU on this server. The server's error log says why."
+	{
+		"en"	"Humans cannot play BLU on this server. The server's error log says why."
+	}
+	"Humans play RED on this map: it is made for robots on BLU."
+	{
+		"en"	"Humans play RED on this map: it is made for robots on BLU."
+	}
+	"All humans play BLU: attack! Destroy every robot."
+	{
+		"en"	"All humans play BLU: attack! Destroy every robot."
+	}
+	"All humans play BLU: attack! Complete the objective before the wave's clock runs out."
+	{
+		"en"	"All humans play BLU: attack! Complete the objective before the wave's clock runs out."
+	}
+	"All humans play BLU: defend BLU's base against RED's robots."
+	{
+		"en"	"All humans play BLU: defend BLU's base against RED's robots."
+	}
+	"All humans play RED: defend against the robots."
+	{
+		"en"	"All humans play RED: defend against the robots."
+	}
+	"Type !side to vote for all humans to play %s."
+	{
+		"#format"	"{1:s}"
+		"en"	"Type !side to vote for all humans to play {1}."
+	}
+	"%s works on Mann vs. Machine maps only."
+	{
+		"#format"	"{1:s}"
+		"en"	"{1} works on Mann vs. Machine maps only."
+	}
+	"!side works only where all humans play one side."
+	{
+		"en"	"!side works only where all humans play one side."
+	}
+	"The humans switch to %s when this wave ends."
+	{
+		"#format"	"{1:s}"
+		"en"	"The humans switch to {1} when this wave ends."
+	}
+	"%s switched the humans to %s."
+	{
+		"#format"	"{1:s},{2:s}"
+		"en"	"{1} switched the humans to {2}."
+	}
+	"Side votes are off on this server."
+	{
+		"en"	"Side votes are off on this server."
+	}
+	"Join RED or BLU to start a side vote."
+	{
+		"en"	"Join RED or BLU to start a side vote."
+	}
+	"The side can switch only between waves."
+	{
+		"en"	"The side can switch only between waves."
+	}
+	"You can start another side vote in %d s."
+	{
+		"#format"	"{1:d}"
+		"en"	"You can start another side vote in {1} s."
+	}
+	"The side vote could not start; try again in a moment."
+	{
+		"en"	"The side vote could not start; try again in a moment."
+	}
+	"%s asks for all humans to play %s: vote in the menu."
+	{
+		"#format"	"{1:s},{2:s}"
+		"en"	"{1} asks for all humans to play {2}: vote in the menu."
+	}
+	"Yes votes needed: %d of %d"
+	{
+		"#format"	"{1:d},{2:d}"
+		"en"	"Yes votes needed: {1} of {2}"
+	}
+	"The side vote ended without a result; the humans keep their side."
+	{
+		"en"	"The side vote ended without a result; the humans keep their side."
+	}
+	"The side vote failed: %d yes of %d players, %d needed."
+	{
+		"#format"	"{1:d},{2:d},{3:d}"
+		"en"	"The side vote failed: {1} yes of {2} players, {3} needed."
+	}
+	"The side vote passed, but the humans' side changed meanwhile."
+	{
+		"en"	"The side vote passed, but the humans' side changed meanwhile."
+	}
+	"The side vote passed: %d yes of %d players."
+	{
+		"#format"	"{1:d},{2:d}"
+		"en"	"The side vote passed: {1} yes of {2} players."
+	}
+	"RED readies up and starts the wave. Ready on RED: %d of %d"
+	{
+		"#format"	"{1:d},{2:d}"
+		"en"	"RED readies up and starts the wave. Ready on RED: {1} of {2}"
+	}
+	"All humans play RED from the end of this wave."
+	{
+		"en"	"All humans play RED from the end of this wave."
+	}
+	"You are on BLU already."
+	{
+		"en"	"You are on BLU already."
+	}
+	"BLU is full. Humans on BLU: %d of %d"
+	{
+		"#format"	"{1:d},{2:d}"
+		"en"	"BLU is full. Humans on BLU: {1} of {2}"
+	}
+	"BLU opens when RED has more humans. Humans RED must keep: %d"
+	{
+		"#format"	"{1:d}"
+		"en"	"BLU opens when RED has more humans. Humans RED must keep: {1}"
+	}
+	"RED is full. Most players on RED: %d"
+	{
+		"#format"	"{1:d}"
+		"en"	"RED is full. Most players on RED: {1}"
+	}
+	"RED has no defender left: you defend now."
+	{
+		"en"	"RED has no defender left: you defend now."
+	}
+	"BLU has too many humans: you are back on RED."
+	{
+		"en"	"BLU has too many humans: you are back on RED."
+	}
+	"RED needs more humans: you are back on RED."
+	{
+		"en"	"RED needs more humans: you are back on RED."
+	}
+	"All humans play RED now."
+	{
+		"en"	"All humans play RED now."
+	}
+	"Attack with the robots: type !blu to join BLU, !red to defend again."
+	{
+		"en"	"Attack with the robots: type !blu to join BLU, !red to defend again."
+	}
+	"Most humans on BLU: %d"
+	{
+		"#format"	"{1:d}"
+		"en"	"Most humans on BLU: {1}"
+	}
+	"BLU's spawn opens when the wave starts."
+	{
+		"en"	"BLU's spawn opens when the wave starts."
+	}
+	"This point is locked."
+	{
+		"en"	"This point is locked."
+	}
+	"Robots to destroy before it opens: %d"
+	{
+		"#format"	"{1:d}"
+		"en"	"Robots to destroy before it opens: {1}"
+	}
+	"The robots are coming for you!"
+	{
+		"en"	"The robots are coming for you!"
+	}
+	"Kill it to win the wave!"
+	{
+		"en"	"Kill it to win the wave!"
+	}
+	"Overtime"
+	{
+		"en"	"Overtime"
+	}
+	"Survive: %s"
+	{
+		"#format"	"{1:s}"
+		"en"	"Survive: {1}"
+	}
+	"Humans left: %d"
+	{
+		"#format"	"{1:d}"
+		"en"	"Humans left: {1}"
+	}
+	"Missions on %s"
+	{
+		"#format"	"{1:s}"
+		"en"	"Missions on {1}"
+	}
+	"Running: %s"
+	{
+		"#format"	"{1:s}"
+		"en"	"Running: {1}"
+	}
+	"Normal"
+	{
+		"en"	"Normal"
+	}
+	"Intermediate"
+	{
+		"en"	"Intermediate"
+	}
+	"Advanced"
+	{
+		"en"	"Advanced"
+	}
+	"Expert"
+	{
+		"en"	"Expert"
+	}
+	"Other"
+	{
+		"en"	"Other"
+	}
+	"This map has no mission to switch to."
+	{
+		"en"	"This map has no mission to switch to."
+	}
+	"waves: %d"
+	{
+		"#format"	"{1:d}"
+		"en"	"waves: {1}"
+	}
+	"running"
+	{
+		"en"	"running"
+	}
+	"Switch the mission to %s?"
+	{
+		"#format"	"{1:s}"
+		"en"	"Switch the mission to {1}?"
+	}
+	"It starts at wave 1."
+	{
+		"en"	"It starts at wave 1."
+	}
+	"Yes"
+	{
+		"en"	"Yes"
+	}
+	"No"
+	{
+		"en"	"No"
+	}
+	"All humans switch to %s?"
+	{
+		"#format"	"{1:s}"
+		"en"	"All humans switch to {1}?"
+	}
+	"You attack."
+	{
+		"en"	"You attack."
+	}
+	"You defend."
+	{
+		"en"	"You defend."
+	}
+	"The wave, your credits and your upgrades stay."
+	{
+		"en"	"The wave, your credits and your upgrades stay."
+	}
+	"The map loads again, and the mission starts from wave 1."
+	{
+		"en"	"The map loads again, and the mission starts from wave 1."
+	}
+	"The answer is in your console."
+	{
+		"en"	"The answer is in your console."
+	}
+}

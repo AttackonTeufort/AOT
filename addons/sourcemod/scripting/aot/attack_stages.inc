@@ -314,7 +314,7 @@ void AskAotStageForWave(int wave)
         {
             return;
         }
-        PrintToChatAll("[AOT] Wave %d is played on stage %d of %d.", wave, stage + 1, g_AotStageCount);
+        AotChatAll("Wave %d is played on stage %d of %d.", wave, stage + 1, g_AotStageCount);
     }
 }
 

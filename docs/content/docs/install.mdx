@@ -18,6 +18,8 @@ Copy the AOT release into your server's `tf/` folder. [Build from source](/build
 ```txt
 tf/addons/sourcemod/plugins/aot.smx
 tf/addons/sourcemod/gamedata/aot.games.txt
+tf/addons/sourcemod/translations/aot.phrases.txt
+tf/addons/sourcemod/translations/*/aot.phrases.txt
 tf/addons/sourcemod/configs/aot/maps/*.ini
 tf/addons/sourcemod/configs/aot/missions.cfg
 tf/cfg/sourcemod/aot.cfg
@@ -25,6 +27,8 @@ tf/cfg/aot_workshop_maps.cfg
 tf/cfg/mapcycle_aot_workshop.txt
 tf/scripts/population/*.pop
 ```
+
+The `translations` files are what players read: chat, hints, menus and votes in English and 13 other languages, each player in the language of their own game. Without them everybody reads English. An AI wrote the other languages and no native speaker checked them, so corrections are welcome.
 
 ## Load a map
 

@@ -39,6 +39,8 @@ You need a TF2 dedicated server (Windows or Linux, 32 or 64 bit) with Metamod:So
 ```
 tf/addons/sourcemod/plugins/aot.smx
 tf/addons/sourcemod/gamedata/aot.games.txt
+tf/addons/sourcemod/translations/aot.phrases.txt
+tf/addons/sourcemod/translations/*/aot.phrases.txt
 tf/addons/sourcemod/configs/aot/maps/*.ini
 tf/addons/sourcemod/configs/aot/missions.cfg
 tf/cfg/sourcemod/aot.cfg

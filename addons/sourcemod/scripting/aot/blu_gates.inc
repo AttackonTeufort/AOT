@@ -400,7 +400,9 @@ void HoldAotBluSpawnExit(int client, bool inside)
     }
     if (AotDue(g_AotBluHeldHintAt[client], AOT_BLU_HOLD_HINT))
     {
-        PrintHintText(client, "BLU's spawn opens when the wave starts");
+        char hint[AOT_HINT_TEXT];
+        AotText(client, hint, sizeof(hint), "BLU's spawn opens when the wave starts.");
+        PrintHintText(client, "%s", hint);
     }
 }
 

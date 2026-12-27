@@ -1,0 +1,456 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
+// Copyright (C) 2020-2026 Attack on Teufort contributors
+// Written by an AI and not checked by a native speaker: corrections are welcome.
+// Keep {1}, {2}: they are the values. tools/phrases.test.ts checks the lengths.
+
+"Phrases"
+{
+	"Wave %d is played on stage %d of %d."
+	{
+		"no"	"Bølge {1} spilles på etappe {2} av {3}."
+	}
+	"Wave %d: hold the hill until BLU's clock runs out, or destroy every robot."
+	{
+		"no"	"Bølge {1}: Hold punktet til BLUs tid er ute, eller ødelegg alle robotene."
+	}
+	"Wave %d: destroy every robot."
+	{
+		"no"	"Bølge {1}: Ødelegg alle robotene."
+	}
+	"Wave %d: complete BLU's objective, or destroy every robot."
+	{
+		"no"	"Bølge {1}: Fullfør BLUs mål, eller ødelegg alle robotene."
+	}
+	"Wave %d: BLU has %s to complete the objective, or destroy every robot."
+	{
+		"no"	"Bølge {1}: BLU har {2} på å fullføre målet eller ødelegge alle robotene."
+	}
+	"Time is up! BLU did not complete the objective, so the wave starts again."
+	{
+		"no"	"Tiden er ute! BLU fullførte ikke målet, så bølgen starter på nytt."
+	}
+	"Objective complete! %s wins wave %d. Get ready for wave %d."
+	{
+		"no"	"Mål fullført! {1} vinner bølge {2}. Gjør dere klare for bølge {3}."
+	}
+	"Objective complete! %s wins the last wave and the mission."
+	{
+		"no"	"Mål fullført! {1} vinner den siste bølgen og oppdraget."
+	}
+	"The next control point is unlocked. Capture it!"
+	{
+		"no"	"Neste kontrollpunkt er åpent. Ta det!"
+	}
+	"The next control point is locked. Robots to destroy before it opens: %d"
+	{
+		"no"	"Neste kontrollpunkt er låst. Roboter å ødelegge før det åpner: {1}"
+	}
+	"The robots' Hale boss is here! Health: %d"
+	{
+		"no"	"Robotenes Hale-sjef er her! Helse: {1}"
+	}
+	"It wins the wave if it reaches your last area or kills all of you."
+	{
+		"no"	"Den vinner bølgen hvis den når det siste området deres eller dreper dere alle."
+	}
+	"%s killed the robots' Hale boss! Its minions fall with it."
+	{
+		"no"	"{1} drepte robotenes Hale-sjef! Håndlangerne faller med den."
+	}
+	"The robots' Hale boss is dead! Its minions fall with it."
+	{
+		"no"	"Robotenes Hale-sjef er død! Håndlangerne faller med den."
+	}
+	"You are infected! Fight with the robots, melee only, until the wave ends."
+	{
+		"no"	"Du er smittet! Kjemp sammen med robotene, bare i nærkamp, til bølgen er over."
+	}
+	"%s is infected! Humans left: %d"
+	{
+		"no"	"{1} er smittet! Mennesker igjen: {2}"
+	}
+	"Every human is infected. The wave is lost!"
+	{
+		"no"	"Alle mennesker er smittet. Bølgen er tapt!"
+	}
+	"Zombie Infection: destroy every robot."
+	{
+		"no"	"Zombieinfeksjon: Ødelegg alle robotene."
+	}
+	"Zombie Infection: survive for %s, or destroy every robot."
+	{
+		"no"	"Zombieinfeksjon: Overlev {1}, eller ødelegg alle robotene."
+	}
+	"Whoever dies joins the robots, melee only."
+	{
+		"no"	"Den som dør, går over til robotene, bare i nærkamp."
+	}
+	"Time is up: RED survived the infection!"
+	{
+		"no"	"Tiden er ute: RED overlevde infeksjonen!"
+	}
+	"The wave is over: you are cured and back on RED."
+	{
+		"no"	"Bølgen er over: Du er frisk og tilbake på RED."
+	}
+	"Humans switch to %s: the map loads again in 5 seconds, and the mission starts from wave 1."
+	{
+		"no"	"Menneskene bytter til {1}: Kartet lastes på nytt om 5 sekunder, og oppdraget starter fra bølge 1."
+	}
+	"This map does not run AOT missions."
+	{
+		"no"	"Dette kartet har ingen AOT-oppdrag."
+	}
+	"The mission menu could not open now. Close any other menu and type !missions again."
+	{
+		"no"	"Oppdragsmenyen kunne ikke åpnes nå. Lukk andre menyer og skriv !missions igjen."
+	}
+	"%s is already running."
+	{
+		"no"	"{1} er allerede i gang."
+	}
+	"%s is not a mission this map can run. Type !missions for the list."
+	{
+		"no"	"{1} er ikke et oppdrag for dette kartet. Skriv !missions for listen."
+	}
+	"%s could not be loaded; the mission stays. The server's error log says why."
+	{
+		"no"	"{1} kunne ikke lastes; oppdraget blir. Årsaken står i serverens feillogg."
+	}
+	"%s switched the mission to %s."
+	{
+		"no"	"{1} byttet oppdraget til {2}."
+	}
+	"The mission is now %s."
+	{
+		"no"	"Oppdraget er nå {1}."
+	}
+	"Mission votes are off on this server."
+	{
+		"no"	"Oppdragsavstemninger er slått av på denne serveren."
+	}
+	"The mission can change only between waves."
+	{
+		"no"	"Oppdraget kan bare byttes mellom bølgene."
+	}
+	"A vote is already running."
+	{
+		"no"	"En avstemning er allerede i gang."
+	}
+	"The next vote is possible in %d s."
+	{
+		"no"	"Neste avstemning er mulig om {1} s."
+	}
+	"%s asks to switch the mission to %s: vote in the menu."
+	{
+		"no"	"{1} ber om å bytte oppdraget til {2}: Stem i menyen."
+	}
+	"The mission vote ended without a result; the mission stays."
+	{
+		"no"	"Oppdragsavstemningen endte uten resultat; oppdraget blir."
+	}
+	"The mission vote failed: %d%% yes, %d%% needed."
+	{
+		"no"	"Oppdragsavstemningen falt: {1} %% ja, {2} %% trengs."
+	}
+	"The mission vote passed: %d%% yes."
+	{
+		"no"	"Oppdragsavstemningen gikk gjennom: {1} %% ja."
+	}
+	"A wave began during the vote: the mission switches when it ends."
+	{
+		"no"	"En bølge startet under avstemningen: Oppdraget byttes når den er over."
+	}
+	"Wave won! The map goes back to its start for the next wave."
+	{
+		"no"	"Bølge vunnet! Kartet går tilbake til start for neste bølge."
+	}
+	"Your team gets the $%d left on the ground."
+	{
+		"no"	"Laget deres får de ${1} som lå igjen på bakken."
+	}
+	"Humans play %s now. The mission goes on at wave %d, with your credits and upgrades."
+	{
+		"no"	"Menneskene spiller {1} nå. Oppdraget fortsetter på bølge {2}, med kreditten og oppgraderingene deres."
+	}
+	"A Tank is coming! Health: %d of %d. Players: %d"
+	{
+		"no"	"En panservogn kommer! Helse: {1} av {2}. Spillere: {3}"
+	}
+	"The Tank's health changes: %d of %d. Players: %d"
+	{
+		"no"	"Panservognens helse endres: {1} av {2}. Spillere: {3}"
+	}
+	"A Tank is coming! Health: %d of %d. Players: %d. Server: %s"
+	{
+		"no"	"En panservogn kommer! Helse: {1} av {2}. Spillere: {3}. Server: {4}"
+	}
+	"The Tank's health changes: %d of %d. Players: %d. Server: %s"
+	{
+		"no"	"Panservognens helse endres: {1} av {2}. Spillere: {3}. Server: {4}"
+	}
+	"All humans play %s here."
+	{
+		"no"	"Alle mennesker spiller {1} her."
+	}
+	"The humans switch sides when this wave ends."
+	{
+		"no"	"Menneskene bytter side når denne bølgen er over."
+	}
+	"The mission goes on, with your credits and upgrades."
+	{
+		"no"	"Oppdraget fortsetter, med kreditten og oppgraderingene deres."
+	}
+	"The map loads again then, and the mission starts from wave 1."
+	{
+		"no"	"Da lastes kartet på nytt, og oppdraget starter fra bølge 1."
+	}
+	"Humans cannot play BLU on this server. The server's error log says why."
+	{
+		"no"	"Mennesker kan ikke spille BLU på denne serveren. Årsaken står i serverens feillogg."
+	}
+	"Humans play RED on this map: it is made for robots on BLU."
+	{
+		"no"	"Mennesker spiller RED på dette kartet: Det er laget for roboter på BLU."
+	}
+	"All humans play BLU: attack! Destroy every robot."
+	{
+		"no"	"Alle mennesker spiller BLU: Angrip! Ødelegg alle robotene."
+	}
+	"All humans play BLU: attack! Complete the objective before the wave's clock runs out."
+	{
+		"no"	"Alle mennesker spiller BLU: Angrip! Fullfør målet før bølgens tid er ute."
+	}
+	"All humans play BLU: defend BLU's base against RED's robots."
+	{
+		"no"	"Alle mennesker spiller BLU: Forsvar BLUs base mot REDs roboter."
+	}
+	"All humans play RED: defend against the robots."
+	{
+		"no"	"Alle mennesker spiller RED: Forsvar dere mot robotene."
+	}
+	"Type !side to vote for all humans to play %s."
+	{
+		"no"	"Skriv !side for å stemme for at alle mennesker spiller {1}."
+	}
+	"%s works on Mann vs. Machine maps only."
+	{
+		"no"	"{1} virker bare på Mann vs. Machine-kart."
+	}
+	"!side works only where all humans play one side."
+	{
+		"no"	"!side virker bare der alle mennesker spiller på én side."
+	}
+	"The humans switch to %s when this wave ends."
+	{
+		"no"	"Menneskene bytter til {1} når denne bølgen er over."
+	}
+	"%s switched the humans to %s."
+	{
+		"no"	"{1} byttet menneskene til {2}."
+	}
+	"Side votes are off on this server."
+	{
+		"no"	"Sideavstemninger er slått av på denne serveren."
+	}
+	"Join RED or BLU to start a side vote."
+	{
+		"no"	"Bli med på RED eller BLU for å starte en sideavstemning."
+	}
+	"The side can switch only between waves."
+	{
+		"no"	"Siden kan bare byttes mellom bølgene."
+	}
+	"You can start another side vote in %d s."
+	{
+		"no"	"Du kan starte en ny sideavstemning om {1} s."
+	}
+	"The side vote could not start; try again in a moment."
+	{
+		"no"	"Sideavstemningen kunne ikke starte; prøv igjen om litt."
+	}
+	"%s asks for all humans to play %s: vote in the menu."
+	{
+		"no"	"{1} ber om at alle mennesker spiller {2}: Stem i menyen."
+	}
+	"Yes votes needed: %d of %d"
+	{
+		"no"	"Ja-stemmer som trengs: {1} av {2}"
+	}
+	"The side vote ended without a result; the humans keep their side."
+	{
+		"no"	"Sideavstemningen endte uten resultat; menneskene beholder siden sin."
+	}
+	"The side vote failed: %d yes of %d players, %d needed."
+	{
+		"no"	"Sideavstemningen falt: {1} ja av {2} spillere, {3} trengs."
+	}
+	"The side vote passed, but the humans' side changed meanwhile."
+	{
+		"no"	"Sideavstemningen gikk gjennom, men menneskenes side ble endret i mellomtiden."
+	}
+	"The side vote passed: %d yes of %d players."
+	{
+		"no"	"Sideavstemningen gikk gjennom: {1} ja av {2} spillere."
+	}
+	"RED readies up and starts the wave. Ready on RED: %d of %d"
+	{
+		"no"	"RED melder seg klare og starter bølgen. Klare på RED: {1} av {2}"
+	}
+	"All humans play RED from the end of this wave."
+	{
+		"no"	"Alle mennesker spiller RED etter denne bølgen."
+	}
+	"You are on BLU already."
+	{
+		"no"	"Du er allerede på BLU."
+	}
+	"BLU is full. Humans on BLU: %d of %d"
+	{
+		"no"	"BLU er fullt. Mennesker på BLU: {1} av {2}"
+	}
+	"BLU opens when RED has more humans. Humans RED must keep: %d"
+	{
+		"no"	"BLU åpner når RED har flere mennesker. Mennesker RED må beholde: {1}"
+	}
+	"RED is full. Most players on RED: %d"
+	{
+		"no"	"RED er fullt. Flest spillere på RED: {1}"
+	}
+	"RED has no defender left: you defend now."
+	{
+		"no"	"RED har ingen forsvarere igjen: Nå forsvarer du."
+	}
+	"BLU has too many humans: you are back on RED."
+	{
+		"no"	"BLU har for mange mennesker: Du er tilbake på RED."
+	}
+	"RED needs more humans: you are back on RED."
+	{
+		"no"	"RED trenger flere mennesker: Du er tilbake på RED."
+	}
+	"All humans play RED now."
+	{
+		"no"	"Alle mennesker spiller RED nå."
+	}
+	"Attack with the robots: type !blu to join BLU, !red to defend again."
+	{
+		"no"	"Angrip med robotene: Skriv !blu for å bli med på BLU, !red for å forsvare igjen."
+	}
+	"Most humans on BLU: %d"
+	{
+		"no"	"Flest mennesker på BLU: {1}"
+	}
+	"BLU's spawn opens when the wave starts."
+	{
+		"no"	"BLUs startområde åpner når bølgen starter."
+	}
+	"This point is locked."
+	{
+		"no"	"Dette punktet er låst."
+	}
+	"Robots to destroy before it opens: %d"
+	{
+		"no"	"Roboter å ødelegge før det åpner: {1}"
+	}
+	"The robots are coming for you!"
+	{
+		"no"	"Robotene kommer etter deg!"
+	}
+	"Kill it to win the wave!"
+	{
+		"no"	"Drep den for å vinne bølgen!"
+	}
+	"Overtime"
+	{
+		"no"	"Overtid"
+	}
+	"Survive: %s"
+	{
+		"no"	"Overlev: {1}"
+	}
+	"Humans left: %d"
+	{
+		"no"	"Mennesker igjen: {1}"
+	}
+	"Missions on %s"
+	{
+		"no"	"Oppdrag på {1}"
+	}
+	"Running: %s"
+	{
+		"no"	"I gang: {1}"
+	}
+	"Normal"
+	{
+		"no"	"Normal"
+	}
+	"Intermediate"
+	{
+		"no"	"Videregående"
+	}
+	"Advanced"
+	{
+		"no"	"Avansert"
+	}
+	"Expert"
+	{
+		"no"	"Ekspert"
+	}
+	"Other"
+	{
+		"no"	"Andre"
+	}
+	"This map has no mission to switch to."
+	{
+		"no"	"Dette kartet har ikke noe annet oppdrag."
+	}
+	"waves: %d"
+	{
+		"no"	"bølger: {1}"
+	}
+	"running"
+	{
+		"no"	"i gang"
+	}
+	"Switch the mission to %s?"
+	{
+		"no"	"Bytte oppdraget til {1}?"
+	}
+	"It starts at wave 1."
+	{
+		"no"	"Det starter på bølge 1."
+	}
+	"Yes"
+	{
+		"no"	"Ja"
+	}
+	"No"
+	{
+		"no"	"Nei"
+	}
+	"All humans switch to %s?"
+	{
+		"no"	"Skal alle mennesker bytte til {1}?"
+	}
+	"You attack."
+	{
+		"no"	"Dere angriper."
+	}
+	"You defend."
+	{
+		"no"	"Dere forsvarer."
+	}
+	"The wave, your credits and your upgrades stay."
+	{
+		"no"	"Bølgen, kreditten og oppgraderingene deres blir."
+	}
+	"The map loads again, and the mission starts from wave 1."
+	{
+		"no"	"Kartet lastes på nytt, og oppdraget starter fra bølge 1."
+	}
+	"The answer is in your console."
+	{
+		"no"	"Svaret står i konsollen din."
+	}
+}
