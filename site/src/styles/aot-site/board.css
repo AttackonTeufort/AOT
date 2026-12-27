@@ -284,10 +284,9 @@
 	color: #b9b3a2;
 }
 
+/* Long names wrap: people copy the whole name into the console. */
 .aot-board__file {
-	overflow: hidden;
-	text-overflow: ellipsis;
-	white-space: nowrap;
+	overflow-wrap: anywhere;
 }
 
 .aot-board__cards li[data-own] a {
@@ -315,6 +314,7 @@
 }
 
 .aot-board__credit {
+	padding-block: 0.75rem;
 	margin-left: auto;
 	font-size: 0.78rem;
 	color: #8b8676;
