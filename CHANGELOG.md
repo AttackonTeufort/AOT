@@ -2,6 +2,12 @@
 
 What changed in each Attack on Teufort release, for server owners. Each section is that release's notes on GitHub.
 
+## Next release
+
+### Fixed
+
+- **A wave no longer waits for a robot nobody can see.** Some missions (Gambler's Gambit) start their next part with a tiny robot that is made to die as it appears. On normal maps it appeared in the spawn room, where nothing can hurt it, so the wave waited 30 seconds for each one. AOT now removes it after a second.
+
 ## 1.5.18
 
 Robots no longer try to jump up where a ramp or a wall is in the way.

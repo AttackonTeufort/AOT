@@ -98,6 +98,13 @@ public void OnPluginStart()
     Expect("and knows the place", IsAotPlaceKnown(places, 1), true);
     delete places;
 
+    // Signal robots (#143): sizes and health from real missions.
+    Expect("a signal Scout", IsAotSignalSize(0.001, 1), true);
+    Expect("a signal with 5 health", IsAotSignalSize(0.01, 5), true);
+    Expect("a tiny boss", IsAotSignalSize(0.05, 4000), false);
+    Expect("a tiny Scout that fights", IsAotSignalSize(0.08, 125), false);
+    Expect("a normal robot nearly dead", IsAotSignalSize(1.0, 1), false);
+
     PrintToServer("[UNITTEST] stuck_places cases=%d failed=%d", g_Cases, g_Failed);
     LogMessage("[UNITTEST] stuck_places cases=%d failed=%d", g_Cases, g_Failed);
 }

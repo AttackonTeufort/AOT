@@ -20,6 +20,12 @@
 // After AOT_STUCK_MOVES moves that did not help, or when there is no place to
 // put it, it is removed so the wave can end. Each use writes a trace line, so
 // a test sees it.
+//
+// A signal robot is not stuck but meant to die as it appears (#143). Some
+// missions start their next part with one: 1 health, too small to see, and a
+// health drain that kills it. In a spawn room TF2 lets nothing hurt it, so the
+// drain does not work there and the wave waited AOT_STUCK_AFTER for each of
+// them. It is removed AOT_SIGNAL_AFTER seconds after it appeared.
 
 #define AOT_STUCK_CHECK 1.0
 #define AOT_STUCK_AFTER 30.0
@@ -28,6 +34,7 @@
 #define AOT_STUCK_STILL 10.0
 #define AOT_STUCK_LOOK 5.0
 #define AOT_STUCK_MOVES 2
+#define AOT_SIGNAL_AFTER 1.0
 
 float g_NextAotStuckAt;
 int g_AotStuckUser[MAXPLAYERS + 1];
@@ -39,6 +46,8 @@ int g_AotStuckMoves[MAXPLAYERS + 1];
 // with the places out on the map (ForgetAotFieldPlaces).
 ArrayList g_AotStuckPlaces;
 bool g_AotStuckWasInSpawn[MAXPLAYERS + 1];
+// The map whose first signal robot the log has named.
+char g_AotSignalMap[PLATFORM_MAX_PATH];
 
 void ResetAotStuck(int client, int userid)
 {
@@ -111,6 +120,11 @@ void TickAotStuckRobots()
             g_AotStuckAnchorAt[client] = now;
             continue;
         }
+        if (now - g_AotInSpawnSince[client] >= AOT_SIGNAL_AFTER && IsAotSignalRobot(client))
+        {
+            RemoveAotSignalRobot(client);
+            continue;
+        }
         if (GetVectorDistance(origin, g_AotStuckAnchor[client]) > AOT_STUCK_RADIUS)
         {
             g_AotStuckAnchor[client] = origin;
@@ -127,6 +141,22 @@ void TickAotStuckRobots()
             FreeAotStuckRobot(client);
         }
     }
+}
+
+bool IsAotSignalRobot(int client)
+{
+    return IsAotSignalSize(GetEntPropFloat(client, Prop_Send, "m_flModelScale"), GetClientHealth(client));
+}
+
+void RemoveAotSignalRobot(int client)
+{
+    if (!StrEqual(g_AotSignalMap, g_AotMap))
+    {
+        strcopy(g_AotSignalMap, sizeof(g_AotSignalMap), g_AotMap);
+        LogMessage("AOT: %N on %s is a signal of its mission, too small to see and made to die as it appears; AOT removes these from the spawn room (said once for each map)", client, g_AotMap);
+    }
+    AotTrace("robot_signal", "client=%d", client);
+    ForcePlayerSuicide(client);
 }
 
 // Out of the spawn room, or gone.

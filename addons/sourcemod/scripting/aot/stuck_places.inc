@@ -15,6 +15,11 @@
 #define AOT_PLACE_LIMIT 64
 // A place is known once this many robots needed help there.
 #define AOT_PLACE_KNOWN 2
+// A signal robot (stuck.inc, #143) is no bigger than this and has at most this
+// much health. Missions give theirs 0.001 to 0.01 and 1 to 5; a small robot
+// that fights (0.08 and up, or thousands of health) is none.
+#define AOT_SIGNAL_SCALE 0.05
+#define AOT_SIGNAL_HEALTH 5
 
 // A row of a list: the place, how many robots were helped there, and where
 // one of them was put that got away from there.
@@ -30,6 +35,11 @@ enum
     AotPlace_WayZ,
     AotPlace_Block
 };
+
+bool IsAotSignalSize(float scale, int health)
+{
+    return scale <= AOT_SIGNAL_SCALE && health <= AOT_SIGNAL_HEALTH;
+}
 
 // Within this far across the ground, and this far up or down.
 bool IsAotPlaceNear(const float origin[3], const float place[3], float across, float rise)
