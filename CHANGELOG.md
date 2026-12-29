@@ -2,6 +2,14 @@
 
 What changed in each Attack on Teufort release, for server owners. Each section is that release's notes on GitHub.
 
+## 1.5.17
+
+Robots no longer walk to walls that are a little too high for them.
+
+### Fixed
+
+- **Robots walk around what they cannot jump onto.** On `cp_outpost` one robot after another walked to the same crate, a finger's width too high for a robot's jump, until AOT moved it past. AOT now finds such places on every map as it starts, and where there is another way near, the robots take that one. The map's files stay as they are, and the log says how many places it found.
+
 ## 1.5.16
 
 AOT speaks your players' languages, robots no longer stand at a wall for good, and cash above 30,000 stays.

@@ -97,7 +97,7 @@ void StepAotNavClimb()
     AotTrace("aot_nav_climb", "areas=%d found=%d cut=%d", g_AotExitNav.Length, g_AotClimbsFound, g_AotClimbsCut);
     if (g_AotClimbsFound > 0)
     {
-        LogMessage("AOT: %d of the ways up on %s are a little too high for a robot's jump; %d of them are closed to robots, which now walk around", g_AotClimbsFound, g_AotMap, g_AotClimbsCut);
+        LogMessage("AOT: %d of the ways up on %s are a little too high for a robot's jump; %d of them have another way near and are closed to robots", g_AotClimbsFound, g_AotMap, g_AotClimbsCut);
     }
 }
 
