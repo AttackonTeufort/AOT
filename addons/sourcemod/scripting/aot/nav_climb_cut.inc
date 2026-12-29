@@ -8,16 +8,18 @@
 // AOT: robots do not walk to a wall they cannot get up (#141).
 // Once on every map AOT runs, the links of the mesh that are too high for a
 // robot's jump, or where the map is in the way of the jump (#142), and that TF2
-// plans ways over all the same (nav_climb.inc), are taken out of the mesh in the game, so the robots walk around. Only where
-// there is another way near: else the link stays, as a robot with no way at
-// all stands still in its spawn room, and one at a wall is put past it
-// (stuck_field.inc). The map's files stay as they are.
+// plans ways over all the same (nav_climb.inc), are taken out of the mesh in the
+// game, so the robots walk around. Only where there is another way near: else
+// the link stays, as a robot with no way at all stands still in its spawn room,
+// and one at a wall is put past it (stuck_field.inc). The map's files stay as
+// they are.
 // The work is spread over frames. Included from aot.sp, after stuck_exits.inc.
 
 #include "nav_climb.inc"
 
 // Areas looked at in one frame, and seconds between looks for a mesh.
 #define AOT_CLIMB_AREAS 100
+#define AOT_CLIMB_WAIT 1.0
 // Ways up tried with a robot's box in one frame: it stops after the area that
 // reaches this.
 #define AOT_CLIMB_TRIES 4
@@ -29,7 +31,6 @@
 #define AOT_CLIMB_LOWER 8.0
 #define AOT_CLIMB_NUDGE 8.0
 #define AOT_CLIMB_NUDGES 2
-#define AOT_CLIMB_WAIT 1.0
 #define AOT_CLIMB_ROOMS 32
 
 // The next area to look at; -1 before the mesh is there.
