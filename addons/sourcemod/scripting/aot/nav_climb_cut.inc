@@ -242,7 +242,41 @@ void CutAotClimb()
         cut = AskAotNavMesh(code);
     }
     g_AotClimbsCut += cut;
-    AotTrace("aot_nav_climb_link", "from=%d to=%d wall=%d around=%.0f cut=%d", from, to, climb[3], around, cut);
+    if (g_AotTraceForward != null && g_AotTraceForward.FunctionCount > 0)
+    {
+        char place[160];
+        DescribeAotClimb(climb, place, sizeof(place));
+        AotTrace("aot_nav_climb_link", "from=%d to=%d wall=%d around=%.0f cut=%d %s", from, to, climb[3], around, cut, place);
+    }
+}
+
+// For the checks: where a link on the list is, how far it goes up, and what
+// stops a robot's box at the middle of its edge at the top of the jump.
+void DescribeAotClimb(const int climb[4], char[] text, int length)
+{
+    any row[NavArea_Block];
+    any other[NavArea_Block];
+    g_AotExitNav.GetArray(climb[0], row, NavArea_Block);
+    g_AotExitNav.GetArray(climb[1], other, NavArea_Block);
+    float low;
+    float high;
+    float start[3];
+    float end[3];
+    GetAotLinkSpan(row, other, climb[2], low, high);
+    GetAotLinkEnds(row, other, climb[2], (low + high) * 0.5, start, end);
+    float rise = end[2] - start[2];
+    float ground = start[2];
+    float mins[3] = {-AOT_CLIMB_HALF, -AOT_CLIMB_HALF, 0.0};
+    float maxs[3] = {AOT_CLIMB_HALF, AOT_CLIMB_HALF, AOT_CLIMB_TALL};
+    start[2] = ground + AOT_CLIMB_JUMP;
+    end[2] = start[2];
+    TR_TraceHullFilter(start, end, mins, maxs, MASK_PLAYERSOLID, AotClimbTraceFilter);
+    char hit[64] = "nothing";
+    if (TR_DidHit() || TR_StartSolid())
+    {
+        TR_GetSurfaceName(null, hit, sizeof(hit));
+    }
+    FormatEx(text, length, "at=%.0f,%.0f,%.0f rise=%.1f width=%.0f in=%d hit=%s", start[0], start[1], ground, rise, high - low, TR_StartSolid(), hit);
 }
 
 // The map's spawn rooms, of either team, as boxes.
