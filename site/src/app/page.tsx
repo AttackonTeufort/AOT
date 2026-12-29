@@ -10,6 +10,7 @@ import {
 	AotJoin,
 } from "@/components/aot-site/aot-extras";
 import { AotHero } from "@/components/aot-site/aot-hero";
+import { AotHeroLook } from "@/components/aot-site/aot-hero-look";
 import { AotLocals } from "@/components/aot-site/aot-locals";
 import { AotMotionGate } from "@/components/aot-site/aot-motion-gate";
 import { AotNoDrag } from "@/components/aot-site/aot-no-drag";
@@ -55,6 +56,7 @@ export default function AttackOnTeufortPage() {
 			<AotNoSelect />
 			<AotSound />
 			<AotMotionGate />
+			<AotHeroLook />
 		</div>
 	);
 }

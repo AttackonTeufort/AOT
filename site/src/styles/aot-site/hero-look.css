@@ -1,0 +1,95 @@
+/* ==========================================================================
+ * AOT #18: the four flank robots turn to look at the cursor.
+ *
+ * aot-hero-look.tsx writes two numbers on .aot-hero: --look-x and --look-y,
+ * where the cursor is over the header, from -1 (left, top) to 1 (right,
+ * bottom), and data-look while the robots have something to look at:
+ *   cursor  a mouse or pen over the page
+ *   tap     a finger on a touch screen, held for 2.4s after it lifts
+ *   glance  no cursor (touch screens, or the mouse left the page): every few
+ *           seconds the robots all turn to a new spot, as if they heard a noise
+ * Everything else happens here. Each robot works out its own turn from where
+ * it stands (--at), so the left pair looks right when the cursor is in the
+ * middle and the right pair looks left. The motion is a CSS transition on
+ * the individual rotate and translate properties: the compositor runs it,
+ * it ends once the robot gets there, and nothing draws while the cursor is
+ * still. The scroll drift (scroll.css, on transform) adds on top.
+ * ========================================================================== */
+
+.aot-hero__robots {
+	/* The robots turn in depth, seen from the middle of the header. */
+	perspective: 1600px;
+	perspective-origin: 50% 40%;
+}
+
+/* The <picture> wrappers must not break the 3D context: let the images sit
+   straight in .aot-hero__robots. (<source> draws nothing.) */
+.aot-hero__robots > picture {
+	display: contents;
+}
+
+.aot-hero__robot {
+	/* Where the robot stands across the header, -1 to 1, and how near it is:
+	   the front pair turns and shifts more than the back pair. */
+	--at: -0.8;
+	--near: 1;
+	/* How far to turn: the cursor's distance from the robot, capped. */
+	--turn: clamp(-1, calc((var(--look-x, 0) - var(--at)) * 1.15), 1);
+	/* Turn and lean from the feet, which stay planted. (This also makes the
+	   scroll drift in scroll.css grow the robots upward from their feet.) */
+	transform-origin: 50% 100%;
+	transition:
+		rotate 0.9s cubic-bezier(0.2, 0.8, 0.2, 1),
+		translate 1.1s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+.aot-hero__robot[data-spot="left-back"] {
+	--at: -0.55;
+	--near: 0.6;
+}
+
+.aot-hero__robot[data-spot="right-back"] {
+	--at: 0.55;
+	--near: 0.6;
+}
+
+.aot-hero__robot[data-spot="right"] {
+	--at: 0.8;
+}
+
+.aot-hero[data-look] .aot-hero__robot {
+	/* The turn: up to 28 degrees for the front pair, 17 for the back pair,
+	   round an axis tipped toward the viewer, so the robot turns and leans
+	   toward the cursor in one move. A turn on its own (rotate: y) only
+	   squashes a flat cut-out; the lean is what reads as looking. */
+	rotate: 0 1 0.3 calc(var(--turn) * 28deg * var(--near));
+	/* A little parallax against the cursor, so the flanks feel deep. */
+	translate:
+		calc(var(--look-x, 0) * -12px * var(--near))
+		calc(var(--look-y, 0) * -6px * var(--near));
+}
+
+/* A glance is slower than following a cursor: a look round, not a snap. */
+.aot-hero[data-look="glance"] .aot-hero__robot {
+	transition-duration: 1.6s, 1.8s;
+}
+
+/* The back pair reacts a beat later, so the four don't move as one. */
+.aot-hero__robot:is([data-spot="left-back"], [data-spot="right-back"]) {
+	transition-delay: 0.08s;
+}
+
+/* Out of view the transitions have nothing to finish (the script stops
+   writing), but a turn caught mid-way should not keep drawing either. */
+.aot-hero[data-away] .aot-hero__robot {
+	transition: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+	.aot-hero .aot-hero__robot,
+	.aot-hero[data-look] .aot-hero__robot {
+		rotate: none;
+		translate: none;
+		transition: none;
+	}
+}
