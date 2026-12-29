@@ -2,6 +2,14 @@
 
 What changed in each Attack on Teufort release, for server owners. Each section is that release's notes on GitHub.
 
+## 1.5.18
+
+Robots no longer try to jump up where a ramp or a wall is in the way.
+
+### Fixed
+
+- **Robots no longer jump at a wall beside a way up.** On `cp_outpost` robots stood beside or under a ramp and tried to jump onto the platform it leads to, but the ramp itself was in the way. As a map starts, AOT now also checks whether a robot fits through each jump. Where it does not and there is another way near, the robots take that one. The map's files stay as they are, and the line in the log now counts these places too.
+
 ## 1.5.17
 
 Robots no longer walk to walls that are a little too high for them.
