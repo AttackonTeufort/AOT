@@ -8,6 +8,8 @@ What changed in each Attack on Teufort release, for server owners. Each section 
 
 - **A wave no longer waits for a robot nobody can see.** Some missions (Gambler's Gambit) start their next part with a tiny robot that is made to die as it appears. On normal maps it appeared in the spawn room, where nothing can hurt it, so the wave waited 30 seconds for each one. AOT now removes it after a second.
 
+- **Robots in twelve mission files wear and carry what they should.** The mission files named some hats and weapons in a way TF2 does not know, so robots came without them, most of all in Frozen Freaks. Four bosses also had their normal weapon instead of their own: Mega Satan, Mr. Texas Hold'em, the Golden Demoman and the Leader Grapple Pyro. They now fight as their makers meant, so expect them to be harder. Copy the new `scripts/population` files with the plugin.
+
 ## 1.5.18
 
 Robots no longer try to jump up where a ramp or a wall is in the way.

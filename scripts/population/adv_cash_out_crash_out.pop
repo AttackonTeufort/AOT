@@ -215,7 +215,7 @@ WaveSchedule
 					WeaponRestrictions	"MeleeOnly"
 					Skill	Hard
 					Name	"Bar Room Brawler"
-					Item	"The Apoco-Fists"
+					Item	"Apoco-Fists"
 					ClassIcon	heavy_champ
 				}
 				
@@ -265,7 +265,7 @@ WaveSchedule
 					WeaponRestrictions	"MeleeOnly"
 					Skill	Hard
 					Name	"Bar Room Brawler"
-					Item	"The Warrior's Spirit"
+					Item	"Warrior's Spirit"
 					ClassIcon	heavy_champ
 				}
 			
@@ -1525,7 +1525,7 @@ WaveSchedule
 					Name "Pedromancer"
 					Item	"The Gas Passer"
 					Item	"Pyromancer's Mask"
-					Item	"Pyromancer's Hood"
+					Item	"dec2014 2014_pyromancer_hood"
 					Attributes	"SpawnWithFullCharge"
 					WeaponRestrictions	"SecondaryOnly"
 					Skill	Expert
@@ -1806,7 +1806,7 @@ WaveSchedule
 					Template	T_TFBot_Giant_Medic_Regen
 					ClassIcon	medic
 					Name	"The Medic Girl Friend"
-					Item	"‎The Virus Doctor"
+					Item	"The Virus Doctor"
 					Item	"The Byte'd Beak"
 					Item	"The Kritzkrieg"
 					Health	10000

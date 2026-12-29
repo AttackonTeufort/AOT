@@ -967,7 +967,7 @@ WaveSchedule
 				{
 					Template T_TFBot_Giant_Heavyweapons_Deflector
 					Attributes AlwaysCrit
-					Item "Witch Hat"
+					Item "The Crone's Dome"
 				}
 				TFBot
 				{

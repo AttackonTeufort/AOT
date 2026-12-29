@@ -2535,11 +2535,11 @@ population
 					Attributes	"MiniBoss"
 					ItemAttributes
 					{
-						ItemName	bottle
+						ItemName	"TF_WEAPON_BOTTLE"
 						"damage bonus"	5
 						"turn to gold"  1
 					}
-					Item	"bottle"
+					Item	"TF_WEAPON_BOTTLE"
 					Item	"prince tavish's crown"
 				}
 			}

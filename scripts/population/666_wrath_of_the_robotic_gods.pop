@@ -301,6 +301,7 @@ population
 					}
 					ItemAttributes
 					{
+						ItemName	"tf_weapon_flamethrower"
 					"apply look velocity on damage"	-520
 					"apply z velocity on damage"	-520
 					}

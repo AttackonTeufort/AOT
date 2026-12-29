@@ -1,0 +1,778 @@
+# Items of TF2 that AOT's missions name. Written by tools/popfile-items.ts.
+a rather festive tree
+a whiff of the old brimstone
+airborne attire
+airtight arsonist
+ali baba's wee booties
+antlers
+apoco-fists
+armored authority
+attack packs
+b-ankh!
+baby face's blaster
+baseball bill's sports shine
+batsaber
+batter's bracers
+batter's helmet
+battle bird
+battle boonie
+belltower spec ops
+benefactor's kanmuri
+berlin brain bowl
+berliner's bucket helm
+big chief
+big steel jaw of summer fun
+blast blocker
+blast defense
+blazing bull
+blighted beak
+blizzard britches
+blood botkiller medi gun mk.i
+blood botkiller minigun mk.i
+blood botkiller rocket launcher mk.i
+blood botkiller wrench mk.i
+bobby bonnet
+bomb beanie
+bonk boy
+bonk helm
+bonk leadwear
+bonk! atomic punch
+brain interface
+brass bucket
+bread biter
+bread heads
+brigade helm
+brock's locks
+buck turner all-stars
+burly beast
+cadet visor
+canteen crasher gold uber medal 2018
+canteen crasher platinum crit medal 2018
+capone's capper
+captain space mann
+carouser's capotain
+charmer's chapeau
+chieftain's challenge
+class crown
+climbing commander
+coldfront carapace
+coldfront commander
+combat slacks
+commando elite
+commissar's coat
+conaghers' utility idol
+concealedkiller_flamethrower_forestfire
+concealedkiller_minigun_kingofthejungle
+concealedkiller_rocketlauncher_woodlandwarrior
+conjurer's cowl
+conniver's kunai
+connoisseur's cap
+copper's hard top
+corona australis
+cosa nostra cap
+courtly cuirass
+crit-a-cola
+daily duel winner reward hat
+daily map stamp reward hat
+darwin's danger shield
+das feelinbeterbager
+das metalmeatencasen
+das naggenvatcher
+das ubersternmann
+death racer's helmet
+dec2014 2014_pyromancer_hood
+dec2014 black knights bascinet
+dec2014 engineer_detectiveglasses
+dec2014 engineer_detectiveholster
+dec2014 engineer_detectiveradio
+dec2014 heavy_parka
+dec2014 hunter_ushanka
+dec2014 pyromancer's raiments
+dec2014 skullcap
+dec2014 surgeon's shako
+dec2014 truands tunic
+defiant spartan
+deflector
+deity's dress
+demo kabuto
+demoman tricorne
+der maschinensoldaten-helm
+desert marauder
+detective noir
+dillinger's duffel
+down tundra coat
+dr's dapper topper
+dragonborn helmet
+elf esteem
+employee of the mmmph
+engineer earmuffs
+engineer welding mask
+eotl_coldfront curbstompers
+eotl_demo_dynamite
+eotl_demopants
+eotl_flat_cap
+eotl_sheavyshirt
+eotl_winter_coat
+eotl_winter_pants
+ethereal hood
+facepeeler
+fallen angel
+fancy dress uniform
+fancy fedora
+feathered fiend
+festive axtinguisher
+festive backburner 2014
+festive bat 2011
+festive black box
+festive buff banner
+festive crusader's crossbow
+festive eyelander
+festive flamethrower 2011
+festive force-a-nature
+festive gloves of running urgently
+festive grenade launcher
+festive holy mackerel
+festive huntsman
+festive knife 2011
+festive medigun 2011
+festive minigun 2011
+festive rocket launcher 2011
+festive scattergun 2011
+festive shotgun 2014
+festive sniper rifle 2011
+festive targe 2014
+festive wrench 2011
+field practice
+final frontiersman
+fireman's essentials
+firewall helmet
+fishcake
+fists of steel
+flakcatcher
+flash of inspiration
+flipped trilby
+flunkyware
+football helmet
+forgotten king's pauldrons
+forgotten king's restless head
+fortunate son
+full metal drill hat
+furious fukaamigasa
+gentlemanne_medigun_coffinnail
+gentlemanne_medigun_highrollers
+gentlemanne_minigun_topshelf
+gentlemanne_revolver_coffinnail
+gentlemanne_rocketlauncher_coffinnail
+gentlemanne_rocketlauncher_highrollers
+gentlemanne_smg_highrollers
+gentlemanne_sniperrifle_coffinnail
+german gonzila
+ghastly gibus
+ghastly gibus 2010
+ghastly gibus 2011
+ghost of spies checked past
+ghostly gibus
+glengarry bonnet
+gloves of running urgently
+gloves of running urgently mvm
+gold frying pan
+graybanns
+grimm hatte
+halogen head lamp
+hard counter
+harvest_minigun_macabreweb
+hat of cards
+hawk eyed hunter
+head hunter
+head mounted double observatory
+head of the dead
+heavy do-rag
+heavy hair
+heavy harness
+hephaistos' handcraft
+highway star
+holy hunter
+honcho's headgear
+honest halo
+hong kong cone
+horseless headless horseman's head
+humanitarian's hachimaki
+hundekopf
+idiot box
+industrial festivizer
+iron curtain
+iron lung
+janissary hat
+jarate
+jumper's jeepcap
+kf pyro mask
+kriegsmaschine-9000
+l'etranger
+l'inspecteur
+l4d hat
+large luchadore
+larrikin robin
+legendary lid
+letch's led
+lil' bitey
+liquidator's lid
+lo-fi longwave
+lord cockswain's novelty mutton chops and pipe
+lord cockswain's pith helmet
+loyalty reward
+lucky cat hat
+mad mask
+mad milk
+madness vs machines burnished beryl 2019
+madness vs machines pinnacle of ingenuity 2019
+madness vs machines tempered tourmaline 2019
+mangnanimous monarch
+mann co. cap
+mann-o-war
+mask of the shaman
+mecha-medes
+medic goggles
+medic mask
+medic mtg hat
+medimedes
+melted mop
+memes vs machines creator 2019
+memes vs machines player 2019
+mighty mitre
+military grade jack hat
+mining light
+mnc mascot outfit
+mvm gatebot light demoman
+mvm gatebot light engineer
+mvm gatebot light heavy
+mvm gatebot light medic
+mvm gatebot light pyro
+mvm gatebot light scout
+mvm gatebot light sniper
+mvm gatebot light soldier
+mvm gatebot light spy
+napper's respite
+natascha
+necro smasher
+nessie's nine iron
+nightmare hunter
+nose candy
+officer's ushanka
+ol' snaggletooth
+old guadalajara
+orion's belt
+otolaryngologist's mirror
+parasite hat
+pestering jester
+pet robro
+phononaut
+pirate bandana
+platinum pickelhaube
+plumber's cap
+poacher's safari jacket
+point and shoot
+polar bear
+pop-eyes
+potassium bonnett
+potato hat
+powerhouse_flamethrower_turbinetorcher
+powerhouse_minigun_brickhouse
+powerhouse_rocketlauncher_aquamarine
+practitioner's processing mask
+prehistoric pullover
+pretty boy's pocket pistol
+prince tavish's crown
+private maggot muncher
+professional's panama
+prussian pickelhaube
+pugilist's protector
+py-40 incinibot
+pyro helm
+pyro in chinatown
+pyro the flamedeer
+pyro's boron beanie
+pyromancer's mask
+rail spikes
+randolph the blood-nosed caribou
+reggaelator
+respectless robo-glove
+rifleman's regalia
+ritzy rick's hair fixative
+rocket jumper
+runner's warm-up
+scotch bonnet
+scourge of the sky
+scout beanie
+security shades
+shadowman's shade
+sharpened volcano fragment
+sheriff's stetson
+shin shredders
+shoestring budget
+shooter's tin topi
+shooting star
+siberian sweater
+sky high fly guy
+sniper pith helmet
+snowwing
+socked and loaded
+soldier drill hat
+soldier samurai hat
+soldier's stash
+spine-chilling skull
+spine-chilling skull 2011 style 2
+spine-chilling skull 2011 style 3
+spy oni mask
+squire's sabatons
+stahlhelm
+stainless pot
+starboard crusader
+starduster
+steel pipes
+steel shako
+stout shako
+stylish degroot
+sucker slug
+sultan's ceremonial
+summer hat
+summer shades
+sun-on-a-stick
+tail from the crypt
+tam o'shanter
+tartan tyrolean
+teufort knight
+teufort_medigun_civilservant
+teufort_rocketlauncher_smalltownbringdown
+teufort_sniperrifle_bogtrotter
+texas slim's dome shine
+texas ten gallon
+tf birthday hat 2011
+tf2maps ray of sunshine 2018
+tf_weapon_bat
+tf_weapon_bonesaw
+tf_weapon_bottle
+tf_weapon_builder
+tf_weapon_club
+tf_weapon_fireaxe
+tf_weapon_fists
+tf_weapon_flamethrower
+tf_weapon_grapplinghook
+tf_weapon_grenadelauncher
+tf_weapon_knife
+tf_weapon_medigun
+tf_weapon_minigun
+tf_weapon_pipebomblauncher
+tf_weapon_pistol_scout
+tf_weapon_revolver
+tf_weapon_rocketlauncher
+tf_weapon_scattergun
+tf_weapon_shotgun_hwg
+tf_weapon_shotgun_primary
+tf_weapon_shotgun_pyro
+tf_weapon_shotgun_soldier
+tf_weapon_shovel
+tf_weapon_smg
+tf_weapon_sniperrifle
+tf_weapon_syringegun_medic
+tf_weapon_wrench
+that '70s chapeau
+the air strike
+the alien cranium
+the all-father
+the ambassador
+the amputator
+the angel of death
+the attendant
+the audio file
+the awper hand
+the axtinguisher
+the aztec aggressor
+the aztec warrior
+the b.a.s.e. jumper
+the b.m.o.c.
+the back scatter
+the back scratcher
+the backburner
+the backwards ballcap
+the battalion's backup
+the bazaar bargain
+the bear necessities
+the beastly bonnet
+the beggar's bazooka
+the big earner
+the big elfin deal
+the biomech backpack
+the black box
+the black watch
+the blizzard breather
+the blutsauger
+the bolgan
+the bolt action blitzer
+the bolt boy
+the bolted bicorne
+the bolted birdcage
+the bolted bombardier
+the bomber knight
+the bone dome
+the bootie time
+the bootlegger
+the boston basher
+the bot dogger
+the bottle cap
+the brass beast
+the bread bite
+the broadband bonnet
+the brown bomber
+the bruiser's bandanna
+the brutal bouffant
+the bubble pipe
+the buccaneer's bicorne
+the buff banner
+the buffalo steak sandvich
+the bunsen brave
+the burning bandana
+the burning question
+the bushman's boonie
+the bushwacka
+the byte'd beak
+the c.a.p.p.e.r
+the caffeine cooler
+the captain's cocktails
+the carl
+the cat's pajamas
+the centurion
+the chargin' targe
+the chief constable
+the chill chullo
+the chronomancer
+the chronoscarf
+the claidheamohmor
+the classic
+the cleaner's carbine
+the cloud crasher
+the cockfighter
+the cold case
+the cold killer
+the combat medic's crusher cap
+the combustible kabuto
+the compatriot
+the concheror
+the conspicuous camouflage
+the cool cat cardigan
+the cow mangler 5000
+the cozy camper
+the cranial carcharodon
+the criminal cloak
+the croaking hazard
+the crone's dome
+the cross-comm crash helmet
+the cross-comm express
+the crosslinker's coil
+the crown of the old kingdom
+the crusader's crossbow
+the cyborg stunt helmet
+the dalokohs bar
+the danger
+the dark age defender
+the dark falkirk helm
+the data mining light
+the dead ringer
+the degreaser
+the detonator
+the deus specs
+the diamondback
+the diplomat
+the direct hit
+the disciplinary action
+the doe-boy
+the dragon's fury
+the dread hiding hood
+the dumb bell
+the ebenezer
+the electric escorter
+the eliminators safeguard
+the enforcer
+the equalizer
+the escape plan
+the eureka effect
+the eviction notice
+the executioner
+the exorcizor
+the eyelander
+the face of mercy
+the familiar fez
+the family business
+the fan o'war
+the fashionable megalomaniac
+the fed-fightin' fedora
+the federal casemaker
+the firefly
+the first american
+the flamboyant flamenco
+the flapjack
+the flare gun
+the flight of the monarch
+the flying guillotine
+the force-a-nature
+the fortified compound
+the fortune hunter
+the fr-0
+the frag proof fragger
+the front runner
+the frontier djustice
+the frontier justice
+the fruit shoot
+the frymaster
+the gaelic golf bag
+the galvanized gibus
+the gas guzzler
+the gas passer
+the gauzed gaze
+the gentleman's ushanka
+the gift bringer
+the gilded guard
+the glasgow great helm
+the golden garment
+the gothic guise
+the graylien
+the grenadier's softcap
+the gridiron guardian
+the grizzled growth
+the gunboats
+the gunslinger
+the half-pipe hurdler
+the half-zatoichi
+the hanger-on hood
+the hardium helm
+the hat with no name
+the hazmat headcase
+the head hedge
+the head prize
+the head warmer
+the heat of winter
+the heavy-weight champ
+the hellmet
+the hermes
+the hitman's heatmaker
+the hive minder
+the holiday punch
+the holy mackerel
+the homewrecker
+the hornblower
+the horseless headless horseman's headtaker
+the horsemann's hand-me-down
+the hot case
+the hot dogger
+the hound's hood
+the hunger force
+the huntsman
+the huo long heatmaker
+the hurt locher
+the iron bomber
+the jag
+the joe-on-the-go
+the juggernaut jacket
+the k-9 mane
+the killer's kit
+the killing gloves of boxing
+the king of scotland cape
+the kiss king
+the kritzkrieg
+the law
+the leftover trap
+the liberty launcher
+the lightning lid
+the liquor locker
+the loch-n-load
+the lone star
+the loose cannon
+the lucky shot
+the machina
+the macho mann
+the made man
+the mair mask
+the manmelter
+the mantreads
+the market gardener
+the marxman
+the medicine manpurse
+the menpo
+the merc's muffler
+the milkman
+the mishap mercenary
+the mk 50
+the moonman backpack
+the mucous membrain
+the nabler
+the necronomicrown
+the neon annihilator
+the ninja cowl
+the nostromo napalmer
+the nuke
+the nunhood
+the one-man army
+the original
+the ornament armament
+the outdoorsman
+the overdose
+the pain train
+the patriot peak
+the patriot's pouches
+the persian persuader
+the person in the iron mask
+the phlogistinator
+the pithy professional
+the pomson 6000
+the postal pummeler
+the powerjack
+the professor's pineapple
+the pure tin capotain
+the quick-fix
+the quickiebomb launcher
+the razorback
+the rescue ranger
+the reserve shooter
+the righteous bison
+the robo-sandvich
+the rotation sensation
+the rusty reaper
+the salty dog
+the samson skewer
+the sandman
+the scoped spartan
+the scorch shot
+the scotsman's skullcutter
+the scottish handshake
+the scottish resistance
+the scout shako
+the scrap pack
+the scrap sack
+the second banana
+the self-aware beauty mark
+the shahanshah
+the shellmet
+the shogun's shoulder guard
+the shortstop
+the sinner's shade
+the slo-poke
+the soda popper
+the sole saviors
+the space diver
+the special eyes
+the spectralnaut
+the splendid screen
+the spy-cicle
+the stealth steeler
+the stereoscopic shades
+the stormin' norman
+the stovepipe sniper shako
+the strontium stove pipe
+the sub zero suit
+the surgeon's stahlhelm
+the swagman's swatter
+the sydney sleeper
+the sydney straw boat
+the tank top
+the tartan spartan
+the tartantaloons
+the tavish degroot experience
+the team captain
+the thermal thruster
+the third degree
+the ticket boy
+the tide turner
+the titanium towel
+the toowoomba tunic
+the top notch
+the toy soldier
+the toy tailor
+the track terrorizer
+the trash toter
+the tribalman's shiv
+the triclops
+the tundra top
+the tungsten toque
+the tyurtlenek
+the u-clank-a
+the ubersaw
+the ullapool caber
+the unshaved bear
+the upgrade
+the vaccinator
+the valley forge
+the vascular vestment
+the virtual reality headset
+the virtual viewfinder
+the virus doctor
+the vita-saw
+the wanga prick
+the war eagle
+the war goggles
+the war pig
+the warsworn helmet
+the waxy wayfinder
+the weather master
+the whirly warrior
+the wing mann
+the winger
+the wraith wrap
+titanium tyrolean
+tomislav
+tough guy's toque
+tough stuff muffs
+traffic cone
+transparent trousers
+transylvanian toupe
+treasure hat 2
+trickster's turnout gear
+trophy belt
+trucker's topper
+ttg glasses
+ttg max hat
+ttg max pistol
+ttg sam revolver
+tyrant's helm
+tyrantium helmet
+unarmed combat
+universal translator
+upgradeable tf_weapon_bat
+upgradeable tf_weapon_club
+upgradeable tf_weapon_flamethrower
+upgradeable tf_weapon_grenadelauncher
+upgradeable tf_weapon_knife
+upgradeable tf_weapon_medigun
+upgradeable tf_weapon_minigun
+upgradeable tf_weapon_pda_engineer_build
+upgradeable tf_weapon_pipebomblauncher
+upgradeable tf_weapon_revolver
+upgradeable tf_weapon_rocketlauncher
+upgradeable tf_weapon_scattergun
+upgradeable tf_weapon_shotgun_primary
+upgradeable tf_weapon_shovel
+upgradeable tf_weapon_smg
+upgradeable tf_weapon_sniperrifle
+upgradeable tf_weapon_syringegun_medic
+upgradeable tf_weapon_wrench
+vampiric vesture
+vintage tyrolean
+voodoo juju
+wagga wagga wear
+war head
+warbird_grenadelauncher_butcherbird
+warbird_minigun_butcherbird
+warbird_rocketlauncher_warhawk
+warbird_scattergun_killerbee
+warhood
+warrior's spirit
+weight room warmer
+wiki cap
+wild west waistcoat
+wings of purity
+winter backup
+wipe out wraps
+wrap battler
+your eternal reward
+zombie demo
+zombie heavy
+zombie pyro
+zombie soldier

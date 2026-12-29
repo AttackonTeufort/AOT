@@ -408,7 +408,7 @@ WaveSchedule
 			Skill Expert
 			Scale 1.8
 			Health 6200
-			Item "The Iron Curtain"
+			Item "Iron Curtain"
 			Item "Commando Elite"
 			MaxVisionRange 1500
 			Attributes MiniBoss

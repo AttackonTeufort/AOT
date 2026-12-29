@@ -3866,7 +3866,7 @@ population
 					}
 					ItemAttributes
 					{
-						ItemName	blood botkiller rocket launcher mk.i
+						ItemName	"blood botkiller rocket launcher mk.i"
 						"damage bonus"	5
 						"clip size bonus"	2.5
 						"fire rate bonus"	0.05
