@@ -15,6 +15,7 @@
 // Included from aot.sp.
 
 #include <navfile>
+#include "nav_heap.inc"
 
 #define AOT_NAV_UNREACHED 999999.0
 
@@ -259,50 +260,4 @@ int FindAotNavAreaAt(ArrayList areas, const float point[3])
         }
     }
     return under != -1 ? under : nearest;
-}
-
-void PushAotNavHeap(ArrayList heap, float distance, int area)
-{
-    int row[2];
-    row[0] = view_as<int>(distance);
-    row[1] = area;
-    int index = heap.PushArray(row, 2);
-    while (index > 0)
-    {
-        int parent = (index - 1) / 2;
-        if (view_as<float>(heap.Get(parent, 0)) <= distance)
-        {
-            break;
-        }
-        heap.SwapAt(index, parent);
-        index = parent;
-    }
-}
-
-int PopAotNavHeap(ArrayList heap, float &distance)
-{
-    distance = heap.Get(0, 0);
-    int area = heap.Get(0, 1);
-    int last = heap.Length - 1;
-    heap.SwapAt(0, last);
-    heap.Erase(last);
-    int index = 0;
-    int count = heap.Length;
-    int left = 1;
-    while (left < count)
-    {
-        int child = left;
-        if (left + 1 < count && view_as<float>(heap.Get(left + 1, 0)) < view_as<float>(heap.Get(left, 0)))
-        {
-            child = left + 1;
-        }
-        if (view_as<float>(heap.Get(index, 0)) <= view_as<float>(heap.Get(child, 0)))
-        {
-            break;
-        }
-        heap.SwapAt(index, child);
-        index = child;
-        left = index * 2 + 1;
-    }
-    return area;
 }

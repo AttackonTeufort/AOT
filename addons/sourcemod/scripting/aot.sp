@@ -148,6 +148,7 @@
 #include "aot/wave_finish.inc"
 #include "aot/point_lock.inc"
 #include "aot/nav_lookouts.inc"
+#include "aot/nav_climb_cut.inc"
 #include "aot/side_live.inc"
 #include "aot/modes.inc"
 #include "aot/natives.inc"
@@ -290,6 +291,7 @@ void ResetAotMap()
     ResetAotWaveFinish();
     ResetAotPointLock();
     ResetAotNavLookouts();
+    ResetAotNavClimb();
     ForgetAotFieldPlaces();
     ResetAotRecord();
     ResetAotAttackStages();

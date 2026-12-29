@@ -126,6 +126,7 @@ export const aotTestFiles: AotFile[] = [
 	file("addons/sourcemod/scripting/tests/aot_tank_scale_test.sp"),
 	file("addons/sourcemod/scripting/tests/aot_command_words_test.sp"),
 	file("addons/sourcemod/scripting/tests/aot_stuck_places_test.sp"),
+	file("addons/sourcemod/scripting/tests/aot_nav_climb_test.sp"),
 	file("addons/sourcemod/scripting/tests/aot_team_vote_test.sp"),
 	file("addons/sourcemod/scripting/tests/aot_mode_early_test.sp"),
 	file("addons/sourcemod/scripting/tests/aot_cp_test.sp"),
