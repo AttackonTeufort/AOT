@@ -7,8 +7,8 @@
 
 // AOT: robots do not walk to a wall they cannot get up (#141).
 // Once on every map AOT runs, the links of the mesh that are too high for a
-// robot's jump, and that TF2 plans ways over all the same (nav_climb.inc), are
-// taken out of the mesh in the game, so the robots walk around. Only where
+// robot's jump, or where the map is in the way of the jump (#142), and that TF2
+// plans ways over all the same (nav_climb.inc), are taken out of the mesh in the game, so the robots walk around. Only where
 // there is another way near: else the link stays, as a robot with no way at
 // all stands still in its spawn room, and one at a wall is put past it
 // (stuck_field.inc). The map's files stay as they are.
@@ -18,6 +18,17 @@
 
 // Areas looked at in one frame, and seconds between looks for a mesh.
 #define AOT_CLIMB_AREAS 100
+// Ways up tried with a robot's box in one frame: it stops after the area that
+// reaches this.
+#define AOT_CLIMB_TRIES 4
+// A robot's box in a jump, crouched: half its width and its height.
+#define AOT_CLIMB_HALF 24.0
+#define AOT_CLIMB_TALL 62.0
+// The jump is tried at heights this far apart, and at places up to this much
+// nearer to the middle of the edge, as robots slide along a wall.
+#define AOT_CLIMB_LOWER 8.0
+#define AOT_CLIMB_NUDGE 8.0
+#define AOT_CLIMB_NUDGES 2
 #define AOT_CLIMB_WAIT 1.0
 #define AOT_CLIMB_ROOMS 32
 
@@ -25,9 +36,11 @@
 int g_AotClimbNext = -1;
 bool g_AotClimbDone;
 float g_NextAotClimbAt;
-// The links that are too high: [area row, area row, direction]. Null while the
-// areas are looked at for the first time.
+// The links no robot gets up: [area row, area row, direction, whether something
+// is in the way]. Null before the areas are looked at.
 ArrayList g_AotClimbs;
+// Those with something in the way, as rows of the mesh's links.
+ArrayList g_AotClimbWalls;
 int g_AotClimbsFound;
 int g_AotClimbsCut;
 
@@ -35,6 +48,7 @@ int g_AotClimbsCut;
 void ResetAotNavClimb()
 {
     delete g_AotClimbs;
+    delete g_AotClimbWalls;
     g_AotClimbNext = -1;
     g_AotClimbDone = false;
     g_AotClimbsFound = 0;
@@ -78,7 +92,9 @@ void StepAotNavClimb()
             return;
         }
         delete g_AotClimbs;
-        g_AotClimbs = new ArrayList(3);
+        delete g_AotClimbWalls;
+        g_AotClimbs = new ArrayList(4);
+        g_AotClimbWalls = new ArrayList();
         g_AotClimbNext = 0;
         return;
     }
@@ -92,28 +108,30 @@ void StepAotNavClimb()
         CutAotClimb();
         return;
     }
+    AotTrace("aot_nav_climb", "areas=%d found=%d walls=%d cut=%d", g_AotExitNav.Length, g_AotClimbsFound, g_AotClimbWalls.Length, g_AotClimbsCut);
     delete g_AotClimbs;
+    delete g_AotClimbWalls;
     g_AotClimbDone = true;
-    AotTrace("aot_nav_climb", "areas=%d found=%d cut=%d", g_AotExitNav.Length, g_AotClimbsFound, g_AotClimbsCut);
     if (g_AotClimbsFound > 0)
     {
-        LogMessage("AOT: %d of the ways up on %s are a little too high for a robot's jump; %d of them have another way near and are closed to robots", g_AotClimbsFound, g_AotMap, g_AotClimbsCut);
+        LogMessage("AOT: %d of the ways up on %s are a little too high for a robot's jump or have something in the way; %d of them have another way near and are closed to robots", g_AotClimbsFound, g_AotMap, g_AotClimbsCut);
     }
 }
 
-// The next areas: their links that are too high go on the list.
+// The next areas: their links that no robot gets up go on the list.
 void FindAotClimbs()
 {
     any row[NavArea_Block];
     any other[NavArea_Block];
-    int climb[3];
+    int climb[4];
     int link[2];
+    int tries;
     int last = g_AotClimbNext + AOT_CLIMB_AREAS;
     if (last > g_AotExitNav.Length)
     {
         last = g_AotExitNav.Length;
     }
-    for (; g_AotClimbNext < last; g_AotClimbNext++)
+    for (; g_AotClimbNext < last && tries < AOT_CLIMB_TRIES; g_AotClimbNext++)
     {
         g_AotExitNav.GetArray(g_AotClimbNext, row, NavArea_Block);
         int end = row[NavArea_Link] + row[NavArea_Links];
@@ -125,28 +143,93 @@ void FindAotClimbs()
                 continue;
             }
             g_AotExitNav.GetArray(link[0], other, NavArea_Block);
-            if (IsAotClimbTooHigh(GetAotLinkRise(row, other, link[1])))
+            float rise = GetAotLinkRise(row, other, link[1]);
+            bool wall;
+            if (IsAotClimbAJump(rise))
+            {
+                tries++;
+                wall = IsAotClimbBlocked(row, other, link[1]);
+            }
+            if (wall || IsAotClimbTooHigh(rise))
             {
                 climb[0] = g_AotClimbNext;
                 climb[1] = link[0];
                 climb[2] = link[1];
-                g_AotClimbs.PushArray(climb, 3);
+                climb[3] = wall;
+                g_AotClimbs.PushArray(climb, 4);
+                if (wall)
+                {
+                    g_AotClimbWalls.Push(index);
+                }
                 g_AotClimbsFound++;
             }
         }
     }
 }
 
+// Whether the map is in the way of a robot's jump on more than half of the edge
+// two areas share. A robot goes over the edge where its way crosses it, which
+// can be anywhere on it.
+bool IsAotClimbBlocked(const any[] from, const any[] to, int direction)
+{
+    float low;
+    float high;
+    GetAotLinkSpan(from, to, direction, low, high);
+    int places = CountAotClimbPlaces(high - low);
+    int clear;
+    for (int place = 0; place < places && clear * 2 < places; place++)
+    {
+        if (IsAotClimbClearAt(from, to, direction, low + (high - low) * float(place) / float(places - 1), (low + high) * 0.5))
+        {
+            clear++;
+        }
+    }
+    return clear * 2 < places;
+}
+
+// Whether a robot's box gets over the edge at this place, at some height its
+// jump reaches.
+bool IsAotClimbClearAt(const any[] from, const any[] to, int direction, float place, float middle)
+{
+    float mins[3] = {-AOT_CLIMB_HALF, -AOT_CLIMB_HALF, 0.0};
+    float maxs[3] = {AOT_CLIMB_HALF, AOT_CLIMB_HALF, AOT_CLIMB_TALL};
+    float start[3];
+    float end[3];
+    for (int nudge = 0; nudge <= AOT_CLIMB_NUDGES; nudge++)
+    {
+        GetAotLinkEnds(from, to, direction, NudgeAotClimbPlace(place, middle, AOT_CLIMB_NUDGE * float(nudge)), start, end);
+        float floor = start[2];
+        float least = end[2] > floor + AOT_CLIMB_STEP ? end[2] : floor + AOT_CLIMB_STEP;
+        for (float feet = floor + AOT_CLIMB_JUMP; feet >= least; feet -= AOT_CLIMB_LOWER)
+        {
+            start[2] = feet;
+            end[2] = feet;
+            TR_TraceHullFilter(start, end, mins, maxs, MASK_PLAYERSOLID, AotClimbTraceFilter);
+            if (!TR_DidHit() && !TR_StartSolid())
+            {
+                return true;
+            }
+        }
+    }
+    return false;
+}
+
+// The map itself and its fixed props only: doors and gates open later.
+bool AotClimbTraceFilter(int entity, int contentsMask)
+{
+    return entity < 1;
+}
+
 // The last link on the list: out of the game's mesh when there is another way.
 void CutAotClimb()
 {
-    int climb[3];
+    int climb[4];
     int last = g_AotClimbs.Length - 1;
-    g_AotClimbs.GetArray(last, climb, 3);
+    g_AotClimbs.GetArray(last, climb, 4);
     g_AotClimbs.Erase(last);
     float rooms[AOT_CLIMB_ROOMS][AOT_CLIMB_ROOM];
     int count = ReadAotClimbRooms(rooms);
-    float around = MeasureAotClimbAround(g_AotExitNav, g_AotExitNavLinks, climb[0], climb[1], rooms, count);
+    float around = MeasureAotClimbAround(g_AotExitNav, g_AotExitNavLinks, g_AotClimbWalls, climb[0], climb[1], rooms, count);
     int from = g_AotExitNav.Get(climb[0], NavArea_Id);
     int to = g_AotExitNav.Get(climb[1], NavArea_Id);
     int cut;
@@ -158,7 +241,7 @@ void CutAotClimb()
         cut = AskAotNavMesh(code);
     }
     g_AotClimbsCut += cut;
-    AotTrace("aot_nav_climb_link", "from=%d to=%d around=%.0f cut=%d", from, to, around, cut);
+    AotTrace("aot_nav_climb_link", "from=%d to=%d wall=%d around=%.0f cut=%d", from, to, climb[3], around, cut);
 }
 
 // The map's spawn rooms, of either team, as boxes.

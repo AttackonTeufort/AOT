@@ -100,9 +100,40 @@ public void OnPluginStart()
     Expect("TF2 plans no way up 72", IsAotClimbTooHigh(72.0), false);
     Expect("a way down", IsAotClimbTooHigh(-71.0), false);
 
+    // cp_outpost, beside the ramp (#142): the ground and the platform north of it.
+    Expect("a step is no jump", IsAotClimbAJump(18.0), false);
+    Expect("a jump of 52", IsAotClimbAJump(52.0), true);
+    Expect("a jump of 70", IsAotClimbAJump(70.0), true);
+    Expect("too high is no jump", IsAotClimbAJump(70.5), false);
+    float low;
+    float high;
+    float start[3];
+    float end[3];
+    GetAotLinkSpan(floor, crate, NORTH, low, high);
+    Expect("the edge north, low", Hundredths(low), -220000);
+    Expect("the edge north, high", Hundredths(high), -217500);
+    GetAotLinkEnds(floor, crate, NORTH, low, start, end);
+    Expect("north from y", Hundredths(start[1]), -177500);
+    Expect("north to y", Hundredths(end[1]), -180000);
+    Expect("north to z", Hundredths(end[2]), 18566);
+    GetAotLinkSpan(west, crate, EAST, low, high);
+    Expect("the edge east, low", Hundredths(low), -185000);
+    Expect("the edge east, high", Hundredths(high), -180000);
+    GetAotLinkEnds(west, crate, EAST, high, start, end);
+    Expect("east from x", Hundredths(start[0]), -222500);
+    Expect("east to x", Hundredths(end[0]), -220000);
+    Expect("east at y", Hundredths(end[1]), -180000);
+    Expect("places on a narrow edge", CountAotClimbPlaces(5.0), 3);
+    Expect("places on an edge of 50", CountAotClimbPlaces(50.0), 5);
+    Expect("places on a wide edge", CountAotClimbPlaces(800.0), 9);
+    Expect("nudged up", Hundredths(NudgeAotClimbPlace(0.0, 50.0, 8.0)), 800);
+    Expect("nudged down", Hundredths(NudgeAotClimbPlace(100.0, 50.0, 8.0)), 9200);
+    Expect("nudged to the middle", Hundredths(NudgeAotClimbPlace(46.0, 50.0, 8.0)), 5000);
+
     // From 0 up to 1 is 71 units. Around: 0, 2 (35 up), 3 (71 up), 1.
     ArrayList areas = new ArrayList(NavArea_Block);
     ArrayList links = new ArrayList(2);
+    ArrayList walls = new ArrayList();
     float rooms[1][AOT_CLIMB_ROOM];
     AddFlat(areas, 0.0, 0.0, 0.0);
     AddFlat(areas, 100.0, 0.0, 71.0);
@@ -110,11 +141,18 @@ public void OnPluginStart()
     AddFlat(areas, 100.0, 100.0, 71.0);
     AddLink(areas, links, 0, 1, EAST);
     AddLink(areas, links, 0, 2, SOUTH);
-    Expect("no way around", RoundToNearest(MeasureAotClimbAround(areas, links, 0, 1, rooms, 0)), -1);
+    Expect("no way around", RoundToNearest(MeasureAotClimbAround(areas, links, walls, 0, 1, rooms, 0)), -1);
     AddLink(areas, links, 2, 3, EAST);
     AddLink(areas, links, 3, 1, NORTH);
-    Expect("a way around", RoundToNearest(MeasureAotClimbAround(areas, links, 0, 1, rooms, 0)), 312);
-    Expect("no way back", RoundToNearest(MeasureAotClimbAround(areas, links, 1, 0, rooms, 0)), -1);
+    Expect("a way around", RoundToNearest(MeasureAotClimbAround(areas, links, walls, 0, 1, rooms, 0)), 312);
+    Expect("no way back", RoundToNearest(MeasureAotClimbAround(areas, links, walls, 1, 0, rooms, 0)), -1);
+
+    // Something in the way of a link on the way around.
+    walls.Push(2);
+    Expect("a wall on the way around", RoundToNearest(MeasureAotClimbAround(areas, links, walls, 0, 1, rooms, 0)), -1);
+    walls.Set(0, 0);
+    Expect("the wall is the way itself", RoundToNearest(MeasureAotClimbAround(areas, links, walls, 0, 1, rooms, 0)), 312);
+    walls.Clear();
 
     // Through a spawn room is no way around; one floor up is another place.
     float room[AOT_CLIMB_ROOM] = {0.0, 100.0, 0.0, 100.0, 200.0, 100.0};
@@ -122,17 +160,17 @@ public void OnPluginStart()
     {
         rooms[0][side] = room[side];
     }
-    Expect("through a spawn room", RoundToNearest(MeasureAotClimbAround(areas, links, 0, 1, rooms, 1)), -1);
+    Expect("through a spawn room", RoundToNearest(MeasureAotClimbAround(areas, links, walls, 0, 1, rooms, 1)), -1);
     rooms[0][2] = 200.0;
     rooms[0][5] = 300.0;
-    Expect("under a spawn room", RoundToNearest(MeasureAotClimbAround(areas, links, 0, 1, rooms, 1)), 312);
+    Expect("under a spawn room", RoundToNearest(MeasureAotClimbAround(areas, links, walls, 0, 1, rooms, 1)), 312);
 
     // A way around that has a wall of its own is none.
     areas.Set(2, 0.0, NavArea_NwZ);
     areas.Set(2, 0.0, NavArea_NeZ);
     areas.Set(2, 0.0, NavArea_SeZ);
     areas.Set(2, 0.0, NavArea_SwZ);
-    Expect("another wall on the way", RoundToNearest(MeasureAotClimbAround(areas, links, 0, 1, rooms, 0)), -1);
+    Expect("another wall on the way", RoundToNearest(MeasureAotClimbAround(areas, links, walls, 0, 1, rooms, 0)), -1);
     delete areas;
     delete links;
 
@@ -145,10 +183,11 @@ public void OnPluginStart()
     AddLink(areas, links, 0, 1, EAST);
     AddLink(areas, links, 0, 2, SOUTH);
     AddLink(areas, links, 2, 1, NORTH);
-    Expect("too far around", RoundToNearest(MeasureAotClimbAround(areas, links, 0, 1, rooms, 0)), -1);
+    Expect("too far around", RoundToNearest(MeasureAotClimbAround(areas, links, walls, 0, 1, rooms, 0)), -1);
     delete areas;
     delete links;
 
+    delete walls;
     PrintToServer("[UNITTEST] nav_climb cases=%d failed=%d", g_Cases, g_Failed);
     LogMessage("[UNITTEST] nav_climb cases=%d failed=%d", g_Cases, g_Failed);
 }
