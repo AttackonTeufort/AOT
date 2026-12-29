@@ -2,7 +2,9 @@
 
 What changed in each Attack on Teufort release, for server owners. Each section is that release's notes on GitHub.
 
-## Next release
+## 1.5.19
+
+Waves no longer wait for robots nobody can see, and robots wear and carry what their missions name.
 
 ### Fixed
 
