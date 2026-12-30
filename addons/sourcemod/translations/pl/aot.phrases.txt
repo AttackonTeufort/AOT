@@ -197,6 +197,10 @@
 	{
 		"pl"	"Ludzie zmienią stronę, gdy skończy się ta fala."
 	}
+	"The side switch is cancelled."
+	{
+		"pl"	"Zmiana stron została odwołana."
+	}
 	"The mission goes on, with your credits and upgrades."
 	{
 		"pl"	"Misja trwa dalej, z waszymi kredytami i ulepszeniami."

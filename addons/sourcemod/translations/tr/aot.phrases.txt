@@ -197,6 +197,10 @@
 	{
 		"tr"	"İnsanlar bu dalga bitince taraf değiştirecek."
 	}
+	"The side switch is cancelled."
+	{
+		"tr"	"Taraf değişimi iptal edildi."
+	}
 	"The mission goes on, with your credits and upgrades."
 	{
 		"tr"	"Görev, paranız ve geliştirmelerinizle sürüyor."

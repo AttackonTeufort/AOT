@@ -197,6 +197,10 @@
 	{
 		"fi"	"Ihmiset vaihtavat puolta, kun tämä aalto päättyy."
 	}
+	"The side switch is cancelled."
+	{
+		"fi"	"Puolenvaihto on peruttu."
+	}
 	"The mission goes on, with your credits and upgrades."
 	{
 		"fi"	"Tehtävä jatkuu, krediitit ja päivitykset säilyvät."

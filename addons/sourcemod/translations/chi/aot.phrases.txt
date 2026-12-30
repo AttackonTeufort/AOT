@@ -197,6 +197,10 @@
 	{
 		"chi"	"本波攻势结束时，人类将换边。"
 	}
+	"The side switch is cancelled."
+	{
+		"chi"	"换边已取消。"
+	}
 	"The mission goes on, with your credits and upgrades."
 	{
 		"chi"	"任务继续，现金和升级保留。"

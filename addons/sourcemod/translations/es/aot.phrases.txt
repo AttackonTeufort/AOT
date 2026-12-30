@@ -197,6 +197,10 @@
 	{
 		"es"	"Los humanos cambian de bando cuando acabe esta oleada."
 	}
+	"The side switch is cancelled."
+	{
+		"es"	"El cambio de bando se ha cancelado."
+	}
 	"The mission goes on, with your credits and upgrades."
 	{
 		"es"	"La misión sigue, con vuestros créditos y mejoras."

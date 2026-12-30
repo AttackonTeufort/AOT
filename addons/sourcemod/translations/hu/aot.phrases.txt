@@ -197,6 +197,10 @@
 	{
 		"hu"	"Az emberek oldalt váltanak, amikor ez a hullám véget ér."
 	}
+	"The side switch is cancelled."
+	{
+		"hu"	"Az oldalváltás elmarad."
+	}
 	"The mission goes on, with your credits and upgrades."
 	{
 		"hu"	"A küldetés megy tovább, a kreditjeitekkel és fejlesztéseitekkel."

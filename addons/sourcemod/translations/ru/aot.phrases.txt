@@ -197,6 +197,10 @@
 	{
 		"ru"	"Люди сменят сторону, когда закончится эта волна."
 	}
+	"The side switch is cancelled."
+	{
+		"ru"	"Смена стороны отменена."
+	}
 	"The mission goes on, with your credits and upgrades."
 	{
 		"ru"	"Миссия продолжится, кредиты и улучшения останутся."

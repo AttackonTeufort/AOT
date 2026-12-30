@@ -85,8 +85,8 @@ public Action Command_AotSetSide(int client, int args)
     {
         // The side they play already: takes back a switch that still waits.
         RequestAotHumanSide(side);
-        AotDevPrint(client, "Humans stay on %s: the side switch is off", name);
-        AotChatAll("The side switch is off: the humans stay on %s.", name);
+        AotDevPrint(client, "Humans stay on %s: the side switch is cancelled", name);
+        AotChatAll("The side switch is cancelled.");
     }
     else if (side == g_AotHumanSide)
     {

@@ -197,6 +197,10 @@
 	{
 		"no"	"Menneskene bytter side når denne bølgen er over."
 	}
+	"The side switch is cancelled."
+	{
+		"no"	"Sidebyttet er avlyst."
+	}
 	"The mission goes on, with your credits and upgrades."
 	{
 		"no"	"Oppdraget fortsetter, med kreditten og oppgraderingene deres."

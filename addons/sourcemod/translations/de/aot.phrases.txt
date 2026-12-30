@@ -197,6 +197,10 @@
 	{
 		"de"	"Die Menschen wechseln die Seite, wenn diese Welle endet."
 	}
+	"The side switch is cancelled."
+	{
+		"de"	"Der Seitenwechsel ist abgesagt."
+	}
 	"The mission goes on, with your credits and upgrades."
 	{
 		"de"	"Die Mission geht weiter, mit euren Credits und Upgrades."

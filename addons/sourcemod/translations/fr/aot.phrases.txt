@@ -197,6 +197,10 @@
 	{
 		"fr"	"Les humains changent de camp à la fin de cette vague."
 	}
+	"The side switch is cancelled."
+	{
+		"fr"	"Le changement de camp est annulé."
+	}
 	"The mission goes on, with your credits and upgrades."
 	{
 		"fr"	"La mission continue, avec vos crédits et améliorations."

@@ -197,6 +197,10 @@
 	{
 		"ko"	"이번 공격이 끝나면 인간의 편이 바뀝니다."
 	}
+	"The side switch is cancelled."
+	{
+		"ko"	"편 바꾸기가 취소되었습니다."
+	}
 	"The mission goes on, with your credits and upgrades."
 	{
 		"ko"	"자금과 개선을 유지한 채 임무를 계속합니다."

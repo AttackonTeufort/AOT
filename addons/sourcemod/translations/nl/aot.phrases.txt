@@ -197,6 +197,10 @@
 	{
 		"nl"	"De mensen wisselen van kant als deze ronde eindigt."
 	}
+	"The side switch is cancelled."
+	{
+		"nl"	"De wisseling van kant gaat niet door."
+	}
 	"The mission goes on, with your credits and upgrades."
 	{
 		"nl"	"De missie gaat verder, met jullie credits en upgrades."

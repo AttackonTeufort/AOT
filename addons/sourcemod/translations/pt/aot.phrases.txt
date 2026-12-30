@@ -197,6 +197,10 @@
 	{
 		"pt"	"Os humanos trocam de lado quando esta onda acabar."
 	}
+	"The side switch is cancelled."
+	{
+		"pt"	"A troca de lado foi cancelada."
+	}
 	"The mission goes on, with your credits and upgrades."
 	{
 		"pt"	"A missão continua, com seus créditos e melhorias."

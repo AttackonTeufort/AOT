@@ -226,6 +226,10 @@
 	{
 		"en"	"The humans switch sides when this wave ends."
 	}
+	"The side switch is cancelled."
+	{
+		"en"	"The side switch is cancelled."
+	}
 	"The mission goes on, with your credits and upgrades."
 	{
 		"en"	"The mission goes on, with your credits and upgrades."
