@@ -181,8 +181,9 @@ int RemoveAotMapRoundWins()
     return removed;
 }
 
-// The map's round timers once their setup time is over, and the humans' King
-// of the Hill clock (the robots' is the attackers' clock, koth_clock.inc).
+// The map's round timers once their setup time is over, and outside a wave the
+// humans' King of the Hill clock. In a wave koth_clock.inc runs both of the
+// hill's clocks: a Disable here would hold the humans' back every second.
 // With the humans attacking, the running wave's timer is BLU's time
 // (attack_timer.inc), and the hill's other clock is the robots'.
 // Disable pauses a timer and takes it off the HUD; the hill's capture outputs
@@ -198,7 +199,7 @@ int StopAotMapTimers()
         {
             continue;
         }
-        bool koth = timer == redKoth && !IsAotBluAttack();
+        bool koth = timer == redKoth && !IsAotBluAttack() && !(IsAotKothWanted() && IsAotWaveRunning());
         bool mapTimer = GetEntProp(timer, Prop_Data, "m_iHammerID") != 0 && GetEntProp(timer, Prop_Send, "m_nState") == AOT_TIMER_NORMAL;
         if (!koth && !mapTimer)
         {

@@ -2,6 +2,20 @@
 
 What changed in each Attack on Teufort release, for server owners. Each section is that release's notes on GitHub.
 
+## 1.5.23
+
+On King of the Hill maps the defenders' clock starts full in every wave and runs at full speed.
+
+### Fixed
+
+- **The defenders' clock starts full in every wave.** On King of the Hill maps the defenders win a wave when they hold the hill for a whole clock. AOT did not fill that clock again for the next wave, so after one win on the clock every later wave of the mission ended as soon as the team took the hill. On `koth_lazarus` that made waves of about 40 seconds, with a clock of 3 minutes.
+
+- **Holding the hill counts every second.** AOT stopped the defenders' clock about once a second and started it again a moment later, so it ran too slowly and the team had to hold the hill longer than the clock said. It now runs without a break while the team holds the hill.
+
+- **An admin can take back a side switch.** After `sm_aot_side` or a passed vote during a wave, the humans switch sides when the wave ends. `sm_aot_side` with the side they play now takes that back. Before, it only said that the humans play that side already.
+
+- **A passed mission vote ends with its map.** When the map changed before the vote's mission was loaded, the vote could still switch the mission later, when the same map was played again.
+
 ## 1.5.22
 
 Engineer robots only arrive where they have room to stand.

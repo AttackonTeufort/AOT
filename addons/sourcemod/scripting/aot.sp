@@ -31,7 +31,7 @@
 #define AOT_PLUGIN
 #include <aot>
 
-#define AOT_VERSION "1.5.22"
+#define AOT_VERSION "1.5.23"
 
 #include "aot/core.inc"
 #include "aot/texts.inc"
@@ -300,6 +300,9 @@ void ResetAotMap()
     ForgetAotFieldPlaces();
     ResetAotRecord();
     ResetAotAttackStages();
+    // A vote passed on the last map is not for this one, nor for a later load
+    // of the same map.
+    CancelAotMissionVote();
 }
 
 // The shared tick: each module runs at its own pace.

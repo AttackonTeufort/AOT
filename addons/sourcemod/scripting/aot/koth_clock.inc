@@ -39,7 +39,7 @@ bool IsAotKothWanted()
     return AreAotMapRulesWanted() && IsAotKothMap();
 }
 
-// Both clocks full and paused, and at a wave start the hill locked for the
+// Both clocks on, full and paused, and at a wave start the hill locked for the
 // map's unlock time (tf_logic_koth's RoundSpawn and RoundActivate).
 void ResetAotKothClocks(bool waveStart)
 {
@@ -55,6 +55,11 @@ void ResetAotKothClocks(bool waveStart)
         int clock = GameRules_GetPropEnt(clocks[index]);
         if (clock > MaxClients && IsValidEntity(clock))
         {
+            // A disabled clock ignores SetTime (SetTimeRemaining), and the
+            // defenders' is disabled between waves (map_rules.inc): it kept
+            // the last wave's time, so after a wave won on the clock the
+            // next one ended as soon as they held the hill.
+            SetEntProp(clock, Prop_Send, "m_bIsDisabled", 0);
             SetVariantInt(length);
             AcceptEntityInput(clock, "SetTime");
             AcceptEntityInput(clock, "Pause");
