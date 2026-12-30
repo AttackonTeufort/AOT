@@ -67,6 +67,13 @@ public void OnAotPayloadRoundStart(Event event, const char[] name, bool dontBroa
     g_AotSpawnRoomAt = GetGameTime() + AOT_SPAWN_ROOM_DELAY;
 }
 
+// A later stage just started, and AOT's robot points have yet to go to RED's
+// points of that stage (TickAotPayloadSpawns).
+bool IsAotStageSpawnMoveDue()
+{
+    return g_AotForwardSnapshotAt > 0.0 && GetAotStage() > 0;
+}
+
 // One of the map's own spawn points: from the map's entity list (a Hammer
 // ID), not one AOT or a plugin added, and not a robot point of a map made
 // with robot spawns.

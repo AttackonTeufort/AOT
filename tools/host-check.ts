@@ -47,7 +47,7 @@ import { type AotFile, repoRoot } from "./aot-files";
 import { CASES_MAP, CASES_TEXT, expectedProblemLines, pluginProblemLines } from "./map-file-cases";
 import { MAP_FILE_DIR, readMapFiles } from "./map-files";
 import { iconProblems, iconSummary, readWaveIcons } from "./host-check-icons";
-import { nestProblems, nestSummary, readNests } from "./host-check-nests";
+import { nestProblems, nestSummary, readNests, stageNestProblems } from "./host-check-nests";
 import { cashHudProblems, cashHudSummary, readCashHud } from "./host-check-cash-hud";
 import { reportIntel } from "./host-check-intel";
 import { reportNavBuilds } from "./host-check-nav";
@@ -439,7 +439,7 @@ async function check(options: Options): Promise<boolean> {
 	const nests = readNests(log);
 	let nestsFailed = false;
 	for (const map of maps.filter((name) => results.get(name)?.active)) {
-		const problems = nestProblems(map, nests.get(map));
+		const problems = [...nestProblems(map, nests.get(map)), ...stageNestProblems(map, log)];
 		nestsFailed ||= problems.length > 0;
 		const found = nests.get(map);
 		console.log(problems.length > 0 || !found ? `FAIL  ${map}, Engineer nests: ${problems.join("; ")}` : `pass  ${map}, Engineer nests: ${nestSummary(found)}`);

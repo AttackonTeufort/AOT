@@ -61,6 +61,17 @@ export function nestProblems(map: string, nests: Nests | undefined): string[] {
 	return problems;
 }
 
+/** Fewer places than this for a stage, on a map whose other stages have more, means they were picked wrongly. */
+const FEW_PLACES = 3;
+
+/** AOT picks the places again for each stage of a map (aot/engineer_nests.inc): what is wrong with a stage that got too few. */
+export function stageNestProblems(map: string, log: string): string[] {
+	const counts = [...log.matchAll(/AOT: (\d+) places for robot Engineers to build on (\S+)/g)].filter((match) => match[2] === map).map((match) => Number(match[1]));
+	const most = Math.max(0, ...counts);
+	const few = counts.filter((count) => count < FEW_PLACES).length;
+	return few > 0 && most >= FEW_PLACES ? [`${few} of ${counts.length} times AOT picked places it found fewer than ${FEW_PLACES}, and ${most} at best`] : [];
+}
+
 /** One line for a map whose nests are fine. */
 export function nestSummary(nests: Nests): string {
 	if (isSmall(nests)) return `none, the map's navigation mesh has only ${nests.areas} areas`;

@@ -91,8 +91,10 @@ void TickAotEngineerNests()
     {
         return;
     }
-    // A round just started, and its stage is not known yet.
-    if (IsAotStageReadDue())
+    // A round just started: its stage is not known yet, or the robots' spawn
+    // points still stand in the last stage's room (payload_spawns.inc). Places
+    // picked from there left stage 2 of cp_dustbowl with one.
+    if (IsAotStageReadDue() || IsAotStageSpawnMoveDue())
     {
         return;
     }

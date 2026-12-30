@@ -1,6 +1,6 @@
 import { expect, test } from "bun:test";
 
-import { nestProblems, nestSummary, readNests } from "./host-check-nests";
+import { nestProblems, nestSummary, readNests, stageNestProblems } from "./host-check-nests";
 
 const line = (map: string, fields: string) => `[HOSTCHECK] NESTS map=${map} ${fields}`;
 const good = "nests=6 paired=6 in_spawn=0 near_red=1410 near_blu=980 engineers=1 sentries=1 teleporters=1";
@@ -61,4 +61,12 @@ test("names nests missing, unpaired, in a spawn room, or an Engineer that built 
 	expect(nestProblems("koth_slime", stuck)).toEqual(["1 of 6 nests have no room for an Engineer"]);
 	expect(nestProblems("mvm_decoy", stuck)).toEqual([]);
 	expect(nestProblems("pl_upward", undefined)).toEqual(["no report on the robot Engineers' nests"]);
+});
+
+test("names a stage that got too few places when another stage of the map has more", () => {
+	const places = (count: number, map: string) => `L 12/30/2026 - 23:01:49: [aot.smx] AOT: ${count} places for robot Engineers to build on ${map}`;
+	const log = [places(8, "cp_dustbowl"), places(1, "cp_dustbowl"), places(8, "cp_egypt_final"), places(1, "ctf_small")].join("\n");
+	expect(stageNestProblems("cp_dustbowl", log)).toEqual(["1 of 2 times AOT picked places it found fewer than 3, and 8 at best"]);
+	expect(stageNestProblems("cp_egypt_final", log)).toEqual([]);
+	expect(stageNestProblems("ctf_small", log)).toEqual([]);
 });
