@@ -13,6 +13,7 @@
 // going for when they do not leave their spawn.
 
 #include "norobots.inc"
+#include "robot_pool.inc"
 #include "goal_way.inc"
 
 // Robots no farther than this are watched CLOSE_EXTRA_SECONDS longer, and the

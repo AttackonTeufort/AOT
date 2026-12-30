@@ -279,6 +279,7 @@ int StandIn()
         ServerExecute();
     }
     JoinSide(client);
+    FillRobotPool(client);
     SDKHook(client, SDKHook_OnTakeDamage, OnStandInDamage);
     return client;
 }
