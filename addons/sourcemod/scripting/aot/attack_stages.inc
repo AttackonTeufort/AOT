@@ -292,6 +292,12 @@ int GetAotStage()
     return g_AotStage;
 }
 
+// A round just started, and TickAotStages has yet to read its stage.
+bool IsAotStageReadDue()
+{
+    return g_AotStageReadAt > 0.0 && IsAotBluAttack();
+}
+
 // The stage the mission's current wave is played on.
 int GetAotWantedStage()
 {

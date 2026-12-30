@@ -24,7 +24,8 @@
 //     toward BLU, the nest itself between the two, where an Engineer has room.
 // nest_plan.inc picks the places.
 // TF2 removes the nests with every round restart, so the shared tick puts them
-// back; the places are worked out once per map.
+// back; the places are worked out once per map, and again for each stage of a
+// map the humans attack in stages (attack_stages.inc): its spawns are others.
 // TF2 picks a nest by its walking distance to BLU's bomb zone, which a map
 // without one does not have. With the forward range wide, every nest counts as
 // near the front, so Engineers that teleport in find one too. With no bomb,
@@ -90,9 +91,15 @@ void TickAotEngineerNests()
     {
         return;
     }
-    // The places are worked out again when the map loads the other way round.
+    // A round just started, and its stage is not known yet.
+    if (IsAotStageReadDue())
+    {
+        return;
+    }
+    // The places are worked out again when the map loads the other way round,
+    // and when another stage is played.
     char key[PLATFORM_MAX_PATH];
-    FormatEx(key, sizeof(key), "%s/%d", g_AotMap, GetAotRobotTeam());
+    FormatEx(key, sizeof(key), "%s/%d/%d", g_AotMap, GetAotRobotTeam(), GetAotStage());
     if (!StrEqual(g_AotNestMap, key))
     {
         if (!StrEqual(g_AotNestTryMap, key))
