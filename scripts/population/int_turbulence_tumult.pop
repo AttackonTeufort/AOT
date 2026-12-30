@@ -786,7 +786,7 @@ MaelStrom_Remilia_Addicted_Intermediate
 
 						ItemAttributes
 						{
-							ItemName "Upgradeable TF_WEAPON_FLAMETHROWER"
+							ItemName "TF_WEAPON_FLAMETHROWER"
 							"damage penalty" 0.9
 							"weapon burn dmg reduced" 0.75
 						}
@@ -858,7 +858,7 @@ MaelStrom_Remilia_Addicted_Intermediate
 
 						ItemAttributes
 						{
-							ItemName "Upgradeable TF_WEAPON_FLAMETHROWER"
+							ItemName "TF_WEAPON_FLAMETHROWER"
 							"mult airblast refire time" 1.0
 							"airblast_pushback_no_viewpunch" 1
 							"damage penalty" 0.9
@@ -2338,7 +2338,7 @@ MaelStrom_Remilia_Addicted_Intermediate
 					Health 15000
 					ItemAttributes
 					{
-						ItemName "Upgradeable TF_WEAPON_ROCKETLAUNCHER"
+						ItemName "TF_WEAPON_ROCKETLAUNCHER"
 						"damage bonus" 1.2
 					}
 					CharacterAttributes
@@ -2375,7 +2375,7 @@ MaelStrom_Remilia_Addicted_Intermediate
 					Health 15000
 					ItemAttributes
 					{
-						ItemName "Upgradeable TF_WEAPON_ROCKETLAUNCHER"
+						ItemName "TF_WEAPON_ROCKETLAUNCHER"
 						"damage bonus" 1.2
 					}
 					CharacterAttributes

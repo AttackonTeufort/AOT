@@ -7,7 +7,7 @@ import { describe, expect, test } from "bun:test";
 import { readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 
-import { nonStockClassIcons } from "./class-icons";
+import { nonStockClassIcons, templateIconsMissing } from "./class-icons";
 
 const POPULATION = join(import.meta.dir, "..", "scripts", "population");
 
@@ -22,6 +22,13 @@ describe("nonStockClassIcons", () => {
 	});
 });
 
+describe("templateIconsMissing", () => {
+	test("finds a robot that takes a missing icon from TF2's template", () => {
+		expect(templateIconsMissing('W { TFBot { Template T_TFBot_Scout_SunStick Name "Sun" } }')).toEqual(["scout_sunstick"]);
+		expect(templateIconsMissing("W { TFBot { Template T_TFBot_Scout_SunStick ClassIcon scout_bat } }")).toEqual([]);
+	});
+});
+
 describe("AOT popfiles", () => {
 	const files = readdirSync(POPULATION).filter((name) => name.endsWith(".pop"));
 
@@ -31,7 +38,9 @@ describe("AOT popfiles", () => {
 
 	for (const name of files) {
 		test(`${name} uses only icons TF2 ships`, () => {
-			expect(nonStockClassIcons(readFileSync(join(POPULATION, name), "latin1"))).toEqual([]);
+			const text = readFileSync(join(POPULATION, name), "latin1");
+			expect(nonStockClassIcons(text)).toEqual([]);
+			expect(templateIconsMissing(text)).toEqual([]);
 		});
 	}
 });

@@ -7,7 +7,8 @@
 // server, 9 Dec 2026. The *_d names (the dead-robot greyed icons) and
 // "critical" are left out: they are HUD states, not robot icons.
 
-import { tokenize } from "./popfile-kv";
+import { blocks } from "./popfile-items";
+import { get, lower, parseKv, str, tokenize } from "./popfile-kv";
 
 export const STOCK_CLASS_ICONS: ReadonlySet<string> = new Set([
 	"demo", "demo_bomber", "demo_burst", "demo_burst_crit", "demo_burst_giant", "demo_giant",
@@ -31,6 +32,24 @@ export const STOCK_CLASS_ICONS: ReadonlySet<string> = new Set([
 	"soldier_spammer_crit",
 	"special_blimp", "spy", "tank", "teleporter",
 ]);
+
+/**
+ * The robot templates of TF2 itself (robot_standard.pop, robot_giant.pop,
+ * robot_gatebot.pop) whose icon TF2 does not ship, with that icon.
+ */
+export const STOCK_TEMPLATES_WITHOUT_ICON: ReadonlyMap<string, string> = new Map([["t_tfbot_scout_sunstick", "scout_sunstick"]]);
+
+/** The icons a popfile's robots take from such a template, because they name none of their own. */
+export function templateIconsMissing(text: string): string[] {
+	const icons: string[] = [];
+	for (const [, robot] of blocks(parseKv(text).root)) {
+		const icon = STOCK_TEMPLATES_WITHOUT_ICON.get(lower(str(get(robot, "Template")) ?? ""));
+		if (icon !== undefined && get(robot, "ClassIcon") === undefined) {
+			icons.push(icon);
+		}
+	}
+	return icons;
+}
 
 /** Every ClassIcon value in a popfile that TF2 does not ship, in file order. */
 export function nonStockClassIcons(text: string): string[] {

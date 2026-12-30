@@ -20,7 +20,7 @@ const LIST = join(repoRoot, "tools/tf2-items.txt");
 const POPULATION = join(repoRoot, "scripts/population");
 
 /** Every block with its key, at any depth. */
-function* blocks(kv: Kv): Generator<[string, Kv]> {
+export function* blocks(kv: Kv): Generator<[string, Kv]> {
 	for (const [key, value] of kv) {
 		const child = block(value);
 		if (child) {
@@ -47,6 +47,47 @@ export function itemsNamed(text: string): string[] {
 /** How many ItemAttributes blocks do not say which item they change: TF2 skips those. */
 export const namelessChanges = (text: string): number =>
 	[...blocks(parseKv(text).root)].filter(([key, child]) => key === "itemattributes" && !str(get(child, "ItemName"))).length;
+
+/** The robot templates a file defines itself, by name in lower case. */
+const templatesOf = (root: Kv): Map<string, Kv> =>
+	new Map(
+		[...blocks(root)]
+			.filter(([key]) => key === "templates")
+			.flatMap(([, child]) => child.flatMap(([name, value]): [string, Kv][] => (block(value) ? [[lower(name), block(value) as Kv]] : []))),
+	);
+
+/** Does this robot carry the item, given by its own block or by a template of the file? */
+function carries(robot: Kv, item: string, templates: Map<string, Kv>, seen: readonly string[] = []): boolean {
+	return robot.some(([key, value]) => {
+		const text = lower(str(value) ?? "");
+		if (lower(key) === "item") {
+			return text === item;
+		}
+		const template = lower(key) === "template" && !seen.includes(text) ? templates.get(text) : undefined;
+		return template !== undefined && carries(template, item, templates, [...seen, text]);
+	});
+}
+
+/**
+ * Changes to an "Upgradeable ..." weapon of a robot that does not carry it.
+ * That is the version the humans have: a robot carries the normal one unless
+ * the mission gives it the other, and TF2 skips a change to an item it lacks.
+ */
+export function unwornUpgrades(text: string): string[] {
+	const root = parseKv(text).root;
+	const templates = templatesOf(root);
+	const found: string[] = [];
+	for (const [, robot] of blocks(root)) {
+		for (const [key, value] of robot) {
+			const change = lower(key) === "itemattributes" ? block(value) : undefined;
+			const item = lower((change && str(get(change, "ItemName"))) ?? "");
+			if (item.startsWith("upgradeable ") && !carries(robot, item, templates)) {
+				found.push(item);
+			}
+		}
+	}
+	return found;
+}
 
 let known: Set<string> | null = null;
 

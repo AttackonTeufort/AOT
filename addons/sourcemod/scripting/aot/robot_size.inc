@@ -32,6 +32,8 @@
 // The size its mission gave a normal robot in this life; 0.0 for a giant, or
 // before the spawn check.
 float g_AotSizeOwn[MAXPLAYERS + 1];
+// Its size just before it took a flag ahead of the spawn check, or 0.0.
+float g_AotSizeBeforeFlag[MAXPLAYERS + 1];
 bool g_AotSizeBadLife[MAXPLAYERS + 1];
 int g_AotSizeWave;
 int g_AotSizeNormal;
@@ -42,6 +44,7 @@ int g_AotSizeBad;
 void OnAotRobotSizeSpawn(int client)
 {
     g_AotSizeOwn[client] = 0.0;
+    g_AotSizeBeforeFlag[client] = 0.0;
     g_AotSizeBadLife[client] = false;
     if (!g_AotRuntime)
     {
@@ -51,6 +54,17 @@ void OnAotRobotSizeSpawn(int client)
     CreateDataTimer(AOT_SIZE_SPAWN_DELAY, Timer_AotRobotSize, pack, TIMER_FLAG_NO_MAPCHANGE);
     pack.WriteCell(GetClientUserId(client));
     pack.WriteCell(g_AotFitLife[client]);
+}
+
+// From each touch of a flag (bomb_pickup.inc), before TF2 hands it over. A
+// robot can take ctf_crasher's flag as it spawns: at the spawn check it has the
+// map's size already (IsAotSizedByMap), so its own is read here.
+void NoteAotSizeBeforeFlag(int client)
+{
+    if (g_AotRuntime && IsAotRobot(client) && g_AotSizeOwn[client] <= 0.0 && GetEntPropEnt(client, Prop_Send, "m_hItem") == -1)
+    {
+        g_AotSizeBeforeFlag[client] = GetEntPropFloat(client, Prop_Send, "m_flModelScale");
+    }
 }
 
 public Action Timer_AotRobotSize(Handle timer, DataPack pack)
@@ -78,6 +92,11 @@ public Action Timer_AotRobotSize(Handle timer, DataPack pack)
     // room, from its mission's size), or nothing may be remembered yet.
     bool thisLife = g_AotFitUser[client] == userid;
     g_AotSizeOwn[client] = thisLife && g_AotFitScale[client] > scale ? g_AotFitScale[client] : scale;
+    if (g_AotSizeBeforeFlag[client] > 0.0 && IsAotSizedByMap(client))
+    {
+        // The next fit tick gives it this size back.
+        g_AotSizeOwn[client] = g_AotSizeBeforeFlag[client];
+    }
     if (!thisLife && (g_AotFitScale[client] > 0.0 || g_AotFitGrow[client]))
     {
         ReportAotRobotSize(client, scale, "at its spawn");
@@ -107,7 +126,9 @@ void CheckAotRobotSize(int client)
 bool IsAotSizedByMap(int client)
 {
     int flag = GetEntPropEnt(client, Prop_Send, "m_hItem");
-    return g_AotFitScale[client] <= 0.0 && flag > MaxClients && HasEntProp(flag, Prop_Send, "m_nType") && GetEntProp(flag, Prop_Send, "m_nType") != 0;
+    // With a size read before the flag, what the fit tick remembers of this life
+    // is the map's size too.
+    return (g_AotFitScale[client] <= 0.0 || g_AotSizeBeforeFlag[client] > 0.0) && flag > MaxClients && HasEntProp(flag, Prop_Send, "m_nType") && GetEntProp(flag, Prop_Send, "m_nType") != 0;
 }
 
 // A normal robot with a giant's size, or with one remembered: logged, and its

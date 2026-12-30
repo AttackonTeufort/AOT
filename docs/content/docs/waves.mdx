@@ -12,7 +12,7 @@ A mission is a set of waves, and how many depends on the mission. Each map load 
 
 ## How a wave is won or lost
 
-RED wins a wave as in Mann vs. Machine, by destroying every robot in it. Winning the last wave ends the mission.
+RED wins a wave as in Mann vs. Machine, by destroying every robot in it. On a King of the Hill map RED also wins it by holding the hill until RED's own clock runs out. Winning the last wave ends the mission.
 
 RED loses a wave when the attackers complete the map's objective. Robots and BLU humans are both attackers. Every way of completing it ends the wave the same way: BLU wins the round, TF2 restarts it and the wave starts over, as when a robot deploys the bomb.
 
@@ -31,7 +31,7 @@ stateDiagram-v2
 | --- | --- |
 | Capture the Flag (2Fort) | Fetch RED's intelligence from RED's base and carry it into BLU's capture zone. A robot deploys it as it deploys a bomb, and so does a BLU human. While the intelligence is at home it counts as dropped, so it is not handed to a robot as it spawns, as an `mvm_` map's bomb is. |
 | Control points (Badlands, Foundry) | Capture RED's last point, at RED's end of the chain. The points before it are steps on the way. Where every point starts neutral (Cloak, Standin), own them all. |
-| King of the Hill (Viaduct) | Own the hill until BLU's clock runs out (the map's own length, 180 seconds on Viaduct). While anybody is capturing, the clock waits at zero, as in overtime. RED taking the hill back stops it. |
+| King of the Hill (Viaduct) | Own the hill until BLU's clock runs out (the map's own length, 180 seconds on Viaduct). While anybody is capturing, the clock waits at zero, as in overtime. RED taking the hill back stops it and starts RED's own clock. |
 | Payload (Upward) | Push the cart to the end of its track. |
 | Payload Race (Hightower) | Push their own cart to the end of its track. |
 | A Tank, on payload maps only | Reach the end of the cart's track and deploy its bomb. |
@@ -99,11 +99,10 @@ flowchart LR
 
 ## The map's own win rules are off
 
-On an AOT map the objective above is the only way to end a round:
+On an AOT map the objective above, and RED's clock on a King of the Hill map, are the only ways to end a round:
 
 - no team wins by owning every point;
-- the map's round timers stop once their setup time is over;
-- RED's King of the Hill clock is off;
+- the map's round timers stop once their setup time is over, while the humans defend. When they [attack as BLU](/blu#time-stages-and-tanks), the timer runs;
 - the map's `game_round_win` entities are removed;
 - flag captures never reach `tf_flag_caps_per_round`: they go back to zero after each capture and at each wave start;
 - RED's capture zones on a CTF map are off. RED's intelligence sits in one, and a robot would deploy it on the spot.
@@ -112,5 +111,5 @@ On an AOT map the objective above is the only way to end a round:
 
 - Control points go back to the owners the map gives them at every wave start and end. RED cannot capture the points BLU owns when the round starts (BLU's half of Badlands).
 - The hill belongs to nobody at a wave start, is locked for the map's unlock time (30 seconds on Viaduct), and both clocks are full and paused.
-- A payload cart stays where it is after a won wave. After a lost wave the round restart makes the cart, its track and its checkpoints again, so the next try starts at the beginning of the track.
+- A payload cart goes back to the start of its track, after a won wave and after a lost one.
 - Completing the objective between waves, or a second time in a wave already lost, changes nothing.

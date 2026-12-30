@@ -501,6 +501,7 @@ WaveSchedule
 			TFBot
 			{
 				Template T_TFBot_Scout_SunStick
+				ClassIcon scout_bat
 				Name  "SunStick Scout"
 			}
 		}

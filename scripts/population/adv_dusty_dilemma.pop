@@ -104,6 +104,7 @@ WaveSchedule {
 		T_TFBot_Scout_Solar
 		{
 			Template T_TFBot_Scout_SunStick
+			ClassIcon scout_bat
 			Name "Solar Scout"
 			Health 150
 			CharacterAttributes
