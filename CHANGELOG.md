@@ -2,6 +2,14 @@
 
 What changed in each Attack on Teufort release, for server owners. Each section is that release's notes on GitHub.
 
+## 1.5.21
+
+Robots of a group no longer wait for each other in the spawn room.
+
+### Fixed
+
+- **The leader of a group walks on when the group cannot line up.** Many missions send robots in groups (TF2 calls them Squads), and the leader waits until the others are in formation. In the narrow spawn rooms of normal maps they often cannot get there, so Scouts stood in the room for 30 seconds until AOT put them outside. On `koth_slime` that was up to five robots in the first wave. A robot that stands still for 6 seconds in the spawn room now leaves its group and goes on by itself. Medics stay with theirs.
+
 ## 1.5.20
 
 Health kits no longer switch parts of MvM off, and ten missions send their robots as they should.

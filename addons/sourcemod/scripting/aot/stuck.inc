@@ -20,8 +20,9 @@
 // The leader of a Squad waits for robots that are out of its formation (TF2's
 // CTFBotWaitForOutOfPositionSquadMember). Where the way out is one narrow
 // place, the formation breaks there: on koth_slime Scouts waited for it until
-// they were put out (#154). So a robot that stands for AOT_STUCK_STILL seconds
-// leaves its Squad and walks on by itself. A Medic stays: it has someone to heal.
+// they were put out (#154). So a robot that stands for AOT_STUCK_ALONE seconds
+// leaves its Squad and walks on by itself, with time to do so before it would
+// be put out. A Medic stays: it has someone to heal.
 // After AOT_STUCK_MOVES moves that did not help, or when there is no place to
 // put it, it is removed so the wave can end. Each use writes a trace line, so
 // a test sees it.
@@ -38,6 +39,7 @@
 #define AOT_STUCK_RADIUS 96.0
 #define AOT_STUCK_STILL 10.0
 #define AOT_STUCK_LOOK 5.0
+#define AOT_STUCK_ALONE 6.0
 #define AOT_STUCK_MOVES 2
 #define AOT_SIGNAL_AFTER 1.0
 
@@ -142,7 +144,7 @@ void TickAotStuckRobots()
         else if (now - g_AotStuckAnchorAt[client] >= AOT_STUCK_LOOK)
         {
             LookAotNavAgain();
-            if (!g_AotStuckAlone[client] && now - g_AotStuckAnchorAt[client] >= AOT_STUCK_STILL)
+            if (!g_AotStuckAlone[client] && now - g_AotStuckAnchorAt[client] >= AOT_STUCK_ALONE)
             {
                 g_AotStuckAlone[client] = true;
                 LeaveAotSquad(client);
