@@ -17,6 +17,11 @@
 // anywhere is put outside it (stuck_exits.inc). Where AOT_PLACE_KNOWN robots
 // were put out before it, it is after AOT_STUCK_STILL seconds: on
 // pl_enclosure_final some 30 robots stood 30 seconds each at one spot (#131).
+// The leader of a Squad waits for robots that are out of its formation (TF2's
+// CTFBotWaitForOutOfPositionSquadMember). Where the way out is one narrow
+// place, the formation breaks there: on koth_slime Scouts waited for it until
+// they were put out (#154). So a robot that stands for AOT_STUCK_STILL seconds
+// leaves its Squad and walks on by itself. A Medic stays: it has someone to heal.
 // After AOT_STUCK_MOVES moves that did not help, or when there is no place to
 // put it, it is removed so the wave can end. Each use writes a trace line, so
 // a test sees it.
@@ -46,6 +51,8 @@ int g_AotStuckMoves[MAXPLAYERS + 1];
 // with the places out on the map (ForgetAotFieldPlaces).
 ArrayList g_AotStuckPlaces;
 bool g_AotStuckWasInSpawn[MAXPLAYERS + 1];
+// Told to leave its Squad since it came into the spawn room.
+bool g_AotStuckAlone[MAXPLAYERS + 1];
 // The map whose first signal robot the log has named.
 char g_AotSignalMap[PLATFORM_MAX_PATH];
 
@@ -56,6 +63,7 @@ void ResetAotStuck(int client, int userid)
     g_AotStuckAnchorAt[client] = 0.0;
     g_AotStuckMoves[client] = 0;
     g_AotStuckWasInSpawn[client] = false;
+    g_AotStuckAlone[client] = false;
 }
 
 // How long a robot has been standing in its spawn room.
@@ -108,6 +116,7 @@ void TickAotStuckRobots()
                 RememberAotSpawnExit(client);
             }
             g_AotStuckWasInSpawn[client] = false;
+            g_AotStuckAlone[client] = false;
             g_AotInSpawnSince[client] = 0.0;
             continue;
         }
@@ -133,6 +142,11 @@ void TickAotStuckRobots()
         else if (now - g_AotStuckAnchorAt[client] >= AOT_STUCK_LOOK)
         {
             LookAotNavAgain();
+            if (!g_AotStuckAlone[client] && now - g_AotStuckAnchorAt[client] >= AOT_STUCK_STILL)
+            {
+                g_AotStuckAlone[client] = true;
+                LeaveAotSquad(client);
+            }
         }
         if (now - g_AotInSpawnSince[client] >= GetAotStuckWait(origin) && now - g_AotStuckAnchorAt[client] >= AOT_STUCK_STILL)
         {
@@ -141,6 +155,18 @@ void TickAotStuckRobots()
             FreeAotStuckRobot(client);
         }
     }
+}
+
+// It waits for nobody now, and nobody follows it.
+void LeaveAotSquad(int client)
+{
+    if (TF2_GetPlayerClass(client) == TFClass_Medic)
+    {
+        return;
+    }
+    // Only TF2 knows if it had a Squad, so the trace line comes from the script.
+    int traced = g_AotTraceForward != null && g_AotTraceForward.FunctionCount > 0 ? 1 : 0;
+    RunAotScript(client, "if(self.IsInASquad()){self.LeaveSquad();if(%d)printl(\"[AOT TRACE] robot_squad_left client=%d\")}", traced, client);
 }
 
 bool IsAotSignalRobot(int client)
