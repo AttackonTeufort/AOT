@@ -5,6 +5,9 @@
 // objective can be taken again. And from the PLAY line (attack.inc): BLU's
 // humans have an objective to take on every cp_ and plr_ map.
 
+import { readEnds } from "./host-check-ends";
+import { readSpared } from "./host-check-required";
+
 export type Won = ReadonlyMap<string, string>;
 
 /** Maps that keep the round restart: g_AotRestartMaps in putback_record.inc. */
@@ -57,9 +60,21 @@ export function wonSummary(report: Won, map = ""): string {
  * them to take. Killing the robots still won wave 1, which hid cp_cloak's
  * missing objective until a wave had more robots than its clock allows, and
  * that of every cart race (#108).
+ *
+ * Wave 1 can also end before the stand-in turns to the objective: no support
+ * robot was left when the last robot it needs died (SPARED watch=0). The
+ * check of the last wave (ENDS) then has to show that there is an objective.
  */
 export function withoutObjective(log: string): string[] {
-	return [...log.matchAll(/\[HOSTCHECK\] PLAY map=((?:cp|plr)_\S+) .*\battack=1 did=none /g)].map((match) => match[1] as string);
+	const spared = readSpared(log);
+	const ends = readEnds(log);
+	const takenLater = (map: string): boolean => {
+		const step = spared.get(map);
+		const last = ends.get(map);
+		const endedFirst = step?.get("support") === "1" && step.get("seen") === "1" && step.get("watch") === "0";
+		return endedFirst && last?.get("last_won") === "1" && (last.get("did") ?? "none") !== "none";
+	};
+	return [...log.matchAll(/\[HOSTCHECK\] PLAY map=((?:cp|plr)_\S+) .*\battack=1 did=none /g)].map((match) => match[1] as string).filter((map) => !takenLater(map));
 }
 
 /** Prints each map that has a report; whether every won wave went on as it should. */

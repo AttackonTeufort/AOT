@@ -48,6 +48,20 @@ test("a cp_ or plr_ map without an objective for BLU's humans fails", () => {
 	expect(reportWons(play.replace("did=none", "did=point") + won.replace("by=robots did=none", "by=objective did=point"))).toBe(true);
 });
 
+// cp_dustbowl in run 52852841135: the last robots of wave 1 were not support ones.
+test("a wave 1 that ended before the objective step needs the last wave's objective", () => {
+	const play =
+		"[HOSTCHECK] PLAY map=cp_dustbowl kind=ad captured=0 cart=0 gates=0 won=1 wave2=1 filler=0 robots=2 humans=3 killed=79 attack=1 did=none attack_won=0 next=-1\r\n";
+	const spared = "[HOSTCHECK] SPARED map=cp_dustbowl support=1 seen=1 alive=0 watch=0 died=0 left=0 attack=1\r\n";
+	const ends =
+		"[HOSTCHECK] ENDS map=cp_dustbowl clock_set=20 clock_ran=20.0 clock_failed=1 clock_won=0 clock_wave=1/1 last=6 last_lost=0 last_won=1 mission=1 next=0 did=point ok=1\r\n";
+	expect(withoutObjective(play + spared + ends)).toEqual([]);
+	expect(withoutObjective(play + spared)).toEqual(["cp_dustbowl"]);
+	expect(withoutObjective(play + spared + ends.replace("did=point", "did=none"))).toEqual(["cp_dustbowl"]);
+	expect(withoutObjective(play + spared.replace("watch=0", "watch=20") + ends)).toEqual(["cp_dustbowl"]);
+	expect(withoutObjective(play + spared.replaceAll("cp_dustbowl", "cp_cloak") + ends)).toEqual(["cp_dustbowl"]);
+});
+
 test("another stage and a listed map may restart", () => {
 	const restart = good.replace("rounds=0", "rounds=1").replace("building=1", "building=0").replace("how=put_back", "how=restart");
 	expect(wonProblems(read(restart.replace("stage=0", "stage=1")))).toEqual([]);
