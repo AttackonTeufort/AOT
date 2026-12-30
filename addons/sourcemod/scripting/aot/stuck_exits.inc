@@ -41,11 +41,10 @@ char g_AotExitMap[PLATFORM_MAX_PATH];
 bool g_AotExitNavTried;
 
 // The map ends or loads, perhaps the same one again with the other side's
-// spawn rooms or a new mesh. The areas of defend_spawn.inc are rows of this mesh.
+// spawn rooms or a new mesh.
 void ForgetAotExits()
 {
     g_AotExitMap[0] = '\0';
-    delete g_AotDefendAreas;
 }
 
 void PrepareAotExits()

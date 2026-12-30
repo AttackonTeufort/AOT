@@ -58,6 +58,13 @@ ArrayList g_AotDefendAreas;
 char g_AotDefendMap[PLATFORM_MAX_PATH];
 float g_AotDefendGoal[3];
 float g_AotDefendBuiltAt;
+
+// The map ends or loads: the areas are rows of the mesh stuck_exits.inc forgets.
+void ForgetAotDefendAreas()
+{
+    delete g_AotDefendAreas;
+    g_AotDefendMap[0] = '\0';
+}
 float g_AotDefendRecent[AOT_DEFEND_RECENT][3];
 float g_AotDefendRecentAt[AOT_DEFEND_RECENT];
 int g_AotDefendRecentNext;

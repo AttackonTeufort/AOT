@@ -295,6 +295,7 @@ void ResetAotMap()
     ResetAotNavLookouts();
     ResetAotNavClimb();
     ForgetAotExits();
+    ForgetAotDefendAreas();
     ForgetAotPackTouch();
     ForgetAotFieldPlaces();
     ResetAotRecord();
