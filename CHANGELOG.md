@@ -2,6 +2,14 @@
 
 What changed in each Attack on Teufort release, for server owners. Each section is that release's notes on GitHub.
 
+## 1.5.22
+
+Engineer robots only arrive where they have room to stand.
+
+### Fixed
+
+- **Engineer robots no longer arrive inside a wall.** On normal maps AOT picks the places where Engineer robots teleport in and build. It put the Engineer halfway between the sentry and the teleporter without looking at what is there. On `koth_slime` one of the eight places was inside something solid, so the Engineer stood stuck for 30 seconds and was then put back at the robots' spawn. AOT now looks for a place on the way between the two where the Engineer has room.
+
 ## 1.5.21
 
 Robots of a group no longer wait for each other in the spawn room.
