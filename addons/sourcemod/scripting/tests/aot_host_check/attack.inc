@@ -19,7 +19,9 @@
 //       - King of the Hill: it takes the hill and RED may no longer capture
 //         it, so BLU's clock runs out (ATTACK_HILL_CLOCK at most);
 //       - CTF: it picks up RED's intel and brings it to BLU's capture zone,
-//         where it deploys it as a human does;
+//         where it deploys it as a human does. On a map where each team
+//         carries its own flag to the enemy's gate (ctf_crasher), it takes
+//         BLU's flag to BLU's zone;
 //       - Special Delivery: the same with the Australium, in the map's zone;
 //       - Player and Robot Destruction, PASS Time: BLU's score goes to the
 //         win score;
@@ -200,6 +202,14 @@ bool CarryAttackAustralium(int standIn)
     }
     strcopy(g_AttackDid, sizeof(g_AttackDid), "sd");
     AcceptEntityInput(zone, "Enable");
+    PutInAttackZone(standIn, zone);
+    return true;
+}
+
+// On the floor in the middle of a capture zone.
+void PutInAttackZone(int standIn, int zone)
+{
+    float at[3];
     float mins[3];
     float maxs[3];
     GetEntPropVector(zone, Prop_Data, "m_vecAbsOrigin", at);
@@ -209,7 +219,6 @@ bool CarryAttackAustralium(int standIn)
     at[1] += (mins[1] + maxs[1]) * 0.5;
     at[2] += mins[2] + 8.0;
     TeleportEntity(standIn, at, NULL_VECTOR, view_as<float>({0.0, 0.0, 0.0}));
-    return true;
 }
 
 void SetAttackPointBlu(int point, int standIn, const char[] did)
@@ -359,6 +368,7 @@ void CarryAttackIntel(int standIn)
     }
     if (red == -1)
     {
+        CarryAttackOwnFlag(standIn);
         return;
     }
     float at[3];
@@ -378,4 +388,39 @@ void CarryAttackIntel(int standIn)
     GetEntPropVector(blu, Prop_Data, "m_vecAbsOrigin", at);
     at[2] += 8.0;
     TeleportEntity(standIn, at, NULL_VECTOR, view_as<float>({0.0, 0.0, 0.0}));
+}
+
+// TF2's invade flag: BLU's own flag picked up, then brought to BLU's capture
+// zone at RED's gate.
+void CarryAttackOwnFlag(int standIn)
+{
+    int flag = -1;
+    while ((flag = FindEntityByClassname(flag, "item_teamflag")) != -1
+        && (GetEntProp(flag, Prop_Send, "m_nType") != 3 || GetEntProp(flag, Prop_Send, "m_iTeamNum") != view_as<int>(TFTeam_Blue) || GetEntProp(flag, Prop_Send, "m_bDisabled")))
+    {
+    }
+    int zone = -1;
+    while ((zone = FindEntityByClassname(zone, "func_capturezone")) != -1
+        && (GetEntProp(zone, Prop_Send, "m_iTeamNum") != view_as<int>(TFTeam_Blue) || GetEntProp(zone, Prop_Send, "m_bDisabled")))
+    {
+    }
+    if (flag == -1 || zone == -1)
+    {
+        return;
+    }
+    if (GetEntPropEnt(standIn, Prop_Send, "m_hItem") != flag)
+    {
+        float at[3];
+        GetEntPropVector(flag, Prop_Data, "m_vecAbsOrigin", at);
+        at[2] += 8.0;
+        TeleportEntity(standIn, at, NULL_VECTOR, view_as<float>({0.0, 0.0, 0.0}));
+        return;
+    }
+    strcopy(g_AttackDid, sizeof(g_AttackDid), "flag");
+    if (GetGameTime() - g_AttackZoneAt < ATTACK_ZONE_AGAIN)
+    {
+        return;
+    }
+    g_AttackZoneAt = GetGameTime();
+    PutInAttackZone(standIn, zone);
 }
