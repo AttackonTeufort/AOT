@@ -35,22 +35,18 @@ body.aot-docs {
 }
 
 /* On a phone the search is a drawer: from the bottom, at most half the screen.
- * Its results scroll inside it (Fumadocs caps them at 460px). */
+ * Its results scroll below the search row (Fumadocs caps them at 460px). */
 @media (max-width: 767px) {
 	[role="dialog"].aot-search {
 		top: auto;
 		bottom: 0;
-		display: flex;
-		flex-direction: column;
 		width: 100%;
 		max-height: 50dvh;
 		border-radius: 14px 14px 0 0;
 	}
 
-	.aot-search > .aot-search__list {
-		flex: 0 1 auto;
-		min-height: 0;
-		overflow-y: auto;
+	.aot-search > .aot-search__list > div {
+		max-height: calc(50dvh - 3.5rem);
 	}
 }
 

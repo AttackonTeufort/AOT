@@ -249,7 +249,11 @@
 		grid-template-columns: 1fr;
 	}
 
+	/* Always in reach, over the prompt until it is scrolled to its own place. */
 	.aot-agent__copy {
+		position: sticky;
+		bottom: 5px;
+		z-index: 1;
 		padding-inline: 0.8rem;
 		font-size: 1.15rem;
 	}
