@@ -11,12 +11,15 @@
 //               teleporters=<most robot teleporters up at once>
 //               areas=<areas of the map's navigation mesh, on a map without
 //               a nest, else 0>
+//               no_room=<nests where a player who arrives there is stuck>
 
 #include <navfile>
 
 // A round restart takes the nests with it and AOT makes them again within a
 // second or two: no nest is only believed on a second look this much later.
 #define NESTS_AGAIN 3.0
+// TF2 puts an Engineer this far above its nest.
+#define NEST_ARRIVE 10.0
 
 int g_NestEngineers;
 int g_NestSentries;
@@ -81,6 +84,7 @@ void PrintNests(const char[] map, bool again = false)
     int nests = 0;
     int paired = 0;
     int inSpawn = 0;
+    int noRoom = 0;
     float nearRed = 999999.0;
     float nearBlu = 999999.0;
     char name[64];
@@ -95,6 +99,7 @@ void PrintNests(const char[] map, bool again = false)
         {
             paired++;
         }
+        noRoom += HasNestRoom(entity) ? 0 : 1;
         int hints[3];
         hints[0] = entity;
         hints[1] = sentry;
@@ -117,9 +122,32 @@ void PrintNests(const char[] map, bool again = false)
         CreateTimer(NESTS_AGAIN, Timer_PrintNests, _, TIMER_FLAG_NO_MAPCHANGE);
         return;
     }
-    PrintToServer("[HOSTCHECK] NESTS map=%s nests=%d paired=%d in_spawn=%d near_red=%.0f near_blu=%.0f engineers=%d sentries=%d teleporters=%d areas=%d",
+    PrintToServer("[HOSTCHECK] NESTS map=%s nests=%d paired=%d in_spawn=%d near_red=%.0f near_blu=%.0f engineers=%d sentries=%d teleporters=%d areas=%d no_room=%d",
         map, nests, paired, inSpawn, nests > 0 ? nearRed : 0.0, nests > 0 ? nearBlu : 0.0, g_NestEngineers, g_NestSentries, g_NestTeleporters,
-        nests > 0 ? 0 : CountNavAreas(map));
+        nests > 0 ? 0 : CountNavAreas(map), noRoom);
+}
+
+// Whether a player's box (48 wide, 82 tall) is clear of the map there.
+bool HasNestRoom(int nest)
+{
+    float origin[3];
+    GetEntPropVector(nest, Prop_Data, "m_vecAbsOrigin", origin);
+    origin[2] += NEST_ARRIVE;
+    float mins[3] = {-24.0, -24.0, 1.0};
+    float maxs[3] = {24.0, 24.0, 82.0};
+    TR_TraceHullFilter(origin, origin, mins, maxs, MASK_PLAYERSOLID, NestRoomFilter);
+    bool room = !TR_DidHit() && !TR_StartSolid();
+    if (!room)
+    {
+        PrintToServer("[HOSTCHECK] NO ROOM at the nest at %.0f %.0f %.0f", origin[0], origin[1], origin[2]);
+    }
+    return room;
+}
+
+// The map only: players and what they built may stand there.
+public bool NestRoomFilter(int entity, int mask)
+{
+    return entity == 0;
 }
 
 int CountNavAreas(const char[] map)

@@ -21,7 +21,7 @@
 //     least AOT_NEST_FROM_RED from RED's spawns and AOT_NEST_FROM_BLU from
 //     BLU's, AOT_NEST_SPACING apart, at most AOT_NEST_LIMIT;
 //   - its sentry faces the way to RED, and its teleporter stands a step back
-//     toward BLU, the nest itself between the two.
+//     toward BLU, the nest itself between the two, where an Engineer has room.
 // nest_plan.inc picks the places.
 // TF2 removes the nests with every round restart, so the shared tick puts them
 // back; the places are worked out once per map.
@@ -40,7 +40,8 @@
 #define AOT_NEST_TRIES 15
 #define AOT_NEST_AGAIN 3.0
 
-// A planned nest: sentry x y z yaw, teleporter x y z.
+// A planned nest: sentry x y z yaw, teleporter x y z, and where the Engineer
+// arrives, x y z.
 enum
 {
     AotNest_SentryX,
@@ -50,6 +51,9 @@ enum
     AotNest_TeleX,
     AotNest_TeleY,
     AotNest_TeleZ,
+    AotNest_StandX,
+    AotNest_StandY,
+    AotNest_StandZ,
     AotNest_Block
 };
 
@@ -163,18 +167,18 @@ void MakeAotEngineerNests(ArrayList nests)
         FormatEx(name, sizeof(name), AOT_NEST_NAME, index);
         float sentry[3];
         float tele[3];
-        float middle[3];
+        float stand[3];
         for (int axis = 0; axis < 3; axis++)
         {
             sentry[axis] = nest[AotNest_SentryX + axis];
             tele[axis] = nest[AotNest_TeleX + axis];
-            middle[axis] = (sentry[axis] + tele[axis]) * 0.5;
+            stand[axis] = nest[AotNest_StandX + axis];
         }
         // The sentry and teleporter hints first: a nest looks for its
         // hints by name a moment after it spawns.
         MakeAotNestHint("bot_hint_sentrygun", name, sentry, nest[AotNest_Yaw]);
         MakeAotNestHint("bot_hint_teleporter_exit", name, tele, nest[AotNest_Yaw]);
-        int entity = MakeAotNestHint("bot_hint_engineer_nest", name, middle, nest[AotNest_Yaw]);
+        int entity = MakeAotNestHint("bot_hint_engineer_nest", name, stand, nest[AotNest_Yaw]);
         if (entity != -1 && made++ == 0)
         {
             g_AotNestEntity = AotEntRef(entity);

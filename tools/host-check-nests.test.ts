@@ -21,6 +21,7 @@ test("reads each map's nests from the console, the last line winning", () => {
 		nearBlu: 980,
 		nearRed: 1410,
 		nests: 6,
+		noRoom: 0,
 		paired: 6,
 		sentries: 1,
 		teleporters: 1,
@@ -56,5 +57,8 @@ test("names nests missing, unpaired, in a spawn room, or an Engineer that built 
 		"1 nest hints stand in a spawn room",
 		"2 robot Engineers came and built no sentry",
 	]);
+	const stuck = readNests(line("koth_slime", `${good} areas=0 no_room=1`)).get("koth_slime");
+	expect(nestProblems("koth_slime", stuck)).toEqual(["1 of 6 nests have no room for an Engineer"]);
+	expect(nestProblems("mvm_decoy", stuck)).toEqual([]);
 	expect(nestProblems("pl_upward", undefined)).toEqual(["no report on the robot Engineers' nests"]);
 });

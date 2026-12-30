@@ -27,6 +27,10 @@
 #define AOT_NEST_WIDTH_LEAST 32.0
 #define AOT_NEST_TELE_MIN 128.0
 #define AOT_NEST_TELE_MAX 420.0
+// How many steps back toward BLU the teleporter may be.
+#define AOT_NEST_STEPS 4
+// TF2 puts an Engineer this far above the nest.
+#define AOT_NEST_ARRIVE 10.0
 // The limits' share in each try.
 #define AOT_NEST_PASSES 3
 // Slack for a floor that is not flat, from the second try on.
@@ -43,6 +47,9 @@ enum
 };
 
 int g_AotNestNo[AotNestNo_Count];
+// Where on the way from the sentry to the teleporter the Engineer arrives: the
+// middle, or the nearest of these places where a robot has room.
+float g_AotNestStandAt[] = {0.5, 0.4, 0.6, 0.3, 0.7, 0.2, 0.8, 1.0};
 float g_AotNestLift = AOT_NEST_LIFT;
 float g_AotNestWidth = AOT_NEST_WIDTH;
 
@@ -197,7 +204,8 @@ bool PlanAotNestAt(ArrayList areas, ArrayList links, ArrayList fromBlu, ArrayLis
         return false;
     }
     float tele[3];
-    if (!FindAotNestTeleporter(areas, links, fromBlu, fromRed, area, sentry, tele))
+    float stand[3];
+    if (!FindAotNestTeleporter(areas, links, fromBlu, fromRed, area, sentry, tele, stand))
     {
         g_AotNestNo[AotNestNo_Teleporter]++;
         return false;
@@ -224,6 +232,7 @@ bool PlanAotNestAt(ArrayList areas, ArrayList links, ArrayList fromBlu, ArrayLis
     {
         nest[AotNest_SentryX + axis] = sentry[axis];
         nest[AotNest_TeleX + axis] = tele[axis];
+        nest[AotNest_StandX + axis] = stand[axis];
     }
     nest[AotNest_Yaw] = RadToDeg(ArcTangent2(facing[1] - sentry[1], facing[0] - sentry[0]));
     return true;
@@ -231,10 +240,14 @@ bool PlanAotNestAt(ArrayList areas, ArrayList links, ArrayList fromBlu, ArrayLis
 
 // The teleporter: a few steps back toward BLU. On wide areas the next middle
 // is too far off, so it goes part of the way there.
-bool FindAotNestTeleporter(ArrayList areas, ArrayList links, ArrayList fromBlu, ArrayList fromRed, int area, const float sentry[3], float tele[3])
+bool FindAotNestTeleporter(ArrayList areas, ArrayList links, ArrayList fromBlu, ArrayList fromRed, int area, const float sentry[3], float tele[3],
+    float stand[3])
 {
+    // The areas from the sentry's to the teleporter's.
+    int way[AOT_NEST_STEPS + 1];
+    way[0] = area;
     int back = area;
-    for (int step = 0; step < 4; step++)
+    for (int step = 0; step < AOT_NEST_STEPS; step++)
     {
         int from = back;
         back = NextAotNavStep(areas, links, fromBlu, back);
@@ -242,6 +255,7 @@ bool FindAotNestTeleporter(ArrayList areas, ArrayList links, ArrayList fromBlu, 
         {
             return false;
         }
+        way[step + 1] = back;
         GetNavFileCenter(areas, back, tele);
         float apart = GetVectorDistance(sentry, tele);
         bool far = apart > AOT_NEST_TELE_MAX;
@@ -259,7 +273,8 @@ bool FindAotNestTeleporter(ArrayList areas, ArrayList links, ArrayList fromBlu, 
         }
         // Robots leaving the teleporter must have a way on to RED too.
         if ((far || apart >= AOT_NEST_TELE_MIN) && view_as<float>(fromRed.Get(back)) < AOT_NAV_UNREACHED
-            && !(areas.Get(back, NavArea_Flags) & AOT_EXIT_NAV_AVOID) && IsAotNestSpotFree(tele) && !IsAotNestMiddleInRoom(sentry, tele))
+            && !(areas.Get(back, NavArea_Flags) & AOT_EXIT_NAV_AVOID) && IsAotNestSpotFree(tele)
+            && FindAotNestStand(areas, way, step + 2, sentry, tele, stand))
         {
             return true;
         }
@@ -271,13 +286,52 @@ bool FindAotNestTeleporter(ArrayList areas, ArrayList links, ArrayList fromBlu, 
     return false;
 }
 
-// The nest itself stands between its sentry and its teleporter.
-bool IsAotNestMiddleInRoom(const float sentry[3], const float tele[3])
+// Where the Engineer arrives, between its sentry and its teleporter. The
+// straight line can cut a corner (koth_slime), so the place must be on one of
+// the areas from the one to the other, with room for a robot.
+bool FindAotNestStand(ArrayList areas, const int[] way, int ways, const float sentry[3], const float tele[3], float stand[3])
 {
-    float middle[3];
-    AddVectors(sentry, tele, middle);
-    ScaleVector(middle, 0.5);
-    return IsAotInRespawnRoom(middle);
+    float point[3];
+    for (int place = 0; place < sizeof(g_AotNestStandAt); place++)
+    {
+        SubtractVectors(tele, sentry, point);
+        ScaleVector(point, g_AotNestStandAt[place]);
+        AddVectors(sentry, point, point);
+        for (int index = 0; index < ways; index++)
+        {
+            if (!IsAotNavAreaOver(areas, way[index], point))
+            {
+                continue;
+            }
+            point[2] = GetNavFileZ(areas, way[index], point[0], point[1]);
+            if (FindAotNestRoom(point, stand) && !IsAotInRespawnRoom(stand))
+            {
+                return true;
+            }
+        }
+    }
+    return false;
+}
+
+// Room for an Engineer where TF2 puts it, just above the ground; on a slope
+// the ground is found from above.
+bool FindAotNestRoom(const float point[3], float stand[3])
+{
+    float above[3];
+    above = point;
+    above[2] += AOT_NEST_ARRIVE;
+    if (HasAotRobotRoomAt(-1, above, 1.0, 0.0))
+    {
+        stand = point;
+        return true;
+    }
+    if (!FindAotRobotStandAt(-1, point, 1.0, 0.0, stand))
+    {
+        return false;
+    }
+    above = stand;
+    above[2] += AOT_NEST_ARRIVE;
+    return HasAotRobotRoomAt(-1, above, 1.0, 0.0);
 }
 
 bool IsAotNavAreaOver(ArrayList areas, int area, const float point[3])
