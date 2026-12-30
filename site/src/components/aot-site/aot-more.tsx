@@ -148,7 +148,7 @@ const FEATURES: Feature[] = [
 	},
 	{
 		art: Roads,
-		body: "Most TF2 maps ship without the road map the robots walk by. AOT draws it the first time such a map loads on an empty server. A minute or two, once.",
+		body: "Most TF2 maps ship without the road map the robots walk by. AOT draws it the first time such a map loads on an empty server. A few minutes, once.",
 		id: "roads",
 		lead: "Road crew",
 		title: "Roads drawn on the spot",

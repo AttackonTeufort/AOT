@@ -1658,7 +1658,7 @@ population
 		WaveSpawn // D - The Iron Gibus (The Iron Giant)
 		{
 			Name	Wave8d
-			WaitForAllDead	Wave8c
+			WaitForAllDead	Wave8b
 			TotalCurrency	100
 			TotalCount	1
 			MaxActive	1

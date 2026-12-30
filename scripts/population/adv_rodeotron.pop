@@ -1152,7 +1152,7 @@ WaveSchedule
 			MaxActive 6
 			SpawnCount 1
 			WaitBetweenSpawns 2
-			WaitForAllDead "part04"
+			WaitForAllDead "part02"
 			Support 1
 			TotalCurrency 0
 			

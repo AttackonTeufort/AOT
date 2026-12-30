@@ -25,6 +25,9 @@ GlobalForward g_AotTraceForward;
 
 // The current map, lower case, without a Workshop prefix.
 char g_AotMap[PLATFORM_MAX_PATH];
+// The same map by the name the engine loads (a Workshop map's
+// "workshop/<name>.ugc<id>", in its own upper and lower case): for its files.
+char g_AotMapFile[PLATFORM_MAX_PATH];
 // The map loaded as AOT: it was turned into Mann vs. Machine at OnMapInit and
 // has a mission (g_AotPopfile).
 bool g_AotPlanned;

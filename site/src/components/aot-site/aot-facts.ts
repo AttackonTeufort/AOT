@@ -213,7 +213,7 @@ export const FINE_PRINT: { q: string; a: string }[] = [
 		q: "Does a map need a file to join?",
 	},
 	{
-		a: "Most TF2 maps ship without the road map the robots walk by. AOT draws it the first time such a map loads on an empty server. That takes a minute or two, and it happens once.",
-		q: "Why did a map take a minute to start the first time?",
+		a: "Most TF2 maps ship without the road map the robots walk by. AOT draws it the first time such a map loads on an empty server. That takes a few minutes, and it happens once.",
+		q: "Why did a map take a few minutes to start the first time?",
 	},
 ];

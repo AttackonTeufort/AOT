@@ -12,8 +12,8 @@
 //     Mann vs. Machine flag off, as teams.inc does for a team change, and the
 //     pack works as on any other map: it heals or refills, and comes back
 //     after its own respawn delay. The flag is back on before anything else
-//     runs. Ammo boxes dropped by dead players have no such rule and need
-//     nothing.
+//     runs, also when TF2 removes the pack in the touch (EndAotPackTouch).
+//     Ammo boxes dropped by dead players have no such rule and need nothing.
 //   - Cash: RED's money. TF2 already refuses invaders (the same ValidTouch);
 //     AOT refuses a BLU human's touch first as well, so no change to the Mann
 //     vs. Machine flag or another plugin can ever hand RED's cash to BLU.
@@ -41,8 +41,9 @@
 //     what TF2 does count (throwables, the Sandman's ball).
 // Included from aot.sp.
 
-// The Mann vs. Machine flag is off for a pack touch right now.
+// The Mann vs. Machine flag is off for a touch of this pack right now.
 bool g_AotPackTouchMvmOff;
+int g_AotPackTouchPack = INVALID_ENT_REFERENCE;
 // Team mode: the BLU human whose team reads RED for a cash touch right now,
 // and the money it had before the touch; 0 when none.
 int g_AotCashTouchClient;
@@ -74,6 +75,7 @@ public Action OnAotPackTouch(int pack, int other)
     if (IsAotBluHuman(other) && IsAotMvmGame() && !g_AotPackTouchMvmOff && (GetEntProp(pack, Prop_Send, "m_fEffects") & AOT_EF_NODRAW) == 0)
     {
         g_AotPackTouchMvmOff = true;
+        g_AotPackTouchPack = AotEntRef(pack);
         GameRules_SetProp("m_bPlayingMannVsMachine", 0);
     }
     return Plugin_Continue;
@@ -85,8 +87,7 @@ public void OnAotPackTouchPost(int pack, int other)
     {
         return;
     }
-    GameRules_SetProp("m_bPlayingMannVsMachine", 1);
-    g_AotPackTouchMvmOff = false;
+    EndAotPackTouch();
     // A pack that was taken hides until it respawns (CItem::Respawn).
     if (GetEntProp(pack, Prop_Send, "m_fEffects") & AOT_EF_NODRAW)
     {
@@ -94,6 +95,25 @@ public void OnAotPackTouchPost(int pack, int other)
         GetEntityClassname(pack, classname, sizeof(classname));
         AotTrace("blu_pack", "client=%d pack=%d class=%s health=%d", other, pack, classname, GetClientHealth(other));
     }
+}
+
+// The touch is over: Mann vs. Machine is back on. Also when the pack is
+// removed and at the start of the next frame, for a touch whose post hook TF2
+// skipped (a thrown or dropped kit is removed in the touch).
+void EndAotPackTouch()
+{
+    if (g_AotPackTouchMvmOff)
+    {
+        ForgetAotPackTouch();
+        GameRules_SetProp("m_bPlayingMannVsMachine", 1);
+    }
+}
+
+// The map ends or loads: the flag is the next map's own.
+void ForgetAotPackTouch()
+{
+    g_AotPackTouchMvmOff = false;
+    g_AotPackTouchPack = INVALID_ENT_REFERENCE;
 }
 
 public Action OnAotCashTouch(int pack, int other)
@@ -129,9 +149,13 @@ public void OnAotCashTouchPost(int pack, int other)
     }
 }
 
-// The pack of the open touch is gone (OnEntityDestroyed, aot.sp).
-void OnAotCashPackDestroyed(int entity)
+// The pack of an open touch is gone (OnEntityDestroyed, aot.sp).
+void OnAotPackDestroyed(int entity)
 {
+    if (g_AotPackTouchMvmOff && EntRefToEntIndex(g_AotPackTouchPack) == entity)
+    {
+        EndAotPackTouch();
+    }
     if (g_AotCashTouchClient != 0 && EntRefToEntIndex(g_AotCashTouchPack) == entity)
     {
         EndAotCashTouch("pack_gone");

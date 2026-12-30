@@ -1,6 +1,6 @@
 "use client";
 
-import { type CSSProperties, Fragment, useState } from "react";
+import { type CSSProperties, Fragment, useEffect, useState } from "react";
 
 import { AOT_CATALOGUE, AOT_ROUTES } from "@/lib/aot-data";
 import { docsUrl } from "@/lib/site";
@@ -18,7 +18,9 @@ import {
 // with its picture from the Team Fortress Wiki (lib/vanilla-maps.ts). The
 // maps with a mission written for them carry a green ticket; every other map
 // starts with a random mission each time it loads. Filter by kind of map, find one by name, sort
-// by newest or by name; the board shows a dozen until asked for more.
+// by newest or by name; the board shows a dozen until asked for more. The kind
+// and order are kept for the next visit, and with the name searched for they
+// are in the address, so Back and a shared link show the same board.
 // Styles: aot-site/board.css.
 
 /** Cards shown at first, and added by each "show more". */
@@ -42,6 +44,53 @@ const KINDS = mapKinds(VANILLA_MAPS);
 const plain = (text: string) => text.toLowerCase().replace(/[^a-z0-9]/g, "");
 
 type Sort = "new" | "name";
+
+type Choice = { kind: string; query: string; sort: Sort };
+
+const EVERY_MAP: Choice = { kind: "all", query: "", sort: "new" };
+
+/** Where this browser keeps the kind and order. */
+const SAVED = "aot-board";
+
+/** A choice from the address or from storage, without what the board does not have. */
+const checked = (kind: unknown, sort: unknown, query: string): Choice => ({
+	kind: KINDS.some((entry) => entry.key === kind) ? String(kind) : "all",
+	query,
+	sort: sort === "name" ? "name" : "new",
+});
+
+/** What the address asks for, else what was chosen on the last visit. */
+function readChoice(): Choice {
+	const link = new URLSearchParams(window.location.search);
+	if (link.has("kind") || link.has("sort") || link.has("q")) {
+		return checked(link.get("kind"), link.get("sort"), link.get("q") ?? "");
+	}
+	try {
+		const saved = JSON.parse(window.localStorage.getItem(SAVED) ?? "null") as Partial<Choice> | null;
+		return checked(saved?.kind, saved?.sort, "");
+	} catch {
+		return EVERY_MAP;
+	}
+}
+
+/** Keeps a choice in the address, and its kind and order for the next visit. */
+function keepChoice(choice: Choice) {
+	const url = new URL(window.location.href);
+	const parts = { kind: choice.kind, q: choice.query.trim(), sort: choice.sort };
+	for (const [key, value] of Object.entries(parts)) {
+		if (value === "" || value === "all" || value === "new") {
+			url.searchParams.delete(key);
+		} else {
+			url.searchParams.set(key, value);
+		}
+	}
+	try {
+		window.localStorage.setItem(SAVED, JSON.stringify({ kind: choice.kind, sort: choice.sort }));
+		window.history.replaceState(window.history.state, "", url);
+	} catch {
+		// No storage, or too many address changes at once: the board still works.
+	}
+}
 
 /** Maps with their own mission lead; then newest first, or by name. */
 function order(sort: Sort) {
@@ -112,10 +161,12 @@ function Card({ index, map }: { index: number; map: VanillaMap }) {
 }
 
 export function AotBoard() {
-	const [kind, setKind] = useState("all");
-	const [sort, setSort] = useState<Sort>("new");
-	const [query, setQuery] = useState("");
+	const [choice, setChoice] = useState(EVERY_MAP);
 	const [count, setCount] = useState(FIRST);
+	const { kind, query, sort } = choice;
+
+	// After the first paint: the page is built without an address or storage.
+	useEffect(() => setChoice(readChoice()), []);
 
 	const wanted = plain(query);
 	const maps = VANILLA_MAPS.filter(
@@ -133,9 +184,11 @@ export function AotBoard() {
 	const fresh = VANILLA_MAPS.filter((map) => yearOf(map) === NEW_YEAR).length;
 	const kindLabel = KINDS.find((entry) => entry.key === kind)?.label;
 
-	const pick = (change: () => void) => {
-		change();
+	const pick = (change: Partial<Choice>) => {
+		const next = { ...choice, ...change };
+		setChoice(next);
 		setCount(FIRST);
+		keepChoice(next);
 	};
 
 	return (
@@ -184,7 +237,7 @@ export function AotBoard() {
 					<input
 						aria-label="Find a map by name"
 						className="aot-board__find"
-						onChange={(event) => pick(() => setQuery(event.target.value))}
+						onChange={(event) => pick({ query: event.target.value })}
 						placeholder="Find a map"
 						type="search"
 						value={query}
@@ -192,14 +245,14 @@ export function AotBoard() {
 					<div aria-label="Order" className="aot-board__sort" role="group">
 						<button
 							aria-pressed={sort === "new"}
-							onClick={() => pick(() => setSort("new"))}
+							onClick={() => pick({ sort: "new" })}
 							type="button"
 						>
 							Newest
 						</button>
 						<button
 							aria-pressed={sort === "name"}
-							onClick={() => pick(() => setSort("name"))}
+							onClick={() => pick({ sort: "name" })}
 							type="button"
 						>
 							A to Z
@@ -209,7 +262,7 @@ export function AotBoard() {
 				<div aria-label="Kind of map" className="aot-board__tabs" role="group">
 					<button
 						aria-pressed={kind === "all"}
-						onClick={() => pick(() => setKind("all"))}
+						onClick={() => pick({ kind: "all" })}
 						type="button"
 					>
 						All <i>{total}</i>
@@ -218,7 +271,7 @@ export function AotBoard() {
 						<button
 							aria-pressed={kind === entry.key}
 							key={entry.key}
-							onClick={() => pick(() => setKind(entry.key))}
+							onClick={() => pick({ kind: entry.key })}
 							title={entry.label}
 							type="button"
 						>

@@ -657,7 +657,7 @@ WaveSchedule
 			TotalCurrency 200
 			
 			Name "stage5"
-			WaitForAllSpawned "stage4"
+			WaitForAllSpawned "stage3"
 			
 			Where spawnbot
 			TotalCount 30
@@ -679,7 +679,7 @@ WaveSchedule
 			TotalCurrency 0
 			
 			Name "stage5"
-			WaitForAllSpawned "stage4"
+			WaitForAllSpawned "stage3"
 			
 			Where spawnbot
 			TotalCount 8
@@ -717,7 +717,7 @@ WaveSchedule
 			TotalCurrency 0
 			
 			Name "stage5"
-			WaitForAllSpawned "stage4"
+			WaitForAllSpawned "stage3"
 			
 			Where spawnbot
 			TotalCount 8

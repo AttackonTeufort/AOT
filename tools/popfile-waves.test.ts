@@ -4,7 +4,7 @@ import { join } from "node:path";
 
 import { repoRoot } from "./aot-files";
 import { block, get, type Kv, loadPopfile, parseKv } from "./popfile-kv";
-import { spawnLocks, waitIssues, waitProblems } from "./popfile-waves";
+import { extraSpawners, missingWaits, spawnLocks, waitIssues, waitProblems } from "./popfile-waves";
 
 const schedule = (spawns: string): Kv => block(get(parseKv(`WaveSchedule\n{\n\tWave\n\t{\n${spawns}\n\t}\n}\n`).root, "WaveSchedule")) ?? [];
 const spawn = (fields: string) => `\t\tWaveSpawn\n\t\t{\n${fields}\n\t\t\tTotalCount 4\n\t\t}`;
@@ -61,10 +61,43 @@ test("a group that can never come locks the wave", () => {
 	expect(locks(`\t\t\tSpawnCount 22\n\t\t\tRandomChoice\n\t\t\t{\n\t\t\t\tSquad\n\t\t\t\t{\n${robots(22)}\n\t\t\t\t}\n\t\t\t}`)).toEqual([]);
 });
 
-test("no wave of AOT's missions has a group that can never come", () => {
+test("a wait on a name no group of the wave has is found, but not for Support", () => {
+	const support = spawn(`\t\t\tWaitForAllDead "gone"\n\t\t\tSupport 1`);
+	const boss = spawn(`\t\t\tName "boss"\n\t\t\tWaitForAllDead "GIANTS"\n\t\t\tWaitForAllSpawned "w1c"`);
+	expect(missingWaits(schedule([spawn(`\t\t\tName "giants"`), support, boss, boss].join("\n")))).toEqual(['wave 1: "w1c"']);
+});
+
+test("a group with more than one spawner is found", () => {
+	const robot = "\t\t\tTFBot { Class Scout }";
+	expect(extraSpawners(schedule(spawn(`\t\t\tName "a"\n${robot}\n${robot}`)))).toEqual(['wave 1: "a" has 2 spawners, and TF2 keeps the last']);
+	expect(extraSpawners(schedule(spawn(`\t\t\tSquad\n\t\t\t{\n${robot}\n${robot}\n\t\t\t}`)))).toEqual([]);
+});
+
+/** What a check finds in every mission AOT ships, by file. */
+function inMissions(check: (schedule: Kv) => string[]): string[] {
 	const folder = join(repoRoot, "scripts/population");
-	const files = readdirSync(folder).filter((name) => name.endsWith(".pop"));
+	const files = readdirSync(folder).filter((name) => name.endsWith(".pop")).sort();
 	expect(files.length).toBeGreaterThan(100);
-	const found = files.flatMap((file) => spawnLocks(loadPopfile([folder], file, new Map(), new Set()).schedule).map((lock) => `${file} ${lock}`));
-	expect(found).toEqual([]);
+	return files.flatMap((file) => check(loadPopfile([folder], file, new Map(), new Set()).schedule).map((found) => `${file} ${found}`));
+}
+
+test("no wave of AOT's missions has a group that can never come", () => {
+	expect(inMissions(spawnLocks)).toEqual([]);
+});
+
+test("no group of AOT's missions has robots TF2 leaves out", () => {
+	expect(inMissions(extraSpawners)).toEqual([]);
+});
+
+test("AOT's missions wait only for groups they have", () => {
+	// These come at the right time all the same: they also wait for a group that
+	// is there, or are the first of their wave.
+	expect(inMissions(missingWaits)).toEqual([
+		'adv_666_hell_overdrive.pop wave 1: "wave57"',
+		'adv_gamblers_gambit.pop wave 1: "w1_s2d"',
+		'adv_mannstorm.pop wave 5: "5a"',
+		'adv_mineral_masher.pop wave 1: "wave1a2"',
+		'int_steel_skyline.pop wave 5: "w1_01_a"',
+		'int_turbulence_tumult.pop wave 3: "w3_giant_scout_showoff2"',
+	]);
 });

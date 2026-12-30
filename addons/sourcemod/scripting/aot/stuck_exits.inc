@@ -36,9 +36,17 @@ ArrayList g_AotExitNavLinks;
 // For each area, whether a robot can walk from it to the goal at g_AotExitReachAt.
 ArrayList g_AotExitReach;
 float g_AotExitReachAt[3];
-// The map the lists above belong to; the nav file is read once per map.
+// The map the lists above belong to; the nav file is read once per load.
 char g_AotExitMap[PLATFORM_MAX_PATH];
 bool g_AotExitNavTried;
+
+// The map ends or loads, perhaps the same one again with the other side's
+// spawn rooms or a new mesh. The areas of defend_spawn.inc are rows of this mesh.
+void ForgetAotExits()
+{
+    g_AotExitMap[0] = '\0';
+    delete g_AotDefendAreas;
+}
 
 void PrepareAotExits()
 {
@@ -114,7 +122,7 @@ bool LoadAotExitNav()
     }
     g_AotExitNavTried = true;
     char reason[128];
-    if (!LoadNavFileAreas(g_AotMap, g_AotExitNav, g_AotExitNavLinks, reason, sizeof(reason)))
+    if (!LoadNavFileAreas(g_AotMapFile, g_AotExitNav, g_AotExitNavLinks, reason, sizeof(reason)))
     {
         LogMessage("AOT: robots stuck in a spawn room on %s can only go where other robots walked out (%s)", g_AotMap, reason);
         return false;

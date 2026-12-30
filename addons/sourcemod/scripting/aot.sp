@@ -31,7 +31,7 @@
 #define AOT_PLUGIN
 #include <aot>
 
-#define AOT_VERSION "1.5.19"
+#define AOT_VERSION "1.5.20"
 
 #include "aot/core.inc"
 #include "aot/texts.inc"
@@ -212,6 +212,7 @@ public void OnPluginStart()
     // as it is until the next map.
     char raw[PLATFORM_MAX_PATH];
     GetCurrentMap(raw, sizeof(raw));
+    strcopy(g_AotMapFile, sizeof(g_AotMapFile), raw);
     NormalizeAotMapName(raw, g_AotMap, sizeof(g_AotMap));
     CreateTimer(AOT_TICK, Timer_AotTick, _, TIMER_REPEAT);
     InitAotAutoUpdate();
@@ -222,6 +223,7 @@ public void OnMapInit(const char[] mapName)
 {
     ResetAotMap();
     FinishAotNavGenerate();
+    strcopy(g_AotMapFile, sizeof(g_AotMapFile), mapName);
     NormalizeAotMapName(mapName, g_AotMap, sizeof(g_AotMap));
     // Before AOT's own edits: the mode of the map as it shipped (map_mode.inc).
     DetectAotMapMode(g_AotMap);
@@ -272,7 +274,7 @@ public void OnEntityCreated(int entity, const char[] classname)
 
 public void OnEntityDestroyed(int entity)
 {
-    OnAotCashPackDestroyed(entity);
+    OnAotPackDestroyed(entity);
     OnAotRdCoreDestroyed(entity);
 }
 
@@ -292,6 +294,8 @@ void ResetAotMap()
     ResetAotPointLock();
     ResetAotNavLookouts();
     ResetAotNavClimb();
+    ForgetAotExits();
+    ForgetAotPackTouch();
     ForgetAotFieldPlaces();
     ResetAotRecord();
     ResetAotAttackStages();

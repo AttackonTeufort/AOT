@@ -2,7 +2,21 @@
 
 What changed in each Attack on Teufort release, for server owners. Each section is that release's notes on GitHub.
 
-## 1.5.19
+## 1.5.20
+
+Health kits no longer switch parts of MvM off, and ten missions send their robots as they should.
+
+### Fixed
+
+- **A health kit no longer leaves MvM half off.** AOT switches MvM off for a moment when a player touches a health or ammo kit, so the kit works as on a normal map. When the kit was removed in that moment, as a dropped sandwich is, MvM stayed off until something else set it right. It is now back on at once.
+
+- **Robots no longer come all at once in eight missions.** Some groups wait for another group to die or appear, but the mission named one that is not there, and TF2 then does not wait at all. In Regolith Rampage, Broken Parts, Mech Mutilation, Arboreal Assault, Tlacopan Tenacity, Raid Resort, Scrap Metal and Rodeotron these groups now come in their turn. Copy the new `scripts/population` files with the plugin.
+
+- **Thriller Terror and Binary Breaker send all their robot types.** A few groups list two or three kinds of robot, and only the last kind came. In wave 3 of Thriller Terror all three now come together, and in wave 1 of Binary Breaker each robot is one of the kinds listed.
+
+- **Workshop maps use the map's own walking mesh.** AOT looked for the file under a shortened name, so on Workshop maps, and on Linux when a map's name has capital letters, it did not find it. It then missed what it reads from there, such as where robots can get stuck and where an Engineer robot can build.
+
+- **A map that starts again is read again.** When the same map ran twice in a row, AOT kept what it had read the first time, also when the map's files were new.
 
 Waves no longer wait for robots nobody can see, and robots wear and carry what their missions name.
 

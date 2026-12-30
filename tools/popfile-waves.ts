@@ -164,6 +164,40 @@ export function waitIssues(schedule: Kv): WaitIssues {
 	return issues;
 }
 
+/**
+ * The names WaveSpawns of a wave wait for that no WaveSpawn of it has, one line
+ * each ('wave 6: "w6c"'), so those robots come before their time. Unlimited
+ * Support is left out: it only comes along earlier.
+ */
+export function missingWaits(schedule: Kv): string[] {
+	const missing = blocks(schedule, "Wave").flatMap((wave, index) => {
+		const spawns = blocks(wave, "WaveSpawn");
+		const names = new Set(spawns.map(nameOf));
+		return spawns
+			.filter((spawn) => !isUnlimitedSupport(spawn))
+			.flatMap(waitsFor)
+			.filter((name) => !names.has(name))
+			.map((name) => `wave ${index + 1}: "${name}"`);
+	});
+	return [...new Set(missing)];
+}
+
+/** The blocks that say what a WaveSpawn sends. */
+const SPAWNERS: ReadonlySet<string> = new Set(["mob", "randomchoice", "sentrygun", "squad", "tank", "tfbot"]);
+
+/**
+ * The WaveSpawns with more than one spawner side by side, one line each. TF2
+ * keeps only the last; several robots need a Squad or a RandomChoice.
+ */
+export function extraSpawners(schedule: Kv): string[] {
+	return blocks(schedule, "Wave").flatMap((wave, index) =>
+		blocks(wave, "WaveSpawn").flatMap((spawn) => {
+			const count = spawn.filter(([key, value]) => SPAWNERS.has(lower(key)) && block(value)).length;
+			return count > 1 ? [`wave ${index + 1}: "${nameOf(spawn)}" has ${count} spawners, and TF2 keeps the last`] : [];
+		})
+	);
+}
+
 /** The robots a TF2 server lets into a wave at once (tf_mvm_max_invaders). */
 const MAX_INVADERS = 22;
 

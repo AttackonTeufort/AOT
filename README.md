@@ -55,7 +55,7 @@ Then change to any normal map, for example `changelevel ctf_2fort`. It picks a r
 AOT: ctf_2fort loads as Mann vs. Machine for mission ctf_2fort_adv_overclock
 ```
 
-A map that ships without a navigation mesh gets one the first time it loads on an empty server, which takes a minute or two, once. Next steps: [install guide](https://aot.titan.tf/docs/install/) · [settings](https://aot.titan.tf/docs/settings/) · [how waves are won and lost](https://aot.titan.tf/docs/waves/) · [humans on BLU](https://aot.titan.tf/docs/blu/).
+A map that ships without a navigation mesh gets one the first time it loads on an empty server, which takes a few minutes, once. Next steps: [install guide](https://aot.titan.tf/docs/install/) · [settings](https://aot.titan.tf/docs/settings/) · [how waves are won and lost](https://aot.titan.tf/docs/waves/) · [humans on BLU](https://aot.titan.tf/docs/blu/).
 
 ## Build on AOT
 

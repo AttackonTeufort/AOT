@@ -2891,7 +2891,7 @@ WaveSchedule
 		WaveSpawn
 		{
 			Name "w6e"
-			WaitForAllDead "w6c"
+			WaitForAllDead "w6d"
 			Where spawnbot
 			TotalCount 5
 			MaxActive 3

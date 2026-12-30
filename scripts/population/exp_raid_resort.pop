@@ -897,7 +897,7 @@ population
 		{
 			Name W1_124
 			Where spawnbot
-			WaitForAllDead W1_122
+			WaitForAllDead W1_121
 			TotalCount 16									
 			MaxActive 6								
 			SpawnCount 4							
@@ -915,7 +915,7 @@ population
 		{
 			Name W1_125
 			Where spawnbot
-			WaitForAllDead W1_122
+			WaitForAllDead W1_121
 			TotalCount 4									
 			MaxActive 2								
 			SpawnCount 2							

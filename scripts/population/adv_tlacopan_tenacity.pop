@@ -1442,7 +1442,7 @@ WaveSchedule
 			SpawnCount 3
 			WaitBeforeStarting 10
 			WaitBetweenSpawns 9
-			WaitForAllSpawned "wave06tank_c"
+			WaitForAllSpawned "wave06tanks_a"
 			TotalCurrency 200		
 		
 			Squad

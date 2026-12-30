@@ -393,7 +393,7 @@ WaveSchedule
 			TotalCount 40
 			MaxActive 10
 			SpawnCount 10
-			WaitForAllDead "Wave02b"
+			WaitForAllDead "Wave02a"
 			WaitBeforeStarting 3
 			WaitBetweenSpawns 5
 			TotalCurrency 300		
@@ -411,7 +411,7 @@ WaveSchedule
 			TotalCount 10
 			MaxActive 10
 			SpawnCount 2
-			WaitForAllDead "Wave02b"
+			WaitForAllDead "Wave02a"
 			WaitBeforeStarting 10
 			WaitBetweenSpawns 20
 			TotalCurrency 400		

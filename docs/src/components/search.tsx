@@ -29,13 +29,13 @@ export default function DocsSearch(props: SharedProps) {
 			{...props}
 		>
 			<SearchDialogOverlay />
-			<SearchDialogContent>
+			<SearchDialogContent className="aot-search">
 				<SearchDialogHeader>
 					<SearchDialogIcon />
 					<SearchDialogInput placeholder="Search the docs" />
 					<SearchDialogClose />
 				</SearchDialogHeader>
-				<SearchDialogList items={query.data !== "empty" ? query.data : null} />
+				<SearchDialogList className="aot-search__list" items={query.data !== "empty" ? query.data : null} />
 			</SearchDialogContent>
 		</SearchDialog>
 	);

@@ -35,6 +35,8 @@ const FONTS = ["/docs/assets/tf2/tf2-build.woff2", "/docs/assets/tf2/tf2-seconda
 
 /** Day and night, as the landing page. */
 export const viewport: Viewport = {
+	// The search drawer stays above the keyboard on Android phones.
+	interactiveWidget: "resizes-content",
 	colorScheme: "light dark",
 	themeColor: [
 		{ color: "#ead9b3", media: "(prefers-color-scheme: light)" },

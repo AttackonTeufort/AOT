@@ -221,7 +221,7 @@ bool PlanAotEngineerNests(ArrayList nests, bool last)
     ArrayList areas = null;
     ArrayList links = null;
     char reason[128];
-    if (!LoadNavFileAreas(g_AotMap, areas, links, reason, sizeof(reason)))
+    if (!LoadNavFileAreas(g_AotMapFile, areas, links, reason, sizeof(reason)))
     {
         LogMessage("AOT: no places for robot Engineers to build on %s (%s)", g_AotMap, reason);
         return true;

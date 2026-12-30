@@ -178,6 +178,7 @@ bool IsAotRedIntelAway()
 
 public void OnGameFrame()
 {
+    EndAotPackTouch();
     EndAotCashTouch("frame");
     if (g_AotRedIntelCount > 0 && g_AotRuntime)
     {
