@@ -4,8 +4,8 @@ name: Release
 # CHANGELOG.md (the release notes), then push a tag
 # v<that version> (for example v1.1.0). tools/ci.ts refuses a tag that does
 # not match AOT_VERSION, so a release never ships a plugin reporting another
-# version. Push the tag first and master once the release is out: the push to
-# master builds the site, which writes the newest release into its pages (#136).
+# version. The tag and master can go up together: the site build waits for the
+# release, because it writes the newest one into its pages (#136, #156).
 # Like build.yml, it runs only while this repo is public, and its
 # actions are pinned by commit SHA and Bun by version the same way.
 

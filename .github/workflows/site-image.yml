@@ -32,6 +32,20 @@ jobs:
       - uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2.2.0
         with:
           bun-version: 1.4.5 # same Bun as the old Azure build (pool-bun:1.4.5)
+      # The pages link the newest release, read while they build. A release and its commit are pushed together, so
+      # this build can be quicker than the release: the Install button then gave the version before (#156).
+      # Waits up to 5 minutes for the release of AOT_VERSION; without one the site still builds.
+      - name: Wait for the release of this version
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          version=$(sed -nE 's/^#define AOT_VERSION[[:space:]]+"([^"]+)".*/\1/p' addons/sourcemod/scripting/aot.sp)
+          [ -n "$version" ] || { echo "::error::no AOT_VERSION in aot.sp"; exit 1; }
+          for _ in $(seq 30); do
+            if gh release view "v$version" -R "$GITHUB_REPOSITORY" --json tagName --jq .tagName 2>/dev/null; then exit 0; fi
+            sleep 10
+          done
+          echo "::warning::v$version has no release after 5 minutes: the site links the release before it."
       - name: Build the web (landing and docs)
         env:
           CI: 1
