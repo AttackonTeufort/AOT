@@ -2,9 +2,9 @@
 
 What changed in each Attack on Teufort release, for server owners. Each section is that release's notes on GitHub.
 
-## 1.5.23
+## 1.5.24
 
-On King of the Hill maps the defenders' clock starts full in every wave and runs at full speed.
+On King of the Hill maps the defenders' clock starts full in every wave and runs at full speed. There is no 1.5.23 release: its checks failed, so its changes are here.
 
 ### Fixed
 
