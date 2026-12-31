@@ -31,7 +31,7 @@
 #define AOT_PLUGIN
 #include <aot>
 
-#define AOT_VERSION "1.5.24"
+#define AOT_VERSION "1.5.25"
 
 #include "aot/core.inc"
 #include "aot/texts.inc"

@@ -2,6 +2,18 @@
 
 What changed in each Attack on Teufort release, for server owners. Each section is that release's notes on GitHub.
 
+## 1.5.25
+
+On maps that play in stages, robot Engineers build where the fight is.
+
+### Fixed
+
+- **Engineer robots follow the stage of the map.** On maps like Dustbowl, Gold Rush and Egypt, AOT picked the places where Engineer robots build once, for the first stage. From the second stage on they built far away from the fight. AOT now picks the places again for each stage.
+
+- **A robot with the big flag keeps its size.** On `ctf_crasher` and `cp_carrier`, whoever takes the map's own flag grows to three times the size, and AOT gives a robot its size back. That failed for a robot that took the flag as it spawned: it stayed too big for the rest of its life.
+
+- **Four missions.** The Sun-on-a-Stick Scouts of Dusty Dilemma, Dazed Disassembly and Generator Gambit have a picture on the wave panel. In Turbulence Tumult two Pyros and two giant Soldiers get the weapon changes their author gave them: the Pyros' fire is weaker, and the two giants do 20% more damage. Copy the new mission files with the plugin.
+
 ## 1.5.24
 
 On King of the Hill maps the defenders' clock starts full in every wave and runs at full speed. There is no 1.5.23 release: its checks failed, so its changes are here.
