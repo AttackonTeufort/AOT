@@ -187,6 +187,7 @@ public void OnGameFrame()
     }
     if (g_AotRuntime)
     {
+        HoldAotHomeFlags();
         StepAotReach();
         StepAotNavClimb();
     }

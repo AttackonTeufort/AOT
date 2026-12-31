@@ -118,7 +118,11 @@ public void OnAotCarrierFlagEvent(Event event, const char[] name, bool dontBroad
         }
         case AOT_FLAGEVENT_CAPTURE: StopAotBombCarrier(client, "capture");
         case AOT_FLAGEVENT_DROPPED: StopAotBombCarrier(client, "drop");
+        default: return;
     }
+    float at[3];
+    GetClientAbsOrigin(client, at);
+    AotTrace("flag_event", "type=%d client=%d robot=%d x=%.0f y=%.0f z=%.0f", event.GetInt("eventtype"), client, IsAotRobot(client), at[0], at[1], at[2]);
 }
 
 public void OnAotCarrierDeath(Event event, const char[] name, bool dontBroadcast)

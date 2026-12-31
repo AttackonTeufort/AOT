@@ -387,7 +387,10 @@ int PutAotFlagsBack()
     int flag = -1;
     while ((flag = FindEntityByClassname(flag, "item_teamflag")) != -1)
     {
-        if (flag == GetAotMarker() || GetEntProp(flag, Prop_Data, "m_iHammerID") == 0 || GetEntProp(flag, Prop_Send, "m_nFlagStatus") == 0)
+        // One held at home (home_flag.inc) is home, and a silent reset would leave
+        // it below the floor of ctf_crasher.
+        if (flag == GetAotMarker() || GetEntProp(flag, Prop_Data, "m_iHammerID") == 0 || GetEntProp(flag, Prop_Send, "m_nFlagStatus") == 0
+            || (GetEntProp(flag, Prop_Send, "m_nType") != 0 && IsAotIntelHeldHome(flag)))
         {
             continue;
         }

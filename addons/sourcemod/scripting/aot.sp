@@ -43,6 +43,7 @@
 #include "aot/robot_reach.inc"
 #include "aot/robot_join.inc"
 #include "aot/red_intel.inc"
+#include "aot/home_flag.inc"
 #include "aot/marker_hide.inc"
 #include "aot/spawn_names.inc"
 #include "aot/spawn_catalog.inc"
@@ -285,6 +286,7 @@ void ResetAotMap()
     g_AotPlanned = false;
     g_AotRuntime = false;
     g_AotRedIntelCount = 0;
+    ResetAotHomeFlags();
     g_AotPopfile[0] = '\0';
     delete g_AotSpawnNames;
     ResetAotSpareSpawns();
@@ -323,6 +325,7 @@ public Action Timer_AotTick(Handle timer)
     TickAotStuckRobots();
     TickAotFieldRobots();
     FindAotRedIntel();
+    FindAotHomeFlags();
     TickAotMarker();
     TickAotTank();
     TickAotEngineerNests();
