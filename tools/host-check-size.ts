@@ -9,7 +9,10 @@
 // One wrong size fails the check, even though AOT put it right: it means a
 // giant's size reached a normal robot again. A size the map itself gave the
 // robot that took its flag (ctf_crasher, cp_carrier) is traced as
-// robot_size_map and does not count.
+// robot_size_map and does not count, as AOT gives the robot its own size back.
+// A normal robot that AOT shrinks from that size instead stays too big for the
+// rest of its life (github.com/AttackonTeufort/AOT/issues/163):
+//   [AOT TRACE] robot_fit client=<n> from=<s> to=<s> map_size=1 where=<place>
 
 export type SizeCount = { waves: number; normal: number; bad: number; giants: number };
 
@@ -33,11 +36,24 @@ export function readBadSizes(log: string): string[] {
 	return [...log.matchAll(/\[AOT TRACE\] robot_size_bad [^\r\n]*/g)].map((match) => match[0].slice("[AOT TRACE] ".length));
 }
 
+/** The robot_fit lines of normal robots shrunk from the size the map gave them, each with its map: the last one named before it. */
+export function readMapSizeShrinks(log: string): { map: string; line: string }[] {
+	const found: { map: string; line: string }[] = [];
+	let map = "";
+	for (const match of log.matchAll(/\[AOT TRACE\] robot_fit [^\r\n]* map_size=1 [^\r\n]*|\[HOSTCHECK\] [A-Z]+ map=(\S+)/g)) {
+		if (match[1]) map = match[1];
+		else found.push({ map, line: match[0].slice("[AOT TRACE] ".length) });
+	}
+	return found;
+}
+
 /** Prints each map's robot sizes and each wrong one; false when any normal robot had a wrong size. */
 export function reportRobotSizes(log: string): boolean {
 	const bad = readBadSizes(log);
 	for (const line of bad.slice(0, 20)) console.log(`FAIL  ${line}`);
-	let ok = bad.length === 0;
+	const shrinks = readMapSizeShrinks(log);
+	for (const { map, line } of shrinks.slice(0, 20)) console.log(`FAIL  ${map}, robot sizes: shrunk from the size of the map's flag, ${line}`);
+	let ok = bad.length === 0 && shrinks.length === 0;
 	for (const [map, { waves, normal, bad: wrong, giants }] of readRobotSizes(log)) {
 		const failed = wrong > 0;
 		const note = giants === 0 ? " (no giants, so nothing to carry over)" : "";

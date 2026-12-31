@@ -41,7 +41,6 @@ void HandleAotBombFlagEntity(int entity, const char[] classname)
 
 public Action OnAotPickupFlagTouch(int flag, int other)
 {
-    NoteAotSizeBeforeFlag(other);
     bool red = IsAotClient(other) && GetClientTeam(other) == GetAotDefendTeam() && IsAotMvmGame();
     // For BLU, only the flags BLU carries; BLU's own intel does nothing on a
     // touch.

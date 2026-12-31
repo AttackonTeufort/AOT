@@ -376,6 +376,9 @@ bool ShrinkAotRobot(int client, const char[] where, const char[] after = "")
     {
         return false;
     }
+    // For the host check (tools/host-check-size.ts): a normal robot shrunk from
+    // the size the map gave it with its flag, which robot_size.inc puts back first.
+    bool mapSize = !IsAotGiant(client) && IsAotSizedByMap(client) && scale > 1.31;
     // Grown back to full size, it starts again from there. A Sentry Buster
     // never grows back (FitAotSentryBuster).
     if (g_AotFitScale[client] <= 0.0 || (g_AotFitRegrown[client] && scale >= g_AotFitScale[client] - 0.01))
@@ -392,7 +395,7 @@ bool ShrinkAotRobot(int client, const char[] where, const char[] after = "")
     // SourceMod cuts digits off: 1.3 printed as 1.29.
     LogMessage("AOT: %N could not get on %s %s; shrunk from %.2f to %.2f%s", client, g_AotMap, where, scale + 0.005,
         g_AotFitSteps[step] + 0.005, after);
-    AotTrace("robot_fit", "client=%d from=%.2f to=%.2f where=%s", client, scale, g_AotFitSteps[step], where);
+    AotTrace("robot_fit", "client=%d from=%.2f to=%.2f map_size=%d where=%s", client, scale, g_AotFitSteps[step], mapSize ? 1 : 0, where);
     return true;
 }
 

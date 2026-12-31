@@ -52,7 +52,7 @@ public Action Timer_AotGiantSmall(Handle timer, int userid)
     {
         return Plugin_Stop;
     }
-    float full = GetEntPropFloat(client, Prop_Send, "m_flModelScale");
+    float full = GetAotGiantFullSize(client, GetEntPropFloat(client, Prop_Send, "m_flModelScale"));
     float origin[3];
     GetClientAbsOrigin(client, origin);
     if (full <= 1.01 || !(TF2_IsPlayerInCondition(client, TFCond_UberchargedHidden) || IsAotInTeamSpawnRoom(origin, GetClientTeam(client))))

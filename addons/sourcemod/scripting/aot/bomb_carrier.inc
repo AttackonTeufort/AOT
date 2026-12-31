@@ -111,7 +111,11 @@ public void OnAotCarrierFlagEvent(Event event, const char[] name, bool dontBroad
     {
         // TF2 resets the HUD level after this event, in the same pickup; the
         // carrier starts on the next frame, as the bot's carry behavior does.
-        case AOT_FLAGEVENT_PICKUP: RequestFrame(Frame_AotStartCarrier, GetClientUserId(client));
+        case AOT_FLAGEVENT_PICKUP:
+        {
+            NoteAotSizeBeforeFlag(client);
+            RequestFrame(Frame_AotStartCarrier, GetClientUserId(client));
+        }
         case AOT_FLAGEVENT_CAPTURE: StopAotBombCarrier(client, "capture");
         case AOT_FLAGEVENT_DROPPED: StopAotBombCarrier(client, "drop");
     }

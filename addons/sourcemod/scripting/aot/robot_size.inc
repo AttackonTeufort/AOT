@@ -30,9 +30,9 @@
 #define AOT_SIZE_SPAWN_DELAY 0.25
 
 // The size its mission gave a normal robot in this life; 0.0 for a giant, or
-// before the spawn check.
+// before the spawn check and its first flag.
 float g_AotSizeOwn[MAXPLAYERS + 1];
-// Its size just before it took a flag ahead of the spawn check, or 0.0.
+// Any robot's size just before its first flag in this life, or 0.0.
 float g_AotSizeBeforeFlag[MAXPLAYERS + 1];
 bool g_AotSizeBadLife[MAXPLAYERS + 1];
 int g_AotSizeWave;
@@ -56,15 +56,45 @@ void OnAotRobotSizeSpawn(int client)
     pack.WriteCell(g_AotFitLife[client]);
 }
 
-// From each touch of a flag (bomb_pickup.inc), before TF2 hands it over. A
-// robot can take ctf_crasher's flag as it spawns: at the spawn check it has the
-// map's size already (IsAotSizedByMap), so its own is read here.
+// From each flag a robot takes (bomb_carrier.inc). TF2 hands a flag that is at
+// home to a robot that has just spawned, without a touch (Valve's
+// tf_bot_fetch_flag.cpp), so ctf_crasher's flag makes it three times the size
+// before the spawn check. TF2 sends the event before the flag's outputs, so the
+// robot still has its own size here, and the next fit tick gives it that back
+// before it can take the map's size for its own.
 void NoteAotSizeBeforeFlag(int client)
 {
-    if (g_AotRuntime && IsAotRobot(client) && g_AotSizeOwn[client] <= 0.0 && GetEntPropEnt(client, Prop_Send, "m_hItem") == -1)
+    if (!g_AotRuntime || !IsAotRobot(client) || g_AotSizeBeforeFlag[client] > 0.0)
     {
-        g_AotSizeBeforeFlag[client] = GetEntPropFloat(client, Prop_Send, "m_flModelScale");
+        return;
     }
+    float scale = GetEntPropFloat(client, Prop_Send, "m_flModelScale");
+    bool giant = IsAotGiant(client);
+    g_AotSizeBeforeFlag[client] = scale;
+    if (g_AotSizeOwn[client] <= 0.0 && !giant && !IsAotSentryBuster(client))
+    {
+        g_AotSizeOwn[client] = GetAotOwnSize(client, scale);
+        AotTrace("robot_size_flag", "map=%s client=%d scale=%.2f giant=0", g_AotMap, client, scale);
+    }
+    else if (giant)
+    {
+        AotTrace("robot_size_flag", "map=%s client=%d scale=%.2f giant=1", g_AotMap, client, scale);
+    }
+}
+
+// The size its mission gave a normal robot that has this scale now. The fit
+// tick may have shrunk it in its spawn room already in this life.
+float GetAotOwnSize(int client, float scale)
+{
+    return g_AotFitUser[client] == GetClientUserId(client) && g_AotFitScale[client] > scale ? g_AotFitScale[client] : scale;
+}
+
+// For giant_grow.inc, just after the spawn: a giant's full size, not the one the
+// map gave it with its flag.
+float GetAotGiantFullSize(int client, float scale)
+{
+    float before = g_AotSizeBeforeFlag[client];
+    return before > 0.0 && before < scale ? before : scale;
 }
 
 public Action Timer_AotRobotSize(Handle timer, DataPack pack)
@@ -88,14 +118,12 @@ public Action Timer_AotRobotSize(Handle timer, DataPack pack)
     }
     g_AotSizeNormal++;
     float scale = GetEntPropFloat(client, Prop_Send, "m_flModelScale");
-    // The fit tick has started this life already (it shrank it in its spawn
-    // room, from its mission's size), or nothing may be remembered yet.
+    // The fit tick has started this life already, or nothing may be remembered yet.
     bool thisLife = g_AotFitUser[client] == userid;
-    g_AotSizeOwn[client] = thisLife && g_AotFitScale[client] > scale ? g_AotFitScale[client] : scale;
-    if (g_AotSizeBeforeFlag[client] > 0.0 && IsAotSizedByMap(client))
+    // Known already when it took a flag first (NoteAotSizeBeforeFlag).
+    if (g_AotSizeOwn[client] <= 0.0)
     {
-        // The next fit tick gives it this size back.
-        g_AotSizeOwn[client] = g_AotSizeBeforeFlag[client];
+        g_AotSizeOwn[client] = GetAotOwnSize(client, scale);
     }
     if (!thisLife && (g_AotFitScale[client] > 0.0 || g_AotFitGrow[client]))
     {
@@ -126,9 +154,7 @@ void CheckAotRobotSize(int client)
 bool IsAotSizedByMap(int client)
 {
     int flag = GetEntPropEnt(client, Prop_Send, "m_hItem");
-    // With a size read before the flag, what the fit tick remembers of this life
-    // is the map's size too.
-    return (g_AotFitScale[client] <= 0.0 || g_AotSizeBeforeFlag[client] > 0.0) && flag > MaxClients && HasEntProp(flag, Prop_Send, "m_nType") && GetEntProp(flag, Prop_Send, "m_nType") != 0;
+    return g_AotFitScale[client] <= 0.0 && flag > MaxClients && HasEntProp(flag, Prop_Send, "m_nType") && GetEntProp(flag, Prop_Send, "m_nType") != 0;
 }
 
 // A normal robot with a giant's size, or with one remembered: logged, and its
