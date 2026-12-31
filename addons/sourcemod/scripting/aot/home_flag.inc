@@ -19,11 +19,13 @@
 // during a wave this flag counts as dropped where it lies, like RED's intel,
 // and the robots walk out to it.
 //
-// The flag of cp_carrier is not one of these: it lies in a shut room below the
-// map, and the map's script needs it to be handed out.
+// The flag of cp_carrier is not one of these: it lies in a room below the map
+// that no robot can walk to, and the map's script needs it to be handed out.
 
 // A nav area this near is one the robots can take the flag from.
 #define AOT_HOME_FLAG_NEAR 200
+// The highest step up a robot can take on its way, in units.
+#define AOT_HOME_FLAG_JUMP 72
 // Seconds between two looks for a way to the flag, each from the next of the
 // robots' spawn points.
 #define AOT_HOME_FLAG_LOOK 1.0
@@ -35,6 +37,9 @@ int g_AotHomeFlagCount;
 bool g_AotHomeFlagSeen;
 float g_AotHomeFlagLook;
 int g_AotHomeFlagSpawn;
+// The last answer, for the trace: 1 yes, 2 no mesh yet, 3 no area, 4 no way,
+// 5 a step too high, 6 no place to bring it to; 13 to 15 on the way from there.
+int g_AotHomeFlagWay;
 
 void ResetAotHomeFlags()
 {
@@ -42,6 +47,7 @@ void ResetAotHomeFlags()
     g_AotHomeFlagSeen = false;
     g_AotHomeFlagLook = 0.0;
     g_AotHomeFlagSpawn = 0;
+    g_AotHomeFlagWay = 0;
 }
 
 // Found again every tick: a round restart makes new ones.
@@ -62,9 +68,12 @@ void FindAotHomeFlags()
     }
 }
 
-// A way on the mesh from one of the robots' spawn points: an area near the flag
-// is not enough, as cp_carrier's flag lies in a shut room with a mesh of its
-// own. The answer comes on the flag's unused health, as for RED's intel.
+// A way on the mesh from one of the robots' spawn points to the flag, and from
+// there to a place to bring it to: an area near the flag is not enough, nor is a
+// way there alone, as a robot can drop to cp_carrier's flag but not come back up
+// with it. TF2's own search does not look at heights, so each step of the way is
+// looked at here: no robot jumps higher than AOT_HOME_FLAG_JUMP. The answer comes
+// on the flag's unused health, as for RED's intel.
 bool CanAotRobotsTakeFlag(int flag)
 {
     if (g_AotHomeFlagSeen || g_AotHomeFlagLook > GetGameTime())
@@ -80,8 +89,22 @@ bool CanAotRobotsTakeFlag(int flag)
     float at[3];
     GetEntPropVector(spawn, Prop_Data, "m_vecAbsOrigin", at);
     SetEntProp(flag, Prop_Data, "m_iHealth", AOT_INTEL_OFF_MESH);
-    RunAotScript(flag, "if(NavMesh.GetNavAreaCount()>0){local p=self.GetOrigin(),a=NavMesh.GetNearestNavArea(Vector(%.0f,%.0f,%.0f),300,false,false),b=NavMesh.GetNearestNavArea(p,%d,false,false);if(a&&b&&NavMesh.NavAreaBuildPath(a,b,p,0.0,%d,true))NetProps.SetPropInt(self,\"m_iHealth\",%d)}", at[0], at[1], at[2], AOT_HOME_FLAG_NEAR, GetAotRobotTeam(), AOT_INTEL_ON_MESH);
-    g_AotHomeFlagSeen = GetEntProp(flag, Prop_Data, "m_iHealth") == AOT_INTEL_ON_MESH;
+    // Three calls, as one input holds 512 characters: how much higher area b is
+    // than a where they meet; whether there is a way (or why not); and the answer.
+    RunAotScript(flag, "::AotUp<-function(a,b){local p=a.GetCenter(),q=b.GetCenter(),m=@(p,q,s,t)((p-s>q-t?p-s:q-t)+(p+s<q+t?p+s:q+t))/2,v=Vector(m(p.x,q.x,a.GetSizeX()/2,b.GetSizeX()/2),m(p.y,q.y,a.GetSizeY()/2,b.GetSizeY()/2),0);return b.GetZ(v)-a.GetZ(v)}");
+    RunAotScript(flag, "::AotWay<-function(p,q,d){local a=NavMesh.GetNearestNavArea(p,d,false,false),b=NavMesh.GetNearestNavArea(q,%d,false,false),t={};if(!a||!b)return 3;if(a==b)return 1;if(!NavMesh.GetNavAreasFromBuildPath(a,b,q,0.0,%d,true,t))return 4;for(local i=t.len()-1;i>0;i--)if(AotUp(t[\"area\"+i],t[\"area\"+(i-1)])>%d)return 5;return 1}", AOT_HOME_FLAG_NEAR, GetAotRobotTeam(), AOT_HOME_FLAG_JUMP);
+    RunAotScript(flag, "if(NavMesh.GetNavAreaCount()>0){local p=self.GetOrigin(),z=null,r=AotWay(Vector(%.0f,%.0f,%.0f),p,300);if(r==1){r=6;while(r!=1&&(z=Entities.FindByClassname(z,\"func_capturezone\")))if(z.GetTeam()==%d||z.GetTeam()==0){r=AotWay(p,z.GetCenter(),%d);if(r!=1)r+=10}}NetProps.SetPropInt(self,\"m_iHealth\",r)}", at[0], at[1], at[2], GetAotRobotTeam(), AOT_HOME_FLAG_NEAR);
+    int answer = GetEntProp(flag, Prop_Data, "m_iHealth");
+    g_AotHomeFlagSeen = answer == AOT_INTEL_ON_MESH;
+    if (answer != g_AotHomeFlagWay)
+    {
+        g_AotHomeFlagWay = answer;
+        AotTrace("goal_flag_way", "map=%s flag=%d answer=%d", g_AotMap, flag, answer);
+    }
+    if (!g_AotHomeFlagSeen)
+    {
+        SetEntProp(flag, Prop_Data, "m_iHealth", AOT_INTEL_OFF_MESH);
+    }
     return g_AotHomeFlagSeen;
 }
 
