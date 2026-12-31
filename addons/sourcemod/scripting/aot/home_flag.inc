@@ -38,7 +38,7 @@ bool g_AotHomeFlagSeen;
 float g_AotHomeFlagLook;
 int g_AotHomeFlagSpawn;
 // The last answer, for the trace: 1 yes, 2 no mesh yet, 3 no area, 4 no way,
-// 5 a step too high, 6 no place to bring it to; 13 to 15 on the way from there.
+// 5 a step too high.
 int g_AotHomeFlagWay;
 
 void ResetAotHomeFlags()
@@ -68,15 +68,16 @@ void FindAotHomeFlags()
     }
 }
 
-// A way on the mesh from one of the robots' spawn points to the flag, and from
-// there to a place to bring it to: an area near the flag is not enough, nor is a
-// way there alone, as a robot can drop to cp_carrier's flag but not come back up
-// with it. TF2's own search does not look at heights, so each step of the way is
-// looked at here: no robot jumps higher than AOT_HOME_FLAG_JUMP. The answer comes
-// on the flag's unused health, as for RED's intel.
+// A way on the mesh from one of the robots' spawn points to where the flag lies
+// at home. Never asked while a robot has it: the flag is where its carrier is
+// then, so on cp_carrier the answer was yes as soon as the map had handed it out.
+// TF2's own search does not look at heights, so each step of the way is looked
+// at here: no robot jumps higher than AOT_HOME_FLAG_JUMP. Not the way on from
+// there: on ctf_crasher that has such a step on the mesh, and robots do walk it.
+// The answer comes on the flag's unused health, as for RED's intel.
 bool CanAotRobotsTakeFlag(int flag)
 {
-    if (g_AotHomeFlagSeen || g_AotHomeFlagLook > GetGameTime())
+    if (g_AotHomeFlagSeen || g_AotHomeFlagLook > GetGameTime() || GetEntProp(flag, Prop_Send, "m_nFlagStatus") != 0)
     {
         return g_AotHomeFlagSeen;
     }
@@ -93,7 +94,7 @@ bool CanAotRobotsTakeFlag(int flag)
     // than a where they meet; whether there is a way (or why not); and the answer.
     RunAotScript(flag, "::AotUp<-function(a,b){local p=a.GetCenter(),q=b.GetCenter(),m=@(p,q,s,t)((p-s>q-t?p-s:q-t)+(p+s<q+t?p+s:q+t))/2,v=Vector(m(p.x,q.x,a.GetSizeX()/2,b.GetSizeX()/2),m(p.y,q.y,a.GetSizeY()/2,b.GetSizeY()/2),0);return b.GetZ(v)-a.GetZ(v)}");
     RunAotScript(flag, "::AotWay<-function(p,q,d){local a=NavMesh.GetNearestNavArea(p,d,false,false),b=NavMesh.GetNearestNavArea(q,%d,false,false),t={};if(!a||!b)return 3;if(a==b)return 1;if(!NavMesh.GetNavAreasFromBuildPath(a,b,q,0.0,%d,true,t))return 4;for(local i=t.len()-1;i>0;i--)if(AotUp(t[\"area\"+i],t[\"area\"+(i-1)])>%d)return 5;return 1}", AOT_HOME_FLAG_NEAR, GetAotRobotTeam(), AOT_HOME_FLAG_JUMP);
-    RunAotScript(flag, "if(NavMesh.GetNavAreaCount()>0){local p=self.GetOrigin(),z=null,r=AotWay(Vector(%.0f,%.0f,%.0f),p,300);if(r==1){r=6;while(r!=1&&(z=Entities.FindByClassname(z,\"func_capturezone\")))if(z.GetTeam()==%d||z.GetTeam()==0){r=AotWay(p,z.GetCenter(),%d);if(r!=1)r+=10}}NetProps.SetPropInt(self,\"m_iHealth\",r)}", at[0], at[1], at[2], GetAotRobotTeam(), AOT_HOME_FLAG_NEAR);
+    RunAotScript(flag, "if(NavMesh.GetNavAreaCount()>0)NetProps.SetPropInt(self,\"m_iHealth\",AotWay(Vector(%.0f,%.0f,%.0f),self.GetOrigin(),300))", at[0], at[1], at[2]);
     int answer = GetEntProp(flag, Prop_Data, "m_iHealth");
     g_AotHomeFlagSeen = answer == AOT_INTEL_ON_MESH;
     if (answer != g_AotHomeFlagWay)
