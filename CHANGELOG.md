@@ -2,6 +2,14 @@
 
 What changed in each Attack on Teufort release, for server owners. Each section is that release's notes on GitHub.
 
+## 1.5.26
+
+A robot that spawns with the big flag gets its own size back. The change for this in 1.5.25 did not work.
+
+### Fixed
+
+- **A robot with the big flag keeps its size, also when it spawns with it.** On `ctf_crasher`, TF2 can hand the map's flag to a robot the moment it spawns, and the flag makes its carrier three times the size. 1.5.25 looked at the robot's size only when it touched a flag, and these robots never touch it. They stayed too big, up to 1.3 times their size. AOT now reads the size before the flag changes it and gives it back. The same goes for `cp_carrier`, and giants keep their own full size.
+
 ## 1.5.25
 
 On maps that play in stages, robot Engineers build where the fight is.
