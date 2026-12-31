@@ -112,7 +112,7 @@ ArrayList MeasureAotNestsStraight(ArrayList areas, ArrayList fromBlu)
     {
         if (IsAotTeamSpawnInUse(entity, view_as<TFTeam>(GetAotTargetTeam())))
         {
-            GetEntPropVector(entity, Prop_Data, "m_vecAbsOrigin", spot);
+            GetAotSpawnOrigin(entity, spot);
             spawns.PushArray(spot, 3);
         }
     }

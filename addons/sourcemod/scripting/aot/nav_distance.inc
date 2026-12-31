@@ -24,6 +24,8 @@
 // the area, or with toSpawns from the area to the spawns. Null when no spawn
 // of the team stands on the mesh. A spawn tied to a control point is the
 // team's only while the team holds that point (IsAotTeamSpawnInUse).
+// Read with GetAotSpawnOrigin: a point moved this moment would still count at
+// its old place (pl_goldrush's stage 2 had one place for robot Engineers).
 // With outside the way starts at the nearest area outside every spawn room: the
 // mesh of koth_slime and pl_wutville_event has no way out of a room, and the
 // robots are put outside it (stuck.inc).
@@ -52,7 +54,7 @@ ArrayList MeasureAotNavFromSpawns(ArrayList areas, ArrayList links, TFTeam team,
             continue;
         }
         float origin[3];
-        GetEntPropVector(entity, Prop_Data, "m_vecAbsOrigin", origin);
+        GetAotSpawnOrigin(entity, origin);
         int area = FindAotNavAreaAt(areas, origin);
         if (outside)
         {

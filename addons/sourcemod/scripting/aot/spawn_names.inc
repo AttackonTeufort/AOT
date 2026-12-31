@@ -26,7 +26,7 @@ bool CreateAotSpawnCopy(int source, const char[] name)
 {
     float origin[3];
     float angles[3];
-    GetEntPropVector(source, Prop_Data, "m_vecAbsOrigin", origin);
+    GetAotSpawnOrigin(source, origin);
     GetEntPropVector(source, Prop_Data, "m_angAbsRotation", angles);
     int copy = CreateEntityByName("info_player_teamspawn");
     if (copy == -1)
