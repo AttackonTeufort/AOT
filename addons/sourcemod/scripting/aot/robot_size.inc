@@ -28,6 +28,9 @@
 // After the spawner has set the robot's size and giant status, and after
 // giant_grow.inc has made a giant small (0.1 s).
 #define AOT_SIZE_SPAWN_DELAY 0.25
+// cp_carrier's script makes a robot three times the size before it hands it the
+// flag. A normal robot is not meant to be this big.
+#define AOT_SIZE_FROM_MAP 2.9
 
 // The size its mission gave a normal robot in this life; 0.0 for a giant, or
 // before the spawn check and its first flag.
@@ -70,6 +73,10 @@ void NoteAotSizeBeforeFlag(int client)
     }
     float scale = GetEntPropFloat(client, Prop_Send, "m_flModelScale");
     bool giant = IsAotGiant(client);
+    if (!giant && scale >= AOT_SIZE_FROM_MAP)
+    {
+        scale = 1.0;
+    }
     g_AotSizeBeforeFlag[client] = scale;
     if (g_AotSizeOwn[client] <= 0.0 && !giant && !IsAotSentryBuster(client))
     {

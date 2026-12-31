@@ -19,22 +19,29 @@
 // during a wave this flag counts as dropped where it lies, like RED's intel,
 // and the robots walk out to it.
 //
-// The flag of cp_carrier is not one of these: it lies below the map, where no
-// robot can walk to, and the map's script needs it to be handed out.
+// The flag of cp_carrier is not one of these: it lies in a shut room below the
+// map, and the map's script needs it to be handed out.
 
 // A nav area this near is one the robots can take the flag from.
 #define AOT_HOME_FLAG_NEAR 200
+// Seconds between two looks for a way to the flag, each from the next of the
+// robots' spawn points.
+#define AOT_HOME_FLAG_LOOK 1.0
 
 int g_AotHomeFlags[AOT_MAX_RED_INTEL];
 int g_AotHomeFlagCount;
 // The robots could walk to a flag of this map once: it stays held from then
 // on, also in the seconds the map keeps it below the floor.
 bool g_AotHomeFlagSeen;
+float g_AotHomeFlagLook;
+int g_AotHomeFlagSpawn;
 
 void ResetAotHomeFlags()
 {
     g_AotHomeFlagCount = 0;
     g_AotHomeFlagSeen = false;
+    g_AotHomeFlagLook = 0.0;
+    g_AotHomeFlagSpawn = 0;
 }
 
 // Found again every tick: a round restart makes new ones.
@@ -55,15 +62,53 @@ void FindAotHomeFlags()
     }
 }
 
-// The answer comes on the flag's unused health, as for RED's intel.
+// A way on the mesh from one of the robots' spawn points: an area near the flag
+// is not enough, as cp_carrier's flag lies in a shut room with a mesh of its
+// own. The answer comes on the flag's unused health, as for RED's intel.
 bool CanAotRobotsTakeFlag(int flag)
 {
-    if (!g_AotHomeFlagSeen)
+    if (g_AotHomeFlagSeen || g_AotHomeFlagLook > GetGameTime())
     {
-        RunAotScript(flag, "NetProps.SetPropInt(self,\"m_iHealth\",NavMesh.GetNavAreaCount()>0&&NavMesh.GetNearestNavArea(self.GetOrigin(),%d,false,false)?%d:%d)", AOT_HOME_FLAG_NEAR, AOT_INTEL_ON_MESH, AOT_INTEL_OFF_MESH);
-        g_AotHomeFlagSeen = GetEntProp(flag, Prop_Data, "m_iHealth") == AOT_INTEL_ON_MESH;
+        return g_AotHomeFlagSeen;
     }
+    g_AotHomeFlagLook = GetGameTime() + AOT_HOME_FLAG_LOOK;
+    int spawn = NextAotHomeFlagSpawn();
+    if (spawn == -1)
+    {
+        return false;
+    }
+    float at[3];
+    GetEntPropVector(spawn, Prop_Data, "m_vecAbsOrigin", at);
+    SetEntProp(flag, Prop_Data, "m_iHealth", AOT_INTEL_OFF_MESH);
+    RunAotScript(flag, "if(NavMesh.GetNavAreaCount()>0){local p=self.GetOrigin(),a=NavMesh.GetNearestNavArea(Vector(%.0f,%.0f,%.0f),300,false,false),b=NavMesh.GetNearestNavArea(p,%d,false,false);if(a&&b&&NavMesh.NavAreaBuildPath(a,b,p,0.0,%d,true))NetProps.SetPropInt(self,\"m_iHealth\",%d)}", at[0], at[1], at[2], AOT_HOME_FLAG_NEAR, GetAotRobotTeam(), AOT_INTEL_ON_MESH);
+    g_AotHomeFlagSeen = GetEntProp(flag, Prop_Data, "m_iHealth") == AOT_INTEL_ON_MESH;
     return g_AotHomeFlagSeen;
+}
+
+// The robots' spawn points in turn, or -1 when there is none.
+int NextAotHomeFlagSpawn()
+{
+    int first = -1;
+    int count = 0;
+    int spawn = -1;
+    while ((spawn = FindEntityByClassname(spawn, "info_player_teamspawn")) != -1)
+    {
+        if (GetEntProp(spawn, Prop_Send, "m_iTeamNum") != GetAotRobotTeam())
+        {
+            continue;
+        }
+        if (count++ == g_AotHomeFlagSpawn)
+        {
+            g_AotHomeFlagSpawn++;
+            return spawn;
+        }
+        if (first == -1)
+        {
+            first = spawn;
+        }
+    }
+    g_AotHomeFlagSpawn = first == -1 ? 0 : 1;
+    return first;
 }
 
 // Every frame (red_intel.inc). Between waves, and while the humans attack, it
