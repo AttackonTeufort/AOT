@@ -13,7 +13,7 @@ AOT is one SourceMod plugin for a TF2 dedicated server.
 
 ## Copy the files
 
-Copy the AOT release into your server's `tf/` folder. [Build from source](/build) writes the release zip with one command. It holds:
+Download the zip of the [latest release](https://github.com/AttackonTeufort/AOT/releases/latest) and unzip it into your server's `tf/` folder. It holds:
 
 ```txt
 tf/addons/sourcemod/plugins/aot.smx
@@ -78,6 +78,13 @@ Updater checks when the server starts and once a day. When a new AOT is out, it 
 - It writes over the shipped map files in `configs/aot/maps` and the shipped missions. Keep your own changes in a [map pack](/maps), and copy it over `tf/` again after an update when it has a file of the same name.
 - It never deletes a file. A release that drops a file says so in its notes.
 - `sm_updater 1` only logs that an update is out; `sm_updater 3` also downloads the source.
+
+## Update by hand
+
+Without Updater, unzip the [latest release](https://github.com/AttackonTeufort/AOT/releases/latest) over `tf/` and change map. The zip writes over files of the same name, so:
+
+- Leave out `cfg/sourcemod/aot.cfg`, or your settings go back to the defaults. Settings a new version adds run at their defaults.
+- Copy your own map files and missions over `tf/` again when they have the name of a shipped one. Keep them in a [map pack](/maps).
 
 ## Next
 

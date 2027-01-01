@@ -34,7 +34,7 @@ Mann vs. Machine only runs on its own `mvm_` maps. AOT brings it to the maps pla
 
 ## Get started
 
-You need a TF2 dedicated server (Windows or Linux, 32 or 64 bit) with Metamod:Source and SourceMod 1.12 or newer. Copy the release into the server's `tf/` folder:
+You need a TF2 dedicated server (Windows or Linux, 32 or 64 bit) with Metamod:Source and SourceMod 1.12 or newer. Unzip the [latest release](https://github.com/AttackonTeufort/AOT/releases/latest) into the server's `tf/` folder:
 
 ```
 tf/addons/sourcemod/plugins/aot.smx
