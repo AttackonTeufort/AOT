@@ -2,6 +2,26 @@
 
 What changed in each Attack on Teufort release, for server owners. Each section is that release's notes on GitHub.
 
+## 1.5.28
+
+Payload gates open again in every wave, and a new mission on a map with stages starts on its first stage.
+
+### Fixed
+
+- **Payload: the setup gates open in every wave.** When a wave was won and the cart had never moved, the gates stayed shut in the next one, and humans attacking as BLU could not leave their spawn.
+
+- **A new mission starts on the first stage.** After a won mission on a map with stages, such as `cp_dustbowl`, the next mission played its first wave on the last stage.
+
+- **`aot_mode` leaves a normal match alone.** Changing it on a map without Mann vs. Machine moved the BLU players to RED.
+
+- **Robot Engineers get new places at every map load.** After a new navigation mesh or another `aot_blu_role`, they built at the places of the load before.
+
+- **Arena: the point's countdown runs to its end.** A robot that stood still could start the map's "point is open" actions too early.
+
+- **Unloading or reloading AOT in a wave cleans up.** Players no longer keep a bomb carrier's crits or the spawn's protection, the cart is seen again, and `mp_capdeteriorate_time` goes back to its own value.
+
+- **Small ones.** The mission menu names the right mission when you go back to the one before, an edited mission file's Tanks are read again, and an Engineer that builds at its nest is not taken for a stuck robot.
+
 ## 1.5.27
 
 Robots walk out to the map's own flag instead of standing in their spawn, and votes, side switches and Robot Destruction have fewer surprises.
