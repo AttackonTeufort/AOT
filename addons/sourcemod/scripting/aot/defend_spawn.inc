@@ -189,8 +189,9 @@ void TickAotDefendSpawn()
             continue;
         }
         GetClientAbsOrigin(client, origin);
-        bool stuck = TF2_IsPlayerInCondition(client, TFCond_UberchargedHidden) || IsAotInTeamSpawnRoom(origin, GetClientTeam(client))
-            || GetVectorDistance(origin, g_AotDefendSpawnOrigin[client]) < AOT_DEFEND_STILL;
+        // An Engineer that TF2 put at its nest stands still there to build.
+        bool still = TF2_GetPlayerClass(client) != TFClass_Engineer && GetVectorDistance(origin, g_AotDefendSpawnOrigin[client]) < AOT_DEFEND_STILL;
+        bool stuck = still || TF2_IsPlayerInCondition(client, TFCond_UberchargedHidden) || IsAotInTeamSpawnRoom(origin, GetClientTeam(client));
         // One look per life: a robot that walked out is on its way.
         g_AotDefendDone[client] = true;
         if (stuck)

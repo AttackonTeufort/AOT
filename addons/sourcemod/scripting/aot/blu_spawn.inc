@@ -316,6 +316,21 @@ void UpdateAotBluSpawnState(int client)
     HoldAotBluSpawnExit(client, inside);
 }
 
+// The plugin unloads (modes.inc): nobody else ends what has no end of its own.
+void EndAotBluSpawnStates()
+{
+    for (int client = 1; client <= MaxClients; client++)
+    {
+        if (g_AotBluSpawnProtected[client] && IsAotClient(client) && IsPlayerAlive(client))
+        {
+            TF2_RemoveCondition(client, TFCond_UberchargedHidden);
+            RemoveAotPlayerAttribute(client, "no_attack");
+        }
+        g_AotBluSpawnProtected[client] = false;
+        ResetAotSpawnUpgradeZone(client);
+    }
+}
+
 // A spawn clears conditions and attributes: the state starts over and is
 // checked again once the human stands in the room.
 void OnAotBluSpawnPlayerSpawn(int client)

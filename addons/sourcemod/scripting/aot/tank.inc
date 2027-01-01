@@ -111,6 +111,13 @@ bool IsAotTankWanted()
     return g_AotRuntime && !IsAotMvmMap();
 }
 
+// A map or a mission loads: its file can have changed since it was read, so
+// the names are read again.
+void ForgetAotTankMission()
+{
+    g_AotTankMap[0] = '\0';
+}
+
 // The cached names and route belong to one map and one mission.
 void SyncAotTankMap()
 {

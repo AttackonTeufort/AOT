@@ -131,6 +131,14 @@ void TickAotEngineerNests()
     }
 }
 
+// A map starts: places planned for an earlier load of the same map can be of
+// an older mesh, or of the other base (aot_blu_role).
+void ForgetAotEngineerNests()
+{
+    g_AotNestMap[0] = '\0';
+    g_AotNestTryMap[0] = '\0';
+}
+
 // The map ends or the plugin unloads: TF2's own ranges come back.
 void SetAotNestRange(bool wide)
 {

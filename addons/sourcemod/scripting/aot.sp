@@ -299,6 +299,8 @@ void ResetAotMap()
     ResetAotNavClimb();
     ForgetAotExits();
     ForgetAotDefendAreas();
+    ForgetAotEngineerNests();
+    ForgetAotTankMission();
     ForgetAotPackTouch();
     ForgetAotFieldPlaces();
     ResetAotRecord();

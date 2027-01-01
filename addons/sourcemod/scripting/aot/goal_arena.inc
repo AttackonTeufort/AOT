@@ -133,7 +133,8 @@ public void OnAotArenaWaveBegin(Event event, const char[] name, bool dontBroadca
 // The countdown is over: the map hears it as from its Arena logic.
 public void OnAotArenaPointUnlocked(Event event, const char[] name, bool dontBroadcast)
 {
-    if (!g_AotArenaActive || !g_AotArenaCounting)
+    // AOT sends this event itself to make TF2 read the doors (nav_refresh.inc).
+    if (!g_AotArenaActive || !g_AotArenaCounting || IsAotNavRefreshing())
     {
         return;
     }

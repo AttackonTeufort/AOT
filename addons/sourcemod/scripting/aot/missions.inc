@@ -304,6 +304,7 @@ bool LoadAotMission(const char[] mission)
     AdaptAotMissionTanks(mission, loadName, sizeof(loadName));
     g_AotRuntime = true;
     strcopy(g_AotPopfile, sizeof(g_AotPopfile), mission);
+    ForgetAotTankMission();
     RememberAotLastMission(g_AotMap, mission);
     AskAotPopfile(loadName);
     LogMessage("AOT: %s runs mission %s (file %s.pop)", g_AotMap, mission, loadName);
@@ -326,6 +327,8 @@ bool LoadAotMission(const char[] mission)
 #define AOT_POPFILE_LOOKS 10
 
 char g_AotAskedPopfile[AOT_MAX_MISSION];
+// The mission that file is of, as the map's file names it.
+char g_AotAskedMission[AOT_MAX_MISSION];
 Handle g_AotPopfileTimer;
 int g_AotPopfileLooks;
 float g_AotPopfileLookTime;
@@ -338,11 +341,17 @@ void InitAotPopfileCheck()
 void AskAotPopfile(const char[] loadName)
 {
     strcopy(g_AotAskedPopfile, sizeof(g_AotAskedPopfile), loadName);
+    strcopy(g_AotAskedMission, sizeof(g_AotAskedMission), g_AotPopfile);
+    StartAotPopfileCheck();
+    ServerCommand("tf_mvm_popfile \"%s\"", loadName);
+}
+
+void StartAotPopfileCheck()
+{
     g_AotPopfileLooks = 0;
     g_AotPopfileLookTime = GetGameTime();
     delete g_AotPopfileTimer;
     g_AotPopfileTimer = CreateTimer(AOT_POPFILE_LOOK, Timer_AotPopfileCheck, _, TIMER_REPEAT);
-    ServerCommand("tf_mvm_popfile \"%s\"", loadName);
 }
 
 void ForgetAotPopfileCheck()
@@ -373,6 +382,13 @@ public Action OnAotPopfileCommand(int client, const char[] command, int args)
         {
             strcopy(g_AotPopfile, sizeof(g_AotPopfile), asked);
         }
+    }
+    else if (args > 0 && g_AotRuntime && g_AotPopfileTimer == null && !StrEqual(g_AotPopfile, g_AotAskedMission))
+    {
+        // AOT's own mission again, after another one: back on the console, or
+        // one AOT asked for just before this one came in between.
+        strcopy(g_AotPopfile, sizeof(g_AotPopfile), g_AotAskedMission);
+        StartAotPopfileCheck();
     }
     return Plugin_Continue;
 }

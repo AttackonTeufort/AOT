@@ -27,6 +27,8 @@ float g_NextAotNavLook;
 int g_AotNavLooks;
 // This wave's look for a walk that did not reach the goal.
 bool g_AotNavWayLooked;
+// The event that goes out now is AOT's own, and no point unlocked.
+bool g_AotNavRefreshing;
 
 // TF2 reads the doors and gates of the map again, two seconds after the event.
 // Only the server sees it: players get no announcement.
@@ -37,9 +39,17 @@ void RefreshAotNav(const char[] name, const char[] why)
     {
         return;
     }
+    g_AotNavRefreshing = true;
     event.Fire(true);
+    g_AotNavRefreshing = false;
     g_NextAotNavLook = GetGameTime() + AOT_NAV_LOOK_GAP;
     AotTrace("aot_nav_refresh", "why=%s event=%s", why, name);
+}
+
+// For AOT's own hooks of these events (goal_arena.inc).
+bool IsAotNavRefreshing()
+{
+    return g_AotNavRefreshing;
 }
 
 // A gate that opened later, or by something else than a setup timer.

@@ -132,6 +132,8 @@ public void OnAotPayloadMissionWon(Event event, const char[] name, bool dontBroa
 public void OnAotPayloadResetRoundStart(Event event, const char[] name, bool dontBroadcast)
 {
     g_AotCartResetting = false;
+    // A new mission on the same map: its stages are checked again (attack_stages.inc).
+    g_AotMissionWon = false;
     g_AotPayloadRoundAt = GetGameTime();
     g_AotRecordAt = GetGameTime() + AOT_PUTBACK_RECORD_DELAY;
     // Not a matter of the put back, but this is AOT's round start (filter_guard.inc).
@@ -195,6 +197,9 @@ public Action Timer_AotCartReset(Handle timer)
         int made = RemakeAotThings(false);
         int things = PutAotThingsBack();
         int outputs = PutAotOutputsBack();
+        // The setup gates are shut again: the next wave has to open them.
+        CloseAotSetupTimers();
+        PutAotWaveTimesBack();
         AotTrace("aot_putback_things", "wave=%d made=%d things=%d outputs=%d", GetAotWave(), made, things, outputs);
     }
     if (skip[0] != '\0')

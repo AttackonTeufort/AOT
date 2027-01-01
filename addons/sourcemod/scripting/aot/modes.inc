@@ -88,6 +88,22 @@ void OnAotModesMapEnd()
 
 public void OnPluginEnd()
 {
+    // No OnMapEnd comes with an unload: what AOT holds on players and on the
+    // map's entities goes back here, or it stays with nobody to undo it.
+    CancelAotDeploys("unload");
+    StopAotBombCarriers("unload");
+    EndAotBluSpawnStates();
+    RemoveAotMarker();
+    // After OnMapEnd the map's entities are not there to look through.
+    if (g_AotRuntime)
+    {
+        StopAotCpRules();
+    }
+    SetAotCpDecay(false);
+    if (g_AotRuntime && g_AotTankCartParts != null && g_AotTankCartParts.Length > 0)
+    {
+        RestoreAotTankCart();
+    }
     OnAotModesMapEnd();
     GiveBackAotSteps();
     OpenAotPoints();
@@ -187,11 +203,20 @@ void TickAotPlayModes()
 
 void OnAotModeChanged(int oldMode, int newMode)
 {
-    // g_AotMode is the new mode already: RED's robots of the old one leave.
-    ClearAotRedRobots("mode");
-    OnAotRobotTeamChanged();
+    // Players and intel only in Mann vs. Machine: a normal match that runs as
+    // the mode changes keeps its two teams of humans.
+    bool mvm = IsAotMvmGame();
+    if (mvm)
+    {
+        // g_AotMode is the new mode already: RED's robots of the old one leave.
+        ClearAotRedRobots("mode");
+        OnAotRobotTeamChanged();
+    }
     OnAotTeamSideModeChanged(oldMode, newMode);
-    OnAotTeamsModeChanged(newMode);
+    if (mvm)
+    {
+        OnAotTeamsModeChanged(newMode);
+    }
     Call_StartForward(g_AotModeForward);
     Call_PushCell(oldMode);
     Call_PushCell(newMode);
