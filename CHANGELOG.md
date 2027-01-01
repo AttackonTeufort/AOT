@@ -2,6 +2,36 @@
 
 What changed in each Attack on Teufort release, for server owners. Each section is that release's notes on GitHub.
 
+## 1.5.27
+
+Robots walk out to the map's own flag instead of standing in their spawn, and votes, side switches and Robot Destruction have fewer surprises.
+
+### Fixed
+
+- **Robots on `ctf_crasher` and `cp_carrier` fetch the map's flag.** They were handed the flag in their own spawn. It went back home, no robot had a goal, and they stood there until AOT moved them out. Now, while the flag lies at home and robots can walk to it and bring it somewhere, they walk out and fetch it.
+
+- **Robot Destruction: robots leave a shielded group alone.** They kept shooting robots that could not be hurt yet, so a wave could drag on and never end. Cores picked up between waves no longer count, and `aot_pd_rd_scoring` is read once per map, not in the middle of one.
+
+- **A side switch keeps the mission.** When a switch had to load the map again, the map could start with another mission. An admin can now also take a switch back in the 5 seconds before the map loads, and a player that RED has no room for is told so.
+
+- **Votes end when they should.** An old mission vote can no longer undo or announce a mission that somebody else started meanwhile. A side vote that an admin cancels does not count against the player who asked.
+
+- **Zombie Infection: a player without a class is no survivor.** Somebody still in the class menu kept the round going.
+
+- **Missions with an empty line or a comment after `Tank`** play on maps without a cart again.
+
+- **The mission menu names the mission that runs,** also after `tf_mvm_popfile` on the server console.
+
+- **The robots' search for a way to their goal looks towards the goal first.** It used to look at most of the map before it got there, which was the largest part of AOT's work on the server.
+
+### For plugin and map makers
+
+- `AOT_GetHumanTeam` is right from the start of a map, `AOT_IsMissionBot` is false outside Mann vs. Machine, and `AOT_GetMission` follows `tf_mvm_popfile`. `aot.inc` describes five more natives and forwards correctly.
+
+- `mission_write`, `mission_survey` and `check` name a wave that can never end, a key without a value, and a `#base` file the server does not find. A map pack starts from the map file AOT ships instead of replacing it unseen.
+
+- The zip now holds `LICENSE-CONTENT.md` and `THIRD_PARTY.md`.
+
 ## 1.5.26
 
 A robot that spawns with the big flag gets its own size back. The change for this in 1.5.25 did not work.
