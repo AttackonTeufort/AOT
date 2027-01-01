@@ -342,6 +342,22 @@ html {
 	}
 }
 
+/* At 320px the name at its phone size pushes the drawer button out of the
+ * bar and off the screen. */
+@media (max-width: 345px) {
+	.aot-bar__inner {
+		padding-left: 10px;
+	}
+
+	.aot-bar__brand {
+		gap: 0.4rem;
+	}
+
+	.aot-bar__brand b {
+		font-size: 0.95rem;
+	}
+}
+
 @media (prefers-reduced-motion: reduce) {
 	.aot-bar__brand small,
 	.aot-bar__play,
