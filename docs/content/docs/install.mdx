@@ -75,7 +75,7 @@ AOT 1.1.1: Updater keeps AOT current from https://raw.githubusercontent.com/Atta
 Updater checks when the server starts and once a day. When a new AOT is out, it downloads the plugin, the map files, the mission list and the missions over the old ones and writes `addons/sourcemod/logs/Updater.log`. The new AOT runs from the next map, so a wave in play is never cut off; an empty server changes map at once.
 
 - Updater never touches `cfg/sourcemod/aot.cfg`. Settings a new version adds run at their defaults.
-- It writes over the shipped map files in `configs/aot/maps` and the shipped missions. Keep your own changes in a [map pack](/maps) with file names of their own.
+- It writes over the shipped map files in `configs/aot/maps` and the shipped missions. Keep your own changes in a [map pack](/maps), and copy it over `tf/` again after an update when it has a file of the same name.
 - It never deletes a file. A release that drops a file says so in its notes.
 - `sm_updater 1` only logs that an update is out; `sm_updater 3` also downloads the source.
 

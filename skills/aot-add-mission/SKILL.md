@@ -27,7 +27,7 @@ The tools are the `aot` MCP server's tools, or the same commands on the command 
 
 ## Write a new mission
 
-1. Start from a mission that works. `mission_survey norm_first_contact` (the example pack's) or one of the shipped ones (`int_big_apple_barricade`, the default). Read its text from `scripts/population/`.
+1. Start from a mission that works. `mission_survey examples/map-pack/scripts/population/norm_first_contact.pop` (the example pack's, a path in the AOT checkout) or one of the shipped ones (`int_big_apple_barricade`, the default). Read its text from `scripts/population/`.
 2. Write the population file:
    - `#base robot_standard.pop` and `#base robot_giant.pop` give TF2's own robot templates; they ship with the game.
    - `WaveSchedule { StartingCurrency ... RespawnWaveTime ... Wave { ... } }`.

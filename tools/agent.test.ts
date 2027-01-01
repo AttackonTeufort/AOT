@@ -36,6 +36,14 @@ describe("the operations", () => {
 		expect(findCommand(["maps", "--all"])?.operation.name).toBe("maps_list");
 		expect(findCommand(["nope"])).toBeNull();
 	});
+
+	test("findCommand takes every tool by its MCP name too, with spaces, - or _", () => {
+		for (const entry of operations) {
+			for (const words of [[entry.name], entry.name.split("_"), [entry.name.replaceAll("_", "-")]]) {
+				expect(findCommand([...words, "--root", "x"])).toEqual({ operation: entry, rest: ["--root", "x"] });
+			}
+		}
+	});
 });
 
 describe("parseCommandLine", () => {
@@ -162,6 +170,29 @@ describe("the operations on a map pack", () => {
 		const removed = await run("map_remove_line", { key: "mission", map: "cp_gorge", section: "missions", value: "cp_gorge_adv_wormhole_wreck" });
 		expect(removed.removed).toBe(1);
 		expect((await run("maps_list", {})).mapFiles).toHaveLength(1);
+	});
+
+	test("a map AOT ships a file for starts from that file", async () => {
+		const shipped = await run("map_show", { map: "ctf_well" });
+		expect(shipped.exists).toBe(false);
+		expect(String(shipped.note)).toContain("AOT ships");
+		await expect(run("map_remove_line", { key: "spawnbot_nope", map: "ctf_well", section: "spawns" })).rejects.toThrow("no such line");
+		const added = await run("map_add_mission", { map: "ctf_well", mission: "ctf_well_norm_first_contact" });
+		expect(added.created).toBe(true);
+		expect(String(added.copiedFrom)).toContain("ctf_well.ini");
+		expect(added.missions).toEqual([...(shipped.missions as string[]), "ctf_well_norm_first_contact"]);
+		expect(added.spawns).toBe(shipped.spawns);
+	});
+
+	test("a class with * is refused: the plugin matches whole names", async () => {
+		await expect(run("map_add_removal", { class: "trigger_*", map: "cp_gorge" })).rejects.toThrow("one exact class");
+	});
+
+	test("mission_write names a key without a value and a #base in a folder", async () => {
+		const body = "WaveSchedule\n{\n\tWave\n\t{\n\t\tWaveSpawn\n\t\t{\n\t\t\tTotalCurrency\n\t\t}\n\t}\n}\n";
+		await expect(run("mission_write", { name: "norm_novalue", text: body })).rejects.toThrow("TotalCurrency has no value");
+		const based = `#base robots/nothing.pop\n${body.replace("TotalCurrency", "TotalCurrency 100")}`;
+		await expect(run("mission_write", { name: "norm_folderbase", text: based })).rejects.toThrow("names a folder");
 	});
 
 	test("check names a mission whose file is missing", async () => {

@@ -111,16 +111,17 @@ export function keyProblems(text: string): string[] {
  */
 export const isPlainBaseName = (name: string) => !/[\\/]/.test(name);
 
+const everyBaseName = (text: string) => [...text.matchAll(/^\s*#base\s+"?([^"\r\n]+?)"?\s*(?:\/\/.*)?$/gim)].map((match) => (match[1] ?? "").trim());
+
 /**
  * The #base files a population file's text names, as written. A name with a
  * "/" or "\" is left out, so no tool reads or copies a file outside the
  * population folders because a mission names it.
  */
-export function popfileBaseNames(text: string): string[] {
-	return [...text.matchAll(/^\s*#base\s+"?([^"\r\n]+?)"?\s*(?:\/\/.*)?$/gim)]
-		.map((match) => (match[1] ?? "").trim())
-		.filter(isPlainBaseName);
-}
+export const popfileBaseNames = (text: string): string[] => everyBaseName(text).filter(isPlainBaseName);
+
+/** The #base names popfileBaseNames leaves out: only to tell the writer, never to read or copy. */
+export const popfileBasePaths = (text: string): string[] => everyBaseName(text).filter((name) => !isPlainBaseName(name));
 
 export function parseKv(text: string): { bases: string[]; root: Kv } {
 	const bases = popfileBaseNames(text).map((name) => name.toLowerCase());

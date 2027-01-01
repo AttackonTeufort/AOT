@@ -9,13 +9,30 @@ import type { Operation } from "./registry";
 
 export const operations: readonly Operation[] = [...mapOperations, ...missionOperations, ...checkOperations, ...setupOperations];
 
-/** The operation a command line names by its first words, and the words left after them. The longest command wins. */
+/** How many words spell the operation's MCP name, with spaces, - or _ between its parts ("maps list", "host check"); 0 when they do not. */
+function wordsOfName(operation: Operation, words: readonly string[]): number {
+	const most = Math.min(words.length, operation.name.split("_").length);
+	for (let count = most; count > 0; count--) {
+		if (words.slice(0, count).join("_").replaceAll("-", "_") === operation.name) return count;
+	}
+	return 0;
+}
+
+/**
+ * The operation a command line names by its first words, and the words left
+ * after them. An operation goes by its command and by its MCP name, so the
+ * guides' tool names work here too. The longest match wins.
+ */
 export function findCommand(words: readonly string[]): { operation: Operation; rest: string[] } | null {
 	const matches = operations
-		.filter((operation) => operation.command.every((word, index) => words[index] === word))
-		.sort((a, b) => b.command.length - a.command.length);
-	const operation = matches[0];
-	return operation ? { operation, rest: words.slice(operation.command.length) } : null;
+		.map((operation) => ({
+			length: Math.max(operation.command.every((word, index) => words[index] === word) ? operation.command.length : 0, wordsOfName(operation, words)),
+			operation,
+		}))
+		.filter((match) => match.length > 0)
+		.sort((a, b) => b.length - a.length);
+	const found = matches[0];
+	return found ? { operation: found.operation, rest: words.slice(found.length) } : null;
 }
 
 /** In one paragraph, what the tools are for and the order to use them in; shown by `aot help` and sent to MCP clients. */

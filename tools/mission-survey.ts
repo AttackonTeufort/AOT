@@ -11,7 +11,7 @@ import { basename, dirname, isAbsolute, join, resolve } from "node:path";
 
 import { repoRoot, STOCK_TEMPLATES } from "./aot-files";
 import { INI_LIMITS } from "./map-files";
-import { block, blocks, get, isPlainBaseName, type Kv, loadPopfile, lower, popfileBaseNames, str, tokenize } from "./popfile-kv";
+import { block, blocks, get, isPlainBaseName, keyProblems, type Kv, loadPopfile, lower, popfileBaseNames, popfileBasePaths, str, tokenize } from "./popfile-kv";
 import { countWave, isSupport, totalCount, type WaveCount } from "./popfile-waves";
 
 /** Where missions are, under a server's tf/ folder (and under the repo). */
@@ -180,25 +180,35 @@ function surveyWave(wave: Kv, index: number, templates: Map<string, Kv>): WaveSu
 	};
 }
 
-/** The #base files a file needs, through its #base files, that are in none of the folders, and whether they nest too deep. */
-export function findMissingBases(file: string, folders: readonly string[], depth = 0, seen = new Set<string>()): { missing: string[]; tooDeep: boolean } {
+/** What to say of a #base with a folder in its name. */
+export const basePathProblem = (base: string) =>
+	`#base ${base} names a folder: AOT's tools do not read it, and AOT refuses the mission when a server lacks it. Put the file next to the mission in ${POPULATION_DIR} and name it without the folder`;
+
+/**
+ * The #base files a file needs, through its #base files, that are in none of
+ * the folders, and whether they nest too deep. paths are the ones with a
+ * folder in their name, which are never looked up or copied.
+ */
+export function findMissingBases(file: string, folders: readonly string[], depth = 0, seen = new Set<string>()): { missing: string[]; paths: string[]; tooDeep: boolean } {
 	const name = lower(file).endsWith(".pop") ? file : `${file}.pop`;
 	if (seen.has(lower(name))) {
-		return { missing: [], tooDeep: false };
+		return { missing: [], paths: [], tooDeep: false };
 	}
 	seen.add(lower(name));
 	const folder = folders.find((candidate) => existsSync(join(candidate, name)));
 	if (folder === undefined) {
-		return { missing: STOCK_TEMPLATES.has(lower(name)) ? [] : [name], tooDeep: false };
+		return { missing: STOCK_TEMPLATES.has(lower(name)) ? [] : [name], paths: [], tooDeep: false };
 	}
-	const result = { missing: [] as string[], tooDeep: false };
-	for (const base of popfileBaseNames(readFileSync(join(folder, name), "utf8"))) {
+	const text = readFileSync(join(folder, name), "utf8");
+	const result = { missing: [] as string[], paths: popfileBasePaths(text), tooDeep: false };
+	for (const base of popfileBaseNames(text)) {
 		if (depth >= BASE_DEPTH) {
 			result.tooDeep = true;
 			continue;
 		}
 		const inner = findMissingBases(base, folders, depth + 1, seen);
 		result.missing.push(...inner.missing);
+		result.paths.push(...inner.paths);
 		result.tooDeep ||= inner.tooDeep;
 	}
 	return result;
@@ -238,7 +248,7 @@ export function surveyMission(file: string, root: string = repoRoot): MissionSur
 	const startingCurrency = number(str(get(schedule, "StartingCurrency")));
 	const here = dirname(path);
 	const installed = shippedFolders(root);
-	const { missing, tooDeep } = findMissingBases(basename(path), [...new Set([here, ...installed])]);
+	const { missing, paths, tooDeep } = findMissingBases(basename(path), [...new Set([here, ...installed])]);
 	// A file outside scripts/population can lean on #base files next to it that no server has yet.
 	const notInstalled = installed.some((folder) => resolve(folder) === here) ? missing : [...new Set(popfileBaseNames(text).flatMap((base) => findMissingBases(base, installed).missing))];
 	const basesBeside = notInstalled.filter((base) => !missing.includes(base));
@@ -248,7 +258,7 @@ export function surveyMission(file: string, root: string = repoRoot): MissionSur
 	const used = new Set(valuesOf(schedule, "Template").map(lower));
 	const undefinedTemplates = unread.size > 0 ? [] : [...used].filter((template) => !templates.has(template)).sort();
 
-	const problems = [...shapeProblems(text)];
+	const problems = [...shapeProblems(text), ...keyProblems(text), ...paths.map(basePathProblem)];
 	const nameProblem = missionNameProblem(name);
 	if (nameProblem) problems.push(nameProblem);
 	if (waves.length === 0 && !templatesOnly) problems.push("the file has neither a Wave block nor a Templates block: TF2 has nothing to run");

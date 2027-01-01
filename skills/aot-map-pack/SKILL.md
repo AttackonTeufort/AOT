@@ -14,9 +14,9 @@ my-pack/
   maps/<map>.bsp, <map>.nav                     only for custom maps
 ```
 
-A server installs it by copying it over `tf/`. It survives AOT updates. The AOT repo's `examples/map-pack` is one to copy.
+A server installs it by copying it over `tf/`. An AOT update leaves the files AOT does not ship alone. It writes over a map file or mission of the same name as one AOT ships, so copy the pack over `tf/` again after an update. The AOT repo's `examples/map-pack` is one to copy.
 
-The tools are the `aot` MCP server's tools, or the same commands on the command line: `bun tools/aot.ts <command> --json` from the AOT checkout. Every tool takes `root`; point it at the pack.
+The tools are the `aot` MCP server's tools, or the same commands on the command line: `bun tools/aot.ts <command> --json` from the AOT checkout. The tools that read or change the folder take `root`; point it at the pack. `map_entities` takes `maps_dir`, `agent_setup` takes `target`, and `guide` takes neither.
 
 ## Set up
 

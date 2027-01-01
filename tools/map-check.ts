@@ -10,7 +10,7 @@ import { join } from "node:path";
 
 import { repoRoot } from "./aot-files";
 import { defaultMission, type MapFile, missionPopfile, readMapFiles } from "./map-files";
-import { findMissingBases, POPULATION_DIR, shippedFolders } from "./mission-survey";
+import { basePathProblem, findMissingBases, POPULATION_DIR, shippedFolders } from "./mission-survey";
 import { loadPopfile } from "./popfile-kv";
 import { waitProblems } from "./popfile-waves";
 import { workshopMapNames } from "./workshop-list";
@@ -34,9 +34,11 @@ function missionProblems(map: string, mission: string, root: string): string[] {
 	if (popfile === null) {
 		return [`mission ${mission} has no file: ${POPULATION_DIR}/${mission}.pop or the shared template is missing`];
 	}
-	const problems = findMissingBases(popfile, folders).missing.map(
-		(base) => `mission ${mission} (${popfile}) needs #base ${base}, which is neither in ${POPULATION_DIR} nor in TF2`
-	);
+	const { missing, paths } = findMissingBases(popfile, folders);
+	const problems = [
+		...missing.map((base) => `mission ${mission} (${popfile}) needs #base ${base}, which is neither in ${POPULATION_DIR} nor in TF2`),
+		...paths.map((base) => `mission ${mission} (${popfile}): ${basePathProblem(base)}`),
+	];
 	const { schedule } = loadPopfile(folders, popfile, new Map(), new Set());
 	return [...problems, ...waitProblems(schedule).map((problem) => `mission ${mission} (${popfile}) ${problem}`)];
 }

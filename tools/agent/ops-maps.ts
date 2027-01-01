@@ -15,36 +15,46 @@ import { repoRoot } from "../aot-files";
 import { MAP_PARAM, mapFilePath, mapNameOf, MAPS_DIR_PARAM, mapsDirOf, ROOT_PARAM, rootOf } from "./context";
 import { amount, type Args, flag, type Operation, text, ToolError } from "./registry";
 
-type Loaded = { exists: boolean; file: MapFile | null; path: string; text: string };
+/** exists: the folder has the file. shipped: it does not, and this is the one AOT ships, which runs until the folder has its own. */
+type Loaded = { exists: boolean; file: MapFile | null; path: string; shipped: boolean; text: string };
 
 async function loadMapFile(root: string, map: string): Promise<Loaded> {
-	const path = mapFilePath(root, map);
+	const own = mapFilePath(root, map);
+	const exists = existsSync(own);
+	const path = exists ? own : mapFilePath(repoRoot, map);
 	if (!existsSync(path)) {
-		return { exists: false, file: null, path, text: "" };
+		return { exists: false, file: null, path: own, shipped: false, text: "" };
 	}
 	const content = await readFile(path, "utf8");
-	return { exists: true, file: parseMapFile(map, content), path, text: content };
+	return { exists, file: parseMapFile(map, content), path, shipped: !exists, text: content };
 }
 
-type Saved = MapFileCheck & { changed: boolean; created: boolean; path: string; text: string };
+type Saved = MapFileCheck & { changed: boolean; copiedFrom?: string; created: boolean; path: string; text: string };
 
-/** Applies a change to a map's file, making the file when the map has none, and says what the file holds now. */
+/**
+ * Applies a change to a map's file and says what the file holds now. A
+ * folder without the file gets one: a copy of the file AOT ships for the
+ * map, since a pack's file replaces that one on a server, else a new file.
+ */
 async function changeMapFile(args: Args, change: (text: string) => string): Promise<Saved> {
 	const root = rootOf(args);
 	const map = mapNameOf(args);
 	const path = mapFilePath(root, map);
+	const loaded = await loadMapFile(root, map);
+	const start = loaded.shipped ? loaded.text : newMapFileText(map);
 	// Read, changed and written as one step (tools/atomic-write.ts): two calls at
 	// once both land, a retried call changes nothing the second time, and a
 	// server reading the file never sees half of it.
 	const { after, before } = await updateFileAtomic(path, (current) => {
 		try {
-			return change(current ?? newMapFileText(map));
+			return change(current ?? start);
 		} catch (error) {
 			throw new ToolError(error instanceof Error ? error.message : String(error));
 		}
 	});
 	const changed = after !== before;
-	return { ...checkMapFile(parseMapFile(map, after), root), changed, created: before === null && changed, path, text: after };
+	const created = before === null && changed;
+	return { ...checkMapFile(parseMapFile(map, after), root), changed, ...(created && loaded.shipped ? { copiedFrom: loaded.path } : {}), created, path, text: after };
 }
 
 /** The mission a map starts with and where it comes from, by the plugin's order (missions.inc). */
@@ -167,7 +177,8 @@ const mapShow: Operation = {
 		if (loaded.file === null) {
 			return { exists: false, kind: mapKind(map), map, note: "the map has no file here: it runs the default mission with robots from BLU's spawn points", path: loaded.path };
 		}
-		return { exists: true, kind: mapKind(map), path: loaded.path, ...checkMapFile(loaded.file, root), spawnPoints: loaded.file.spawns, text: loaded.text };
+		const note = loaded.shipped ? { note: "the folder has no file for this map: this is the one AOT ships. A change copies it into the folder first" } : {};
+		return { exists: loaded.exists, kind: mapKind(map), ...note, path: loaded.path, ...checkMapFile(loaded.file, root), spawnPoints: loaded.file.spawns, text: loaded.text };
 	},
 	summary: "Show a map's file and its problems",
 	writes: false,
@@ -176,7 +187,7 @@ const mapShow: Operation = {
 const mapAddMission: Operation = {
 	command: ["map", "add-mission"],
 	description:
-		"Lists a mission in a map's file, making the file when the map has none. The first mission listed is the one the map starts with; first moves this one there. A mission named <map>_<template> loads scripts/population/<map>_<template>.pop or, with no such file, the shared template <template>.pop. The result names a mission whose file is missing as a problem.",
+		"Lists a mission in a map's file, making the file when the folder has none (from the one AOT ships for the map, when there is one). The first mission listed is the one the map starts with; first moves this one there. A mission named <map>_<template> loads scripts/population/<map>_<template>.pop or, with no such file, the shared template <template>.pop. The result names a mission whose file is missing as a problem.",
 	name: "map_add_mission",
 	params: [
 		MAP_PARAM,
@@ -247,7 +258,7 @@ const mapRemoveLine: Operation = {
 	],
 	run: async (args) => {
 		const loaded = await loadMapFile(rootOf(args), mapNameOf(args));
-		if (!loaded.exists) {
+		if (loaded.file === null) {
 			throw new ToolError(`${loaded.path} is not there: the map has no file to take a line from`);
 		}
 		const value = args.value === undefined ? undefined : text(args, "value");
@@ -255,6 +266,9 @@ const mapRemoveLine: Operation = {
 		const saved = await changeMapFile(args, (content) => {
 			const result = removeLines(content, text(args, "section") as MapSection, text(args, "key"), value);
 			removed = result.removed;
+			if (loaded.shipped && removed === 0) {
+				throw new ToolError("the map's file has no such line");
+			}
 			return result.text;
 		});
 		return { ...saved, removed };

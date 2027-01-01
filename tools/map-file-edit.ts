@@ -129,6 +129,9 @@ export function addSpawn(text: string, name: string, origin: readonly [number, n
 /** Names an entity, by targetname or by class, to take off the map while it loads. */
 export function addRemoval(text: string, kind: "name" | "class", value: string): string {
 	const wanted = checkValue(kind === "name" ? "targetname" : "classname", value);
+	if (kind === "class" && wanted.includes("*")) {
+		throw new Error(`class "${wanted}" must be one exact class: AOT removes nothing for a name with *. Add one line for each class`);
+	}
 	const file = parseMapFile("map", text);
 	const have = kind === "name" ? file.removeNames.includes(wanted) : file.removeClasses.includes(wanted.toLowerCase());
 	return have ? text : insert(text, "remove", `${kind} = ${wanted}`);

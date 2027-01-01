@@ -30,14 +30,14 @@ The tools are the `aot` MCP server's tools, or the same commands on the command 
    - a door, wall or trigger that blocks the robots: step 5.
 3. **Mission.** `missions_list` names what exists. `map_add_mission <map> <mission>` with `first` makes it the one the map starts with. Name it `<map>_<template>` to use `<template>.pop` (or a `<map>_<template>.pop` made for this map). A mission that does not exist yet: follow the aot-add-mission skill first. Prefer a mission that sends no Tanks on a map with no payload track.
 4. **Spawns.** Find a good place with `map_entities <map> --class info_player_teamspawn` (BLU is `TeamNum` 3) or other entities near BLU's spawn. Then `map_add_spawn <map> spawnbot <x> <y> <z> [yaw]`. z is floor height. Hand-placed `spawnbot` points are used together with BLU's own points. A mission that sends robots to another name (`mission_survey` lists them in `spawnNames`) can get its own points: `map_add_spawn <map> spawnbot_giant ...`.
-5. **Removals.** `map_entities <map> --class func_door` (or `func_brush`, `func_respawnroomvisualizer`, `trigger_*`) to find the name, then `map_add_removal <map> --name <targetname>` or `--class <classname>`. Remove as little as you can: a removed door also lets RED in.
+5. **Removals.** `map_entities <map> --class func_door` (or `func_brush`, `func_respawnroomvisualizer`, `trigger_*`) to find the name, then `map_add_removal <map> --name <targetname>` or `--class <classname>` (one exact class, without `*`). Remove as little as you can: a removed door also lets RED in.
 6. **Check without a server.** `check`. `ok` must be true. Fix every problem it names. `map_show <map>` shows what the plugin reads from the file.
 7. **Check in the game, when there is a test server.** `host_check --maps <map>` installs AOT and the folder on a TF2 test server that is not running, plays wave 1 and puts the server back. Never point it at a live server. If it is cut off, `host_check --restore`.
 8. **Report** what you changed (the map file's path and lines), what `check` said, and whether the map ran in the game or only passed `check`. Say plainly when there was no server to try it on.
 
 ## Undo
 
-`map_remove_line <map> --section missions|spawns|remove --key <key> [--value <value>]` takes lines back out. A file with no lines left behaves like no file.
+`map_remove_line <map> --section missions|spawns|remove --key <key> [--value <value>]` takes lines back out. A file with no lines left behaves like no file. In a map pack, a map AOT ships a file for starts from a copy of that file (`copiedFrom`), since the pack's file replaces it on the server.
 
 ## Things that go wrong
 
