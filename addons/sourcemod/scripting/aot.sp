@@ -305,6 +305,7 @@ void ResetAotMap()
     // A vote passed on the last map is not for this one, nor for a later load
     // of the same map.
     CancelAotMissionVote();
+    ForgetAotSideReload();
 }
 
 // The shared tick: each module runs at its own pace.

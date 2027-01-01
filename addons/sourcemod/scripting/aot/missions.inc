@@ -124,7 +124,9 @@ bool AskAotPlannedMission(const char[] mapName, char[] popfile, int maxlen)
 // plugin plans to switch to. Both get their spawn points, since TF2 refuses
 // a mission whose spawn points are not part of the map ("Invalid Where
 // argument"). The map runs the fixed mission, or the planned one when it
-// has none, or aot_default_mission when it has neither (g_AotPopfile): a
+// has none, or the one it ran before a switch of side loaded it again
+// (map_swap.inc), or aot_default_mission when it has none of them
+// (g_AotPopfile): a
 // planned mission wins over a random pick, so a plugin such as a match
 // maker gets the mission it asks for.
 // loadName is the file of the mission the map runs, plannedLoad the file of
@@ -135,6 +137,8 @@ bool g_AotRandomPick;
 bool PlanAotMission(const char[] mapName, char[] loadName, char[] plannedLoad, int maxlen)
 {
     g_AotRandomPick = false;
+    char kept[AOT_MAX_MISSION];
+    bool keeps = TakeAotKeptMission(mapName, kept, sizeof(kept));
     char listedMission[AOT_MAX_MISSION];
     bool listed = FindAotFixedMission(mapName, listedMission, sizeof(listedMission));
     if (listed)
@@ -159,6 +163,16 @@ bool PlanAotMission(const char[] mapName, char[] loadName, char[] plannedLoad, i
     }
     if (plannedLoad[0] == '\0')
     {
+        if (keeps)
+        {
+            AOT_GetPopfileLoadName(mapName, kept, loadName, maxlen);
+            if (AOT_ArePopfileBasesPresent(loadName))
+            {
+                strcopy(g_AotPopfile, sizeof(g_AotPopfile), kept);
+                LogMessage("AOT: %s keeps its mission %s after the switch of side", mapName, kept);
+                return true;
+            }
+        }
         return PlanAotDefaultMission(mapName, loadName, maxlen);
     }
     strcopy(g_AotPopfile, sizeof(g_AotPopfile), planned);

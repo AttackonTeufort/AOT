@@ -338,7 +338,8 @@ void JoinAotRed(int client)
 }
 
 // TF2's own move: GetTeamAssignmentOverride gives the human RED's money and
-// checks RED's size. why: the text chat says, one without values (texts.inc).
+// checks RED's size: one RED has no room for goes to spectator, and is told so.
+// why: the text chat says, one without values (texts.inc).
 void MoveAotHumanToRed(int client, const char[] why, bool menu = true)
 {
     g_AotWantsBlu[client] = false;
@@ -347,7 +348,11 @@ void MoveAotHumanToRed(int client, const char[] why, bool menu = true)
     {
         ShowVGUIPanel(client, "class_red");
     }
-    if (why[0] != '\0')
+    if (GetClientTeam(client) == view_as<int>(TFTeam_Spectator))
+    {
+        AotChat(client, "RED is full. Most players on RED: %d", g_CvarAotDefendersSize.IntValue);
+    }
+    else if (why[0] != '\0')
     {
         AotChat(client, why);
     }

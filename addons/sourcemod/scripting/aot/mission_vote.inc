@@ -233,6 +233,11 @@ public int Menu_AotMissionVote(Menu menu, MenuAction action, int param1, int par
     }
     else if (action == MenuAction_VoteEnd)
     {
+        // An admin or a plugin switched the mission during the vote.
+        if (g_AotVoteMission[0] == '\0')
+        {
+            return 0;
+        }
         int votes;
         int total;
         GetMenuVoteInfo(param2, votes, total);

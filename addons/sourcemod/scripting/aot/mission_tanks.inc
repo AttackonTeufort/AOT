@@ -225,7 +225,8 @@ bool WriteAotNoTankCopy(const char[] source, const char[] target, const char[] s
             output.WriteString(line, false);
             continue;
         }
-        if (startsTank || depth > tankDepth)
+        // An empty line or a comment may stand before the block's "{".
+        if (startsTank || depth > tankDepth || clean[0] == '\0')
         {
             continue;
         }

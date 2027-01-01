@@ -220,6 +220,7 @@ void RequestAotHumanSide(int side)
     if (side == g_AotHumanSide)
     {
         g_AotPendingSide = 0;
+        CancelAotSideReload();
         return;
     }
     bool live = CanAotSwitchLive(side);

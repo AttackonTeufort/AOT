@@ -108,6 +108,12 @@ bool AotSideNeedsReload(int side)
     return blu != IsAotLoadedBlu() || (blu && IsAotBluAttack() != WantsAotBluAttack());
 }
 
+// The reload that waits its 5 seconds; null when none does.
+Handle g_AotSideReload;
+// The mission the map runs on after that reload, and the map; "" for none.
+char g_AotKeptMission[AOT_MAX_MISSION];
+char g_AotKeptMap[PLATFORM_MAX_PATH];
+
 // Loads the map again with the humans on side.
 void ReloadAotMapForSide(int side, const char[] why)
 {
@@ -121,11 +127,48 @@ void ReloadAotMapForSide(int side, const char[] why)
     LogMessage("AOT: %s loads again with the humans on %s (%s)", g_AotMap, name, why);
     AotTrace("side_reload", "side=%d why=%s", side, why);
     AotChatAll("Humans switch to %s: the map loads again in 5 seconds, and the mission starts from wave 1.", name);
-    CreateTimer(5.0, Timer_AotReloadMap, _, TIMER_FLAG_NO_MAPCHANGE);
+    g_AotSideReload = CreateTimer(5.0, Timer_AotReloadMap, _, TIMER_FLAG_NO_MAPCHANGE);
+}
+
+// An admin takes the switch back before the map loads again.
+void CancelAotSideReload()
+{
+    if (g_AotSideReload != null)
+    {
+        delete g_AotSideReload;
+        g_AotNextSide = 0;
+    }
+}
+
+// The map ends: a reload that still waited is off (its timer ends with the
+// map), and its side is not for the next map.
+void ForgetAotSideReload()
+{
+    if (g_AotSideReload != null)
+    {
+        g_AotSideReload = null;
+        g_AotNextSide = 0;
+    }
+}
+
+// The mission the map ran, or was voted to run, before a switch of side loaded
+// it again. Once, and only for that map.
+bool TakeAotKeptMission(const char[] mapName, char[] mission, int maxlen)
+{
+    bool kept = g_AotKeptMission[0] != '\0' && StrEqual(g_AotKeptMap, mapName, false);
+    if (kept)
+    {
+        strcopy(mission, maxlen, g_AotKeptMission);
+    }
+    g_AotKeptMission[0] = '\0';
+    return kept;
 }
 
 public Action Timer_AotReloadMap(Handle timer)
 {
+    g_AotSideReload = null;
+    strcopy(g_AotKeptMission, sizeof(g_AotKeptMission), g_AotPlanned ? g_AotPopfile : "");
+    strcopy(g_AotKeptMap, sizeof(g_AotKeptMap), g_AotMap);
     char raw[PLATFORM_MAX_PATH];
     GetCurrentMap(raw, sizeof(raw));
     ForceChangeLevel(raw, "AOT: the humans switch sides");

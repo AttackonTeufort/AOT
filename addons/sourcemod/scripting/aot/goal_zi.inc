@@ -69,13 +69,15 @@ bool CanAotZiInfect()
     return g_AotZiActive && AreAotMapRulesWanted() && !IsAotLoadedBlu() && !IsAotTeamMode();
 }
 
-// The humans on RED but one.
+// The humans on RED but one. One without a class never spawned, so nobody can
+// infect them: no survivor.
 int CountAotZiSurvivors(int except)
 {
     int count;
     for (int client = 1; client <= MaxClients; client++)
     {
-        if (client != except && IsAotHuman(client) && GetClientTeam(client) == view_as<int>(TFTeam_Red))
+        if (client != except && IsAotHuman(client) && GetClientTeam(client) == view_as<int>(TFTeam_Red)
+            && TF2_GetPlayerClass(client) != TFClass_Unknown)
         {
             count++;
         }

@@ -236,7 +236,7 @@ void HandleAotRdEntity(int entity, const char[] classname)
 
 public Action OnAotRdCoreTouch(int core, int other)
 {
-    if (g_CvarAotPdRdScoring.BoolValue && IsAotClient(other) && g_AotRdTouched == INVALID_ENT_REFERENCE && g_AotRuntime && IsAotMvmGame()
+    if (UseAotPdScoring() && IsAotClient(other) && g_AotRdTouched == INVALID_ENT_REFERENCE && g_AotRuntime && IsAotMvmGame()
         && GetClientTeam(other) == view_as<int>(TFTeam_Blue) && GetAotAttackSide() == view_as<int>(TFTeam_Blue))
     {
         g_AotRdTouched = AotEntRef(core);
@@ -329,6 +329,11 @@ void TickAotRd()
     }
     // The defenders' cores never count: their win would only lose the wave.
     SetAotRdScore(logic, GetAotDefendTeam(), 0);
+    if (g_AotRuntime)
+    {
+        // Reads aot_pd_rd_scoring for the whole map, once the configs have run.
+        UseAotPdScoring();
+    }
     bool running = IsAotWaveRunning();
     if (running && !g_AotRdWaveRan)
     {
@@ -337,6 +342,8 @@ void TickAotRd()
     g_AotRdWaveRan = running;
     if (!running)
     {
+        // Cores picked up between waves do not count.
+        SetAotRdScore(logic, GetAotAttackSide(), 0);
         return;
     }
     int side = GetAotAttackSide();

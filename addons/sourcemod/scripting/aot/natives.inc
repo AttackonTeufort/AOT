@@ -103,7 +103,13 @@ public any Native_AotLoadMission(Handle plugin, int numParams)
     char popfile[AOT_MAX_MISSION];
     GetNativeString(1, popfile, sizeof(popfile));
     TrimString(popfile);
-    return LoadAotMission(popfile);
+    if (!LoadAotMission(popfile))
+    {
+        return false;
+    }
+    // As for an admin's switch: an older vote does not replace this mission.
+    CancelAotMissionVote();
+    return true;
 }
 
 public any Native_AotRestartWave(Handle plugin, int numParams)

@@ -81,9 +81,10 @@ public Action Command_AotSetSide(int client, int args)
     {
         AotDevPrint(client, "%s is not red or blu", value);
     }
-    else if (side == g_AotHumanSide && g_AotPendingSide != 0)
+    else if (side == g_AotHumanSide && (g_AotPendingSide != 0 || g_AotSideReload != null))
     {
-        // The side they play already: takes back a switch that still waits.
+        // The side they play already: takes back a switch that still waits,
+        // for the wave's end or for the map to load again.
         RequestAotHumanSide(side);
         AotDevPrint(client, "Humans stay on %s: the side switch is cancelled", name);
         AotChatAll("The side switch is cancelled.");
@@ -343,8 +344,11 @@ public int Menu_AotSideVote(Menu menu, MenuAction action, int param1, int param2
     }
     else if (action == MenuAction_VoteCancel)
     {
-        // Nobody voted: as good as a no.
-        NoteAotSideVote(g_AotSideVoteBy, true);
+        // Nobody voted: as good as a no. An admin's cancel is none.
+        if (param1 == VoteCancel_NoVotes)
+        {
+            NoteAotSideVote(g_AotSideVoteBy, true);
+        }
         AotChatAll("The side vote ended without a result; the humans keep their side.");
         LogMessage("AOT: the side vote on %s ended without a result", g_AotMap);
     }

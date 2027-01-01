@@ -91,7 +91,7 @@ void StartAotZiClock()
     g_AotZiTimerWon = false;
     g_AotZiClockLength = seconds;
     g_AotZiClockEnd = seconds > 0 ? GetGameTime() + float(seconds) : 0.0;
-    int humans = CountAotHumans(view_as<int>(TFTeam_Red));
+    int humans = CountAotZiSurvivors(0);
     AotTrace("aot_zi_clock", "wave=%d seconds=%d timer=%s humans=%d", GetAotWave(), seconds, name, humans);
     if (seconds <= 0)
     {
