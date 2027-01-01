@@ -107,10 +107,12 @@ bool IsAotRdRobotUp(int robot)
     return IsValidEntity(robot) && GetEntProp(robot, Prop_Data, "m_iHealth") > 0;
 }
 
-// Its group is not open to attack yet.
+// Its group is not open to attack yet: nothing hurts it. TF2 sends no property
+// for the shield (m_bShielded is the server's own), but gives a shielded robot
+// skin 2 (RED) or 3 (BLU) and an open one 0 or 1 (#184).
 bool IsAotRdRobotShielded(int robot)
 {
-    return HasEntProp(robot, Prop_Send, "m_bShielded") && GetEntProp(robot, Prop_Send, "m_bShielded") != 0;
+    return GetEntProp(robot, Prop_Send, "m_nSkin") >= 2;
 }
 
 // How far the nearest living robot (a mission bot) is from a place; -1.0 when

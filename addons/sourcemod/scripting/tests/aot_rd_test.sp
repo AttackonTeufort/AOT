@@ -366,7 +366,7 @@ void PrintRdRobots()
     {
         int team = GetEntProp(robot, Prop_Send, "m_iTeamNum") & 3;
         int health = GetEntProp(robot, Prop_Data, "m_iHealth");
-        bool shield = HasEntProp(robot, Prop_Send, "m_bShielded") && GetEntProp(robot, Prop_Send, "m_bShielded") != 0;
+        bool shield = GetEntProp(robot, Prop_Send, "m_nSkin") >= 2; // as goal_rd.inc reads it
         counts[team]++;
         if (shield)
         {
