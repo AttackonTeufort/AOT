@@ -238,6 +238,7 @@ public void OnMapStart()
 {
     PrecacheSound(AOT_MARKER_SOUND, true);
     OnAotMarkerHideMapStart();
+    g_AotReachLoaded = false;
     StartAotBluBarrier();
 }
 

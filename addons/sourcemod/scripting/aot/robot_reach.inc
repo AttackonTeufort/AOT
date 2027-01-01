@@ -19,7 +19,9 @@
 // takes the robots nowhere.
 //
 // The walk takes a few areas a frame: a whole mesh in one go would hold up the
-// server, and 400 areas in one frame already took 6 to 12 of its 15 ms.
+// server, and 400 areas in one frame already took 6 to 12 of its 15 ms. It looks
+// first at the areas that bring it nearer to the marker, as a walk in every
+// direction alike sees most of the map before it gets there (#204).
 
 // The next look at a marker in its place, and at one that was moved: the way
 // may have opened since.
@@ -41,6 +43,9 @@ char g_AotReachTold[16];
 int g_AotReachSteps;
 // The robot the walk that is on goes from, by its user id; 0 for no walk.
 int g_AotReachWalker;
+// This map's game has the script's functions. Loading them takes about 2 ms, so
+// not for each walk (#204).
+bool g_AotReachLoaded;
 
 // The marker has a new goal: its walk starts over.
 void RestartAotMarkerReach()
@@ -87,6 +92,11 @@ int FindAotReachRobot()
 // The script's functions. Each piece stays under RunAotScript's 511 characters.
 void LoadAotReachScript(int client)
 {
+    if (g_AotReachLoaded)
+    {
+        return;
+    }
+    g_AotReachLoaded = true;
     // The height of area a at point p, from its corners.
     RunAotScript(client, "::AotZ<-function(a,p){local n=a.GetCorner(0),s=a.GetCorner(2),e=a.GetCorner(1).z,c=a.GetCorner(3).z,u=(p.x-n.x)/(s.x-n.x),w=(p.y-n.y)/(s.y-n.y);u=u<0?0:(u>1?1:u);w=w<0?0:(w>1?1:w);local k=n.z+u*(e-n.z);return k+w*(c+u*(s.z-c)-k)}");
     // The climb from area x to area y.
@@ -95,12 +105,17 @@ void LoadAotReachScript(int client)
     // Not in the robots' own spawn room: they would stand in there
     // (pl_moonbase_rc3, where RED's way to the cart opens with the first point).
     RunAotScript(client, "::AotNear<-function(a,p){if(a.HasAttributeTF(AotO))return;local n=a.GetCorner(0),s=a.GetCorner(2),q=Vector(p.x<n.x?n.x:(p.x>s.x?s.x:p.x),p.y<n.y?n.y:(p.y>s.y?s.y:p.y),0);q.z=AotZ(a,q);local d=(q-p).LengthSqr();if(d<AotM){::AotM=d;::AotB=a;::AotP=q}}");
-    // The walk for marker f at p starts in robot b's area.
-    RunAotScript(client, "::AotStart<-function(b,f,p){local s=b.GetLastKnownArea();if(!s)return;::AotQ<-[s];::AotV<-{};AotV[s.GetID()]<-1;::AotI<-0;::AotB<-s;::AotM<-1e30;::AotP<-p;::AotT<-NavMesh.GetNearestNavArea(p,200,true,true);::AotO<-b.GetTeam()*2-2;::AotU<-false;::AotJ<-false;NetProps.SetPropInt(f,\"m_iHealth\",%d)}", AOT_REACH_WALKING);
+    // The walk for marker f at p starts in robot b's area. AotQ: every area it
+    // came by, in that order. AotV: 1 for those, 2 for the ones it looked at.
+    // AotS: the ones nearer to p than the area it came from, looked at first.
+    RunAotScript(client, "::AotStart<-function(b,f,p){local s=b.GetLastKnownArea();if(!s)return;::AotQ<-[s];::AotS<-[];::AotV<-{};AotV[s.GetID()]<-1;::AotI<-0;::AotB<-s;::AotM<-1e30;::AotP<-p;::AotT<-NavMesh.GetNearestNavArea(p,200,true,true);::AotO<-b.GetTeam()*2-2;::AotU<-false;::AotJ<-false;NetProps.SetPropInt(f,\"m_iHealth\",%d)}", AOT_REACH_WALKING);
     // From area x of the robots' own spawn room (AotO: its bit) into area y.
     RunAotScript(client, "::AotOpen<-function(x,y,l){if(!x.HasAttributeTF(AotO))return false;y.UnblockArea();if(y.HasAttributeTF(AotO))y.ClearAttributeTF(6-AotO);return l.IsAreaTraversable(y)}");
-    // Its next k areas: the marker's area is found, or the mesh goes on.
-    RunAotScript(client, "::AotWalk<-function(l,p,k){while(k-->0&&AotI<AotQ.len()){local x=AotQ[AotI++];if(x==AotT)return %d;AotNear(x,p);for(local d=0;d<4;d++){local h={};x.GetAdjacentAreas(d,h);foreach(y in h){if(y.GetID() in AotV||AotH(x,y)>=72||(!l.IsAreaTraversable(y)&&!(AotU&&AotOpen(x,y,l))))continue;AotV[y.GetID()]<-1;AotQ.append(y)}}}return AotI<AotQ.len()?%d:%d}", AOT_REACH_FOUND, AOT_REACH_WALKING, AOT_REACH_MISSED);
+    // The area to look at next: null when it looked at all of them.
+    RunAotScript(client, "::AotNext<-function(){if(AotS.len())return AotS.pop();while(AotI<AotQ.len()){local x=AotQ[AotI++];if(AotV[x.GetID()]<2)return x}return null}");
+    // Its next k areas: the marker's area is found, or the mesh goes on. With the
+    // ways out open (AotU) in every direction alike, so that it opens them all.
+    RunAotScript(client, "::AotWalk<-function(l,p,k){while(k-->0){local x=AotNext();if(!x)return %d;if(x==AotT)return %d;AotV[x.GetID()]=2;AotNear(x,p);local m=AotU?0:(x.GetCenter()-p).LengthSqr();for(local d=0;d<4;d++){local h={};x.GetAdjacentAreas(d,h);foreach(y in h){if(y.GetID() in AotV||AotH(x,y)>=72||(!l.IsAreaTraversable(y)&&!(AotU&&AotOpen(x,y,l))))continue;AotV[y.GetID()]<-1;AotQ.append(y);if((y.GetCenter()-p).LengthSqr()<m)AotS.append(y)}}}return %d}", AOT_REACH_MISSED, AOT_REACH_FOUND, AOT_REACH_WALKING);
     // The walk goes again from where it started, the ways out open.
     RunAotScript(client, "::AotAgain<-function(){local s=AotQ[0];::AotU=true;::AotQ=[s];::AotV={};AotV[s.GetID()]<-1;::AotI=0;return %d}", AOT_REACH_WALKING);
     // One tick of it. Missed: once more with the ways out of the spawn room
