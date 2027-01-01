@@ -62,12 +62,19 @@ void ForgetAotTeamSideClient(int client)
     g_AotSideAnnounced[client] = false;
 }
 
+// Set while the map loads too, so a plugin that asks before the configs have
+// run does not hear the side of the map before.
+void SetAotLoadedSide()
+{
+    g_AotHumanSide = IsAotLoadedBlu() ? view_as<int>(TFTeam_Blue) : view_as<int>(TFTeam_Red);
+}
+
 // The humans play the side the map loaded for: BLU on a map loaded for them
 // (attacking or reversed), else RED. When the mode or aot_team_start wants the map the other way, it loads
 // again.
 void PickAotHumanSide(bool chosen)
 {
-    g_AotHumanSide = IsAotLoadedBlu() ? view_as<int>(TFTeam_Blue) : view_as<int>(TFTeam_Red);
+    SetAotLoadedSide();
     LogMessage("AOT: humans play %s%s", IsAotLoadedBlu() ? "BLU" : "RED", g_AotBluAttack ? " and attack" : (g_AotMapSwapped ? " on the reversed map" : ""));
     AotTrace("side", "side=%d swapped=%d attack=%d", g_AotHumanSide, g_AotMapSwapped, g_AotBluAttack);
     if (!IsAotTeamMode())

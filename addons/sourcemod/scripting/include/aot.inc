@@ -85,7 +85,8 @@ native bool AOT_IsAotMap(const char[] map);
 
 /**
  * The mission of the current map, by its mission name (not the file name of
- * a shared template).
+ * a shared template). Also the one somebody else started with tf_mvm_popfile
+ * on the server console; AOT_OnMissionLoaded is not fired for that one.
  *
  * @param buffer    Buffer for the mission name.
  * @param maxlen    Size of the buffer.
@@ -130,9 +131,10 @@ native bool AOT_RestartWave();
 native int AOT_GetMapMissionCount(const char[] map);
 
 /**
- * One of the missions a map's file lists, in the file's order. Index 0 is
- * the mission the map starts with; any of them can be given to
- * AOT_LoadMission while the map runs.
+ * One of the missions a map's file lists, in the file's order. Any of them
+ * can be given to AOT_LoadMission while the map runs. The map starts with
+ * index 0 only when its file says "fixed = yes" or aot_default_mission is not
+ * "random"; else with a random mission.
  *
  * @param map       Map name.
  * @param index     From 0 to AOT_GetMapMissionCount(map) - 1.
@@ -297,8 +299,9 @@ stock void AOT_AddSpawnPoint(const char[] name, const float origin[3], float yaw
  * Fired while a map loads (OnMapInit), before its entities exist, so another
  * plugin can name the mission it will switch the map to later. AOT then adds
  * that mission's spawn points with the map, which keeps them through round
- * restarts. A map with no mission of its own runs the named one in place of
- * aot_default_mission.
+ * restarts. The map runs the named one in place of a random mission or
+ * aot_default_mission. Only the aot_popfile override and a map whose file
+ * fixes its first mission (see AOT_GetMapMission) start with their own.
  *
  * @param map       Map that is loading.
  * @param popfile   Set to a mission name to plan it; empty on entry.
@@ -319,7 +322,8 @@ forward void AOT_OnMissionLoaded(const char[] map, const char[] popfile);
 /**
  * Fired about once a second during a wave on an AOT map that has no flag the
  * robots go for (control points, King of the Hill, Payload). AOT then puts an
- * invisible marker on a living RED player for the robots to walk to. A plugin
+ * invisible marker on the objective for the robots to walk to, or on a living
+ * player the robots fight when the map has no objective it knows. A plugin
  * that leads the robots its own way returns Plugin_Handled and AOT removes its
  * marker.
  *
@@ -357,7 +361,9 @@ native AOT_Mode AOT_GetMode();
 
 /**
  * Asks for a mode. Applied now between waves, otherwise when the running wave
- * ends (AOT_OnModeChanged fires then).
+ * ends (AOT_OnModeChanged fires then). It holds until the map changes: each
+ * map starts with the mode of the aot_mode cvar, read once the server configs
+ * have run, after AOT_OnMissionLoaded. For a mode that lasts, set aot_mode.
  *
  * @param mode      Mode to play.
  */
@@ -372,7 +378,8 @@ native void AOT_SetMode(AOT_Mode mode);
 native int AOT_GetHumanTeam();
 
 /**
- * A human (not a bot) playing on BLU, attacking with the robots.
+ * A human (not a bot) playing on BLU: with the robots in mixed mode, against
+ * them in team mode.
  *
  * @param client    Client index.
  * @return          True for a human on BLU.
@@ -380,11 +387,12 @@ native int AOT_GetHumanTeam();
 native bool AOT_IsBluHuman(int client);
 
 /**
- * A bot the mission spawned (a robot), on either team: a mission can move
- * robots to RED.
+ * A bot that plays in Mann vs. Machine (a robot), on either team: a mission
+ * can move robots to RED. TF2 does not tell the mission's robots from bots
+ * somebody added (tf_bot_add), so those count too.
  *
  * @param client    Client index.
- * @return          True for a robot the mission spawned.
+ * @return          True for a bot on RED or BLU while the map runs Mann vs. Machine.
  */
 native bool AOT_IsMissionBot(int client);
 

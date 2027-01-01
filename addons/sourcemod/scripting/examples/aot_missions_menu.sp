@@ -9,7 +9,7 @@
 // It shows the part of AOT's API that deals with missions:
 //   AOT_IsActive              is this an AOT map?
 //   AOT_GetMapMissionCount    how many missions the map's file lists
-//   AOT_GetMapMission         each of them, the start mission first
+//   AOT_GetMapMission         each of them, in the order of the file
 //   AOT_GetCatalogCount       how many missions the catalogue lists
 //   AOT_GetCatalogMission     each one's name, AOT_GetCatalogLabel its label,
 //   AOT_GetCatalogTier        its tier, AOT_GetCatalogWaves its waves

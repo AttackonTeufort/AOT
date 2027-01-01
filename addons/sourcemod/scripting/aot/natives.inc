@@ -74,7 +74,7 @@ public any Native_AotIsBluHuman(Handle plugin, int numParams)
 
 public any Native_AotIsMissionBot(Handle plugin, int numParams)
 {
-    return IsAotMissionBot(GetNativeCell(1));
+    return IsAotMvmGame() && IsAotMissionBot(GetNativeCell(1));
 }
 
 public any Native_AotIsActive(Handle plugin, int numParams)
