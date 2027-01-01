@@ -30,7 +30,7 @@ No line at all for the map? Then AOT left it alone on purpose:
 
 - With the humans on RED, TF2 needs `tf_mvm_min_players_to_start` players on RED and ready, 3 by default. Set it to `1` to test alone.
 - With all humans on BLU, every one of them has to press F4. The wave starts 10 seconds later.
-- In mixed mode only RED readies up. A BLU human who presses F4 is told how many RED players are ready instead, for example `[AOT] RED readies up and starts the wave: 1 of 3 RED players are ready.`
+- In mixed mode only RED readies up. A BLU human who presses F4 is told how many RED players are ready instead, for example `[AOT] RED readies up and starts the wave. Ready on RED: 1 of 3`
 
 ## BLU is closed to humans
 
@@ -38,10 +38,10 @@ When `!blu` is refused, the chat says why:
 
 | The chat says | Why |
 | --- | --- |
-| `Humans defend on RED here (aot_mode defend).` | The server keeps humans on RED. Set `aot_mode mixed`. |
-| `BLU is full: 4 of 4 humans.` | The server set `aot_blu_humans_max` (here 4) and that many humans are on BLU already. The default, `0`, has no cap. |
-| `At least 1 human(s) must stay on RED; BLU opens when RED has more.` | `aot_red_humans_min` humans must stay on RED. |
-| `BLU is closed to humans on this server (see the server's error log).` | See below. |
+| `All humans play RED here.` | In team mode, the default, all humans play one side: vote with `!side` between waves, or switch as an admin with `sm_aot_side blu`. With `aot_mode defend` the server keeps humans on RED: set `aot_mode team` or `mixed`. |
+| `BLU is full. Humans on BLU: 4 of 4` | The server set `aot_blu_humans_max` (here 4) and that many humans are on BLU already. The default, `0`, has no cap. |
+| `BLU opens when RED has more humans. Humans RED must keep: 1` | `aot_red_humans_min` humans must stay on RED. |
+| `Humans cannot play BLU on this server. The server's error log says why.` | See below. |
 | `!blu works on Mann vs. Machine maps only.` | The map is running as a normal map. See the first section. |
 
 If the error log says `SourceMod's sdktools.games gamedata is missing; humans cannot join BLU`, or that `sdktools.games` has no offset for this game, reinstall or update SourceMod. AOT needs those offsets to keep the missions' robot commands from reaching human players, and closes BLU without them.
