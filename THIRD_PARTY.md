@@ -15,7 +15,7 @@ Attack on Teufort's own code is under the GNU General Public License v3.0 or lat
 
 | File | What it is |
 |---|---|
-| `addons/sourcemod/scripting/include/updater.inc` | Declares the natives and forwards of [Updater](https://bitbucket.org/GoD_Tony/updater) by GoD-Tony, so AOT can use Updater when a server has it. The comments are AOT's own; no Updater code is included, and Updater itself is not shipped. Updater's source states no license. |
+| `addons/sourcemod/scripting/include/updater.inc` | Declares the natives and forwards of [Updater](https://forums.alliedmods.net/showthread.php?p=1570806) by GoD-Tony, so AOT can use Updater when a server has it. The comments are AOT's own; no Updater code is included, and Updater itself is not shipped. Updater's source states no license. |
 | `addons/sourcemod/scripting/include/navfile.inc` | Reads TF2 `.nav` files. Written from the file layout in Valve's Source SDK (`CNavArea::Load` in `nav_file.cpp`, `CTFNavArea::Load`); no SDK code is copied. |
 | `addons/sourcemod/scripting/aot/bomb_deploy_copy.inc` | Copies a robot's bomb-deploy animation onto a BLU player, an idea from [PopExtensionsPlus](https://github.com/potato-tf/PopExtensionsPlus) by Potato.tf (MIT, `ReverseMVM` `DeployBombStart`). No code is copied. Other comments that name PopExtensions or Potato's MvM plugins describe matching behavior, not copied code. |
 
