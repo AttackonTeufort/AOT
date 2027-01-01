@@ -41,15 +41,23 @@ The repo is laid out like a server's `tf/` folder, so a checkout can be copied s
 
 ## Test servers
 
-AOT checks run in two places.
+AOT's checks run as GitHub jobs.
 
 | Check | Where it runs | When |
 | --- | --- | --- |
 | Build with SourceMod 1.12 and 1.13, map and mission checks, unit tests, the website | GitHub's hosted runners (`.github/workflows/build.yml`) | Every push and pull request |
 | The release zip and the update feed for SourceMod's Updater | GitHub's hosted runners (`.github/workflows/release.yml`) | A tag `v<AOT_VERSION>` |
-| Waves in the real game (`tools/host-check.ts`) | A stopped TF2 test server on a separate test machine | Before a version ships, and after any change to waves, robots or teams |
+| Waves in the real game, on the maps and sides you name (`tools/host-check.ts`) | GitHub's hosted runners (`.github/workflows/map-sweep.yml`) | Started by hand: before a version ships, and after any change to waves, robots or teams |
+| Robots play the goal of a Player Destruction, Robot Destruction or control point map | GitHub's hosted runners (`.github/workflows/goal-test.yml`) | Started by hand, after a change to that goal |
+| What hits a Tank on a payload map, and how the cart comes back | GitHub's hosted runners (`.github/workflows/tank-hit.yml`) | Started by hand, after a change to Tanks or carts |
 
-The in-game check needs a full TF2 server install, which a hosted runner does not have, so it is not a GitHub job. The project runs it on a test machine that is only for this. The server starts with `sv_lan 1`, only stand-in players join, and nobody else can. Nothing is ever tested on a server people play on. There is no self-hosted runner either: this repo is public, and such a runner would run code from other people's pull requests on our own machine.
+The three in-game jobs each install a TF2 dedicated server on the runner, play with bots only and throw the server away at the end. In a fork, start one under **Actions > Map sweep > Run workflow**, or with the GitHub CLI:
+
+```txt
+gh workflow run map-sweep.yml -f maps=pl_upward,koth_king -f teams=red,blu
+```
+
+Nothing is ever tested on a server people play on. There is no self-hosted runner either: this repo is public, and such a runner would run code from other people's pull requests on our own machine.
 
 To run your own test server, take a TF2 dedicated server that nobody plays on, stop it, and use the check below.
 
