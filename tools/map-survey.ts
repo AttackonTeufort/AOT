@@ -103,6 +103,26 @@ function roomOf(origin: Vector, rooms: readonly Room[]): number {
 const distance = (a: Vector, b: Vector) => Math.hypot(a[0] - b[0], a[1] - b[1], a[2] - b[2]);
 
 /**
+ * BLU's control point in the round AOT has TF2 play first: of the rounds with
+ * the highest priority, the first between a point of BLU's and another one
+ * (SettleAotFirstRound in spawn_pick.inc). "" on a map without such a round.
+ */
+function firstRoundPoint(bsp: BspFile, bluePoints: ReadonlySet<string>): string {
+	let best = "";
+	let bestPriority = -1;
+	for (const round of ofClass(bsp, "team_control_point_round")) {
+		const names = value(round, "cpr_cp_names").split(/\s+/).filter(Boolean);
+		const mine = names.filter((name) => bluePoints.has(name)).at(-1);
+		const priority = whole(round, "cpr_priority");
+		if (mine !== undefined && names.some((name) => !bluePoints.has(name)) && priority > bestPriority) {
+			best = mine;
+			bestPriority = priority;
+		}
+	}
+	return best;
+}
+
+/**
  * Where the robots come out, by the rule of spawns.inc: the map's own
  * "spawnbot" points when it has them; otherwise the hand-placed spawnbot
  * points of the map's file together with BLU's spawn points: those of the
@@ -110,9 +130,12 @@ const distance = (a: Vector, b: Vector) => Math.hypot(a[0] - b[0], a[1] - b[1], 
  * no control point unlocks, then those of a point BLU holds at the start,
  * then all of them. A map whose spawn points belong to no team but to the
  * holder of their control point (tc_hydro) gets those of the BLU point
- * farthest from RED's points.
+ * in the round played first, and without rounds those of the BLU point
+ * farthest from RED's points. "blu" lines under [starts] in the map's file
+ * take the place of all of these.
  */
 function findRobotSpawns(bsp: BspFile, file: MapFile | null): RobotSpawns {
+	const starts = (file?.starts ?? []).filter((spawn) => spawn.name === "blu");
 	const rooms = spawnRooms(bsp);
 	const point = (origin: Vector, yaw: number): SpawnPoint => ({ origin, room: roomOf(origin, rooms), yaw });
 	const bluePoints = new Set(
@@ -172,8 +195,14 @@ function findRobotSpawns(bsp: BspFile, file: MapFile | null): RobotSpawns {
 	}
 	const placed = (file?.spawns ?? []).filter((spawn) => spawn.name === "spawnbot").map((spawn) => point(spawn.origin, spawn.yaw));
 	const first = [...perRound.keys()].sort((a, b) => priority(b) - priority(a))[0];
+	// BLU's own points are used up to the limit (PushAotSpawn in spawns.inc), lines of the map's file all.
+	const limit = starts.length > 0 ? starts.length : MAX_SPAWN_COPIES;
 	let from = first === undefined ? home : (perRound.get(first) ?? []);
 	let which = first === undefined ? "BLU's spawn points that no control point unlocks" : `BLU's spawn points of ${first}, the round played first`;
+	if (starts.length > 0) {
+		from = starts.map((spawn) => point(spawn.origin, spawn.yaw));
+		which = "the [starts] points of the map's file, in place of BLU's spawn points";
+	}
 	if (from.length === 0) {
 		from = later.filter((spawn) => bluePoints.has(spawn.owner)).map((spawn) => spawn.point);
 		which = "the spawn points of the control points BLU holds at the start";
@@ -183,10 +212,12 @@ function findRobotSpawns(bsp: BspFile, file: MapFile | null): RobotSpawns {
 		which = "every BLU spawn point, as none belongs to a point BLU holds at the start";
 	}
 	if (from.length === 0) {
-		// The rooms of the BLU point farthest from RED's points.
-		let best = "";
+		// The rooms of BLU's point in the round played first, else of the BLU point farthest from RED's points.
+		const settled = firstRoundPoint(bsp, bluePoints);
+		const played = ownerless.some((spawn) => spawn.owner === settled);
+		let best = played ? settled : "";
 		let bestScore = -1;
-		for (const owner of new Set(ownerless.map((spawn) => spawn.owner))) {
+		for (const owner of played ? [] : new Set(ownerless.map((spawn) => spawn.owner))) {
 			const at = pointOrigins.get(owner);
 			if (!bluePoints.has(owner) || at === undefined) continue;
 			const score = Math.min(1e9, ...redPoints.map((red) => distance(at, red)));
@@ -196,10 +227,9 @@ function findRobotSpawns(bsp: BspFile, file: MapFile | null): RobotSpawns {
 			}
 		}
 		from = ownerless.filter((spawn) => spawn.owner === best).map((spawn) => spawn.point);
-		which = `the spawn points of ${best}, the BLU control point farthest from RED's, whose holder owns them`;
+		which = `the spawn points of ${best}, ${played ? "BLU's control point in the round played first" : "the BLU control point farthest from RED's"}, whose holder owns them`;
 	}
-	// BLU's own points are used up to the limit (PushAotSpawn in spawns.inc).
-	from = from.slice(0, MAX_SPAWN_COPIES);
+	from = from.slice(0, limit);
 	const points = [...placed, ...from];
 	if (points.length === 0) {
 		return summary([], "none", 0, "the map has no spawnbot points and no BLU spawn points: place spawnbot points by hand in the map's file, or the robots have nowhere to come from");

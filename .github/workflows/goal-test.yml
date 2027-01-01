@@ -48,9 +48,11 @@ jobs:
           SCORES: ${{ inputs.max }}
         run: |
           matrix=$(jq -cn --arg maps "$MAPS" --arg versions "$VERSIONS" --arg scores "$SCORES" '
-            [($maps | split(",") | map(gsub("\\s"; "")) | map(select(test("^(pd|rd|cp)_[a-z0-9_]+$")))[]) as $map
-             | ($versions | split(",") | map(gsub("\\s"; "")) | map(select(test("^(code|[0-9]+\\.[0-9]+\\.[0-9]+)$")))[]) as $version
-             | ($scores | split(",") | map(gsub("\\s"; "")) | map(select(test("^[0-9]+$")))[]) as $max
+            # An entry that does not fit stops the run: left out, it would test something else unseen.
+            def entries(name; shape): split(",") | map(gsub("\\s"; "") | select(. != "")) | map(if test(shape) then . else error("\(name): \(.) is not one it can use") end);
+            [($maps | entries("maps"; "^(pd|rd|cp)_[a-z0-9_]+$")[]) as $map
+             | ($versions | entries("versions"; "^(code|v?[0-9]+\\.[0-9]+\\.[0-9]+)$") | map(ltrimstr("v"))[]) as $version
+             | ($scores | entries("max"; "^[0-9]+$")[]) as $max
              | {map: $map, version: $version, max: $max}] | {include: .}')
           echo "matrix=$matrix" >> "$GITHUB_OUTPUT"
 

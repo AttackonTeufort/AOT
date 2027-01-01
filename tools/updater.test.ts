@@ -54,10 +54,12 @@ describe("updaterFile", () => {
 		expect(updaterFile("addons/sourcemod/scripting/aot.sp")?.kind).toBe("Source");
 		expect(updaterFile("addons/sourcemod/scripting/include/aot.inc")?.kind).toBe("Source");
 	});
-	test("the owner's settings, the README and the license are left alone", () => {
+	test("the owner's settings, the README and the licenses are left alone", () => {
 		expect(updaterFile("cfg/sourcemod/aot.cfg")).toBeNull();
 		expect(updaterFile("README.md")).toBeNull();
 		expect(updaterFile("LICENSE")).toBeNull();
+		expect(updaterFile("LICENSE-CONTENT.md")).toBeNull();
+		expect(updaterFile("THIRD_PARTY.md")).toBeNull();
 	});
 	test("a path part longer than Updater keeps fails", () => {
 		expect(() => updaterFile(`scripts/population/${"x".repeat(64)}.pop`)).toThrow("too long");

@@ -15,7 +15,7 @@ import { join, resolve } from "node:path";
 
 import { repoRoot } from "./aot-files";
 import { missionCounts, TF2_MISSIONS } from "./mission-catalog";
-import { POPULATION_DIR, surveyMission } from "./mission-survey";
+import { NEVER_ENDS, POPULATION_DIR, surveyMission } from "./mission-survey";
 import { block, get, type Kv, lower, parseKv, str } from "./popfile-kv";
 import { readVpk, readVpkFile } from "./vpk";
 
@@ -108,7 +108,9 @@ export function listTf2Missions(tf: string): Tf2Mission[] {
 		const nameOf = missionNames(tf);
 		return files.map((file) => {
 			const survey = surveyMission(join(work, POPULATION_DIR, file), work);
-			if (survey.problems.length > 0) throw new Error(`${file}: ${survey.problems.join("; ")}`);
+			// TF2 plays its own missions as they are: how their waves end is not for this list.
+			const problems = survey.problems.filter((problem) => !problem.endsWith(NEVER_ENDS));
+			if (problems.length > 0) throw new Error(`${file}: ${problems.join("; ")}`);
 			return { name: survey.name, ...nameOf(survey.name), ...missionCounts(survey) };
 		});
 	} finally {

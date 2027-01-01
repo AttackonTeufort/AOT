@@ -15,6 +15,7 @@ import { type Operation, text, ToolError } from "./registry";
 const MCP_FILE = ".mcp.json";
 const SKILLS_TARGET = join(".claude", "skills");
 
+type McpServerEntry = { env?: Record<string, string> } | undefined;
 type McpConfig = { mcpServers?: Record<string, unknown> } & Record<string, unknown>;
 
 /** A .mcp.json's text read, or an empty one for none. Throws on a file that is not JSON, rather than lose what it holds. */
@@ -29,9 +30,9 @@ function parseMcpConfig(path: string, content: string | null): McpConfig {
 	}
 }
 
-/** The aot server's entry for a folder: the checkout runs it by its relative path, any other folder by the full one and with AOT_ROOT set. */
-function serverEntry(target: string, mapsDir: string) {
-	const env: Record<string, string> = {};
+/** The aot server's entry for a folder: the checkout runs it by its relative path, any other folder by the full one and with AOT_ROOT set. What its env holds already stays (had). */
+function serverEntry(target: string, mapsDir: string, had: Record<string, string> = {}) {
+	const env: Record<string, string> = { ...had };
 	if (!isCheckout(target)) env.AOT_ROOT = target;
 	if (mapsDir !== "") env.AOT_TF_MAPS = resolve(mapsDir);
 	const script = isCheckout(target) ? "tools/mcp.ts" : join(repoRoot, "tools", "mcp.ts").replaceAll("\\", "/");
@@ -41,7 +42,7 @@ function serverEntry(target: string, mapsDir: string) {
 const agentSetup: Operation = {
 	command: ["agent-setup"],
 	description:
-		"Sets up a folder for an AI agent: adds the aot MCP server to the folder's .mcp.json (other servers in it stay) and copies the guides into .claude/skills as skills. For a map pack, the server works on that folder (AOT_ROOT). Run it again after an AOT update to refresh the skills.",
+		"Sets up a folder for an AI agent: adds the aot MCP server to the folder's .mcp.json (other servers in it stay) and copies the guides into .claude/skills as skills. For a map pack, the server works on that folder (AOT_ROOT). Run it again after an AOT update to refresh the skills: settings the server has in .mcp.json stay.",
 	name: "agent_setup",
 	params: [
 		{ description: "The folder to set up: a map pack, or the AOT checkout. Default: the environment variable AOT_ROOT, else the AOT checkout.", name: "target", type: "string" },
@@ -57,12 +58,13 @@ const agentSetup: Operation = {
 			throw new ToolError(`the TF2 maps folder ${mapsDir} is not there`);
 		}
 		const mcpPath = join(target, MCP_FILE);
-		const server = serverEntry(target, mapsDir);
+		let server = serverEntry(target, mapsDir);
 		// Merged into what the file holds at the moment of writing, all at once:
 		// a server another tool adds at the same time is kept, and running this
 		// twice gives the same file.
 		await updateFileAtomic(mcpPath, (current) => {
 			const config = parseMcpConfig(mcpPath, current);
+			server = serverEntry(target, mapsDir, (config.mcpServers?.aot as McpServerEntry)?.env);
 			return `${JSON.stringify({ ...config, mcpServers: { ...(config.mcpServers ?? {}), aot: server } }, null, "\t")}\n`;
 		});
 		const skills = [];

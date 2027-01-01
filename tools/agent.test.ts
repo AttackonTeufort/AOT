@@ -6,7 +6,7 @@
 
 import { afterAll, beforeAll, describe, expect, test } from "bun:test";
 import { existsSync } from "node:fs";
-import { mkdtemp, readdir, readFile, rm, writeFile } from "node:fs/promises";
+import { copyFile, mkdtemp, readdir, readFile, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 
@@ -14,6 +14,7 @@ import { aotExamplePack, repoRoot } from "./aot-files";
 import { type Notice, McpServer, PROTOCOL_VERSIONS, type Reply } from "./agent/mcp-server";
 import { findCommand, operations } from "./agent/operations";
 import { checkArgs, parseCommandLine, ToolError } from "./agent/registry";
+import { addMission } from "./map-file-edit";
 
 const operation = (name: string) => {
 	const found = operations.find((entry) => entry.name === name);
@@ -195,6 +196,38 @@ describe("the operations on a map pack", () => {
 		await expect(run("mission_write", { name: "norm_folderbase", text: based })).rejects.toThrow("names a folder");
 	});
 
+	test("mission_write refuses a wave that never ends, and a template a #base with capitals does not define", async () => {
+		const mission = (spawn: string) => `WaveSchedule\n{\n\tWave\n\t{\n\t\tWaveSpawn\n\t\t{\n\t\t\tName a\n\t\t\tTotalCount 1\n\t\t\tWhere spawnbot\n${spawn}\n\t\t}\n\t}\n}\n`;
+		const robot = (template: string) => `\t\t\tTFBot\n\t\t\t{\n\t\t\t\tTemplate ${template}\n\t\t\t}`;
+		const scout = "\t\t\tTFBot\n\t\t\t{\n\t\t\t\tClass Scout\n\t\t\t}";
+		await expect(run("mission_write", { name: "norm_lock", text: mission(`\t\t\tWaitForAllDead a\n${scout}`) })).rejects.toThrow("the wave never ends");
+		await expect(run("mission_write", { name: "norm_lock", text: mission(`\t\t\tSpawnCount 4\n\t\t\tMaxActive 2\n${scout}`) })).rejects.toThrow("the wave never ends");
+		const population = join(pack, "scripts", "population");
+		await writeFile(join(population, "Robot_Mine.pop"), "WaveSchedule\n{\n\tTemplates\n\t{\n\t\tT_Mine\n\t\t{\n\t\t\tClass Scout\n\t\t}\n\t}\n}\n");
+		await expect(run("mission_write", { name: "norm_mine", text: `#base Robot_Mine.pop\n${mission(robot("T_Mien"))}` })).rejects.toThrow("robot template t_mien");
+		expect((await run("mission_write", { name: "norm_mine", text: `#base Robot_Mine.pop\n${mission(robot("T_Mine"))}` })).problems).toEqual([]);
+		await rm(join(population, "norm_mine.pop"));
+		await rm(join(population, "Robot_Mine.pop"));
+	});
+
+	test("mission_survey takes a .pop file of the current folder by its bare name", async () => {
+		const folder = await mkdtemp(join(tmpdir(), "aot-agent-here-"));
+		const before = process.cwd();
+		try {
+			await copyFile(join(aotExamplePack, "scripts", "population", "norm_first_contact.pop"), join(folder, "here.pop"));
+			process.chdir(folder);
+			expect((await run("mission_survey", { mission: "here.pop" })).source).toBe("file");
+		} finally {
+			process.chdir(before);
+			await rm(folder, { force: true, recursive: true });
+		}
+	});
+
+	test("a mission moved to the front keeps its comment", () => {
+		const text = "[missions]\nmission = cp_x_a\nmission = cp_x_b ; the long one\n";
+		expect(addMission(text, "cp_x_b", true)).toBe("[missions]\nmission = cp_x_b ; the long one\nmission = cp_x_a\n");
+	});
+
 	test("check names a mission whose file is missing", async () => {
 		await run("map_add_mission", { map: "ctf_2fort", mission: "ctf_2fort_norm_nowhere" });
 		const checked = await run("check", {});
@@ -228,11 +261,11 @@ describe("the operations on a map pack", () => {
 	});
 
 	test("agent_setup adds the server to .mcp.json, keeps the others, and copies the skills", async () => {
-		await writeFile(join(pack, ".mcp.json"), JSON.stringify({ mcpServers: { other: { command: "x" } } }));
+		await writeFile(join(pack, ".mcp.json"), JSON.stringify({ mcpServers: { aot: { env: { AOT_SERVER: "s" } }, other: { command: "x" } } }));
 		const result = await run("agent_setup", { target: pack });
 		const config = JSON.parse(await readFile(join(pack, ".mcp.json"), "utf8")) as { mcpServers: Record<string, { env?: Record<string, string> }> };
 		expect(Object.keys(config.mcpServers).sort()).toEqual(["aot", "other"]);
-		expect(config.mcpServers.aot?.env?.AOT_ROOT).toBe(pack);
+		expect(config.mcpServers.aot?.env).toEqual({ AOT_ROOT: pack, AOT_SERVER: "s" });
 		expect(result.skills).toEqual([".claude/skills/aot-add-map", ".claude/skills/aot-add-mission", ".claude/skills/aot-map-pack"]);
 		expect(existsSync(join(pack, ".claude", "skills", "aot-add-map", "SKILL.md"))).toBe(true);
 	});

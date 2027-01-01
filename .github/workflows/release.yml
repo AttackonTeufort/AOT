@@ -59,11 +59,27 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           version=${GITHUB_REF_NAME#v}
-          gh release create "$GITHUB_REF_NAME" \
-            "dist/aot-$version.zip" "dist/aot-$version.zip.sha256" \
-            --title "Attack on Teufort $version" \
-            --notes-file dist/release-notes.md \
-            --verify-tag
+          zip="aot-$version.zip"
+          if ! gh release view "$GITHUB_REF_NAME" > /dev/null 2>&1; then
+            gh release create "$GITHUB_REF_NAME" \
+              "dist/$zip" "dist/$zip.sha256" \
+              --title "Attack on Teufort $version" \
+              --notes-file dist/release-notes.md \
+              --verify-tag
+            exit 0
+          fi
+          # A run started again: the release is there already, so the steps
+          # below must still run. Its zip stays, and Updater gets the files
+          # of that zip. A missing or damaged one is replaced with its .sha256.
+          echo "::notice::Release $GITHUB_REF_NAME exists already: finishing it."
+          if gh release download "$GITHUB_REF_NAME" -p "$zip" -p "$zip.sha256" -D dist/published \
+            && (cd dist/published && sha256sum -c "$zip.sha256"); then
+            rm -rf "dist/aot-$version"
+            unzip -q "dist/published/$zip" -d "dist/aot-$version"
+          else
+            gh release upload "$GITHUB_REF_NAME" "dist/$zip" "dist/$zip.sha256" --clobber
+          fi
+          gh release edit "$GITHUB_REF_NAME" --draft=false
       # Servers with SourceMod's Updater plugin read update.txt on the updater
       # branch (raw.githubusercontent.com) and download the files it lists
       # (tools/updater.ts). Written after the release exists, so a server never

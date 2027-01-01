@@ -21,7 +21,7 @@ import { existsSync } from "node:fs";
 import { copyFile, mkdir, readdir, readFile, rm, stat } from "node:fs/promises";
 import { join, resolve } from "node:path";
 
-import type { AotFile } from "./aot-files";
+import { type AotFile, isAotDoc } from "./aot-files";
 import { installForCheck, restoreServer } from "./host-check-install";
 import { COMPILERS, compilePlugin, run } from "./sourcemod";
 
@@ -78,7 +78,7 @@ export async function releaseFiles(release: string, out: string): Promise<AotFil
 		await mkdir(folder, { recursive: true });
 		run("unzip", ["-q", release, "-d", folder]);
 	}
-	const paths = (await filesUnder(folder)).filter((path) => path !== "README.md" && path !== "LICENSE");
+	const paths = (await filesUnder(folder)).filter((path) => !isAotDoc(path));
 	return paths.map((path) => ({ from: join(folder, path), to: path }));
 }
 

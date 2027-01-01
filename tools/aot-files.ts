@@ -149,8 +149,11 @@ export const aotTestIncludes: AotFile[] = [
 	file("addons/sourcemod/scripting/tests/aot_tank_hit_test/setup.inc"),
 	file("addons/sourcemod/scripting/tests/aot_tank_hit_test/shots.inc"),
 ];
-/** The release's own files: the README (install, settings, the API) and the license. */
-export const aotDocs: AotFile[] = [file("README.md"), file("LICENSE")];
+/** The release's own files: the README (install, settings, the API), the license and the two lists the README names for everything else. */
+export const aotDocs: AotFile[] = ["README.md", "LICENSE", "LICENSE-CONTENT.md", "THIRD_PARTY.md"].map(file);
+
+/** Whether a file of the release is one of those, which a server does not need. */
+export const isAotDoc = (path: string): boolean => aotDocs.some((doc) => doc.to === path);
 
 export const aotScripting = scripting;
 

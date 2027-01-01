@@ -90,7 +90,7 @@ function checkValue(what: string, value: string): string {
 
 /**
  * Lists a mission in [missions]. With first it becomes the mission the map
- * starts with, moved there when it was listed already. The text comes back
+ * starts with, moved there as its line stands when it was listed already. The text comes back
  * unchanged when nothing has to change.
  */
 export function addMission(text: string, mission: string, first = false): string {
@@ -100,8 +100,14 @@ export function addMission(text: string, mission: string, first = false): string
 	if (listed.includes(mission) && (!first || listed[0] === mission)) {
 		return text;
 	}
-	const without = listed.includes(mission) ? removeLines(text, "missions", "mission", mission).text : text;
-	return insert(without, "missions", `mission = ${mission}`, first);
+	const { lines } = split(text);
+	const owner = sections(lines);
+	const line = lines.find((candidate, index) => {
+		const found = owner[index] === "missions" && isEntry(candidate) ? entry(candidate) : null;
+		return found?.key.toLowerCase() === "mission" && found.value === mission;
+	});
+	const without = line === undefined ? text : removeLines(text, "missions", "mission", mission).text;
+	return insert(without, "missions", line ?? `mission = ${mission}`, first);
 }
 
 /** A coordinate as a map file holds it: at most two decimals, no exponent. */

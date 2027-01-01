@@ -25,6 +25,7 @@ import { existsSync } from "node:fs";
 import { copyFile, mkdir, readdir, readFile, rename, rm, stat, truncate, writeFile } from "node:fs/promises";
 import { join, resolve } from "node:path";
 
+import { isAotDoc } from "./aot-files";
 import { holdFolder, installForCheck, restoreServer } from "./host-check-install";
 import { COMPILERS, compilePlugin, run } from "./sourcemod";
 
@@ -83,7 +84,7 @@ async function build(given: string, mode: string): Promise<void> {
 async function install(server: string, release: string, testSmx: string): Promise<void> {
 	const tf = join(server, "tf");
 	const files = (await filesUnder(release))
-		.filter((path) => path !== "README.md" && path !== "LICENSE")
+		.filter((path) => !isAotDoc(path))
 		.map((path) => ({ from: join(release, path), to: path }));
 	const name = testSmx.replace(/^.*[\\/]/, "");
 	files.push({ from: testSmx, to: `addons/sourcemod/plugins/${name}` });

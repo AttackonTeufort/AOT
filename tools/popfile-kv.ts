@@ -124,7 +124,7 @@ export const popfileBaseNames = (text: string): string[] => everyBaseName(text).
 export const popfileBasePaths = (text: string): string[] => everyBaseName(text).filter((name) => !isPlainBaseName(name));
 
 export function parseKv(text: string): { bases: string[]; root: Kv } {
-	const bases = popfileBaseNames(text).map((name) => name.toLowerCase());
+	const bases = popfileBaseNames(text);
 	const body = text.replaceAll(/^\s*#base.*$/gim, "");
 	return { bases, root: parseBlock(tokenize(body), 0)[0] };
 }
@@ -156,20 +156,21 @@ export function loadPopfile(
 	missing?: Set<string>,
 	seen = new Set<string>()
 ): { schedule: Kv } {
-	const folder = folders.find((dir) => existsSync(join(dir, file)));
-	if (!folder) {
+	// By the name as written, then in lower case, as TF2's own templates are named.
+	const path = [file, lower(file)].flatMap((name) => folders.map((dir) => join(dir, name))).find((candidate) => existsSync(candidate));
+	if (path === undefined) {
 		if (missing) {
 			missing.add(file);
 			return { schedule: [] };
 		}
 		throw new Error(`${file} is in none of: ${folders.join(", ")}`);
 	}
-	seen.add(file.toLowerCase());
-	const { bases, root } = parseKv(readFileSync(join(folder, file), "utf8"));
+	seen.add(lower(file));
+	const { bases, root } = parseKv(readFileSync(path, "utf8"));
 	for (const base of bases) {
-		const name = base.endsWith(".pop") ? base : `${base}.pop`;
+		const name = lower(base).endsWith(".pop") ? base : `${base}.pop`;
 		// A file that names itself, or two that name each other, is read once.
-		if (!seen.has(name)) {
+		if (!seen.has(lower(name))) {
 			loadPopfile(folders, name, into, missing, seen);
 		}
 	}

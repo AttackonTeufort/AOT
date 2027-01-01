@@ -28,4 +28,5 @@ test("a #base name with a slash or a backslash is not read", () => {
 	const text = `#base ..\\..\\cfg\\server.pop\n#base "sub\\robot.pop"\n#base ../robot_giant.pop\n#base robot_giant.pop\nWaveSchedule\n{\n}\n`;
 	expect(popfileBaseNames(text)).toEqual(["robot_giant.pop"]);
 	expect(parseKv(text).bases).toEqual(["robot_giant.pop"]);
+	expect(parseKv("#base Robot_Mine.pop\n").bases).toEqual(["Robot_Mine.pop"]);
 });

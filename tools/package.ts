@@ -19,7 +19,7 @@
 //   cfg/sourcemod/aot.cfg
 //   cfg/aot_workshop_maps.cfg, cfg/mapcycle_aot_workshop.txt
 //   scripts/population/<the missions and their #base files>
-//   README.md, LICENSE
+//   README.md, LICENSE, LICENSE-CONTENT.md, THIRD_PARTY.md
 // AOT needs no extension beyond SourceMod's own (SDKTools, SDKHooks, TF2 Tools,
 // DHooks), so the release has none.
 

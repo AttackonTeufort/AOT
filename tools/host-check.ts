@@ -43,7 +43,7 @@ import { existsSync } from "node:fs";
 import { copyFile, mkdir, readdir, readFile, rm, stat, writeFile } from "node:fs/promises";
 import { join, relative, resolve } from "node:path";
 
-import { type AotFile, repoRoot } from "./aot-files";
+import { type AotFile, isAotDoc, repoRoot } from "./aot-files";
 import { CASES_MAP, CASES_TEXT, expectedProblemLines, pluginProblemLines } from "./map-file-cases";
 import { MAP_FILE_DIR, readMapFiles } from "./map-files";
 import { iconProblems, iconSummary, readWaveIcons } from "./host-check-icons";
@@ -364,7 +364,7 @@ async function check(options: Options): Promise<boolean> {
 	const byPath = new Map<string, AotFile>();
 	for (const folder of folders) {
 		for (const path of await filesUnder(folder)) {
-			if (path !== "README.md" && path !== "LICENSE") byPath.set(path, { from: join(folder, path), to: path });
+			if (!isAotDoc(path)) byPath.set(path, { from: join(folder, path), to: path });
 		}
 	}
 	for (const extra of await missionRunFiles(options, release, options.out)) byPath.set(extra.to, extra);

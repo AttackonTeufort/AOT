@@ -4,7 +4,7 @@
 import { existsSync } from "node:fs";
 import { mkdtemp, readdir, readFile, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
-import { basename, dirname, join } from "node:path";
+import { basename, dirname, join, resolve } from "node:path";
 
 import { repoRoot } from "../aot-files";
 import { writeFileAtomic } from "../atomic-write";
@@ -85,7 +85,9 @@ const MISSION_PARAM = {
 } as const;
 
 function locate(args: Args, name: string) {
-	const found = findMission(name, rootOf(args));
+	// A .pop file named without a folder is one of the current folder, when it is there.
+	const beside = name.toLowerCase().endsWith(".pop") && existsSync(name);
+	const found = findMission(beside ? resolve(name) : name, rootOf(args));
 	if (found === null) {
 		throw new ToolError(`mission ${name} is not there: not a .pop file, not in ${POPULATION_DIR} of the folder or of AOT, and not one of the original templates (missions_list with originals names them)`);
 	}
@@ -178,7 +180,7 @@ const missionAdd: Operation = {
 const missionWrite: Operation = {
 	command: ["mission", "write"],
 	description:
-		"Writes a new mission to a folder's scripts/population/<name>.pop from its text (TF2's population file format: #base lines, then a WaveSchedule block with Wave blocks). The text is read first, and nothing is written when it has a problem: unbalanced braces, no Wave, a #base file a server would not find, a robot template nobody defines. Name a shared template <tier>_<name> (norm, int, adv, exp) and a mission made for one map <map>_<tier>_<name>.",
+		"Writes a new mission to a folder's scripts/population/<name>.pop from its text (TF2's population file format: #base lines, then a WaveSchedule block with Wave blocks). The text is read first, and nothing is written when it has a problem: unbalanced braces, no Wave, a #base file a server would not find, a robot template nobody defines, a wave that can never end. Name a shared template <tier>_<name> (norm, int, adv, exp) and a mission made for one map <map>_<tier>_<name>.",
 	name: "mission_write",
 	params: [
 		{ description: "The mission's name, without .pop: letters, digits, _ and - only.", name: "name", positional: true, required: true, type: "string" },

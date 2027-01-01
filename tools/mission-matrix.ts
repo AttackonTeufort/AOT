@@ -48,7 +48,7 @@ import { missionNameProblem, POPULATION_DIR, shippedFolders, surveyMission, temp
 import { mapKind, type MapSurvey, surveyBsp } from "./map-survey";
 import { keyProblems, loadPopfile } from "./popfile-kv";
 import { missingFiles } from "./popfile-files";
-import { spawnLocks, waitIssues } from "./popfile-waves";
+import { waitIssues } from "./popfile-waves";
 import { WORKSHOP_LIST } from "./workshop-list";
 
 /** Spawn names AOT gives every map besides "spawnbot" (spawn_catalog.inc g_AotCommonSpawnNames). */
@@ -155,7 +155,6 @@ export function checkMission(mission: CatalogueMission, root: string = repoRoot)
 	// Read as surveyMission reads it, so a #base file that is only a template still counts.
 	const { schedule } = loadPopfile([folder, ...templateFolders(root)], file, new Map(), new Set());
 	const waits = waitIssues(schedule);
-	check.problems.push(...[...waits.locks, ...spawnLocks(schedule)].map((problem) => `${problem} (the wave never ends)`));
 	const missing = missingFiles(readFileSync(join(folder, file), "utf8"));
 	check.notes = missing.map((name) => `names ${name}, which TF2 does not have`);
 	if (waits.notes.length > 0) check.notes.push(`${waits.notes.length} wait${waits.notes.length === 1 ? "" : "s"} TF2 skips, so a group starts early`);

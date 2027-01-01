@@ -12,8 +12,10 @@ import { basename, dirname, isAbsolute, join, resolve } from "node:path";
 import { repoRoot, STOCK_TEMPLATES } from "./aot-files";
 import { INI_LIMITS } from "./map-files";
 import { block, blocks, get, isPlainBaseName, keyProblems, type Kv, loadPopfile, lower, popfileBaseNames, popfileBasePaths, str, tokenize } from "./popfile-kv";
-import { countWave, isSupport, totalCount, type WaveCount } from "./popfile-waves";
+import { countWave, isSupport, spawnLocks, totalCount, waitProblems, type WaveCount } from "./popfile-waves";
 
+/** The end of each problem that keeps a wave from ending. */
+export const NEVER_ENDS = " (the wave never ends)";
 /** Where missions are, under a server's tf/ folder (and under the repo). */
 export const POPULATION_DIR = "scripts/population";
 /** AOT templates the repo keeps that cannot run as they are (they #base robot files nobody has); not part of the release. */
@@ -269,6 +271,7 @@ export function surveyMission(file: string, root: string = repoRoot): MissionSur
 	for (const template of undefinedTemplates) {
 		problems.push(`robot template ${template} is defined in neither the file nor its #base files`);
 	}
+	problems.push(...[...waitProblems(schedule), ...spawnLocks(schedule)].map((problem) => `${problem}${NEVER_ENDS}`));
 
 	const notes: string[] = [];
 	if (basesBeside.length > 0) {

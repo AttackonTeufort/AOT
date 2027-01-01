@@ -72,7 +72,7 @@ A set of map files and missions is a map pack, a folder laid out like `tf/` that
 bun tools/aot.ts check --root my-pack
 ```
 
-For agents, the repo's `.mcp.json` starts the MCP server (`bun tools/mcp.ts`), `bun tools/aot.ts help` lists the same tools on the command line, and `skills/` holds the step-by-step guides. [AGENTS.md](./AGENTS.md) has the short version.
+For agents, the repo's `.mcp.json` starts the MCP server (`bun tools/mcp.ts`), `bun tools/aot.ts help` lists the same tools on the command line, and `skills/` holds the step-by-step guides. [AGENTS.md](https://github.com/AttackonTeufort/AOT/blob/master/AGENTS.md) has the short version.
 
 ## Repository map
 
@@ -101,6 +101,6 @@ To check that waves run, point the in-game check at a stopped test server, never
 - **Docs text and AOT's own art**: CC BY-SA 4.0 ([`LICENSE-CONTENT.md`](./LICENSE-CONTENT.md)).
 - **Community missions, TF2 files and packages**: they keep their own owners and terms, listed in [`THIRD_PARTY.md`](./THIRD_PARTY.md).
 
-Want to help? See [`CONTRIBUTING.md`](./CONTRIBUTING.md).
+Want to help? See [`CONTRIBUTING.md`](https://github.com/AttackonTeufort/AOT/blob/master/CONTRIBUTING.md).
 
 Attack on Teufort is a fan project and is not affiliated with Valve Corporation. Team Fortress and its art are trademarks of Valve Corporation.

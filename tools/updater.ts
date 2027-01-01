@@ -17,7 +17,8 @@
 // under tf/), so the SourceMod files sit at plugins/, configs/ and scripting/
 // and the game's at cfg/ and scripts/. It writes over the files listed and
 // never deletes one. Not listed: cfg/sourcemod/aot.cfg, the server owner's
-// settings (AOT runs new settings at their defaults), README.md and LICENSE.
+// settings (AOT runs new settings at their defaults), and the README and
+// licenses (aotDocs).
 // "Plugin" files are always downloaded, "Source" files (scripting/) only with
 // sm_updater 3.
 
@@ -26,20 +27,20 @@ import { existsSync } from "node:fs";
 import { copyFile, mkdir, readFile, rm, writeFile } from "node:fs/promises";
 import { dirname, join, resolve } from "node:path";
 
-import { aotVersion } from "./aot-files";
+import { aotVersion, isAotDoc } from "./aot-files";
 
 export const UPDATE_URL = "https://raw.githubusercontent.com/AttackonTeufort/AOT/updater/update.txt";
 const RELEASES = "https://github.com/AttackonTeufort/AOT/releases/tag";
 
 /** Files of the release Updater leaves alone. */
-const KEEP = new Set(["cfg/sourcemod/aot.cfg", "README.md", "LICENSE"]);
+const keeps = (to: string) => to === "cfg/sourcemod/aot.cfg" || isAotDoc(to);
 
 /** One file Updater keeps current. */
 export type UpdaterFile = { kind: "Plugin" | "Source"; listed: string; url: string; to: string };
 
 /** How Updater lists, fetches and saves a release file (its path under tf/), or null for one it leaves alone. */
 export function updaterFile(to: string): UpdaterFile | null {
-	if (KEEP.has(to)) {
+	if (keeps(to)) {
 		return null;
 	}
 	const sm = "addons/sourcemod/";
