@@ -237,7 +237,8 @@ void CutAotClimb()
     if (around >= 0.0)
     {
         char code[320];
-        FormatEx(code, sizeof(code), "local a=NavMesh.GetNavAreaByID(%d),b=NavMesh.GetNavAreaByID(%d);if(a&&b&&a.IsConnected(b,%d)){a.Disconnect(b);if(!a.IsConnected(b,%d))NetProps.SetPropInt(self,\"m_iHealth\",1)}",
+        // AotOld: the robots' way search reads the links again (robot_reach.inc).
+        FormatEx(code, sizeof(code), "::AotOld<-Time();local a=NavMesh.GetNavAreaByID(%d),b=NavMesh.GetNavAreaByID(%d);if(a&&b&&a.IsConnected(b,%d)){a.Disconnect(b);if(!a.IsConnected(b,%d))NetProps.SetPropInt(self,\"m_iHealth\",1)}",
             from, to, climb[2], climb[2]);
         cut = AskAotNavMesh(code);
     }

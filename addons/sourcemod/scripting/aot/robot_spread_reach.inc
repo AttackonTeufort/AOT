@@ -25,7 +25,6 @@ void StartAotSpreadReach(int client)
         MoveAotPointOntoMesh(g_AotSpreadWalkAt);
         int flag = GetAotSpreadFlag(slot);
         SetEntProp(flag, Prop_Data, "m_iHealth", AOT_REACH_NONE);
-        LoadAotReachScript(client);
         RunAotScript(client, "AotStart(self,EntIndexToHScript(%d),Vector(%f,%f,%f))", flag, g_AotSpreadWalkAt[0], g_AotSpreadWalkAt[1], g_AotSpreadWalkAt[2]);
         if (GetEntProp(flag, Prop_Data, "m_iHealth") == AOT_REACH_WALKING)
         {
@@ -63,8 +62,7 @@ bool StepAotSpreadReach(int client)
         g_AotSpreadWalkSlot = -1;
         return false;
     }
-    RunAotScript(client, "AotStep(self,EntIndexToHScript(%d),Vector(%f,%f,%f),%d)", flag, g_AotSpreadWalkAt[0], g_AotSpreadWalkAt[1], g_AotSpreadWalkAt[2], AOT_REACH_AREAS);
-    int state = GetEntProp(flag, Prop_Data, "m_iHealth");
+    int state = StepAotReachScript(client, flag, g_AotSpreadWalkAt);
     if (state == AOT_REACH_WALKING)
     {
         return true;

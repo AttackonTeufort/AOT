@@ -18,6 +18,7 @@
 #pragma newdecls required
 
 #include <sourcemod>
+#include <profiler>
 #include <sdkhooks>
 #include <sdktools>
 #include <tf2>
@@ -150,6 +151,7 @@
 #include "aot/point_lock.inc"
 #include "aot/nav_lookouts.inc"
 #include "aot/nav_climb_cut.inc"
+#include "aot/mesh_point.inc"
 #include "aot/side_live.inc"
 #include "aot/modes.inc"
 #include "aot/natives.inc"
@@ -238,7 +240,7 @@ public void OnMapStart()
 {
     PrecacheSound(AOT_MARKER_SOUND, true);
     OnAotMarkerHideMapStart();
-    g_AotReachLoaded = false;
+    ForgetAotReachScript();
     StartAotBluBarrier();
 }
 
