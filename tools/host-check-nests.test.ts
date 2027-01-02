@@ -70,3 +70,14 @@ test("names a stage that got too few places when another stage of the map has mo
 	expect(stageNestProblems("cp_egypt_final", log)).toEqual([]);
 	expect(stageNestProblems("ctf_small", log)).toEqual([]);
 });
+
+test("leaves out the places of a load that AOT leaves to switch sides", () => {
+	const at = "L 01/01/2027 - 15:04:04: ";
+	const places = (count: number) => `${at}[aot.smx] AOT: ${count} places for robot Engineers to build on pl_badwater`;
+	const again = `${at}[aot.smx] AOT: pl_badwater loads again with the humans on BLU (aot_team_start)`;
+	const change = `${at}-------- Mapchange to pl_badwater --------`;
+	expect(stageNestProblems("pl_badwater", [again, places(1), change, places(3)].join("\n"))).toEqual([]);
+	expect(stageNestProblems("pl_badwater", [again, places(1), change, places(3), places(1)].join("\n"))).toEqual([
+		"1 of 2 times AOT picked places it found fewer than 3, and 3 at best",
+	]);
+});

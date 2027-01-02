@@ -64,9 +64,17 @@ export function nestProblems(map: string, nests: Nests | undefined): string[] {
 /** Fewer places than this for a stage, on a map whose other stages have more, means they were picked wrongly. */
 const FEW_PLACES = 3;
 
-/** AOT picks the places again for each stage of a map (aot/engineer_nests.inc): what is wrong with a stage that got too few. */
+/**
+ * AOT picks the places again for each stage of a map (aot/engineer_nests.inc): what is wrong with a stage that got too few.
+ * A load that AOT leaves to switch the humans' side does not count: nobody plays on it (#213).
+ */
 export function stageNestProblems(map: string, log: string): string[] {
-	const counts = [...log.matchAll(/AOT: (\d+) places for robot Engineers to build on (\S+)/g)].filter((match) => match[2] === map).map((match) => Number(match[1]));
+	const counts: number[] = [];
+	let leaving = false;
+	for (const [line, count, place] of log.matchAll(/AOT: (\d+) places for robot Engineers to build on (\S+)|AOT: \S+ loads again with the humans on |-------- Mapchange to /g)) {
+		if (count === undefined) leaving = line.startsWith("AOT:");
+		else if (place === map && !leaving) counts.push(Number(count));
+	}
 	const most = Math.max(0, ...counts);
 	const few = counts.filter((count) => count < FEW_PLACES).length;
 	return few > 0 && most >= FEW_PLACES ? [`${few} of ${counts.length} times AOT picked places it found fewer than ${FEW_PLACES}, and ${most} at best`] : [];
