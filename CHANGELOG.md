@@ -2,6 +2,14 @@
 
 What changed in each Attack on Teufort release, for server owners. Each section is that release's notes on GitHub.
 
+## 1.5.29
+
+AOT takes less time on the server. Nothing changes in how a game plays.
+
+### Changed
+
+- **The robots' search for a way to their goal costs about 60% less server time,** and all of AOT about 35% less. Measured against 1.5.28 on one map, `cp_badlands`; other maps can differ.
+
 ## 1.5.28
 
 Payload gates open again in every wave, and a new mission on a map with stages starts on its first stage.
