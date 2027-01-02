@@ -40,6 +40,9 @@ function check(name, ok, seen) {
 	}
 }
 
+/** What the page itself is given of a place: no function can go there. */
+const names = ({ bar, frame, mark }) => ({ bar, frame, mark });
+
 const look = (page, place) =>
 	page.evaluate(({ bar, frame, mark }) => {
 		const row = document.querySelector(bar);
@@ -64,7 +67,7 @@ const look = (page, place) =>
 			wide: document.documentElement.scrollWidth - innerWidth,
 			x: Math.round(new DOMMatrix(getComputedStyle(track).transform).m41),
 		};
-	}, place);
+	}, names(place));
 
 /** Notes where content and mark are in every frame of the next slide. */
 const record = (page, place) =>
@@ -83,7 +86,7 @@ const record = (page, place) =>
 			}
 		};
 		note();
-	}, place);
+	}, names(place));
 
 /** Nothing of a slide is left on the page, and this tab is the open one. */
 const rests = (seen, active) =>
