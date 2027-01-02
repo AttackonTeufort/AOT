@@ -2,6 +2,16 @@
 
 What changed in each Attack on Teufort release, for server owners. Each section is that release's notes on GitHub.
 
+## 1.5.30
+
+Small fixes for mission owners and for two bomb carriers at once.
+
+### Fixed
+
+- **A mission file changed and loaded again with `tf_mvm_popfile` has its Tanks read again.** With the same mission name AOT kept the old ones, and a renamed Tank did not start at the cart.
+- **Two bomb carriers on BLU: RED's HUD keeps the level of the one still carrying** when the other drops the bomb.
+- **Small ones.** A full disk no longer leaves half a mission on maps without a cart, and a part fixed to a place on a custom map's cart should go back onto it after a won wave.
+
 ## 1.5.29
 
 AOT takes less time on the server. Nothing changes in how a game plays.
