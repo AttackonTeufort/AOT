@@ -1,0 +1,32 @@
+name: Phone tabs
+
+# The tabs that slide on a phone, on the live site: a real finger in Chrome, light and dark, with pictures
+# (site/scripts/phone-tabs.mjs). Site image runs the same check on every build before it ships. By hand:
+#   gh workflow run phone-tabs.yml
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  live:
+    name: Phone tabs (live)
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          sparse-checkout: site/scripts
+      - name: Check the live site
+        run: |
+          mkdir "$RUNNER_TEMP/phone" && cp site/scripts/phone-tabs.mjs "$RUNNER_TEMP/phone" && cd "$RUNNER_TEMP/phone"
+          npm init -y > /dev/null && npm install --no-audit --no-fund playwright-core@1.65.2 > /dev/null
+          node phone-tabs.mjs https://aot.titan.tf/ "$RUNNER_TEMP/pictures"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: always()
+        with:
+          name: phone-tabs-live
+          path: ${{ runner.temp }}/pictures
+          retention-days: 7

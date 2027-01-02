@@ -3,6 +3,7 @@
 import { type CSSProperties, useEffect, useState } from "react";
 
 import { prefersReducedMotion } from "@/lib/reduced-motion";
+import { useTabSlide } from "@/lib/use-tab-slide";
 
 import { RIG_STEPS } from "./aot-war-facts";
 
@@ -10,7 +11,10 @@ import { RIG_STEPS } from "./aot-war-facts";
 // spawn on the left, RED's fort on the right, with five numbered pins where
 // AOT rigs it. Point at or tap a pin (or a tab below) and its step reads out
 // beside the drawing; the part of the map it touches lights up. Robots march
-// the route while motion is allowed. Styles: aot-site/blueprint.css.
+// the route while motion is allowed. On a phone the cards slide with the
+// finger (lib/tab-slide.ts). Styles: aot-site/blueprint.css.
+
+const STEP_IDS = RIG_STEPS.map((step) => step.id);
 
 /** The robots' road, BLU's door to RED's intel. */
 const ROUTE =
@@ -97,8 +101,7 @@ export function AotBehind() {
 	const [active, setActive] = useState(RIG_STEPS[0].id);
 	const [moving, setMoving] = useState(false);
 	useEffect(() => setMoving(!prefersReducedMotion()), []);
-	const index = RIG_STEPS.findIndex((step) => step.id === active);
-	const step = RIG_STEPS[index];
+	const slide = useTabSlide({ onTab: setActive, tab: active, tabs: STEP_IDS });
 
 	return (
 		<section aria-labelledby="behind-title" className="aot-section aot-behind">
@@ -120,10 +123,10 @@ export function AotBehind() {
 							aria-pressed={item.id === active}
 							className="aot-bp__pin"
 							key={item.id}
-							onClick={() => setActive(item.id)}
-							onFocus={() => setActive(item.id)}
+							onClick={() => slide.to(item.id)}
+							onFocus={() => slide.to(item.id)}
 							onPointerEnter={(event) =>
-								event.pointerType === "mouse" && setActive(item.id)
+								event.pointerType === "mouse" && slide.to(item.id)
 							}
 							style={
 								{
@@ -142,12 +145,22 @@ export function AotBehind() {
 					</p>
 				</div>
 
-				<div aria-live="polite" className="aot-bp__card" key={step.id}>
-					<p className="aot-bp__tag">
-						<span>{index + 1}</span> {step.tag}
-					</p>
-					<h3>{step.title}</h3>
-					<p>{step.body}</p>
+				<div className="aot-bp__frame" ref={slide.frame}>
+					<div>
+						{RIG_STEPS.map((step, n) =>
+							slide.panes.includes(step.id) ? (
+								<div data-pane={step.id} key={step.id}>
+									<div aria-live="polite" className="aot-bp__card">
+										<p className="aot-bp__tag">
+											<span>{n + 1}</span> {step.tag}
+										</p>
+										<h3>{step.title}</h3>
+										<p>{step.body}</p>
+									</div>
+								</div>
+							) : null,
+						)}
+					</div>
 				</div>
 			</div>
 
@@ -156,13 +169,15 @@ export function AotBehind() {
 					<li key={item.id}>
 						<button
 							aria-pressed={item.id === active}
-							onClick={() => setActive(item.id)}
+							data-tab={item.id}
+							onClick={() => slide.to(item.id)}
 							type="button"
 						>
 							<span>{n + 1}</span> <em>{item.title}</em>
 						</button>
 					</li>
 				))}
+				<li aria-hidden className="aot-bp__mark" ref={slide.mark} />
 			</ol>
 		</section>
 	);

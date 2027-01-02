@@ -206,6 +206,13 @@
 	color: #4f4234;
 }
 
+/* What the cards slide in on a phone. Wider, the card is in the grid itself. */
+.aot-bp__frame,
+.aot-bp__frame > div,
+.aot-bp__frame [data-pane] {
+	display: contents;
+}
+
 /* The steps as tabs, for reading in order and for touch. */
 .aot-bp__tabs {
 	display: flex;
@@ -249,6 +256,15 @@
 .aot-bp__tabs button[aria-pressed="true"] {
 	color: #1b1310;
 	background: var(--aot-orange);
+}
+
+/* The orange under the picked number, while it slides (lib/tab-slide.ts). */
+.aot-bp__mark {
+	position: absolute;
+	inset-block: 0;
+	display: none;
+	background: var(--aot-orange);
+	border-radius: 999px;
 }
 
 @media (prefers-reduced-motion: no-preference) {
@@ -313,5 +329,52 @@
 		overflow: hidden;
 		clip-path: inset(50%);
 		white-space: nowrap;
+	}
+}
+
+/* On a phone the cards slide with the finger, to the edges of the screen. The
+ * padding is room for the card's corners and its shadow. */
+@media (max-width: 767.98px) {
+	.aot-bp__frame {
+		z-index: 1;
+		display: block;
+		padding: 10px 1.2rem 16px;
+		margin: calc(-1rem - 10px) -1.2rem -16px;
+		/* The numbers are under the card: a tap on one never moves the page. */
+		scroll-margin-top: -200vh;
+		touch-action: pan-y pinch-zoom;
+	}
+
+	.aot-bp__frame > div,
+	.aot-bp__frame [data-pane] {
+		display: block;
+	}
+
+	.aot-bp__card {
+		margin: 0 0.8rem;
+		animation: none;
+	}
+
+	.aot-bp__tabs {
+		position: relative;
+	}
+
+	.aot-bp__tabs li:not(.aot-bp__mark) {
+		background: light-dark(rgba(60, 40, 20, 0.12), rgba(0, 0, 0, 0.25));
+		border-radius: 999px;
+	}
+
+	.aot-bp__tabs button {
+		position: relative;
+		z-index: 1;
+	}
+
+	.aot-bp__tabs button:not([aria-pressed="true"]),
+	.aot-bp__tabs[data-sliding] button[aria-pressed="true"] {
+		background: transparent;
+	}
+
+	.aot-bp__tabs[data-sliding] .aot-bp__mark {
+		display: block;
 	}
 }

@@ -2,6 +2,8 @@
 
 import { type KeyboardEvent, useEffect, useRef, useState } from "react";
 
+import { useTabSlide } from "@/lib/use-tab-slide";
+
 import { AGENT_DIALOG, AGENT_MODES } from "./aot-agent-facts";
 
 // "Onboard your agent": a dialog with two jobs to hand to an AI agent,
@@ -9,10 +11,13 @@ import { AGENT_DIALOG, AGENT_MODES } from "./aot-agent-facts";
 // the agent (the words are in aot-agent-facts.ts). The hero's button opens it
 // with an invoker command (commandfor/command), and a click outside closes it
 // (closedby="any"). Where a browser has neither yet, the effect below fills
-// them in for this dialog only. Its look lives in styles/aot-site/agent.css.
+// them in for this dialog only. On a phone the two jobs slide with the finger
+// (lib/tab-slide.ts). Its look lives in styles/aot-site/agent.css.
 
 /** The Close button's invoker command, as plain attributes. */
 const CLOSE = { command: "close", commandfor: AGENT_DIALOG } as Record<string, string>;
+
+const MODE_IDS = AGENT_MODES.map((item) => item.id);
 
 /** How long the copy button says "Copied". */
 const COPIED_MS = 2600;
@@ -44,9 +49,47 @@ async function copyText(text: string, host: HTMLElement): Promise<boolean> {
 	}
 }
 
+type Copied = "no" | "yes" | "failed";
+
+/** One job: the prompt, its copy button, what the agent does and the guide. */
+function AgentPanel({ copied, mode, onCopy }: { copied: Copied; mode: (typeof AGENT_MODES)[number]; onCopy: () => void }) {
+	return (
+		<div
+			aria-labelledby={`${AGENT_DIALOG}-tab-${mode.id}`}
+			className="aot-agent__panel"
+			data-pane={mode.id}
+			id={`${AGENT_DIALOG}-panel-${mode.id}`}
+			role="tabpanel"
+		>
+			<p className="aot-agent__lead">{mode.lead}</p>
+			{/* The box scrolls, so it takes the keyboard too. */}
+			<div aria-label={`The prompt: ${mode.tab}`} className="aot-agent__prompt" data-copyable role="group" tabIndex={0}>
+				{mode.prompt}
+			</div>
+			<button className="aot-btn aot-btn--go aot-agent__copy" data-copied={copied} onClick={onCopy} type="button">
+				<span aria-live="polite">
+					{copied === "yes"
+						? "Copied. Paste it into your agent"
+						: copied === "failed"
+							? "Could not copy. Select the text above"
+							: "Copy prompt"}
+				</span>
+			</button>
+			<ul className="aot-agent__does">
+				{mode.does.map((line) => (
+					<li key={line}>{line}</li>
+				))}
+			</ul>
+			<a className="aot-agent__guide" href={mode.guide.href}>
+				{mode.guide.label}
+			</a>
+		</div>
+	);
+}
+
 export function AotAgentDialog() {
 	const [modeId, setModeId] = useState(AGENT_MODES[0].id);
-	const [copied, setCopied] = useState<"no" | "yes" | "failed">("no");
+	const [copied, setCopied] = useState<Copied>("no");
 	const dialog = useRef<HTMLDialogElement>(null);
 	const tabs = useRef<HTMLDivElement>(null);
 	const mode = AGENT_MODES.find((item) => item.id === modeId) ?? AGENT_MODES[0];
@@ -101,6 +144,7 @@ export function AotAgentDialog() {
 		setModeId(id);
 		setCopied("no");
 	};
+	const slide = useTabSlide({ onTab: pick, tab: mode.id, tabs: MODE_IDS });
 
 	// Arrow keys, Home and End move between the two tabs.
 	const onTabKey = (event: KeyboardEvent<HTMLDivElement>) => {
@@ -120,7 +164,7 @@ export function AotAgentDialog() {
 			return;
 		}
 		event.preventDefault();
-		pick(AGENT_MODES[to].id);
+		slide.to(AGENT_MODES[to].id);
 		tabs.current?.querySelectorAll<HTMLButtonElement>('[role="tab"]')[to]?.focus();
 	};
 
@@ -154,12 +198,13 @@ export function AotAgentDialog() {
 			>
 				{AGENT_MODES.map((item) => (
 					<button
-						aria-controls={`${AGENT_DIALOG}-panel`}
+						aria-controls={item.id === mode.id ? `${AGENT_DIALOG}-panel-${item.id}` : undefined}
 						aria-selected={item.id === mode.id}
 						className="aot-agent__tab"
+						data-tab={item.id}
 						id={`${AGENT_DIALOG}-tab-${item.id}`}
 						key={item.id}
-						onClick={() => pick(item.id)}
+						onClick={() => slide.to(item.id)}
 						role="tab"
 						tabIndex={item.id === mode.id ? 0 : -1}
 						type="button"
@@ -167,36 +212,15 @@ export function AotAgentDialog() {
 						{item.tab}
 					</button>
 				))}
+				<span aria-hidden className="aot-agent__mark" ref={slide.mark} />
 			</div>
 
-			<div
-				aria-labelledby={`${AGENT_DIALOG}-tab-${mode.id}`}
-				className="aot-agent__panel"
-				id={`${AGENT_DIALOG}-panel`}
-				role="tabpanel"
-			>
-				<p className="aot-agent__lead">{mode.lead}</p>
-				{/* The box scrolls, so it takes the keyboard too. */}
-				<div aria-label={`The prompt: ${mode.tab}`} className="aot-agent__prompt" data-copyable key={mode.id} role="group" tabIndex={0}>
-					{mode.prompt}
-				</div>
-				<button className="aot-btn aot-btn--go aot-agent__copy" data-copied={copied} onClick={copy} type="button">
-					<span aria-live="polite">
-						{copied === "yes"
-							? "Copied. Paste it into your agent"
-							: copied === "failed"
-								? "Could not copy. Select the text above"
-								: "Copy prompt"}
-					</span>
-				</button>
-				<ul className="aot-agent__does">
-					{mode.does.map((line) => (
-						<li key={line}>{line}</li>
+			<div className="aot-agent__frame" ref={slide.frame}>
+				<div>
+					{AGENT_MODES.filter((item) => slide.panes.includes(item.id)).map((item) => (
+						<AgentPanel copied={item.id === mode.id ? copied : "no"} key={item.id} mode={item} onCopy={copy} />
 					))}
-				</ul>
-				<a className="aot-agent__guide" href={mode.guide.href}>
-					{mode.guide.label}
-				</a>
+				</div>
 			</div>
 		</dialog>
 	);

@@ -104,6 +104,7 @@
 
 /* The two jobs: a darker tray, the picked one a dark tile. */
 .aot-agent__tabs {
+	position: relative;
 	display: grid;
 	grid-template-columns: 1fr 1fr;
 	gap: 6px;
@@ -133,6 +134,27 @@
 	color: #f6ecd2;
 	background: #2a2421;
 	box-shadow: 0 3px 0 rgba(0, 0, 0, 0.35);
+}
+
+/* The tile while it slides (lib/tab-slide.ts). At rest the picked tab is it. */
+.aot-agent__mark {
+	position: absolute;
+	inset-block: 6px;
+	display: none;
+	background: #2a2421;
+	border-radius: 8px;
+	box-shadow: 0 3px 0 rgba(0, 0, 0, 0.35);
+}
+
+.aot-agent__tabs[data-sliding] .aot-agent__mark {
+	display: block;
+}
+
+.aot-agent__tabs[data-sliding] .aot-agent__tab {
+	position: relative;
+	z-index: 1;
+	background: transparent;
+	box-shadow: none;
 }
 
 .aot-agent__panel {
@@ -228,6 +250,20 @@
 	outline-offset: 2px;
 }
 
+/* The jobs slide with the finger and leave at the edge of the dialog. */
+@media (max-width: 767.98px) {
+	.aot-agent__frame {
+		padding-inline: 1.1rem;
+		margin-inline: -1.1rem;
+		scroll-margin-top: 5.5rem;
+	}
+
+	.aot-agent__frame,
+	.aot-agent__prompt {
+		touch-action: pan-y pinch-zoom;
+	}
+}
+
 /* On a phone it is a drawer: from the bottom, at most half the screen. */
 @media (max-width: 560px) {
 	.aot-agent {
@@ -243,6 +279,11 @@
 
 	.aot-agent__tab {
 		font-size: 1.1rem;
+	}
+
+	.aot-agent__frame {
+		padding-inline: 0.85rem;
+		margin-inline: -0.85rem;
 	}
 
 	.aot-agent__does {

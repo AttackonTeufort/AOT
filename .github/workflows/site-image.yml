@@ -54,6 +54,23 @@ jobs:
           (cd site && bun install --frozen-lockfile)
           (cd docs && bun install --frozen-lockfile)
           bun tools/web.ts --out "$RUNNER_TEMP/web"
+      # The tabs that slide on a phone, with a real finger in the runner's own Chrome. A break stops the release.
+      - name: Check the tabs on a phone
+        run: |
+          mkdir "$RUNNER_TEMP/phone" && cp site/scripts/phone-tabs.mjs "$RUNNER_TEMP/phone" && cd "$RUNNER_TEMP/phone"
+          npm init -y > /dev/null && npm install --no-audit --no-fund playwright-core@1.65.2 > /dev/null
+          python3 -m http.server 3311 --directory "$RUNNER_TEMP/web" > /dev/null 2>&1 &
+          server=$!
+          curl -s --retry 10 --retry-connrefused --retry-delay 1 -o /dev/null http://localhost:3311/
+          node phone-tabs.mjs http://localhost:3311/ "$RUNNER_TEMP/pictures" || node phone-tabs.mjs http://localhost:3311/ "$RUNNER_TEMP/pictures"
+          kill "$server"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: always()
+        with:
+          name: phone-tabs
+          path: ${{ runner.temp }}/pictures
+          retention-days: 7
+          if-no-files-found: ignore
       - name: Check and pack
         run: |
           set -euo pipefail
