@@ -134,8 +134,20 @@ int RemakeAotThings(bool apart)
                 // The map's own place for it is not where the cart starts.
                 TeleportEntity(entity, state.origin, state.angles, NULL_VECTOR);
             }
+            // "cart,light" is the cart and a place on its model. TF2 takes it
+            // apart as the map loads; the input knows names only.
+            int comma = FindCharInString(parent, ',');
+            if (comma != -1)
+            {
+                parent[comma] = '\0';
+            }
             SetVariantString(parent);
             AcceptEntityInput(entity, "SetParent");
+            if (comma != -1)
+            {
+                SetVariantString(parent[comma + 1]);
+                AcceptEntityInput(entity, "SetParentAttachmentMaintainOffset");
+            }
         }
     }
     for (int slot = 0; slot < count; slot++)

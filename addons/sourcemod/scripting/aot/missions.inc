@@ -370,14 +370,21 @@ public Action OnAotPopfileCommand(int client, const char[] command, int args)
     }
     char asked[AOT_MAX_MISSION];
     GetCmdArg(1, asked, sizeof(asked));
+    char path[PLATFORM_MAX_PATH];
+    FormatEx(path, sizeof(path), "scripts/population/%s.pop", asked);
+    // A file loaded again can have changed since AOT read its Tanks (tank.inc).
+    // Not for a file TF2 does not find: no round restarts then, and a Tank can
+    // be out. Nor while AOT still asks: LoadAotMission did it.
+    if (args > 0 && g_AotRuntime && g_AotPopfileTimer == null && FileExists(path, true, NULL_STRING))
+    {
+        ForgetAotTankMission();
+    }
     if (args > 0 && !StrEqual(asked, g_AotAskedPopfile, false))
     {
         AddAotSpawnNames(asked);
         delete g_AotPopfileTimer;
         // Theirs is the map's mission from now on, as AOT_GetMission and the
         // mission menu tell it, when TF2 finds its file.
-        char path[PLATFORM_MAX_PATH];
-        FormatEx(path, sizeof(path), "scripts/population/%s.pop", asked);
         if (g_AotRuntime && AOT_IsSafePopfile(asked) && FileExists(path, true, NULL_STRING))
         {
             strcopy(g_AotPopfile, sizeof(g_AotPopfile), asked);

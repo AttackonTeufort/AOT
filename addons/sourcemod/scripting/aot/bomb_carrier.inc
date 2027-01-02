@@ -39,6 +39,9 @@ int g_AotCarrierLevel[MAXPLAYERS + 1] = {AOT_CARRIER_NONE, ...};
 int g_AotCarrierFlag[MAXPLAYERS + 1] = {INVALID_ENT_REFERENCE, ...};
 float g_AotCarrierUpgradeAt[MAXPLAYERS + 1];
 float g_AotCarrierPulseAt[MAXPLAYERS + 1];
+// A bomb was dropped, captured or sent home: the HUD is empty, also when
+// another human still carries one.
+bool g_AotCarrierHudLost;
 // TF2's own cvars, read at each use so a server's changes count.
 ConVar g_CvarAotCarrierInterval[AOT_CARRIER_MAX_LEVEL];
 ConVar g_CvarAotCarrierRegen;
@@ -93,6 +96,32 @@ float GetAotCarrierInterval(int level)
     return cvar == null ? 0.0 : cvar.FloatValue;
 }
 
+// The HUD shows the highest level a human still carries, with that carrier's
+// own timer.
+void ShowAotCarrierLeft()
+{
+    int carrier = -1;
+    for (int client = 1; client <= MaxClients; client++)
+    {
+        if (IsAotHumanCarrier(client) && (carrier == -1 || g_AotCarrierLevel[client] > g_AotCarrierLevel[carrier]))
+        {
+            carrier = client;
+        }
+    }
+    if (carrier == -1)
+    {
+        return;
+    }
+    int level = g_AotCarrierLevel[carrier];
+    if (level >= AOT_CARRIER_MAX_LEVEL)
+    {
+        SetAotBombHud(level, -1.0, -1.0);
+        return;
+    }
+    float next = g_AotCarrierUpgradeAt[carrier];
+    SetAotBombHud(level, next - GetAotCarrierInterval(level), next);
+}
+
 // ---- Carrying ----------------------------------------------------------------
 
 bool IsAotHumanCarrier(int client)
@@ -102,6 +131,10 @@ bool IsAotHumanCarrier(int client)
 
 public void OnAotCarrierFlagEvent(Event event, const char[] name, bool dontBroadcast)
 {
+    if (event.GetInt("eventtype") != AOT_FLAGEVENT_PICKUP)
+    {
+        g_AotCarrierHudLost = true;
+    }
     int client = event.GetInt("player");
     if (!IsAotClient(client))
     {
@@ -191,6 +224,7 @@ void StopAotBombCarrier(int client, const char[] reason)
     }
     // As TF2 does when the bomb is dropped, captured or sent home.
     SetAotBombHud(0, -1.0, -1.0);
+    g_AotCarrierHudLost = true;
     AotTrace("carrier_stop", "client=%d level=%d reason=%s", client, level, reason);
 }
 
@@ -223,6 +257,11 @@ public Action Timer_AotCarriers(Handle timer)
         {
             UpdateAotCarrier(client);
         }
+    }
+    if (g_AotCarrierHudLost)
+    {
+        g_AotCarrierHudLost = false;
+        ShowAotCarrierLeft();
     }
     return Plugin_Continue;
 }

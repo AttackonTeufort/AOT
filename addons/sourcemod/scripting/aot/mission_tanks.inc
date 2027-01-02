@@ -150,7 +150,8 @@ bool WriteAotNoTankCopy(const char[] source, const char[] target, const char[] s
     int tankHealth;
     int wave;
     bool ok = true;
-    while (ok && !input.EndOfFile() && input.ReadLine(line, sizeof(line)))
+    bool full;
+    while (ok && !full && !input.EndOfFile() && input.ReadLine(line, sizeof(line)))
     {
         strcopy(clean, sizeof(clean), line);
         int comment = StrContains(clean, "//");
@@ -222,7 +223,7 @@ bool WriteAotNoTankCopy(const char[] source, const char[] target, const char[] s
         }
         if (tankDepth == -1)
         {
-            output.WriteString(line, false);
+            full = !output.WriteString(line, false);
             continue;
         }
         // An empty line or a comment may stand before the block's "{".
@@ -236,11 +237,17 @@ bool WriteAotNoTankCopy(const char[] source, const char[] target, const char[] s
         tankDepth = -1;
     }
     delete input;
+    // A full disk cuts the copy short: TF2 would get half a mission.
+    full = !output.Flush() || full;
     delete output;
-    if (!ok || tankDepth != -1 || tanks == 0)
+    if (!ok || full || tankDepth != -1 || tanks == 0)
     {
         DeleteFile(temporary);
-        if (ok && tankDepth != -1)
+        if (full)
+        {
+            LogError("AOT: %s keeps the Tanks of %s in its wave panel: %s cannot be written whole (is the disk full?); each Tank is still taken out as it spawns", g_AotMap, source, temporary);
+        }
+        else if (ok && tankDepth != -1)
         {
             LogError("AOT: %s keeps the Tanks of %s in its wave panel: a Tank block there never closes; each Tank is still taken out as it spawns", g_AotMap, source);
         }
@@ -360,12 +367,19 @@ bool CopyAotTextFile(const char[] from, const char[] to)
         return false;
     }
     char line[1024];
-    while (!input.EndOfFile() && input.ReadLine(line, sizeof(line)))
+    bool ok = true;
+    while (ok && !input.EndOfFile() && input.ReadLine(line, sizeof(line)))
     {
-        output.WriteString(line, false);
+        ok = output.WriteString(line, false);
     }
     delete input;
+    ok = output.Flush() && ok;
     delete output;
+    if (!ok)
+    {
+        DeleteFile(temporary);
+        return false;
+    }
     if (FileExists(to))
     {
         DeleteFile(to);
