@@ -1,0 +1,460 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
+// Copyright (C) 2020-2026 Attack on Teufort contributors
+// Written by an AI and not checked by a native speaker: corrections are welcome.
+// Keep {1}, {2}: they are the values. tools/phrases.test.ts checks the lengths.
+
+"Phrases"
+{
+	"Wave %d is played on stage %d of %d."
+	{
+		"tr"	"Dalga {1}, {3} aşamanın {2}. aşamasında oynanır."
+	}
+	"Wave %d: hold the hill until BLU's clock runs out, or destroy every robot."
+	{
+		"tr"	"Dalga {1}: BLU'nun süresi bitene kadar noktayı tutun veya bütün robotları yok edin."
+	}
+	"Wave %d: destroy every robot."
+	{
+		"tr"	"Dalga {1}: Bütün robotları yok edin."
+	}
+	"Wave %d: complete BLU's objective, or destroy every robot."
+	{
+		"tr"	"Dalga {1}: BLU'nun hedefini tamamlayın veya bütün robotları yok edin."
+	}
+	"Wave %d: BLU has %s to complete the objective, or destroy every robot."
+	{
+		"tr"	"Dalga {1}: BLU'nun hedefi tamamlamak veya bütün robotları yok etmek için süresi: {2}."
+	}
+	"Time is up! BLU did not complete the objective, so the wave starts again."
+	{
+		"tr"	"Süre doldu! BLU hedefi tamamlayamadı, dalga yeniden başlıyor."
+	}
+	"Objective complete! %s wins wave %d. Get ready for wave %d."
+	{
+		"tr"	"Hedef tamamlandı! {1}, dalga {2} galibi. Dalga {3} için hazırlanın."
+	}
+	"Objective complete! %s wins the last wave and the mission."
+	{
+		"tr"	"Hedef tamamlandı! {1} son dalgayı ve görevi kazandı."
+	}
+	"The next control point is unlocked. Capture it!"
+	{
+		"tr"	"Sıradaki kontrol noktası açıldı. Ele geçirin!"
+	}
+	"The next control point is locked. Robots to destroy before it opens: %d"
+	{
+		"tr"	"Sıradaki kontrol noktası kilitli. Açılmadan önce yok edilecek robot: {1}"
+	}
+	"The robots' Hale boss is here! Health: %d"
+	{
+		"tr"	"Robotların Hale patronu geldi! Can: {1}"
+	}
+	"It wins the wave if it reaches your last area or kills all of you."
+	{
+		"tr"	"Son bölgenize ulaşırsa veya hepinizi öldürürse dalgayı kazanır."
+	}
+	"%s killed the robots' Hale boss! Its minions fall with it."
+	{
+		"tr"	"{1}, robotların Hale patronunu öldürdü! Uşakları da onunla ölür."
+	}
+	"The robots' Hale boss is dead! Its minions fall with it."
+	{
+		"tr"	"Robotların Hale patronu öldü! Uşakları da onunla ölür."
+	}
+	"You are infected! Fight with the robots, melee only, until the wave ends."
+	{
+		"tr"	"Enfekte oldun! Dalga bitene kadar robotların yanında, yalnızca yakın dövüşle savaş."
+	}
+	"%s is infected! Humans left: %d"
+	{
+		"tr"	"{1} enfekte oldu! Kalan insan: {2}"
+	}
+	"Every human is infected. The wave is lost!"
+	{
+		"tr"	"Bütün insanlar enfekte oldu. Dalga kaybedildi!"
+	}
+	"Zombie Infection: destroy every robot."
+	{
+		"tr"	"Zombi Salgını: Bütün robotları yok edin."
+	}
+	"Zombie Infection: survive for %s, or destroy every robot."
+	{
+		"tr"	"Zombi Salgını: {1} boyunca hayatta kalın veya bütün robotları yok edin."
+	}
+	"Whoever dies joins the robots, melee only."
+	{
+		"tr"	"Ölen, robotlara katılır ve yalnızca yakın dövüşle savaşır."
+	}
+	"Time is up: RED survived the infection!"
+	{
+		"tr"	"Süre doldu: RED salgından sağ çıktı!"
+	}
+	"The wave is over: you are cured and back on RED."
+	{
+		"tr"	"Dalga bitti: İyileştin ve RED takımına döndün."
+	}
+	"Humans switch to %s: the map loads again in 5 seconds, and the mission starts from wave 1."
+	{
+		"tr"	"İnsanlar {1} takımına geçiyor: Harita 5 saniye içinde yeniden yüklenecek, görev dalga 1 ile başlayacak."
+	}
+	"This map does not run AOT missions."
+	{
+		"tr"	"Bu haritada AOT görevi yok."
+	}
+	"The mission menu could not open now. Close any other menu and type !missions again."
+	{
+		"tr"	"Görev menüsü şu anda açılamadı. Diğer menüleri kapat ve yeniden !missions yaz."
+	}
+	"%s is already running."
+	{
+		"tr"	"{1} zaten oynanıyor."
+	}
+	"%s is not a mission this map can run. Type !missions for the list."
+	{
+		"tr"	"{1} bu haritanın görevi değil. Liste için !missions yaz."
+	}
+	"%s could not be loaded; the mission stays. The server's error log says why."
+	{
+		"tr"	"{1} yüklenemedi; görev değişmedi. Nedeni sunucunun hata kaydında."
+	}
+	"%s switched the mission to %s."
+	{
+		"tr"	"{1} görevi değiştirdi: {2}."
+	}
+	"The mission is now %s."
+	{
+		"tr"	"Şimdiki görev: {1}."
+	}
+	"Mission votes are off on this server."
+	{
+		"tr"	"Bu sunucuda görev oylamaları kapalı."
+	}
+	"The mission can change only between waves."
+	{
+		"tr"	"Görev yalnızca dalgalar arasında değişebilir."
+	}
+	"A vote is already running."
+	{
+		"tr"	"Zaten bir oylama var."
+	}
+	"The next vote is possible in %d s."
+	{
+		"tr"	"Sıradaki oylama {1} sn sonra yapılabilir."
+	}
+	"%s asks to switch the mission to %s: vote in the menu."
+	{
+		"tr"	"{1} görevi değiştirmek istiyor: {2}. Menüden oy verin."
+	}
+	"The mission vote ended without a result; the mission stays."
+	{
+		"tr"	"Görev oylaması sonuçsuz bitti; görev değişmedi."
+	}
+	"The mission vote failed: %d%% yes, %d%% needed."
+	{
+		"tr"	"Görev oylaması geçmedi: Evet %%{1}, gereken %%{2}."
+	}
+	"The mission vote passed: %d%% yes."
+	{
+		"tr"	"Görev oylaması geçti: Evet %%{1}."
+	}
+	"A wave began during the vote: the mission switches when it ends."
+	{
+		"tr"	"Oylama sırasında bir dalga başladı: Görev, dalga bitince değişecek."
+	}
+	"Wave won! The map goes back to its start for the next wave."
+	{
+		"tr"	"Dalga kazanıldı! Harita sıradaki dalga için başa dönüyor."
+	}
+	"Your team gets the $%d left on the ground."
+	{
+		"tr"	"Takımınız yerde kalan ${1} parayı alıyor."
+	}
+	"Humans play %s now. The mission goes on at wave %d, with your credits and upgrades."
+	{
+		"tr"	"İnsanlar artık {1} takımında. Görev, paranız ve geliştirmelerinizle dalga {2} ile sürüyor."
+	}
+	"A Tank is coming! Health: %d of %d. Players: %d"
+	{
+		"tr"	"Bir Tank geliyor! Can: {1}/{2}. Oyuncu: {3}"
+	}
+	"The Tank's health changes: %d of %d. Players: %d"
+	{
+		"tr"	"Tankın canı değişiyor: {1}/{2}. Oyuncu: {3}"
+	}
+	"A Tank is coming! Health: %d of %d. Players: %d. Server: %s"
+	{
+		"tr"	"Bir Tank geliyor! Can: {1}/{2}. Oyuncu: {3}. Sunucu: {4}"
+	}
+	"The Tank's health changes: %d of %d. Players: %d. Server: %s"
+	{
+		"tr"	"Tankın canı değişiyor: {1}/{2}. Oyuncu: {3}. Sunucu: {4}"
+	}
+	"All humans play %s here."
+	{
+		"tr"	"Burada bütün insanlar {1} takımında oynar."
+	}
+	"The humans switch sides when this wave ends."
+	{
+		"tr"	"İnsanlar bu dalga bitince taraf değiştirecek."
+	}
+	"The side switch is cancelled."
+	{
+		"tr"	"Taraf değişimi iptal edildi."
+	}
+	"The mission goes on, with your credits and upgrades."
+	{
+		"tr"	"Görev, paranız ve geliştirmelerinizle sürüyor."
+	}
+	"The map loads again then, and the mission starts from wave 1."
+	{
+		"tr"	"O zaman harita yeniden yüklenir ve görev dalga 1 ile başlar."
+	}
+	"Humans cannot play BLU on this server. The server's error log says why."
+	{
+		"tr"	"İnsanlar bu sunucuda BLU takımında oynayamaz. Nedeni sunucunun hata kaydında."
+	}
+	"Humans play RED on this map: it is made for robots on BLU."
+	{
+		"tr"	"İnsanlar bu haritada RED takımında oynar: Harita, BLU takımındaki robotlar için yapıldı."
+	}
+	"All humans play BLU: attack! Destroy every robot."
+	{
+		"tr"	"Bütün insanlar BLU takımında: Saldırın! Bütün robotları yok edin."
+	}
+	"All humans play BLU: attack! Complete the objective before the wave's clock runs out."
+	{
+		"tr"	"Bütün insanlar BLU takımında: Saldırın! Dalganın süresi bitmeden hedefi tamamlayın."
+	}
+	"All humans play BLU: defend BLU's base against RED's robots."
+	{
+		"tr"	"Bütün insanlar BLU takımında: BLU üssünü RED robotlarına karşı savunun."
+	}
+	"All humans play RED: defend against the robots."
+	{
+		"tr"	"Bütün insanlar RED takımında: Robotlara karşı savunun."
+	}
+	"Type !side to vote for all humans to play %s."
+	{
+		"tr"	"Bütün insanların {1} takımında oynaması için !side yazıp oylama başlat."
+	}
+	"%s works on Mann vs. Machine maps only."
+	{
+		"tr"	"{1} yalnızca Mann vs. Machine haritalarında çalışır."
+	}
+	"!side works only where all humans play one side."
+	{
+		"tr"	"!side yalnızca bütün insanların aynı tarafta oynadığı yerde çalışır."
+	}
+	"The humans switch to %s when this wave ends."
+	{
+		"tr"	"İnsanlar bu dalga bitince {1} takımına geçecek."
+	}
+	"%s switched the humans to %s."
+	{
+		"tr"	"{1}, insanları {2} takımına geçirdi."
+	}
+	"Side votes are off on this server."
+	{
+		"tr"	"Bu sunucuda taraf oylamaları kapalı."
+	}
+	"Join RED or BLU to start a side vote."
+	{
+		"tr"	"Taraf oylaması başlatmak için RED veya BLU takımına katıl."
+	}
+	"The side can switch only between waves."
+	{
+		"tr"	"Taraf yalnızca dalgalar arasında değişebilir."
+	}
+	"You can start another side vote in %d s."
+	{
+		"tr"	"{1} sn sonra yeni bir taraf oylaması başlatabilirsin."
+	}
+	"The side vote could not start; try again in a moment."
+	{
+		"tr"	"Taraf oylaması başlatılamadı; biraz sonra yeniden dene."
+	}
+	"%s asks for all humans to play %s: vote in the menu."
+	{
+		"tr"	"{1} bütün insanların {2} takımında oynamasını istiyor: Menüden oy verin."
+	}
+	"Yes votes needed: %d of %d"
+	{
+		"tr"	"Gereken evet oyu: {1}/{2}"
+	}
+	"The side vote ended without a result; the humans keep their side."
+	{
+		"tr"	"Taraf oylaması sonuçsuz bitti; insanların tarafı değişmedi."
+	}
+	"The side vote failed: %d yes of %d players, %d needed."
+	{
+		"tr"	"Taraf oylaması geçmedi: {2} oyuncudan {1} evet, gereken {3}."
+	}
+	"The side vote passed, but the humans' side changed meanwhile."
+	{
+		"tr"	"Taraf oylaması geçti ama insanların tarafı bu arada değişti."
+	}
+	"The side vote passed: %d yes of %d players."
+	{
+		"tr"	"Taraf oylaması geçti: {2} oyuncudan {1} evet."
+	}
+	"RED readies up and starts the wave. Ready on RED: %d of %d"
+	{
+		"tr"	"Dalgayı RED hazır olarak başlatır. RED takımında hazır: {1}/{2}"
+	}
+	"All humans play RED from the end of this wave."
+	{
+		"tr"	"Bu dalga bitince bütün insanlar RED takımında oynar."
+	}
+	"You are on BLU already."
+	{
+		"tr"	"Zaten BLU takımındasın."
+	}
+	"BLU is full. Humans on BLU: %d of %d"
+	{
+		"tr"	"BLU dolu. BLU takımındaki insanlar: {1}/{2}"
+	}
+	"BLU opens when RED has more humans. Humans RED must keep: %d"
+	{
+		"tr"	"BLU, RED takımında daha çok insan olunca açılır. RED takımında kalması gereken insan: {1}"
+	}
+	"RED is full. Most players on RED: %d"
+	{
+		"tr"	"RED dolu. RED takımında en çok oyuncu: {1}"
+	}
+	"RED has no defender left: you defend now."
+	{
+		"tr"	"RED savunmasız kaldı: Artık sen savunuyorsun."
+	}
+	"BLU has too many humans: you are back on RED."
+	{
+		"tr"	"BLU takımında çok fazla insan var: RED takımına döndün."
+	}
+	"RED needs more humans: you are back on RED."
+	{
+		"tr"	"RED takımına daha çok insan gerek: RED takımına döndün."
+	}
+	"All humans play RED now."
+	{
+		"tr"	"Artık bütün insanlar RED takımında oynuyor."
+	}
+	"Attack with the robots: type !blu to join BLU, !red to defend again."
+	{
+		"tr"	"Robotlarla saldır: BLU takımına katılmak için !blu, yeniden savunmak için !red yaz."
+	}
+	"Most humans on BLU: %d"
+	{
+		"tr"	"BLU takımında en çok insan: {1}"
+	}
+	"BLU's spawn opens when the wave starts."
+	{
+		"tr"	"BLU'nun doğma alanı dalga başlayınca açılır."
+	}
+	"This point is locked."
+	{
+		"tr"	"Bu nokta kilitli."
+	}
+	"Robots to destroy before it opens: %d"
+	{
+		"tr"	"Açılmadan önce yok edilecek robot: {1}"
+	}
+	"The robots are coming for you!"
+	{
+		"tr"	"Robotlar senin peşinde!"
+	}
+	"Kill it to win the wave!"
+	{
+		"tr"	"Dalgayı kazanmak için onu öldürün!"
+	}
+	"Overtime"
+	{
+		"tr"	"Uzatma Süresi"
+	}
+	"Survive: %s"
+	{
+		"tr"	"Hayatta kalın: {1}"
+	}
+	"Humans left: %d"
+	{
+		"tr"	"Kalan insan: {1}"
+	}
+	"Missions on %s"
+	{
+		"tr"	"{1} görevleri"
+	}
+	"Running: %s"
+	{
+		"tr"	"Oynanan: {1}"
+	}
+	"Normal"
+	{
+		"tr"	"Normal"
+	}
+	"Intermediate"
+	{
+		"tr"	"Orta Düzey"
+	}
+	"Advanced"
+	{
+		"tr"	"Gelişmiş"
+	}
+	"Expert"
+	{
+		"tr"	"Uzman"
+	}
+	"Other"
+	{
+		"tr"	"Diğer"
+	}
+	"This map has no mission to switch to."
+	{
+		"tr"	"Bu haritada başka görev yok."
+	}
+	"waves: %d"
+	{
+		"tr"	"dalga: {1}"
+	}
+	"running"
+	{
+		"tr"	"oynanıyor"
+	}
+	"Switch the mission to %s?"
+	{
+		"tr"	"Görev {1} olsun mu?"
+	}
+	"It starts at wave 1."
+	{
+		"tr"	"Dalga 1 ile başlar."
+	}
+	"Yes"
+	{
+		"tr"	"Evet"
+	}
+	"No"
+	{
+		"tr"	"Hayır"
+	}
+	"All humans switch to %s?"
+	{
+		"tr"	"Bütün insanlar {1} takımına geçsin mi?"
+	}
+	"You attack."
+	{
+		"tr"	"Saldırırsınız."
+	}
+	"You defend."
+	{
+		"tr"	"Savunursunuz."
+	}
+	"The wave, your credits and your upgrades stay."
+	{
+		"tr"	"Dalga, paranız ve geliştirmeleriniz kalır."
+	}
+	"The map loads again, and the mission starts from wave 1."
+	{
+		"tr"	"Harita yeniden yüklenir ve görev dalga 1 ile başlar."
+	}
+	"The answer is in your console."
+	{
+		"tr"	"Yanıt konsolunda."
+	}
+}

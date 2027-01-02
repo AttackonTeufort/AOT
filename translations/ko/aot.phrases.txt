@@ -1,0 +1,460 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
+// Copyright (C) 2020-2026 Attack on Teufort contributors
+// Written by an AI and not checked by a native speaker: corrections are welcome.
+// Keep {1}, {2}: they are the values. tools/phrases.test.ts checks the lengths.
+
+"Phrases"
+{
+	"Wave %d is played on stage %d of %d."
+	{
+		"ko"	"제{1} 공격은 {3}단계 중 {2}단계에서 진행됩니다."
+	}
+	"Wave %d: hold the hill until BLU's clock runs out, or destroy every robot."
+	{
+		"ko"	"제{1} 공격: BLU의 시간이 끝날 때까지 지점을 지키거나 모든 로봇을 파괴하십시오."
+	}
+	"Wave %d: destroy every robot."
+	{
+		"ko"	"제{1} 공격: 모든 로봇을 파괴하십시오."
+	}
+	"Wave %d: complete BLU's objective, or destroy every robot."
+	{
+		"ko"	"제{1} 공격: BLU의 목표를 달성하거나 모든 로봇을 파괴하십시오."
+	}
+	"Wave %d: BLU has %s to complete the objective, or destroy every robot."
+	{
+		"ko"	"제{1} 공격: BLU의 제한 시간은 {2}입니다. 목표를 달성하거나 모든 로봇을 파괴하십시오."
+	}
+	"Time is up! BLU did not complete the objective, so the wave starts again."
+	{
+		"ko"	"시간 종료! BLU가 목표를 달성하지 못해 공격이 다시 시작됩니다."
+	}
+	"Objective complete! %s wins wave %d. Get ready for wave %d."
+	{
+		"ko"	"목표 달성! {1} 팀이 제{2} 공격에서 승리했습니다. 제{3} 공격을 준비하십시오."
+	}
+	"Objective complete! %s wins the last wave and the mission."
+	{
+		"ko"	"목표 달성! {1} 팀이 마지막 공격과 임무에서 승리했습니다."
+	}
+	"The next control point is unlocked. Capture it!"
+	{
+		"ko"	"다음 점령 지점이 열렸습니다. 점령하십시오!"
+	}
+	"The next control point is locked. Robots to destroy before it opens: %d"
+	{
+		"ko"	"다음 점령 지점이 잠겨 있습니다. 열리기 전에 파괴할 로봇: {1}"
+	}
+	"The robots' Hale boss is here! Health: %d"
+	{
+		"ko"	"로봇의 헤일 보스가 나타났습니다! 체력: {1}"
+	}
+	"It wins the wave if it reaches your last area or kills all of you."
+	{
+		"ko"	"보스가 여러분의 마지막 구역에 도달하거나 모두를 죽이면 이번 공격에서 집니다."
+	}
+	"%s killed the robots' Hale boss! Its minions fall with it."
+	{
+		"ko"	"{1} 님이 로봇의 헤일 보스를 처치했습니다! 부하들도 함께 쓰러집니다."
+	}
+	"The robots' Hale boss is dead! Its minions fall with it."
+	{
+		"ko"	"로봇의 헤일 보스가 죽었습니다! 부하들도 함께 쓰러집니다."
+	}
+	"You are infected! Fight with the robots, melee only, until the wave ends."
+	{
+		"ko"	"감염되었습니다! 이번 공격이 끝날 때까지 로봇 편에서 근접 무기로만 싸우십시오."
+	}
+	"%s is infected! Humans left: %d"
+	{
+		"ko"	"{1} 님이 감염되었습니다! 남은 인간: {2}"
+	}
+	"Every human is infected. The wave is lost!"
+	{
+		"ko"	"모든 인간이 감염되었습니다. 이번 공격에서 졌습니다!"
+	}
+	"Zombie Infection: destroy every robot."
+	{
+		"ko"	"좀비 감염: 모든 로봇을 파괴하십시오."
+	}
+	"Zombie Infection: survive for %s, or destroy every robot."
+	{
+		"ko"	"좀비 감염: {1} 동안 살아남거나 모든 로봇을 파괴하십시오."
+	}
+	"Whoever dies joins the robots, melee only."
+	{
+		"ko"	"죽은 사람은 로봇 편이 되어 근접 무기로만 싸웁니다."
+	}
+	"Time is up: RED survived the infection!"
+	{
+		"ko"	"시간 종료: RED가 감염에서 살아남았습니다!"
+	}
+	"The wave is over: you are cured and back on RED."
+	{
+		"ko"	"공격이 끝났습니다: 치료되어 RED로 돌아왔습니다."
+	}
+	"Humans switch to %s: the map loads again in 5 seconds, and the mission starts from wave 1."
+	{
+		"ko"	"인간이 {1} 팀으로 바뀝니다: 5초 후 맵을 다시 불러오고 임무는 제1 공격부터 시작합니다."
+	}
+	"This map does not run AOT missions."
+	{
+		"ko"	"이 맵에는 AOT 임무가 없습니다."
+	}
+	"The mission menu could not open now. Close any other menu and type !missions again."
+	{
+		"ko"	"지금은 임무 메뉴를 열 수 없습니다. 다른 메뉴를 닫고 !missions를 다시 입력하십시오."
+	}
+	"%s is already running."
+	{
+		"ko"	"{1}: 이미 진행 중입니다."
+	}
+	"%s is not a mission this map can run. Type !missions for the list."
+	{
+		"ko"	"{1}: 이 맵의 임무가 아닙니다. 목록을 보려면 !missions를 입력하십시오."
+	}
+	"%s could not be loaded; the mission stays. The server's error log says why."
+	{
+		"ko"	"{1}: 불러올 수 없어 임무를 유지합니다. 이유는 서버의 오류 기록에 있습니다."
+	}
+	"%s switched the mission to %s."
+	{
+		"ko"	"{1} 님이 임무를 바꿨습니다: {2}."
+	}
+	"The mission is now %s."
+	{
+		"ko"	"현재 임무: {1}."
+	}
+	"Mission votes are off on this server."
+	{
+		"ko"	"이 서버에서는 임무 투표가 꺼져 있습니다."
+	}
+	"The mission can change only between waves."
+	{
+		"ko"	"임무는 공격과 공격 사이에만 바꿀 수 있습니다."
+	}
+	"A vote is already running."
+	{
+		"ko"	"이미 투표가 진행 중입니다."
+	}
+	"The next vote is possible in %d s."
+	{
+		"ko"	"다음 투표는 {1}초 후에 할 수 있습니다."
+	}
+	"%s asks to switch the mission to %s: vote in the menu."
+	{
+		"ko"	"{1} 님이 임무 변경을 요청했습니다: {2}. 메뉴에서 투표하십시오."
+	}
+	"The mission vote ended without a result; the mission stays."
+	{
+		"ko"	"임무 투표가 결과 없이 끝나 임무를 유지합니다."
+	}
+	"The mission vote failed: %d%% yes, %d%% needed."
+	{
+		"ko"	"임무 투표 부결: 찬성 {1}%%, 필요 {2}%%."
+	}
+	"The mission vote passed: %d%% yes."
+	{
+		"ko"	"임무 투표 가결: 찬성 {1}%%."
+	}
+	"A wave began during the vote: the mission switches when it ends."
+	{
+		"ko"	"투표 중에 공격이 시작되었습니다: 공격이 끝나면 임무가 바뀝니다."
+	}
+	"Wave won! The map goes back to its start for the next wave."
+	{
+		"ko"	"공격 승리! 다음 공격을 위해 맵이 처음 상태로 돌아갑니다."
+	}
+	"Your team gets the $%d left on the ground."
+	{
+		"ko"	"바닥에 남은 ${1}를 여러분의 팀이 받습니다."
+	}
+	"Humans play %s now. The mission goes on at wave %d, with your credits and upgrades."
+	{
+		"ko"	"이제 인간은 {1} 팀입니다. 자금과 개선을 유지한 채 제{2} 공격부터 계속합니다."
+	}
+	"A Tank is coming! Health: %d of %d. Players: %d"
+	{
+		"ko"	"전차가 옵니다! 체력: {1}/{2}. 플레이어: {3}"
+	}
+	"The Tank's health changes: %d of %d. Players: %d"
+	{
+		"ko"	"전차의 체력이 바뀝니다: {1}/{2}. 플레이어: {3}"
+	}
+	"A Tank is coming! Health: %d of %d. Players: %d. Server: %s"
+	{
+		"ko"	"전차가 옵니다! 체력: {1}/{2}. 플레이어: {3}. 서버: {4}"
+	}
+	"The Tank's health changes: %d of %d. Players: %d. Server: %s"
+	{
+		"ko"	"전차의 체력이 바뀝니다: {1}/{2}. 플레이어: {3}. 서버: {4}"
+	}
+	"All humans play %s here."
+	{
+		"ko"	"여기서는 모든 인간이 {1} 팀입니다."
+	}
+	"The humans switch sides when this wave ends."
+	{
+		"ko"	"이번 공격이 끝나면 인간의 편이 바뀝니다."
+	}
+	"The side switch is cancelled."
+	{
+		"ko"	"편 바꾸기가 취소되었습니다."
+	}
+	"The mission goes on, with your credits and upgrades."
+	{
+		"ko"	"자금과 개선을 유지한 채 임무를 계속합니다."
+	}
+	"The map loads again then, and the mission starts from wave 1."
+	{
+		"ko"	"그때 맵을 다시 불러오고 임무는 제1 공격부터 시작합니다."
+	}
+	"Humans cannot play BLU on this server. The server's error log says why."
+	{
+		"ko"	"이 서버에서는 인간이 BLU로 플레이할 수 없습니다. 이유는 서버의 오류 기록에 있습니다."
+	}
+	"Humans play RED on this map: it is made for robots on BLU."
+	{
+		"ko"	"이 맵에서 인간은 RED 팀입니다: BLU 로봇용으로 만들어진 맵입니다."
+	}
+	"All humans play BLU: attack! Destroy every robot."
+	{
+		"ko"	"모든 인간이 BLU 팀입니다: 공격하십시오! 모든 로봇을 파괴하십시오."
+	}
+	"All humans play BLU: attack! Complete the objective before the wave's clock runs out."
+	{
+		"ko"	"모든 인간이 BLU 팀입니다: 공격하십시오! 제한 시간이 끝나기 전에 목표를 달성하십시오."
+	}
+	"All humans play BLU: defend BLU's base against RED's robots."
+	{
+		"ko"	"모든 인간이 BLU 팀입니다: RED의 로봇으로부터 BLU 기지를 방어하십시오."
+	}
+	"All humans play RED: defend against the robots."
+	{
+		"ko"	"모든 인간이 RED 팀입니다: 로봇을 막으십시오."
+	}
+	"Type !side to vote for all humans to play %s."
+	{
+		"ko"	"모든 인간을 {1} 팀으로 바꾸는 투표를 하려면 !side를 입력하십시오."
+	}
+	"%s works on Mann vs. Machine maps only."
+	{
+		"ko"	"{1}: Mann vs. Machine 맵에서만 쓸 수 있습니다."
+	}
+	"!side works only where all humans play one side."
+	{
+		"ko"	"!side는 모든 인간이 한 편일 때만 쓸 수 있습니다."
+	}
+	"The humans switch to %s when this wave ends."
+	{
+		"ko"	"이번 공격이 끝나면 인간이 {1} 팀으로 바뀝니다."
+	}
+	"%s switched the humans to %s."
+	{
+		"ko"	"{1} 님이 인간을 {2} 팀으로 바꿨습니다."
+	}
+	"Side votes are off on this server."
+	{
+		"ko"	"이 서버에서는 편 투표가 꺼져 있습니다."
+	}
+	"Join RED or BLU to start a side vote."
+	{
+		"ko"	"편 투표를 시작하려면 RED나 BLU에 참가하십시오."
+	}
+	"The side can switch only between waves."
+	{
+		"ko"	"편은 공격과 공격 사이에만 바꿀 수 있습니다."
+	}
+	"You can start another side vote in %d s."
+	{
+		"ko"	"{1}초 후에 편 투표를 다시 시작할 수 있습니다."
+	}
+	"The side vote could not start; try again in a moment."
+	{
+		"ko"	"편 투표를 시작할 수 없습니다. 잠시 후 다시 시도하십시오."
+	}
+	"%s asks for all humans to play %s: vote in the menu."
+	{
+		"ko"	"{1} 님이 모든 인간을 {2} 팀으로 바꾸자고 합니다: 메뉴에서 투표하십시오."
+	}
+	"Yes votes needed: %d of %d"
+	{
+		"ko"	"필요한 찬성표: {1}/{2}"
+	}
+	"The side vote ended without a result; the humans keep their side."
+	{
+		"ko"	"편 투표가 결과 없이 끝나 인간의 편을 유지합니다."
+	}
+	"The side vote failed: %d yes of %d players, %d needed."
+	{
+		"ko"	"편 투표 부결: 플레이어 {2}명 중 찬성 {1}표, 필요 {3}표."
+	}
+	"The side vote passed, but the humans' side changed meanwhile."
+	{
+		"ko"	"편 투표가 가결되었지만 그사이 인간의 편이 바뀌었습니다."
+	}
+	"The side vote passed: %d yes of %d players."
+	{
+		"ko"	"편 투표 가결: 플레이어 {2}명 중 찬성 {1}표."
+	}
+	"RED readies up and starts the wave. Ready on RED: %d of %d"
+	{
+		"ko"	"RED가 준비하고 공격을 시작합니다. RED 준비 완료: {1}/{2}"
+	}
+	"All humans play RED from the end of this wave."
+	{
+		"ko"	"이번 공격이 끝나면 모든 인간이 RED 팀이 됩니다."
+	}
+	"You are on BLU already."
+	{
+		"ko"	"이미 BLU에 있습니다."
+	}
+	"BLU is full. Humans on BLU: %d of %d"
+	{
+		"ko"	"BLU가 가득 찼습니다. BLU의 인간: {1}/{2}"
+	}
+	"BLU opens when RED has more humans. Humans RED must keep: %d"
+	{
+		"ko"	"RED에 인간이 더 많아지면 BLU가 열립니다. RED에 남아야 할 인간: {1}"
+	}
+	"RED is full. Most players on RED: %d"
+	{
+		"ko"	"RED가 가득 찼습니다. RED의 최대 플레이어: {1}"
+	}
+	"RED has no defender left: you defend now."
+	{
+		"ko"	"RED에 방어할 사람이 없습니다: 이제 당신이 방어합니다."
+	}
+	"BLU has too many humans: you are back on RED."
+	{
+		"ko"	"BLU에 인간이 너무 많습니다: RED로 돌아왔습니다."
+	}
+	"RED needs more humans: you are back on RED."
+	{
+		"ko"	"RED에 인간이 더 필요합니다: RED로 돌아왔습니다."
+	}
+	"All humans play RED now."
+	{
+		"ko"	"이제 모든 인간이 RED 팀입니다."
+	}
+	"Attack with the robots: type !blu to join BLU, !red to defend again."
+	{
+		"ko"	"로봇과 함께 공격하십시오: BLU에 참가하려면 !blu, 다시 방어하려면 !red를 입력하십시오."
+	}
+	"Most humans on BLU: %d"
+	{
+		"ko"	"BLU의 최대 인간: {1}"
+	}
+	"BLU's spawn opens when the wave starts."
+	{
+		"ko"	"BLU의 부활 지역은 공격이 시작되면 열립니다."
+	}
+	"This point is locked."
+	{
+		"ko"	"이 지점은 잠겨 있습니다."
+	}
+	"Robots to destroy before it opens: %d"
+	{
+		"ko"	"열리기 전에 파괴할 로봇: {1}"
+	}
+	"The robots are coming for you!"
+	{
+		"ko"	"로봇들이 당신을 노리고 옵니다!"
+	}
+	"Kill it to win the wave!"
+	{
+		"ko"	"처치하면 이번 공격에서 승리합니다!"
+	}
+	"Overtime"
+	{
+		"ko"	"추가시간"
+	}
+	"Survive: %s"
+	{
+		"ko"	"생존: {1}"
+	}
+	"Humans left: %d"
+	{
+		"ko"	"남은 인간: {1}"
+	}
+	"Missions on %s"
+	{
+		"ko"	"{1}의 임무"
+	}
+	"Running: %s"
+	{
+		"ko"	"진행 중: {1}"
+	}
+	"Normal"
+	{
+		"ko"	"일반"
+	}
+	"Intermediate"
+	{
+		"ko"	"중급"
+	}
+	"Advanced"
+	{
+		"ko"	"상급"
+	}
+	"Expert"
+	{
+		"ko"	"전문가"
+	}
+	"Other"
+	{
+		"ko"	"기타"
+	}
+	"This map has no mission to switch to."
+	{
+		"ko"	"이 맵에는 바꿀 임무가 없습니다."
+	}
+	"waves: %d"
+	{
+		"ko"	"공격: {1}"
+	}
+	"running"
+	{
+		"ko"	"진행 중"
+	}
+	"Switch the mission to %s?"
+	{
+		"ko"	"임무를 {1}(으)로 바꾸시겠습니까?"
+	}
+	"It starts at wave 1."
+	{
+		"ko"	"제1 공격부터 시작합니다."
+	}
+	"Yes"
+	{
+		"ko"	"예"
+	}
+	"No"
+	{
+		"ko"	"아니요"
+	}
+	"All humans switch to %s?"
+	{
+		"ko"	"모든 인간을 {1} 팀으로 바꾸시겠습니까?"
+	}
+	"You attack."
+	{
+		"ko"	"여러분은 공격합니다."
+	}
+	"You defend."
+	{
+		"ko"	"여러분은 방어합니다."
+	}
+	"The wave, your credits and your upgrades stay."
+	{
+		"ko"	"공격 순서, 자금, 개선이 유지됩니다."
+	}
+	"The map loads again, and the mission starts from wave 1."
+	{
+		"ko"	"맵을 다시 불러오고 임무는 제1 공격부터 시작합니다."
+	}
+	"The answer is in your console."
+	{
+		"ko"	"답은 콘솔에 있습니다."
+	}
+}
