@@ -69,6 +69,34 @@ const look = (page, place) =>
 		};
 	}, names(place));
 
+/** Scrolls content and tabs on screen, and gives the height for a finger on the
+ * content. By where they are: a scroll margin moves scrollIntoView's middle. */
+async function aim(page, place) {
+	const scroll = () =>
+		page.evaluate(({ bar, frame }) => {
+			const box = document.querySelector(frame);
+			const dialog = box.closest("dialog");
+			const view = dialog?.getBoundingClientRect() ?? { bottom: innerHeight, top: 0 };
+			const both = [box, document.querySelector(bar)].map((el) => el.getBoundingClientRect());
+			const top = Math.min(...both.map((at) => at.top));
+			const spare = view.bottom - view.top - (Math.max(...both.map((at) => at.bottom)) - top);
+			const by = top - view.top - Math.max(16, spare / 2);
+			(dialog ?? window).scrollBy({ behavior: "instant", top: by });
+			const now = box.getBoundingClientRect();
+			const from = Math.max(now.top, view.top);
+			const to = Math.min(now.bottom, view.bottom, 780);
+			const y = Math.round((from + to) / 2);
+			return { on: box.contains(document.elementFromPoint(200, y)), y };
+		}, names(place));
+	await scroll();
+	await page.waitForTimeout(150);
+	const { on, y } = await scroll();
+	if (!on) {
+		throw new Error(`${place.name}: no content under the finger at ${y}`);
+	}
+	return y;
+}
+
 /** Notes where content and mark are in every frame of the next slide. */
 const record = (page, place) =>
 	page.evaluate(({ frame, mark }) => {
@@ -136,13 +164,7 @@ async function onPhone(browser, place, theme) {
 	await page.goto(url, { waitUntil: "load" });
 	await page.waitForTimeout(2500);
 	await place.open(page);
-	const frame = page.locator(place.frame);
-	const center = async () => {
-		await frame.evaluate((el) => el.scrollIntoView({ behavior: "instant", block: "center" }));
-		await page.waitForTimeout(150);
-		const box = await frame.boundingBox();
-		return Math.min(box.y + box.height / 2, 800);
-	};
+	const center = () => aim(page, place);
 	const shot = (what) =>
 		page.screenshot({ path: join(out, `${place.name}-390-${theme}-${what}.png`) });
 	const settled = async () => {
@@ -269,10 +291,7 @@ async function withoutMotion(browser, place) {
 	await page.goto(url, { waitUntil: "load" });
 	await page.waitForTimeout(1500);
 	await place.open(page);
-	const box = page.locator(place.frame);
-	await box.evaluate((el) => el.scrollIntoView({ behavior: "instant", block: "center" }));
-	const { height, y } = await box.boundingBox();
-	const finger = await press(page, 300, Math.min(y + height / 2, 800));
+	const finger = await press(page, 300, await aim(page, place));
 	await finger.move(-60, 0, 5, 12);
 	const during = await look(page, place);
 	await finger.move(-60, 0, 5, 12);
